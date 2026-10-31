@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1c0508"/>
+      <stop offset="100%" stop-color="#0a0a0a"/>
+    </radialGradient>
+    <linearGradient id="redGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff334b"/>
+      <stop offset="100%" stop-color="#ff0022"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="12" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect width="508" height="508" x="2" y="2" rx="110" fill="none" stroke="#ff0022" stroke-width="4" stroke-opacity="0.3"/>
+  
+  <!-- Bunny Left Ear -->
+  <path d="M 160 80 C 120 130 140 230 185 260 C 205 240 215 170 190 100 C 180 70 170 60 160 80 Z" fill="url(#redGrad)" filter="url(#glow)"/>
+  <path d="M 166 100 C 145 135 155 200 180 220 C 190 205 198 160 184 115 Z" fill="#ff7080" opacity="0.6"/>
+
+  <!-- Bunny Right Ear -->
+  <path d="M 352 80 C 392 130 372 230 327 260 C 307 240 297 170 322 100 C 332 70 342 60 352 80 Z" fill="url(#redGrad)" filter="url(#glow)"/>
+  <path d="M 346 100 C 367 135 357 200 332 220 C 322 205 314 160 328 115 Z" fill="#ff7080" opacity="0.6"/>
+
+  <!-- Bunny Head Circle -->
+  <circle cx="256" cy="300" r="130" fill="#141414" stroke="#ff0022" stroke-width="6"/>
+
+  <!-- Play Triangle Center Symbol -->
+  <polygon points="230,240 230,360 320,300" fill="url(#redGrad)" filter="url(#glow)"/>
+  <circle cx="256" cy="300" r="130" fill="none" stroke="#ff0022" stroke-width="3" stroke-dasharray="12 12" opacity="0.7"/>
+</svg>
