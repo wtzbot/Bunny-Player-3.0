@@ -463,6 +463,343 @@
           </div>
         </div>
 
+        <!-- ============================================================== -->
+        <!-- FULL-SCREEN ACCESSIBLE SETTINGS OVERLAY (INSIDE VIDEOCONTAINER) -->
+        <!-- ============================================================== -->
+        <div id="settingsBackdrop" class="absolute inset-0 bg-black/60 backdrop-blur-md z-50 hidden opacity-0 transition-opacity duration-300 flex flex-col justify-end pointer-events-auto">
+          
+          <div id="settingsSheet" class="w-full bg-[#141414] border-t border-[#2a2a2a] rounded-t-3xl max-h-[85%] flex flex-col transform translate-y-full transition-transform duration-300 safe-pb shadow-2xl">
+            
+            <!-- Drag Handle & Header -->
+            <div class="px-5 pt-3.5 pb-2.5 flex items-center justify-between border-b border-[#222222] shrink-0">
+              <div class="flex items-center space-x-2">
+                <div class="w-2.5 h-2.5 rounded-full bg-[#ff0022]"></div>
+                <h3 class="text-xs font-black tracking-wider text-white uppercase" data-i18n="settingsTitle">Player Settings</h3>
+              </div>
+              <button id="closeSettingsBtn" class="w-8 h-8 rounded-full bg-[#222222] text-gray-300 hover:text-white flex items-center justify-center active:scale-90 transition">
+                ✕
+              </button>
+            </div>
+
+            <!-- Settings Navigation Tabs (5 categories including 🕹️ Gestures) -->
+            <div class="flex border-b border-[#222222] px-2 bg-[#101010] text-xs font-semibold overflow-x-auto no-scroll shrink-0">
+              <button id="setTabSubtitles" class="settings-tab-btn flex-1 py-3 text-center text-[#ff0022] border-b-2 border-[#ff0022] transition whitespace-nowrap px-2" data-i18n="tabSubtitles">
+                Playback & Subtitles
+              </button>
+              <button id="setTabGestures" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2" data-i18n="tabGestures">
+                🕹️ Gestures
+              </button>
+              <button id="setTabAudio" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2" data-i18n="tabAudio">
+                Audio Booster
+              </button>
+              <button id="setTabPrivacy" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2" data-i18n="tabPrivacy">
+                Privacy Lock
+              </button>
+              <button id="setTabRecycle" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2" data-i18n="tabRecycle">
+                Recycle Bin
+              </button>
+            </div>
+
+            <!-- Settings Tab Contents Scrollable Body -->
+            <div class="p-4 overflow-y-auto max-h-[60vh] sm:max-h-full space-y-4 no-scroll text-xs flex-1">
+
+              <!-- TAB 1: DISPLAY, SUBTITLES & MULTI-LANGUAGE TOGGLE -->
+              <div id="settingsContentSubtitles" class="settings-pane space-y-3.5">
+                
+                <!-- MULTI-LANGUAGE INTERFACE TOGGLE (English vs Sinhala) -->
+                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2">
+                  <span class="text-gray-200 font-bold block" data-i18n="appLanguage">App Language (භාෂාව)</span>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button id="langEnBtn" class="py-2 px-3 rounded-lg font-bold text-center border transition bg-[#ff0022] text-white border-[#ff0022]">
+                      English
+                    </button>
+                    <button id="langSiBtn" class="py-2 px-3 rounded-lg font-bold text-center border transition bg-[#222222] text-gray-300 border-[#333333] hover:text-white">
+                      සිංහල (Sinhala)
+                    </button>
+                  </div>
+                </div>
+
+                <!-- PLAYBACK SPEED CONTROL (0.5x, 1x, 1.5x, 2x) -->
+                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                      <svg class="w-4 h-4 text-[#ff0022]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                      </svg>
+                      <span class="text-gray-200 font-bold block" data-i18n="speedTitle">Playback Speed</span>
+                    </div>
+                    <span id="currentSpeedBadge" class="text-xs font-mono font-bold text-[#ff0022] bg-[#ff0022]/15 border border-[#ff0022]/40 px-2 py-0.5 rounded-md">1.0x</span>
+                  </div>
+
+                  <!-- Common Speed Buttons: 0.5x, 1x (Normal), 1.5x, 2x -->
+                  <div class="grid grid-cols-4 gap-2">
+                    <button data-speed="0.5" class="speed-btn py-2 px-1 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] active:scale-95 transition">
+                      0.5x
+                    </button>
+                    <button data-speed="1" class="speed-btn py-2 px-1 bg-[#ff0022] text-white rounded-lg font-bold text-center border border-[#ff0022] active:scale-95 transition shadow-md shadow-[#ff0022]/30">
+                      1x
+                    </button>
+                    <button data-speed="1.5" class="speed-btn py-2 px-1 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] active:scale-95 transition">
+                      1.5x
+                    </button>
+                    <button data-speed="2" class="speed-btn py-2 px-1 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] active:scale-95 transition">
+                      2x
+                    </button>
+                  </div>
+
+                  <!-- Granular Speed Presets: 0.75x, 1.25x, 1.75x, 2.5x -->
+                  <div class="grid grid-cols-4 gap-1.5 pt-1">
+                    <button data-speed="0.75" class="speed-btn py-1.5 px-1 bg-[#1a1a1a] hover:bg-[#252525] text-gray-400 hover:text-gray-200 rounded-lg text-[11px] font-mono text-center border border-[#2e2e2e] active:scale-95 transition">
+                      0.75x
+                    </button>
+                    <button data-speed="1.25" class="speed-btn py-1.5 px-1 bg-[#1a1a1a] hover:bg-[#252525] text-gray-400 hover:text-gray-200 rounded-lg text-[11px] font-mono text-center border border-[#2e2e2e] active:scale-95 transition">
+                      1.25x
+                    </button>
+                    <button data-speed="1.75" class="speed-btn py-1.5 px-1 bg-[#1a1a1a] hover:bg-[#252525] text-gray-400 hover:text-gray-200 rounded-lg text-[11px] font-mono text-center border border-[#2e2e2e] active:scale-95 transition">
+                      1.75x
+                    </button>
+                    <button data-speed="2.5" class="speed-btn py-1.5 px-1 bg-[#1a1a1a] hover:bg-[#252525] text-gray-400 hover:text-gray-200 rounded-lg text-[11px] font-mono text-center border border-[#2e2e2e] active:scale-95 transition">
+                      2.5x
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Load Local Subtitles -->
+                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2">
+                  <span class="text-gray-200 font-bold block" data-i18n="loadSubTitle">Load Local Subtitle (.srt / .vtt)</span>
+                  <div class="flex items-center space-x-2">
+                    <input type="file" id="subFileInput" accept=".srt,.vtt" class="hidden">
+                    <button id="loadSubFileBtn" class="flex-1 py-2.5 px-3 bg-[#262626] hover:bg-[#333333] text-gray-200 rounded-lg font-semibold flex items-center justify-center space-x-1.5 active:scale-95 transition">
+                      <svg class="w-4 h-4 text-[#ff0022]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                      </svg>
+                      <span data-i18n="selectSubBtn">Select .SRT or .VTT</span>
+                    </button>
+                    <button id="clearSubBtn" class="py-2.5 px-3 bg-red-950/40 text-red-400 border border-red-900/60 rounded-lg font-semibold hover:bg-red-900/50">
+                      Off
+                    </button>
+                  </div>
+                  <p id="subFileNameStatus" class="text-[11px] text-gray-400 truncate" data-i18n="noSubLoaded">No subtitle file loaded</p>
+                </div>
+
+                <!-- REAL-TIME AI AUTO-SINHALA SUBTITLES PREVIEW TOGGLE -->
+                <div class="bg-gradient-to-r from-[#200508] to-[#141414] p-3.5 rounded-xl border border-[#ff0022]/40 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                      <span class="w-2.5 h-2.5 rounded-full bg-[#ff0022] animate-pulse"></span>
+                      <span class="font-black text-white text-xs" data-i18n="aiSinhalaTitle">AI Auto-Sinhala Subtitles (AI උපසිරැසි)</span>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                      <input type="checkbox" id="aiSinhalaToggle" class="sr-only peer">
+                      <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff0022]"></div>
+                    </label>
+                  </div>
+                  <p class="text-[10px] text-gray-300 leading-normal" data-i18n="aiSinhalaDesc">
+                    Intelligent movie translation engine: Contextually generates authentic Sinhala dialogues & scene sound cues synchronized in real-time with playback timestamps.
+                  </p>
+                </div>
+
+                <!-- SUBTITLE POSITIONING (Bottom vs Center vs Top) -->
+                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2.5">
+                  <span class="text-gray-200 font-bold block" data-i18n="subPosTitle">Subtitle Position</span>
+                  <div class="grid grid-cols-3 gap-2">
+                    <button data-pos="bottom" class="sub-pos-btn py-2 px-2 bg-[#ff0022] text-white rounded-lg font-bold text-center border border-[#ff0022] transition" data-i18n="subPosBottom">
+                      Bottom
+                    </button>
+                    <button data-pos="center" class="sub-pos-btn py-2 px-2 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] transition" data-i18n="subPosCenter">
+                      Center
+                    </button>
+                    <button data-pos="top" class="sub-pos-btn py-2 px-2 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] transition" data-i18n="subPosTop">
+                      Top
+                    </button>
+                  </div>
+                  <p class="text-[10px] text-gray-400" data-i18n="subPosDesc">Baseline position: Clean bottom layout with semi-transparent backdrop to never obstruct center screen.</p>
+                </div>
+
+                <!-- Subtitle Custom Styling Options -->
+                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-3">
+                  <span class="text-gray-200 font-bold block" data-i18n="subStylingTitle">Subtitle Custom Styling</span>
+                  
+                  <div>
+                    <span class="text-gray-400 text-[10px] block mb-1.5" data-i18n="textColor">Text Color</span>
+                    <div class="flex items-center space-x-2">
+                      <button data-color="#ffffff" class="sub-color-btn flex-1 py-1.5 rounded-lg border-2 border-[#ff0022] bg-[#ffffff] text-black font-bold text-center">White</button>
+                      <button data-color="#facc15" class="sub-color-btn flex-1 py-1.5 rounded-lg border-2 border-transparent bg-[#facc15] text-black font-bold text-center">Yellow</button>
+                      <button data-color="#4ade80" class="sub-color-btn flex-1 py-1.5 rounded-lg border-2 border-transparent bg-[#4ade80] text-black font-bold text-center">Green</button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="flex items-center justify-between text-[10px] text-gray-400 mb-1">
+                      <span data-i18n="fontSize">Font Size</span>
+                      <span id="subSizeVal" class="text-white font-mono font-bold">18px</span>
+                    </div>
+                    <input type="range" id="subSizeSlider" min="12" max="32" value="18" class="w-full">
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 2: CUSTOM GESTURE TOGGLES -->
+              <div id="settingsContentGestures" class="settings-pane hidden space-y-3.5">
+                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-3">
+                  <div class="flex items-center space-x-2 border-b border-[#262626] pb-2">
+                    <span class="text-base">🕹️</span>
+                    <div>
+                      <h4 class="text-xs font-black text-white" data-i18n="gesturesTitle">Touch Gesture Controls</h4>
+                      <p class="text-[10px] text-gray-400">Configure active playback gesture behaviors</p>
+                    </div>
+                  </div>
+
+                  <!-- Toggle 1: Horizontal Scrubbing -->
+                  <div class="flex items-center justify-between py-1.5 border-b border-[#222222]">
+                    <div class="flex-1 pr-3">
+                      <span class="text-gray-200 font-bold block text-xs" data-i18n="gestureScrubTitle">Horizontal Timeline Scrubbing</span>
+                      <span class="text-[10px] text-gray-400 block" data-i18n="gestureScrubDesc">Swipe horizontally across the video to scrub timeline</span>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                      <input type="checkbox" id="gestureHScrubToggle" class="sr-only peer" checked>
+                      <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff0022]"></div>
+                    </label>
+                  </div>
+
+                  <!-- Toggle 2: Vertical Volume Scaling -->
+                  <div class="flex items-center justify-between py-1.5 border-b border-[#222222]">
+                    <div class="flex-1 pr-3">
+                      <span class="text-gray-200 font-bold block text-xs" data-i18n="gestureVolTitle">Vertical Volume Scaling</span>
+                      <span class="text-[10px] text-gray-400 block" data-i18n="gestureVolDesc">Swipe vertically on right half of screen to adjust sound</span>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                      <input type="checkbox" id="gestureVVolToggle" class="sr-only peer" checked>
+                      <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff0022]"></div>
+                    </label>
+                  </div>
+
+                  <!-- Toggle 3: Double-Tap Seeking -->
+                  <div class="flex items-center justify-between py-1.5">
+                    <div class="flex-1 pr-3">
+                      <span class="text-gray-200 font-bold block text-xs" data-i18n="gestureDoubleTapTitle">Double-Tap Seeking (±5s)</span>
+                      <span class="text-[10px] text-gray-400 block" data-i18n="gestureDoubleTapDesc">Double-tap right for +5s, double-tap left for -5s</span>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                      <input type="checkbox" id="gestureDoubleTapToggle" class="sr-only peer" checked>
+                      <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff0022]"></div>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 3: AUDIO BOOSTER & EQUALIZER -->
+              <div id="settingsContentAudio" class="settings-pane hidden space-y-3.5">
+                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <span class="text-gray-200 font-bold block" data-i18n="audioBoosterTitle">Audio Booster (GainNode)</span>
+                      <span class="text-gray-400 text-[10px]" data-i18n="audioBoosterDesc">Boost low-volume video files safely up to 300%</span>
+                    </div>
+                    <span id="audioBoostPercent" class="text-sm font-black text-[#ff0022]">100%</span>
+                  </div>
+                  <input type="range" id="audioBoostSlider" min="100" max="300" value="100" class="w-full">
+                </div>
+
+                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2">
+                  <span class="text-gray-200 font-bold block" data-i18n="eqPresetsTitle">Equalizer Presets</span>
+                  <div class="grid grid-cols-3 gap-2">
+                    <button id="eqStandardBtn" class="eq-btn py-2 px-2 bg-[#ff0022] text-white rounded-lg font-bold text-center border border-[#ff0022]">
+                      Standard
+                    </button>
+                    <button id="eqMovieBtn" class="eq-btn py-2 px-2 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333]">
+                      Movie
+                    </button>
+                    <button id="eqBassBtn" class="eq-btn py-2 px-2 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333]">
+                      Bass Boost
+                    </button>
+                  </div>
+                  <p id="eqDescription" class="text-[10px] text-gray-400">Standard: Flat response with neutral dynamics.</p>
+                </div>
+
+                <div class="bg-[#121212] p-3 rounded-xl border border-[#222222] flex items-center justify-between">
+                  <span class="text-gray-400 text-[10px]" data-i18n="audioSpectrum">Audio Dynamic Spectrum</span>
+                  <div class="flex items-end space-x-1 h-5">
+                    <div id="eqBar1" class="w-1 bg-[#ff0022] h-2 rounded-t transition-all duration-75"></div>
+                    <div id="eqBar2" class="w-1 bg-[#ff0022] h-4 rounded-t transition-all duration-75"></div>
+                    <div id="eqBar3" class="w-1 bg-[#ff0022] h-5 rounded-t transition-all duration-75"></div>
+                    <div id="eqBar4" class="w-1 bg-[#ff0022] h-3 rounded-t transition-all duration-75"></div>
+                    <div id="eqBar5" class="w-1 bg-[#ff0022] h-1.5 rounded-t transition-all duration-75"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 4: PRIVACY LOCK & BACKGROUND AUDIO -->
+              <div id="settingsContentPrivacy" class="settings-pane hidden space-y-3.5">
+                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] flex items-center justify-between">
+                  <div>
+                    <span class="text-gray-200 font-bold block" data-i18n="bgAudioTitle">Background Audio Playback</span>
+                    <span class="text-gray-400 text-[10px]" data-i18n="bgAudioDesc">Continue audio when app is minimized</span>
+                  </div>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="bgAudioToggle" class="sr-only peer" checked>
+                    <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff0022]"></div>
+                  </label>
+                </div>
+
+                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <span class="text-gray-200 font-bold block flex items-center space-x-1.5">
+                        <span data-i18n="vaultTitle">🔒 Private Vault</span>
+                        <span id="privateLockStatusBadge" class="text-[9px] bg-red-950/50 text-[#ff0022] px-2 py-0.5 rounded-full border border-red-900/40 font-bold">Locked</span>
+                      </span>
+                      <span class="text-gray-400 text-[10px]" data-i18n="vaultDesc">Protected with 4-Digit Security PIN</span>
+                    </div>
+                  </div>
+
+                  <div id="pinEntryBox" class="space-y-2 pt-1">
+                    <span class="text-[10px] text-gray-400" data-i18n="enterPin">Enter Security PIN (Default: 1234)</span>
+                    <div class="flex items-center space-x-2">
+                      <input type="password" id="pinInput" maxlength="4" placeholder="••••" class="bg-[#101010] border border-[#333333] rounded-lg px-2.5 py-2 text-center text-base tracking-widest text-white w-28 focus:border-[#ff0022] outline-none">
+                      <button id="unlockPrivateBtn" class="flex-1 py-2 bg-[#ff0022] text-white font-bold rounded-lg text-xs active:scale-95 transition" data-i18n="unlockVault">
+                        Unlock Vault
+                      </button>
+                    </div>
+                    <p id="pinErrorMsg" class="text-[10px] text-red-500 hidden" data-i18n="pinError">Incorrect PIN. Try again.</p>
+                  </div>
+
+                  <div id="privateFilesBox" class="hidden space-y-2 border-t border-[#2a2a2a] pt-2.5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-emerald-400 font-bold text-xs" data-i18n="vaultUnlocked">Vault Unlocked</span>
+                      <button id="relockPrivateBtn" class="text-[11px] text-gray-400 hover:text-white underline" data-i18n="lockAgain">Lock Again</button>
+                    </div>
+                    <div id="privateFileList" class="space-y-1.5 max-h-28 overflow-y-auto no-scroll">
+                      <p class="text-gray-500 text-[10px]" data-i18n="noVaultFiles">No videos secured in Private Vault yet.</p>
+                    </div>
+                    <button id="addCurrentToPrivateBtn" class="w-full py-2 bg-[#262626] hover:bg-[#333333] text-gray-200 rounded-lg font-semibold text-xs flex items-center justify-center space-x-1">
+                      <span data-i18n="addToVault">➕ Move Current Video to Vault</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 5: RECYCLE BIN -->
+              <div id="settingsContentRecycle" class="settings-pane hidden space-y-3">
+                <div class="flex items-center justify-between border-b border-[#262626] pb-2">
+                  <div>
+                    <span class="text-gray-200 font-bold block" data-i18n="recycleTitle">Recycle Bin</span>
+                    <span class="text-gray-400 text-[10px]" data-i18n="recycleDesc">Restore or permanently clear media references</span>
+                  </div>
+                  <button id="emptyRecycleBtn" class="text-[11px] text-red-500 hover:text-red-400 font-bold" data-i18n="emptyAll">Empty All</button>
+                </div>
+
+                <div id="recycleList" class="space-y-2 max-h-44 overflow-y-auto no-scroll">
+                  <div id="emptyRecycleNotice" class="text-center py-6 text-gray-500 text-xs" data-i18n="recycleEmpty">
+                    Recycle bin is empty.
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
       </div>
 
       <!-- Action Panel Below Player -->
@@ -700,290 +1037,6 @@
     </div>
   </div>
 
-  <!-- ========================================== -->
-  <!-- 4. SLEEK SETTINGS DRAWER BOTTOM SHEET      -->
-  <!-- ========================================== -->
-  <div id="settingsBackdrop" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300 flex flex-col justify-end">
-    
-    <div id="settingsSheet" class="w-full bg-[#141414] border-t border-[#2a2a2a] rounded-t-3xl max-h-[85vh] flex flex-col transform translate-y-full transition-transform duration-300 safe-pb">
-      
-      <!-- Drag Handle & Header -->
-      <div class="px-5 pt-3.5 pb-2.5 flex items-center justify-between border-b border-[#222222]">
-        <div class="flex items-center space-x-2">
-          <div class="w-2.5 h-2.5 rounded-full bg-[#ff0022]"></div>
-          <h3 class="text-xs font-black tracking-wider text-white uppercase" data-i18n="settingsTitle">Player Settings</h3>
-        </div>
-        <button id="closeSettingsBtn" class="w-8 h-8 rounded-full bg-[#222222] text-gray-300 hover:text-white flex items-center justify-center active:scale-90 transition">
-          ✕
-        </button>
-      </div>
-
-      <!-- Settings Navigation Tabs (4 categories) -->
-      <div class="flex border-b border-[#222222] px-2 bg-[#101010] text-xs font-semibold overflow-x-auto no-scroll">
-        <button id="setTabSubtitles" class="settings-tab-btn flex-1 py-3 text-center text-[#ff0022] border-b-2 border-[#ff0022] transition whitespace-nowrap px-2" data-i18n="tabSubtitles">
-          Playback & Subtitles
-        </button>
-        <button id="setTabAudio" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2" data-i18n="tabAudio">
-          Audio Booster
-        </button>
-        <button id="setTabPrivacy" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2" data-i18n="tabPrivacy">
-          Privacy Lock
-        </button>
-        <button id="setTabRecycle" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2" data-i18n="tabRecycle">
-          Recycle Bin
-        </button>
-      </div>
-
-      <!-- Settings Tab Contents Scrollable Body -->
-      <div class="p-4 overflow-y-auto max-h-[60vh] space-y-4 no-scroll text-xs">
-
-        <!-- TAB 1: DISPLAY, SUBTITLES & MULTI-LANGUAGE TOGGLE -->
-        <div id="settingsContentSubtitles" class="settings-pane space-y-3.5">
-          
-          <!-- MULTI-LANGUAGE INTERFACE TOGGLE (English vs Sinhala) -->
-          <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2">
-            <span class="text-gray-200 font-bold block" data-i18n="appLanguage">App Language (භාෂාව)</span>
-            <div class="grid grid-cols-2 gap-2">
-              <button id="langEnBtn" class="py-2 px-3 rounded-lg font-bold text-center border transition bg-[#ff0022] text-white border-[#ff0022]">
-                English
-              </button>
-              <button id="langSiBtn" class="py-2 px-3 rounded-lg font-bold text-center border transition bg-[#222222] text-gray-300 border-[#333333] hover:text-white">
-                සිංහල (Sinhala)
-              </button>
-            </div>
-          </div>
-
-          <!-- PLAYBACK SPEED CONTROL (0.5x, 1x, 1.5x, 2x) -->
-          <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2.5">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center space-x-2">
-                <svg class="w-4 h-4 text-[#ff0022]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                </svg>
-                <span class="text-gray-200 font-bold block" data-i18n="speedTitle">Playback Speed</span>
-              </div>
-              <span id="currentSpeedBadge" class="text-xs font-mono font-bold text-[#ff0022] bg-[#ff0022]/15 border border-[#ff0022]/40 px-2 py-0.5 rounded-md">1.0x</span>
-            </div>
-
-            <!-- Common Speed Buttons: 0.5x, 1x (Normal), 1.5x, 2x -->
-            <div class="grid grid-cols-4 gap-2">
-              <button data-speed="0.5" class="speed-btn py-2 px-1 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] active:scale-95 transition">
-                0.5x
-              </button>
-              <button data-speed="1" class="speed-btn py-2 px-1 bg-[#ff0022] text-white rounded-lg font-bold text-center border border-[#ff0022] active:scale-95 transition shadow-md shadow-[#ff0022]/30">
-                1x
-              </button>
-              <button data-speed="1.5" class="speed-btn py-2 px-1 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] active:scale-95 transition">
-                1.5x
-              </button>
-              <button data-speed="2" class="speed-btn py-2 px-1 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] active:scale-95 transition">
-                2x
-              </button>
-            </div>
-
-            <!-- Granular Speed Presets: 0.75x, 1.25x, 1.75x, 2.5x -->
-            <div class="grid grid-cols-4 gap-1.5 pt-1">
-              <button data-speed="0.75" class="speed-btn py-1.5 px-1 bg-[#1a1a1a] hover:bg-[#252525] text-gray-400 hover:text-gray-200 rounded-lg text-[11px] font-mono text-center border border-[#2e2e2e] active:scale-95 transition">
-                0.75x
-              </button>
-              <button data-speed="1.25" class="speed-btn py-1.5 px-1 bg-[#1a1a1a] hover:bg-[#252525] text-gray-400 hover:text-gray-200 rounded-lg text-[11px] font-mono text-center border border-[#2e2e2e] active:scale-95 transition">
-                1.25x
-              </button>
-              <button data-speed="1.75" class="speed-btn py-1.5 px-1 bg-[#1a1a1a] hover:bg-[#252525] text-gray-400 hover:text-gray-200 rounded-lg text-[11px] font-mono text-center border border-[#2e2e2e] active:scale-95 transition">
-                1.75x
-              </button>
-              <button data-speed="2.5" class="speed-btn py-1.5 px-1 bg-[#1a1a1a] hover:bg-[#252525] text-gray-400 hover:text-gray-200 rounded-lg text-[11px] font-mono text-center border border-[#2e2e2e] active:scale-95 transition">
-                2.5x
-              </button>
-            </div>
-          </div>
-
-          <!-- Load Local Subtitles -->
-          <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2">
-            <span class="text-gray-200 font-bold block" data-i18n="loadSubTitle">Load Local Subtitle (.srt / .vtt)</span>
-            <div class="flex items-center space-x-2">
-              <input type="file" id="subFileInput" accept=".srt,.vtt" class="hidden">
-              <button id="loadSubFileBtn" class="flex-1 py-2.5 px-3 bg-[#262626] hover:bg-[#333333] text-gray-200 rounded-lg font-semibold flex items-center justify-center space-x-1.5 active:scale-95 transition">
-                <svg class="w-4 h-4 text-[#ff0022]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                </svg>
-                <span data-i18n="selectSubBtn">Select .SRT or .VTT</span>
-              </button>
-              <button id="clearSubBtn" class="py-2.5 px-3 bg-red-950/40 text-red-400 border border-red-900/60 rounded-lg font-semibold hover:bg-red-900/50">
-                Off
-              </button>
-            </div>
-            <p id="subFileNameStatus" class="text-[11px] text-gray-400 truncate" data-i18n="noSubLoaded">No subtitle file loaded</p>
-          </div>
-
-          <!-- REAL-TIME AI AUTO-SINHALA SUBTITLES PREVIEW TOGGLE -->
-          <div class="bg-gradient-to-r from-[#200508] to-[#141414] p-3.5 rounded-xl border border-[#ff0022]/40 space-y-2">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center space-x-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#ff0022] animate-pulse"></span>
-                <span class="font-black text-white text-xs" data-i18n="aiSinhalaTitle">AI Auto-Sinhala Subtitles (AI උපසිරැසි)</span>
-              </div>
-              <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" id="aiSinhalaToggle" class="sr-only peer">
-                <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff0022]"></div>
-              </label>
-            </div>
-            <p class="text-[10px] text-gray-300 leading-normal" data-i18n="aiSinhalaDesc">
-              Intelligent movie translation engine: Contextually generates authentic Sinhala dialogues & scene sound cues synchronized in real-time with playback timestamps.
-            </p>
-          </div>
-
-          <!-- SUBTITLE POSITIONING (Bottom vs Center vs Top) -->
-          <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2.5">
-            <span class="text-gray-200 font-bold block" data-i18n="subPosTitle">Subtitle Position</span>
-            <div class="grid grid-cols-3 gap-2">
-              <button data-pos="bottom" class="sub-pos-btn py-2 px-2 bg-[#ff0022] text-white rounded-lg font-bold text-center border border-[#ff0022] transition" data-i18n="subPosBottom">
-                Bottom
-              </button>
-              <button data-pos="center" class="sub-pos-btn py-2 px-2 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] transition" data-i18n="subPosCenter">
-                Center
-              </button>
-              <button data-pos="top" class="sub-pos-btn py-2 px-2 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] transition" data-i18n="subPosTop">
-                Top
-              </button>
-            </div>
-            <p class="text-[10px] text-gray-400" data-i18n="subPosDesc">Baseline position: Clean bottom layout with semi-transparent backdrop to never obstruct center screen.</p>
-          </div>
-
-          <!-- Subtitle Custom Styling Options -->
-          <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-3">
-            <span class="text-gray-200 font-bold block" data-i18n="subStylingTitle">Subtitle Custom Styling</span>
-            
-            <div>
-              <span class="text-gray-400 text-[10px] block mb-1.5" data-i18n="textColor">Text Color</span>
-              <div class="flex items-center space-x-2">
-                <button data-color="#ffffff" class="sub-color-btn flex-1 py-1.5 rounded-lg border-2 border-[#ff0022] bg-[#ffffff] text-black font-bold text-center">White</button>
-                <button data-color="#facc15" class="sub-color-btn flex-1 py-1.5 rounded-lg border-2 border-transparent bg-[#facc15] text-black font-bold text-center">Yellow</button>
-                <button data-color="#4ade80" class="sub-color-btn flex-1 py-1.5 rounded-lg border-2 border-transparent bg-[#4ade80] text-black font-bold text-center">Green</button>
-              </div>
-            </div>
-
-            <div>
-              <div class="flex items-center justify-between text-[10px] text-gray-400 mb-1">
-                <span data-i18n="fontSize">Font Size</span>
-                <span id="subSizeVal" class="text-white font-mono font-bold">18px</span>
-              </div>
-              <input type="range" id="subSizeSlider" min="12" max="32" value="18" class="w-full">
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 2: AUDIO BOOSTER & EQUALIZER -->
-        <div id="settingsContentAudio" class="settings-pane hidden space-y-3.5">
-          <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2">
-            <div class="flex items-center justify-between">
-              <div>
-                <span class="text-gray-200 font-bold block" data-i18n="audioBoosterTitle">Audio Booster (GainNode)</span>
-                <span class="text-gray-400 text-[10px]" data-i18n="audioBoosterDesc">Boost low-volume video files safely up to 300%</span>
-              </div>
-              <span id="audioBoostPercent" class="text-sm font-black text-[#ff0022]">100%</span>
-            </div>
-            <input type="range" id="audioBoostSlider" min="100" max="300" value="100" class="w-full">
-          </div>
-
-          <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2">
-            <span class="text-gray-200 font-bold block" data-i18n="eqPresetsTitle">Equalizer Presets</span>
-            <div class="grid grid-cols-3 gap-2">
-              <button id="eqStandardBtn" class="eq-btn py-2 px-2 bg-[#ff0022] text-white rounded-lg font-bold text-center border border-[#ff0022]">
-                Standard
-              </button>
-              <button id="eqMovieBtn" class="eq-btn py-2 px-2 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333]">
-                Movie
-              </button>
-              <button id="eqBassBtn" class="eq-btn py-2 px-2 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333]">
-                Bass Boost
-              </button>
-            </div>
-            <p id="eqDescription" class="text-[10px] text-gray-400">Standard: Flat response with neutral dynamics.</p>
-          </div>
-
-          <div class="bg-[#121212] p-3 rounded-xl border border-[#222222] flex items-center justify-between">
-            <span class="text-gray-400 text-[10px]" data-i18n="audioSpectrum">Audio Dynamic Spectrum</span>
-            <div class="flex items-end space-x-1 h-5">
-              <div id="eqBar1" class="w-1 bg-[#ff0022] h-2 rounded-t transition-all duration-75"></div>
-              <div id="eqBar2" class="w-1 bg-[#ff0022] h-4 rounded-t transition-all duration-75"></div>
-              <div id="eqBar3" class="w-1 bg-[#ff0022] h-5 rounded-t transition-all duration-75"></div>
-              <div id="eqBar4" class="w-1 bg-[#ff0022] h-3 rounded-t transition-all duration-75"></div>
-              <div id="eqBar5" class="w-1 bg-[#ff0022] h-1.5 rounded-t transition-all duration-75"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 3: PRIVACY LOCK & BACKGROUND AUDIO -->
-        <div id="settingsContentPrivacy" class="settings-pane hidden space-y-3.5">
-          <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] flex items-center justify-between">
-            <div>
-              <span class="text-gray-200 font-bold block" data-i18n="bgAudioTitle">Background Audio Playback</span>
-              <span class="text-gray-400 text-[10px]" data-i18n="bgAudioDesc">Continue audio when app is minimized</span>
-            </div>
-            <label class="relative inline-flex items-center cursor-pointer">
-              <input type="checkbox" id="bgAudioToggle" class="sr-only peer" checked>
-              <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff0022]"></div>
-            </label>
-          </div>
-
-          <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2.5">
-            <div class="flex items-center justify-between">
-              <div>
-                <span class="text-gray-200 font-bold block flex items-center space-x-1.5">
-                  <span data-i18n="vaultTitle">🔒 Private Vault</span>
-                  <span id="privateLockStatusBadge" class="text-[9px] bg-red-950/50 text-[#ff0022] px-2 py-0.5 rounded-full border border-red-900/40 font-bold">Locked</span>
-                </span>
-                <span class="text-gray-400 text-[10px]" data-i18n="vaultDesc">Protected with 4-Digit Security PIN</span>
-              </div>
-            </div>
-
-            <div id="pinEntryBox" class="space-y-2 pt-1">
-              <span class="text-[10px] text-gray-400" data-i18n="enterPin">Enter Security PIN (Default: 1234)</span>
-              <div class="flex items-center space-x-2">
-                <input type="password" id="pinInput" maxlength="4" placeholder="••••" class="bg-[#101010] border border-[#333333] rounded-lg px-2.5 py-2 text-center text-base tracking-widest text-white w-28 focus:border-[#ff0022] outline-none">
-                <button id="unlockPrivateBtn" class="flex-1 py-2 bg-[#ff0022] text-white font-bold rounded-lg text-xs active:scale-95 transition" data-i18n="unlockVault">
-                  Unlock Vault
-                </button>
-              </div>
-              <p id="pinErrorMsg" class="text-[10px] text-red-500 hidden" data-i18n="pinError">Incorrect PIN. Try again.</p>
-            </div>
-
-            <div id="privateFilesBox" class="hidden space-y-2 border-t border-[#2a2a2a] pt-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-emerald-400 font-bold text-xs" data-i18n="vaultUnlocked">Vault Unlocked</span>
-                <button id="relockPrivateBtn" class="text-[11px] text-gray-400 hover:text-white underline" data-i18n="lockAgain">Lock Again</button>
-              </div>
-              <div id="privateFileList" class="space-y-1.5 max-h-28 overflow-y-auto no-scroll">
-                <p class="text-gray-500 text-[10px]" data-i18n="noVaultFiles">No videos secured in Private Vault yet.</p>
-              </div>
-              <button id="addCurrentToPrivateBtn" class="w-full py-2 bg-[#262626] hover:bg-[#333333] text-gray-200 rounded-lg font-semibold text-xs flex items-center justify-center space-x-1">
-                <span data-i18n="addToVault">➕ Move Current Video to Vault</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 4: RECYCLE BIN -->
-        <div id="settingsContentRecycle" class="settings-pane hidden space-y-3">
-          <div class="flex items-center justify-between border-b border-[#262626] pb-2">
-            <div>
-              <span class="text-gray-200 font-bold block" data-i18n="recycleTitle">Recycle Bin</span>
-              <span class="text-gray-400 text-[10px]" data-i18n="recycleDesc">Restore or permanently clear media references</span>
-            </div>
-            <button id="emptyRecycleBtn" class="text-[11px] text-red-500 hover:text-red-400 font-bold" data-i18n="emptyAll">Empty All</button>
-          </div>
-
-          <div id="recycleList" class="space-y-2 max-h-44 overflow-y-auto no-scroll">
-            <div id="emptyRecycleNotice" class="text-center py-6 text-gray-500 text-xs" data-i18n="recycleEmpty">
-              Recycle bin is empty.
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </div>
 
   <!-- iOS PWA Install Guide Modal -->
   <div id="iosInstallModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
@@ -1150,9 +1203,17 @@
         close: "Close",
         settingsTitle: "Player Settings",
         tabSubtitles: "Playback & Subtitles",
+        tabGestures: "🕹️ Gestures",
         tabAudio: "Audio Booster",
         tabPrivacy: "Privacy Lock",
         tabRecycle: "Recycle Bin",
+        gesturesTitle: "Touch Gesture Controls",
+        gestureScrubTitle: "Horizontal Timeline Scrubbing",
+        gestureScrubDesc: "Swipe horizontally across the video to scrub timeline",
+        gestureVolTitle: "Vertical Volume Scaling",
+        gestureVolDesc: "Swipe vertically on right half of screen to adjust sound",
+        gestureDoubleTapTitle: "Double-Tap Seeking (±5s)",
+        gestureDoubleTapDesc: "Double-tap right for +5s, double-tap left for -5s",
         appLanguage: "App Language (භාෂාව)",
         speedTitle: "Playback Speed",
         speedNormal: "Normal",
@@ -1232,9 +1293,17 @@
         close: "වසන්න",
         settingsTitle: "ධාවක සැකසුම්",
         tabSubtitles: "ධාවනය සහ උපසිරැසි",
+        tabGestures: "🕹️ ස්පර්ශ පාලක",
         tabAudio: "ඕඩියෝ බූස්ටරය",
         tabPrivacy: "පුද්ගලික සේප්පුව",
         tabRecycle: "කසළ බඳුන",
+        gesturesTitle: "ස්පර්ශ සංඥා පාලක (Gestures)",
+        gestureScrubTitle: "තිරස් කාලරේඛා ස්වයිප් පාලනය",
+        gestureScrubDesc: "වීඩියෝව ඉදිරියට හෝ පසුපසට ගෙන යාමට තිරස්ව ස්වයිප් කරන්න",
+        gestureVolTitle: "සිරස් ශබ්ද පාලනය",
+        gestureVolDesc: "ශබ්දය පාලනය කිරීමට තිරයේ දකුණු පස සිරස්ව ස්වයිප් කරන්න",
+        gestureDoubleTapTitle: "ද්විත්ව ස්පර්ශ පැනීම (±තත්. 5)",
+        gestureDoubleTapDesc: "තත්පර 5ක් පෙරට හෝ පසුපසට පැනීමට දකුණ හෝ වම දෙවරක් තට්ටු කරන්න",
         appLanguage: "යෙදුමේ භාෂාව (App Language)",
         speedTitle: "ධාවන වේගය (Playback Speed)",
         speedNormal: "සාමාන්‍ය",
@@ -1326,6 +1395,9 @@
       subPosition: 'bottom',
       subColor: '#ffffff',
       subSize: 18,
+      gestureHScrub: localStorage.getItem('bunny_gesture_hscrub') !== 'false',
+      gestureVVol: localStorage.getItem('bunny_gesture_vvol') !== 'false',
+      gestureDoubleTap: localStorage.getItem('bunny_gesture_doubletap') !== 'false',
       bgAudioEnabled: true,
       securityPin: '1234',
       isPrivateUnlocked: false,
@@ -1439,13 +1511,19 @@
     const closeSettingsBtn = document.getElementById('closeSettingsBtn');
 
     const setTabSubtitles = document.getElementById('setTabSubtitles');
+    const setTabGestures = document.getElementById('setTabGestures');
     const setTabAudio = document.getElementById('setTabAudio');
     const setTabPrivacy = document.getElementById('setTabPrivacy');
     const setTabRecycle = document.getElementById('setTabRecycle');
     const settingsContentSubtitles = document.getElementById('settingsContentSubtitles');
+    const settingsContentGestures = document.getElementById('settingsContentGestures');
     const settingsContentAudio = document.getElementById('settingsContentAudio');
     const settingsContentPrivacy = document.getElementById('settingsContentPrivacy');
     const settingsContentRecycle = document.getElementById('settingsContentRecycle');
+
+    const gestureHScrubToggle = document.getElementById('gestureHScrubToggle');
+    const gestureVVolToggle = document.getElementById('gestureVVolToggle');
+    const gestureDoubleTapToggle = document.getElementById('gestureDoubleTapToggle');
 
     // Playback Speed & Subtitle Controls
     const currentSpeedBadge = document.getElementById('currentSpeedBadge');
@@ -2313,8 +2391,55 @@
       resetHideControlsTimer();
     }
 
-    let touchStartX = 0;
-    let touchStartY = 0;
+    // 5. Smart Gesture Re-Mapping on Full-Screen Rotation (0°, 90°, 180°, 270°)
+    function getRotatedTouchPoint(clientX, clientY) {
+      const rect = videoContainer.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = clientX - cx;
+      const dy = clientY - cy;
+      const deg = state.rotationDeg || 0;
+
+      let localX = dx;
+      let localY = dy;
+      let wLocal = rect.width;
+      let hLocal = rect.height;
+
+      if (deg === 90) {
+        localX = dy;
+        localY = -dx;
+        wLocal = rect.height;
+        hLocal = rect.width;
+      } else if (deg === 180) {
+        localX = -dx;
+        localY = -dy;
+        wLocal = rect.width;
+        hLocal = rect.height;
+      } else if (deg === 270) {
+        localX = -dy;
+        localY = dx;
+        wLocal = rect.height;
+        hLocal = rect.width;
+      }
+
+      const posX = localX + wLocal / 2;
+      const isRightSide = posX > (wLocal / 2);
+
+      return {
+        localX,
+        localY,
+        wLocal,
+        hLocal,
+        posX,
+        isRightSide
+      };
+    }
+
+    let touchStartLocalX = 0;
+    let touchStartLocalY = 0;
+    let touchStartIsRightSide = false;
+    let touchStartWLocal = 1;
+    let touchStartHLocal = 1;
     let lastTapTimestamp = 0;
     let singleTapTimeout = null;
     let isSwiping = false;
@@ -2323,9 +2448,16 @@
 
     videoContainer.addEventListener('touchstart', (e) => {
       if (state.isLocked) return;
+      if (e.target.closest('#settingsSheet') || e.target.closest('button') || e.target.closest('input')) {
+        return;
+      }
       const t = e.touches[0];
-      touchStartX = t.clientX;
-      touchStartY = t.clientY;
+      const p = getRotatedTouchPoint(t.clientX, t.clientY);
+      touchStartLocalX = p.localX;
+      touchStartLocalY = p.localY;
+      touchStartIsRightSide = p.isRightSide;
+      touchStartWLocal = p.wLocal;
+      touchStartHLocal = p.hLocal;
       isSwiping = false;
       swipeDirection = null;
       scrubInitialTime = video.currentTime;
@@ -2333,29 +2465,35 @@
 
     videoContainer.addEventListener('touchmove', (e) => {
       if (state.isLocked || !video.duration) return;
+      if (e.target.closest('#settingsSheet') || e.target.closest('button') || e.target.closest('input')) {
+        return;
+      }
       const t = e.touches[0];
-      const dx = t.clientX - touchStartX;
-      const dy = t.clientY - touchStartY;
-      const rect = videoContainer.getBoundingClientRect();
+      const p = getRotatedTouchPoint(t.clientX, t.clientY);
+      const dx = p.localX - touchStartLocalX;
+      const dy = p.localY - touchStartLocalY;
 
       if (!isSwiping && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) {
-        isSwiping = true;
         clearTimeout(singleTapTimeout);
         if (Math.abs(dx) > Math.abs(dy)) {
-          swipeDirection = 'h-scrub';
+          if (state.gestureHScrub) {
+            isSwiping = true;
+            swipeDirection = 'h-scrub';
+          }
         } else {
-          // STRICTLY RIGHT SIDE ONLY FOR VOLUME (No brightness gesture)
-          if (touchStartX >= (rect.left + rect.width / 2)) {
+          // STRICTLY RIGHT SIDE ONLY FOR VOLUME relative to viewing perspective
+          if (state.gestureVVol && touchStartIsRightSide) {
+            isSwiping = true;
             swipeDirection = 'v-vol';
           }
         }
       }
 
       if (isSwiping) {
-        if (swipeDirection === 'h-scrub') {
+        if (swipeDirection === 'h-scrub' && state.gestureHScrub) {
           e.preventDefault();
           const sensitivity = 60;
-          const deltaSec = (dx / rect.width) * sensitivity;
+          const deltaSec = (dx / touchStartWLocal) * sensitivity;
           const targetSec = Math.max(0, Math.min(video.duration, scrubInitialTime + deltaSec));
 
           scrubHUD.classList.remove('hidden');
@@ -2363,9 +2501,9 @@
           scrubDuration.textContent = formatTime(video.duration);
           scrubDelta.textContent = `[${deltaSec >= 0 ? '+' : ''}${Math.round(deltaSec)}s]`;
           scrubProgressFill.style.width = `${(targetSec / video.duration) * 100}%`;
-        } else if (swipeDirection === 'v-vol') {
+        } else if (swipeDirection === 'v-vol' && state.gestureVVol) {
           e.preventDefault();
-          const volDelta = (-dy / rect.height);
+          const volDelta = (-dy / touchStartHLocal);
           let newV = Math.max(0, Math.min(1, video.volume + volDelta));
           video.volume = newV;
           if (newV > 0 && video.muted) {
@@ -2390,14 +2528,17 @@
         showToast('Screen locked');
         return;
       }
+      if (e.target.closest('#settingsSheet') || e.target.closest('button') || e.target.closest('input')) {
+        return;
+      }
       const now = Date.now();
-      const rect = videoContainer.getBoundingClientRect();
       const endTouch = e.changedTouches[0];
-      const dx = endTouch.clientX - touchStartX;
+      const p = getRotatedTouchPoint(endTouch.clientX, endTouch.clientY);
+      const dx = p.localX - touchStartLocalX;
 
       if (isSwiping) {
-        if (swipeDirection === 'h-scrub' && video.duration) {
-          const deltaSec = (dx / rect.width) * 60;
+        if (swipeDirection === 'h-scrub' && video.duration && state.gestureHScrub) {
+          const deltaSec = (dx / touchStartWLocal) * 60;
           video.currentTime = Math.max(0, Math.min(video.duration, scrubInitialTime + deltaSec));
           scrubHUD.classList.add('hidden');
           resetHideControlsTimer();
@@ -2406,16 +2547,15 @@
         return;
       }
 
-      const touchX = endTouch.clientX - rect.left;
-      const isRightSide = touchX > (rect.width / 2);
-
       if (now - lastTapTimestamp < 280) {
         clearTimeout(singleTapTimeout);
         singleTapTimeout = null;
-        if (isRightSide) {
-          seekRelative(5);
-        } else {
-          seekRelative(-5);
+        if (state.gestureDoubleTap) {
+          if (p.isRightSide) {
+            seekRelative(5);
+          } else {
+            seekRelative(-5);
+          }
         }
         lastTapTimestamp = 0;
       } else {
@@ -2959,24 +3099,76 @@
       toggleScreenLock();
     });
 
-    // Settings Drawer
+    // Settings Drawer: Full-Screen Accessible Side Drawer / Bottom Sheet Engine
+    let wasPlayingBeforeSettings = false;
+    let isSideDrawerOpen = false;
+
+    function isSettingsSideDrawerMode() {
+      return isFullscreen || state.rotationDeg !== 0 || (window.innerWidth > window.innerHeight);
+    }
+
     function openSettings() {
+      // 2. Playback State Synchronization on Settings Toggle (Auto-pause)
+      wasPlayingBeforeSettings = !video.paused && !video.ended && video.readyState >= 2;
+      if (!video.paused) {
+        video.pause();
+        state.isPlaying = false;
+        updatePlayPauseUI();
+      }
+
+      const isSide = isSettingsSideDrawerMode();
+      isSideDrawerOpen = isSide;
+
+      // 3. Side Drawer Layout for Full-Screen Settings with Modern Backdrop Dim Blur
+      if (isSide) {
+        settingsBackdrop.className = "absolute inset-0 bg-black/60 backdrop-blur-md z-50 flex justify-end items-stretch pointer-events-auto transition-opacity duration-300 opacity-0";
+        settingsSheet.className = "w-full max-w-xs sm:max-w-sm md:max-w-md h-full bg-[#141414] border-l border-[#2a2a2a] rounded-none rounded-l-3xl flex flex-col transform translate-x-full transition-transform duration-300 safe-pb shadow-2xl";
+      } else {
+        settingsBackdrop.className = "absolute inset-0 bg-black/60 backdrop-blur-md z-50 flex flex-col justify-end items-stretch pointer-events-auto transition-opacity duration-300 opacity-0";
+        settingsSheet.className = "w-full bg-[#141414] border-t border-[#2a2a2a] rounded-t-3xl max-h-[85%] flex flex-col transform translate-y-full transition-transform duration-300 safe-pb shadow-2xl";
+      }
+
       settingsBackdrop.classList.remove('hidden');
       void settingsBackdrop.offsetWidth;
       settingsBackdrop.classList.remove('opacity-0');
       settingsBackdrop.classList.add('opacity-100');
-      settingsSheet.classList.remove('translate-y-full');
-      settingsSheet.classList.add('translate-y-0');
+
+      if (isSide) {
+        settingsSheet.classList.remove('translate-x-full');
+        settingsSheet.classList.add('translate-x-0');
+      } else {
+        settingsSheet.classList.remove('translate-y-full');
+        settingsSheet.classList.add('translate-y-0');
+      }
     }
 
     function closeSettings() {
-      settingsSheet.classList.remove('translate-y-0');
-      settingsSheet.classList.add('translate-y-full');
+      if (isSideDrawerOpen) {
+        settingsSheet.classList.remove('translate-x-0');
+        settingsSheet.classList.add('translate-x-full');
+      } else {
+        settingsSheet.classList.remove('translate-y-0');
+        settingsSheet.classList.add('translate-y-full');
+      }
+
       settingsBackdrop.classList.remove('opacity-100');
       settingsBackdrop.classList.add('opacity-0');
+
       setTimeout(() => {
         settingsBackdrop.classList.add('hidden');
       }, 300);
+
+      // 2. Playback State Synchronization on Settings Toggle (Auto-resume)
+      if ((wasPlayingBeforeSettings || state.currentVideo) && video.src && !video.ended) {
+        const playPromise = video.play();
+        if (playPromise !== undefined) {
+          playPromise.then(() => {
+            state.isPlaying = true;
+            updatePlayPauseUI();
+            resetHideControlsTimer();
+          }).catch(err => console.warn('Resume on close settings:', err));
+        }
+      }
     }
 
     headerSettingsBtn.addEventListener('click', openSettings);
@@ -2999,12 +3191,41 @@
     }
 
     setTabSubtitles.addEventListener('click', () => setSettingsTab(setTabSubtitles, settingsContentSubtitles));
+    setTabGestures.addEventListener('click', () => setSettingsTab(setTabGestures, settingsContentGestures));
     setTabAudio.addEventListener('click', () => setSettingsTab(setTabAudio, settingsContentAudio));
     setTabPrivacy.addEventListener('click', () => setSettingsTab(setTabPrivacy, settingsContentPrivacy));
     setTabRecycle.addEventListener('click', () => {
       setSettingsTab(setTabRecycle, settingsContentRecycle);
       updateRecycleUI();
     });
+
+    // 4. Custom Gesture Toggles Wiring & Persistence
+    if (gestureHScrubToggle) {
+      gestureHScrubToggle.checked = state.gestureHScrub;
+      gestureHScrubToggle.addEventListener('change', (e) => {
+        state.gestureHScrub = e.target.checked;
+        localStorage.setItem('bunny_gesture_hscrub', e.target.checked);
+        showToast(e.target.checked ? 'Timeline scrubbing enabled' : 'Timeline scrubbing disabled');
+      });
+    }
+
+    if (gestureVVolToggle) {
+      gestureVVolToggle.checked = state.gestureVVol;
+      gestureVVolToggle.addEventListener('change', (e) => {
+        state.gestureVVol = e.target.checked;
+        localStorage.setItem('bunny_gesture_vvol', e.target.checked);
+        showToast(e.target.checked ? 'Volume swipe enabled' : 'Volume swipe disabled');
+      });
+    }
+
+    if (gestureDoubleTapToggle) {
+      gestureDoubleTapToggle.checked = state.gestureDoubleTap;
+      gestureDoubleTapToggle.addEventListener('change', (e) => {
+        state.gestureDoubleTap = e.target.checked;
+        localStorage.setItem('bunny_gesture_doubletap', e.target.checked);
+        showToast(e.target.checked ? 'Double-tap seek enabled' : 'Double-tap seek disabled');
+      });
+    }
 
     // Subtitle Handlers
     loadSubFileBtn.addEventListener('click', () => subFileInput.click());
