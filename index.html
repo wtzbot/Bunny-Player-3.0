@@ -182,52 +182,53 @@
 <body class="bg-[#0a0a0a] text-white flex flex-col h-full overflow-hidden select-none">
 
   <!-- ========================================== -->
-  <!-- 1. MOBILE APP HEADER: 3 MAIN TABS          -->
   <!-- ========================================== -->
-  <header class="w-full bg-[#111111] border-b border-[#222222] px-3 py-2 safe-pt flex items-center justify-between z-30 shrink-0">
-    <div class="flex items-center space-x-1.5">
+  <!-- 1. MOBILE APP HEADER: UNIFIED SLEEK TABS   -->
+  <!-- ========================================== -->
+  <header class="w-full bg-[#0d0d0d] border-b border-[#1f1f1f] px-3.5 sm:px-4 safe-pt flex items-center justify-between z-30 shrink-0 h-14">
+    <div class="flex items-center space-x-2">
       <!-- Bunny Player Logo SVG -->
-      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#2a080c] to-[#120204] border border-[#ff0022]/40 flex items-center justify-center shadow-lg shadow-[#ff0022]/20 shrink-0">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#2a080c] to-[#120204] border border-[#ff0022]/40 flex items-center justify-center shadow-md shadow-[#ff0022]/20 shrink-0">
         <svg class="w-5 h-5 text-[#ff0022]" viewBox="0 0 24 24" fill="currentColor">
           <path d="M12 2C10.5 5 11 9 8 11C6.5 10 5.5 8 6 6C4.5 9 5.5 13 8 15C5 15.5 3 18 3 21H21C21 18 19 15.5 16 15C18.5 13 19.5 9 18 6C18.5 8 17.5 10 16 11C13 9 13.5 5 12 2Z"/>
         </svg>
       </div>
-      <div>
+      <div class="flex flex-col justify-center">
         <h1 class="text-xs sm:text-sm font-black tracking-wider flex items-center leading-none">
           BUNNY<span class="text-[#ff0022] ml-0.5">PLAYER</span>
         </h1>
-        <span class="text-[8px] sm:text-[9px] text-gray-400 font-semibold tracking-tight uppercase" data-i18n="engineSub">Pro Engine</span>
+        <span class="text-[8px] sm:text-[9px] text-gray-400 font-semibold tracking-tight uppercase leading-none mt-0.5" data-i18n="engineSub">Pro Engine</span>
       </div>
     </div>
 
     <!-- Header Navigation: Player, Folders, History -->
-    <div class="flex items-center space-x-1">
-      <button id="pwaInstallBtn" class="hidden text-[11px] bg-[#ff0022]/20 text-[#ff0022] border border-[#ff0022]/40 px-2 py-1 rounded-full font-semibold items-center space-x-1 active:scale-95 transition">
+    <div class="flex items-center space-x-3 sm:space-x-5 h-full pt-1">
+      <button id="pwaInstallBtn" class="hidden text-[11px] bg-[#ff0022]/20 text-[#ff0022] border border-[#ff0022]/40 px-2 py-0.5 rounded-full font-semibold items-center space-x-1 active:scale-95 transition">
         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
         </svg>
         <span data-i18n="install">Install</span>
       </button>
 
-      <!-- 1. Player Tab Button -->
-      <button id="tabPlayerBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1 bg-[#ff0022] text-white shadow-md shadow-[#ff0022]/30">
-        <span data-i18n="tabPlayer">► Player</span>
+      <!-- 1. Player Tab Button (Active default) -->
+      <button id="tabPlayerBtn" class="h-full px-1 text-xs font-bold text-white border-b-2 border-[#ff0022] pb-1 transition flex items-center space-x-1">
+        <span data-i18n="tabPlayer">Player</span>
       </button>
 
-      <!-- 2. Folders Tab Button -->
-      <button id="tabFoldersBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-gray-300 hover:text-white bg-[#1a1a1a] border border-[#2a2a2a] transition flex items-center space-x-1">
-        <span data-i18n="tabFolders">📁 Folders</span>
+      <!-- 2. Folders Tab Button (Inactive default) -->
+      <button id="tabFoldersBtn" class="h-full px-1 text-xs font-medium text-gray-400 hover:text-white border-b-2 border-transparent pb-1 transition flex items-center space-x-1">
+        <span data-i18n="tabFolders">Folders</span>
         <span id="foldersCountBadge" class="hidden bg-[#ff0022] text-[9px] text-white font-black px-1.5 py-0.2 rounded-full min-w-[14px] text-center">0</span>
       </button>
 
-      <!-- 3. Watch History Tab Button -->
-      <button id="tabHistoryBtn" class="px-2 py-1.5 rounded-lg text-xs font-medium text-gray-300 hover:text-white bg-[#1a1a1a] border border-[#2a2a2a] transition flex items-center space-x-1">
+      <!-- 3. Watch History Tab Button (Inactive default) -->
+      <button id="tabHistoryBtn" class="h-full px-1 text-xs font-medium text-gray-400 hover:text-white border-b-2 border-transparent pb-1 transition flex items-center space-x-1">
         <span data-i18n="tabHistory">History</span>
         <span id="historyBadge" class="bg-[#ff0022] text-[9px] text-white font-black px-1.5 py-0.2 rounded-full min-w-[14px] text-center">0</span>
       </button>
 
       <!-- Global Settings Gear Icon -->
-      <button id="headerSettingsBtn" title="Player Settings" class="w-8 h-8 rounded-lg bg-[#1a1a1a] border border-[#2a2a2a] flex items-center justify-center text-gray-300 hover:text-white active:scale-90 transition shrink-0">
+      <button id="headerSettingsBtn" title="Player Settings" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-gray-300 hover:text-white active:scale-90 transition shrink-0 ml-1 mb-1">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -320,56 +321,58 @@
           🔒 Screen Locked. Tap padlock icon to unlock.
         </div>
 
-        <!-- Instant Auto-Resume Overlay Banner (Glassmorphic, 1-tap activation if browser prompt needed) -->
-        <div id="autoResumeBanner" class="absolute bottom-20 left-1/2 -translate-x-1/2 z-40 bg-black/75 border border-[#ff0022]/60 text-white px-4 py-2.5 rounded-2xl backdrop-blur-md shadow-2xl flex items-center space-x-3 max-w-[90%] hidden cursor-pointer active:scale-95 transition-all">
-          <div class="w-9 h-9 rounded-xl bg-[#ff0022] flex items-center justify-center text-white shrink-0 shadow-lg shadow-[#ff0022]/40 animate-pulse">
-            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <!-- Simplified Modern Floating Auto-Resume Toast Card (Minimal, Non-obtrusive) -->
+        <div id="autoResumeBanner" class="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 bg-black/50 backdrop-blur-md border border-white/15 text-white pl-2.5 pr-3 py-1.5 rounded-full shadow-2xl flex items-center space-x-2.5 max-w-[92%] sm:max-w-md hidden cursor-pointer hover:border-[#ff0022]/60 active:scale-95 transition-all duration-300">
+          <div class="w-6 h-6 rounded-full bg-[#ff0022] flex items-center justify-center text-white shrink-0 shadow-md shadow-[#ff0022]/30">
+            <svg class="w-3 h-3 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
           </div>
-          <div class="flex-1 min-w-0">
-            <div class="text-[10px] uppercase font-black text-[#ff0022] tracking-wider">Smart Auto-Resume</div>
-            <div id="autoResumeTitle" class="text-xs font-bold text-gray-100 truncate">Video Name</div>
-            <div id="autoResumeTime" class="text-[10px] text-gray-300">Resuming at 00:00</div>
+          <div class="flex items-center space-x-1.5 min-w-0 pr-1">
+            <span id="autoResumeTitle" class="text-xs font-semibold text-gray-200 truncate max-w-[140px] sm:max-w-[200px]">Video Name</span>
+            <span class="text-gray-500 text-[10px]">•</span>
+            <span id="autoResumeTime" class="text-[10px] text-[#ff0022] font-mono font-bold shrink-0">00:00</span>
           </div>
-          <button id="closeAutoResumeBtn" class="text-gray-400 hover:text-white p-1 ml-1 text-xs font-bold">✕</button>
+          <button id="closeAutoResumeBtn" title="Dismiss" class="text-gray-400 hover:text-white w-5 h-5 rounded-full hover:bg-white/10 flex items-center justify-center text-[10px] font-bold shrink-0 transition">✕</button>
         </div>
 
         <!-- ============================================================== -->
-        <!-- LARGE MOBILE CONTROLS OVERLAY (≥46px HITBOXES, 2s SMOOTH FADE) -->
+        <!-- LARGE MOBILE CONTROLS OVERLAY (≥44px HITBOXES, 2s SMOOTH FADE) -->
         <!-- ============================================================== -->
-        <div id="playerOverlay" class="controls-fade absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-black/90 flex flex-col justify-between p-3 sm:p-5 z-30">
+        <div id="playerOverlay" class="controls-fade absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/80 flex flex-col justify-between p-3 sm:p-5 z-30">
           
-          <!-- TOP BAR: Title, Metadata Info "ⓘ", Aspect Ratio, Rotation, Settings Gear -->
+          <!-- CONSOLIDATED TOP CONTROL RAIL: Matte Glass Rail (ⓘ, FIT, Orientation, Settings) -->
           <div class="flex items-center justify-between space-x-2">
-            <div class="flex items-center space-x-2 truncate flex-1 min-w-0">
-              <span class="w-2.5 h-2.5 rounded-full bg-[#ff0022] animate-ping shrink-0"></span>
-              <span id="currentVideoTitle" class="font-extrabold text-sm sm:text-base truncate text-gray-100">No Video Loaded</span>
-              <span id="playlistBadge" class="hidden text-xs bg-[#ff0022]/20 text-[#ff0022] border border-[#ff0022]/40 px-2 py-0.5 rounded-md font-mono shrink-0">1/1</span>
+            <!-- Left: Video title in subtle matte glass pill -->
+            <div class="flex items-center space-x-2 truncate min-w-0 bg-black/30 backdrop-blur-md border border-white/10 rounded-full px-3 py-1 max-w-[50%] sm:max-w-[60%] shadow-lg">
+              <span class="w-2 h-2 rounded-full bg-[#ff0022] animate-ping shrink-0"></span>
+              <span id="currentVideoTitle" class="font-bold text-xs sm:text-sm truncate text-gray-100">No Video Loaded</span>
+              <span id="playlistBadge" class="hidden text-[10px] bg-[#ff0022]/20 text-[#ff0022] border border-[#ff0022]/40 px-1.5 py-0.2 rounded-md font-mono shrink-0">1/1</span>
             </div>
 
-            <div class="flex items-center space-x-1.5 shrink-0">
+            <!-- Right: Single consolidated horizontal control bar pinned cleanly -->
+            <div class="flex items-center space-x-0.5 bg-black/30 backdrop-blur-md border border-white/10 rounded-full p-1 shrink-0 shadow-lg">
               <!-- Video Metadata Viewer Button "ⓘ" -->
-              <button id="infoMetaBtn" title="Video Information" class="w-11 h-11 min-w-[46px] min-h-[46px] bg-black/70 border border-gray-700 hover:border-[#ff0022] rounded-xl flex items-center justify-center text-gray-200 hover:text-[#ff0022] active:scale-95 transition">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <button id="infoMetaBtn" title="Video Information" class="w-9 h-9 min-w-[44px] min-h-[44px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center active:scale-90 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
               </button>
 
               <!-- Aspect Ratio Button -->
-              <button id="aspectBtn" title="Aspect Ratio" class="h-11 px-3.5 min-w-[52px] min-h-[46px] bg-black/70 border border-gray-700 rounded-xl text-xs font-black text-gray-200 hover:text-white hover:border-[#ff0022] active:scale-95 transition flex items-center justify-center">
+              <button id="aspectBtn" title="Aspect Ratio" class="h-9 px-2 min-w-[44px] min-h-[44px] rounded-full hover:bg-white/10 text-[11px] font-black text-gray-300 hover:text-white active:scale-90 transition flex items-center justify-center">
                 FIT
               </button>
 
               <!-- Rotation Angle Quick Button -->
-              <button id="rotateAngleBtn" title="Rotate Orientation" class="h-11 px-3.5 min-w-[54px] min-h-[46px] bg-black/70 border border-gray-700 rounded-xl text-xs font-black text-gray-200 hover:text-[#ff0022] active:scale-95 transition flex items-center space-x-1.5 justify-center">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <button id="rotateAngleBtn" title="Rotate Orientation" class="h-9 px-2 min-w-[44px] min-h-[44px] rounded-full hover:bg-white/10 text-[11px] font-black text-gray-300 hover:text-white active:scale-90 transition flex items-center space-x-1 justify-center">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span id="rotateDegreeText">0°</span>
               </button>
 
               <!-- Settings Gear Button -->
-              <button id="playerSettingsBtn" title="Settings" class="w-11 h-11 min-w-[46px] min-h-[46px] bg-black/70 border border-gray-700 rounded-xl flex items-center justify-center text-gray-200 hover:text-white active:scale-95 transition">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <button id="playerSettingsBtn" title="Settings" class="w-9 h-9 min-w-[44px] min-h-[44px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white active:scale-90 transition flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                 </svg>
@@ -377,46 +380,46 @@
             </div>
           </div>
 
-          <!-- CENTER CONTROLS: Large Buttons (Prev, -10s, Play/Pause, +10s, Next) -->
-          <div class="flex items-center justify-center space-x-3 sm:space-x-8">
-            <button id="prevVideoBtn" title="Previous Video" class="w-12 h-12 min-w-[48px] min-h-[48px] rounded-full bg-black/40 hover:bg-white/10 text-gray-200 hover:text-white flex items-center justify-center active:scale-90 transition disabled:opacity-30 disabled:pointer-events-none">
-              <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+          <!-- CENTER CONTROLS: Consolidated Matte Glass Playback Rail -->
+          <div class="flex items-center justify-center space-x-2 sm:space-x-5 bg-black/30 backdrop-blur-md border border-white/10 rounded-full px-3 py-1.5 self-center shadow-2xl">
+            <button id="prevVideoBtn" title="Previous Video" class="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center active:scale-90 transition disabled:opacity-20 disabled:pointer-events-none">
+              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
                 <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
               </svg>
             </button>
 
-            <button id="skipBack10Btn" title="-10 Seconds" class="w-12 h-12 min-w-[48px] min-h-[48px] rounded-full bg-black/40 hover:bg-white/10 text-gray-200 hover:text-white flex items-center justify-center active:scale-90 transition">
-              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
+            <button id="skipBack10Btn" title="-10 Seconds" class="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center active:scale-90 transition">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12.5 3C17.15 3 21 6.85 21 11.5C21 16.15 17.15 20 12.5 20C7.85 20 4 16.15 4 11.5H1L4.85 7.65L8.7 11.5H6C6 15.09 8.91 18 12.5 18C16.09 18 19 15.09 19 11.5C19 7.91 16.09 5 12.5 5C10.74 5 9.14 5.7 7.97 6.84L6.55 5.42C8.08 3.92 10.18 3 12.5 3ZM10 10V16H11.5V11.5H13V10H10ZM14.5 10C13.67 10 13 10.67 13 11.5V14.5C13 15.33 13.67 16 14.5 16H16C16.83 16 17.5 15.33 17.5 14.5V11.5C17.5 10.67 16.83 10 16 10H14.5ZM14.5 11.5H16V14.5H14.5V11.5Z"/>
               </svg>
             </button>
 
-            <!-- Main Play/Pause (Massive 68px+ Button) -->
-            <button id="centerPlayPauseBtn" title="Play / Pause" class="w-16 h-16 sm:w-20 sm:h-20 min-w-[64px] min-h-[64px] rounded-full bg-[#ff0022] text-white flex items-center justify-center shadow-2xl shadow-[#ff0022]/50 hover:scale-105 active:scale-95 transition">
-              <svg id="centerPlayIcon" class="w-8 h-8 sm:w-10 sm:h-10 ml-1" fill="currentColor" viewBox="0 0 24 24">
+            <!-- Main Play/Pause (Iconic Electric Red Button) -->
+            <button id="centerPlayPauseBtn" title="Play / Pause" class="w-14 h-14 sm:w-16 sm:h-16 min-w-[56px] min-h-[56px] rounded-full bg-[#ff0022] text-white flex items-center justify-center shadow-lg shadow-[#ff0022]/40 hover:scale-105 active:scale-95 transition mx-1">
+              <svg id="centerPlayIcon" class="w-7 h-7 sm:w-8 sm:h-8 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M8 5v14l11-7z"/>
               </svg>
-              <svg id="centerPauseIcon" class="w-8 h-8 sm:w-10 sm:h-10 hidden" fill="currentColor" viewBox="0 0 24 24">
+              <svg id="centerPauseIcon" class="w-7 h-7 sm:w-8 sm:h-8 hidden" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
               </svg>
             </button>
 
-            <button id="skipFwd10Btn" title="+10 Seconds" class="w-12 h-12 min-w-[48px] min-h-[48px] rounded-full bg-black/40 hover:bg-white/10 text-gray-200 hover:text-white flex items-center justify-center active:scale-90 transition">
-              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
+            <button id="skipFwd10Btn" title="+10 Seconds" class="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center active:scale-90 transition">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M11.5 3C6.85 3 3 6.85 3 11.5C3 16.15 6.85 20 11.5 20C16.15 20 20 16.15 20 11.5H23L19.15 7.65L15.3 11.5H18C18 15.09 15.09 18 11.5 18C7.91 18 5 15.09 5 11.5C5 7.91 7.91 5 11.5 5C13.26 5 14.86 5.7 16.03 6.84L17.45 5.42C15.92 3.92 13.82 3 11.5 3ZM10 10V16H11.5V11.5H13V10H10ZM14.5 10C13.67 10 13 10.67 13 11.5V14.5C13 15.33 13.67 16 14.5 16H16C16.83 16 17.5 15.33 17.5 14.5V11.5C17.5 10.67 16.83 10 16 10H14.5ZM14.5 11.5H16V14.5H14.5V11.5Z"/>
               </svg>
             </button>
 
-            <button id="nextVideoBtn" title="Next Video" class="w-12 h-12 min-w-[48px] min-h-[48px] rounded-full bg-black/40 hover:bg-white/10 text-gray-200 hover:text-white flex items-center justify-center active:scale-90 transition disabled:opacity-30 disabled:pointer-events-none">
-              <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+            <button id="nextVideoBtn" title="Next Video" class="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center active:scale-90 transition disabled:opacity-20 disabled:pointer-events-none">
+              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
                 <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
               </svg>
             </button>
           </div>
 
-          <!-- BOTTOM BAR: Timeline Slider, Timestamps, Mute, PiP, Fullscreen (≥46px Targets) -->
+          <!-- BOTTOM BAR: Timeline Slider, Timestamps, Mute, PiP, Fullscreen -->
           <div class="space-y-1.5">
-            <div class="relative flex items-center py-2">
+            <div class="relative flex items-center py-1">
               <input 
                 type="range" 
                 id="timeSlider" 
@@ -428,33 +431,34 @@
             </div>
 
             <div class="flex items-center justify-between text-xs sm:text-sm font-mono text-gray-200">
-              <div class="flex items-center space-x-2">
-                <span id="currentTimeDisplay" class="text-white font-black text-sm">00:00</span>
-                <span class="text-gray-500 font-bold">/</span>
-                <span id="durationDisplay" class="text-gray-400 font-medium">00:00</span>
+              <div class="bg-black/30 backdrop-blur-md border border-white/10 rounded-full px-3 py-1 flex items-center space-x-1.5 shadow-lg">
+                <span id="currentTimeDisplay" class="text-white font-black text-xs sm:text-sm">00:00</span>
+                <span class="text-gray-500 font-bold text-xs">/</span>
+                <span id="durationDisplay" class="text-gray-400 font-medium text-xs">00:00</span>
               </div>
 
-              <div class="flex items-center space-x-1.5 sm:space-x-3">
-                <button id="muteToggleBtn" title="Mute / Unmute" class="w-11 h-11 min-w-[46px] min-h-[46px] rounded-xl bg-black/50 hover:bg-white/10 flex items-center justify-center text-gray-200 hover:text-[#ff0022] active:scale-90 transition">
-                  <svg id="volHighIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <!-- Bottom Right Control Rail (Mute, PiP, Fullscreen) -->
+              <div class="flex items-center space-x-0.5 bg-black/30 backdrop-blur-md border border-white/10 rounded-full p-1 shrink-0 shadow-lg">
+                <button id="muteToggleBtn" title="Mute / Unmute" class="w-9 h-9 min-w-[44px] min-h-[44px] rounded-full hover:bg-white/10 flex items-center justify-center text-gray-200 hover:text-[#ff0022] active:scale-90 transition">
+                  <svg id="volHighIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"/>
                   </svg>
-                  <svg id="volMuteIcon" class="w-5 h-5 text-[#ff0022] hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg id="volMuteIcon" class="w-4 h-4 text-[#ff0022] hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
                   </svg>
                 </button>
 
-                <button id="pipBtn" title="Picture in Picture" class="w-11 h-11 min-w-[46px] min-h-[46px] rounded-xl bg-black/50 hover:bg-white/10 flex items-center justify-center text-gray-200 hover:text-[#ff0022] active:scale-90 transition">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <button id="pipBtn" title="Picture in Picture" class="w-9 h-9 min-w-[44px] min-h-[44px] rounded-full hover:bg-white/10 flex items-center justify-center text-gray-200 hover:text-[#ff0022] active:scale-90 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                   </svg>
                 </button>
 
-                <button id="fullscreenToggleBtn" title="Toggle Fullscreen" class="w-11 h-11 min-w-[46px] min-h-[46px] rounded-xl bg-black/50 hover:bg-white/10 flex items-center justify-center text-gray-200 hover:text-[#ff0022] active:scale-90 transition">
-                  <svg id="fsExpandIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <button id="fullscreenToggleBtn" title="Toggle Fullscreen" class="w-9 h-9 min-w-[44px] min-h-[44px] rounded-full hover:bg-white/10 flex items-center justify-center text-gray-200 hover:text-[#ff0022] active:scale-90 transition">
+                  <svg id="fsExpandIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0 0l-5-5m-7 11l-5 5m0 0h4m-4 0v-4m16 4l-5-5m5 5v-4m0 4h-4"/>
                   </svg>
-                  <svg id="fsCompressIcon" class="w-5 h-5 hidden text-[#ff0022]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg id="fsCompressIcon" class="w-4 h-4 hidden text-[#ff0022]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 14h6m0 0v6m0-6L3 21m17-7h-6m0 0v6m0-6l7 7M10 4v6m0 0H4m6 0L3 3m10 7h6m-6 0V4m0 6l7-7"/>
                   </svg>
                 </button>
@@ -1163,8 +1167,8 @@
       en: {
         engineSub: "Pro Engine",
         install: "Install",
-        tabPlayer: "► Player",
-        tabFolders: "📁 Folders",
+        tabPlayer: "Player",
+        tabFolders: "Folders",
         tabHistory: "History",
         chooseVideo: "⬆ Choose Video Files",
         supports: "Supports MP4, WebM, MKV, MOV",
@@ -1253,8 +1257,8 @@
       si: {
         engineSub: "ප්‍රෝ එන්ජිම",
         install: "ස්ථාපනය",
-        tabPlayer: "► ධාවකය",
-        tabFolders: "📁 ගොනු",
+        tabPlayer: "ධාවකය",
+        tabFolders: "ගොනු",
         tabHistory: "ඉතිහාසය",
         chooseVideo: "⬆ වීඩියෝ තෝරන්න",
         supports: "MP4, WebM, MKV, MOV සහය දක්වයි",
@@ -1802,15 +1806,33 @@
       renderFolderVideosList(filtered);
     });
 
+    let autoResumeTimer = null;
+
+    function hideAutoResumeBanner() {
+      if (!autoResumeBanner || autoResumeBanner.classList.contains('hidden')) return;
+      autoResumeBanner.classList.add('opacity-0', 'translate-y-3');
+      setTimeout(() => {
+        if (autoResumeBanner) autoResumeBanner.classList.add('hidden');
+      }, 350);
+    }
+
     function showAutoResumeBannerUI(session, fileHandle = null, dirHandle = null) {
       if (!session || !autoResumeBanner) return;
       autoResumeTitle.textContent = session.name;
-      autoResumeTime.textContent = `Resume from ${formatTime(session.currentTime)}`;
-      autoResumeBanner.classList.remove('hidden');
+      autoResumeTime.textContent = `from ${formatTime(session.currentTime)}`;
+      autoResumeBanner.classList.remove('hidden', 'opacity-0', 'translate-y-3');
+      autoResumeBanner.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(autoResumeTimer);
+      // Automatically slide out of view smoothly after 4 seconds of playback
+      autoResumeTimer = setTimeout(() => {
+        hideAutoResumeBanner();
+      }, 4000);
 
       const onBannerClick = async (e) => {
         if (e.target.closest('#closeAutoResumeBtn')) return;
-        autoResumeBanner.classList.add('hidden');
+        clearTimeout(autoResumeTimer);
+        hideAutoResumeBanner();
         if (fileHandle) {
           try {
             let perm = await fileHandle.queryPermission({ mode: 'read' });
@@ -1862,7 +1884,8 @@
       autoResumeBanner.onclick = onBannerClick;
       closeAutoResumeBtn.onclick = (e) => {
         e.stopPropagation();
-        autoResumeBanner.classList.add('hidden');
+        clearTimeout(autoResumeTimer);
+        hideAutoResumeBanner();
       };
     }
 
@@ -2134,6 +2157,12 @@
             state.isPlaying = true;
             updatePlayPauseUI();
             resetHideControlsTimer();
+            if (autoResumeBanner && !autoResumeBanner.classList.contains('hidden')) {
+              clearTimeout(autoResumeTimer);
+              autoResumeTimer = setTimeout(() => {
+                hideAutoResumeBanner();
+              }, 4000);
+            }
           }).catch(() => {
             video.muted = true;
             state.isMuted = true;
@@ -2142,6 +2171,12 @@
               state.isPlaying = true;
               updatePlayPauseUI();
               showToast('Playing (Muted - tap to unmute)');
+              if (autoResumeBanner && !autoResumeBanner.classList.contains('hidden')) {
+                clearTimeout(autoResumeTimer);
+                autoResumeTimer = setTimeout(() => {
+                  hideAutoResumeBanner();
+                }, 4000);
+              }
             }).catch(() => {
               updatePlayPauseUI();
               showToast('Tap play to start video');
@@ -2811,26 +2846,26 @@
     // Navigation Switchers
     function resetNavTabButtons() {
       [tabPlayerBtn, tabFoldersBtn, tabHistoryBtn].forEach(btn => {
-        btn.className = "px-2.5 py-1.5 rounded-lg text-xs font-medium text-gray-300 hover:text-white bg-[#1a1a1a] border border-[#2a2a2a] transition flex items-center space-x-1";
+        btn.className = "h-full px-1 text-xs font-medium text-gray-400 hover:text-white border-b-2 border-transparent pb-1 transition flex items-center space-x-1";
       });
       [playerView, foldersView, historyView].forEach(v => v.classList.add('hidden'));
     }
 
     function switchToPlayerView() {
       resetNavTabButtons();
-      tabPlayerBtn.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1 bg-[#ff0022] text-white shadow-md shadow-[#ff0022]/30";
+      tabPlayerBtn.className = "h-full px-1 text-xs font-bold text-white border-b-2 border-[#ff0022] pb-1 transition flex items-center space-x-1";
       playerView.classList.remove('hidden');
     }
 
     function switchToFoldersView() {
       resetNavTabButtons();
-      tabFoldersBtn.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1 bg-[#ff0022] text-white shadow-md shadow-[#ff0022]/30";
+      tabFoldersBtn.className = "h-full px-1 text-xs font-bold text-white border-b-2 border-[#ff0022] pb-1 transition flex items-center space-x-1";
       foldersView.classList.remove('hidden');
     }
 
     function switchToHistoryView() {
       resetNavTabButtons();
-      tabHistoryBtn.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1 bg-[#ff0022] text-white shadow-md shadow-[#ff0022]/30";
+      tabHistoryBtn.className = "h-full px-1 text-xs font-bold text-white border-b-2 border-[#ff0022] pb-1 transition flex items-center space-x-1";
       historyView.classList.remove('hidden');
       updateHistoryUI();
     }
