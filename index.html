@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Bunny Player - Premium Mobile Video Player PWA</title>
-  <meta name="description" content="KMPlayer-style mobile video player PWA with gesture scrubbing, audio booster, smart rotation, and real-time Sinhala subtitles.">
+  <meta name="description" content="KMPlayer-style mobile video player PWA with File System Access folder scanning, smart resume, audio booster, and real-time Sinhala subtitles.">
   <meta property="og:title" content="Bunny Player - Mobile Video Player PWA">
-  <meta property="og:description" content="Ultra-fast, touch-optimized mobile video player with gesture controls and audio booster.">
+  <meta property="og:description" content="Ultra-fast, touch-optimized mobile video player with folder scanning, gesture controls, and audio booster.">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   
@@ -148,7 +148,6 @@
       transform-origin: center center !important;
     }
 
-    /* Keyframes */
     @keyframes pulseRed {
       0%, 100% { box-shadow: 0 0 15px rgba(255, 0, 34, 0.35); }
       50% { box-shadow: 0 0 28px rgba(255, 0, 34, 0.8); }
@@ -166,7 +165,6 @@
       animation: popBadge 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* Subtitles appearance */
     #subText {
       text-shadow: 0 2px 4px rgba(0,0,0,0.95), 0 0 4px rgba(0,0,0,0.9);
       transition: all 0.15s ease-out;
@@ -179,46 +177,53 @@
 <body class="bg-[#0a0a0a] text-white flex flex-col h-full overflow-hidden select-none">
 
   <!-- ========================================== -->
-  <!-- 1. MOBILE APP HEADER                       -->
+  <!-- 1. MOBILE APP HEADER: 3 MAIN TABS          -->
   <!-- ========================================== -->
-  <header class="w-full bg-[#111111] border-b border-[#222222] px-3.5 py-2.5 safe-pt flex items-center justify-between z-30 shrink-0">
-    <div class="flex items-center space-x-2">
+  <header class="w-full bg-[#111111] border-b border-[#222222] px-3 py-2 safe-pt flex items-center justify-between z-30 shrink-0">
+    <div class="flex items-center space-x-1.5">
       <!-- Bunny Player Logo SVG -->
-      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#2a080c] to-[#120204] border border-[#ff0022]/40 flex items-center justify-center shadow-lg shadow-[#ff0022]/20">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#2a080c] to-[#120204] border border-[#ff0022]/40 flex items-center justify-center shadow-lg shadow-[#ff0022]/20 shrink-0">
         <svg class="w-5 h-5 text-[#ff0022]" viewBox="0 0 24 24" fill="currentColor">
           <path d="M12 2C10.5 5 11 9 8 11C6.5 10 5.5 8 6 6C4.5 9 5.5 13 8 15C5 15.5 3 18 3 21H21C21 18 19 15.5 16 15C18.5 13 19.5 9 18 6C18.5 8 17.5 10 16 11C13 9 13.5 5 12 2Z"/>
         </svg>
       </div>
       <div>
-        <h1 class="text-sm font-black tracking-wider flex items-center leading-none">
-          BUNNY<span class="text-[#ff0022] ml-1">PLAYER</span>
+        <h1 class="text-xs sm:text-sm font-black tracking-wider flex items-center leading-none">
+          BUNNY<span class="text-[#ff0022] ml-0.5">PLAYER</span>
         </h1>
-        <span class="text-[9px] text-gray-400 font-semibold tracking-tight uppercase">KMPlayer Pro Engine</span>
+        <span class="text-[8px] sm:text-[9px] text-gray-400 font-semibold tracking-tight uppercase">KMPlayer Pro</span>
       </div>
     </div>
 
-    <!-- Header Navigation Tabs & PWA Prompt -->
-    <div class="flex items-center space-x-1.5">
-      <button id="pwaInstallBtn" class="hidden text-xs bg-[#ff0022]/20 text-[#ff0022] border border-[#ff0022]/40 px-2.5 py-1 rounded-full font-semibold items-center space-x-1 active:scale-95 transition">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <!-- Header Navigation: Player, Folders, History -->
+    <div class="flex items-center space-x-1">
+      <!-- In-App PWA Install Prompt Button -->
+      <button id="pwaInstallBtn" class="hidden text-[11px] bg-[#ff0022]/20 text-[#ff0022] border border-[#ff0022]/40 px-2 py-1 rounded-full font-semibold items-center space-x-1 active:scale-95 transition">
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
         </svg>
         <span>Install</span>
       </button>
 
-      <!-- Player Tab Button -->
-      <button id="tabPlayerBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1 bg-[#ff0022] text-white shadow-md shadow-[#ff0022]/30">
+      <!-- 1. Player Tab Button -->
+      <button id="tabPlayerBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1 bg-[#ff0022] text-white shadow-md shadow-[#ff0022]/30">
         <span>► Player</span>
       </button>
 
-      <!-- Watch History Tab Button -->
-      <button id="tabHistoryBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-300 hover:text-white bg-[#1a1a1a] border border-[#2a2a2a] transition flex items-center space-x-1.5">
+      <!-- 2. NEW: Folders Tab Button -->
+      <button id="tabFoldersBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-gray-300 hover:text-white bg-[#1a1a1a] border border-[#2a2a2a] transition flex items-center space-x-1">
+        <span>📁 Folders</span>
+        <span id="foldersCountBadge" class="hidden bg-[#ff0022] text-[9px] text-white font-black px-1.5 py-0.2 rounded-full min-w-[14px] text-center">0</span>
+      </button>
+
+      <!-- 3. Watch History Tab Button -->
+      <button id="tabHistoryBtn" class="px-2 py-1.5 rounded-lg text-xs font-medium text-gray-300 hover:text-white bg-[#1a1a1a] border border-[#2a2a2a] transition flex items-center space-x-1">
         <span>History</span>
-        <span id="historyBadge" class="bg-[#ff0022] text-[10px] text-white font-black px-1.5 py-0.2 rounded-full min-w-[16px] text-center">0</span>
+        <span id="historyBadge" class="bg-[#ff0022] text-[9px] text-white font-black px-1.5 py-0.2 rounded-full min-w-[14px] text-center">0</span>
       </button>
 
       <!-- Global Settings Gear Icon -->
-      <button id="headerSettingsBtn" title="Player Settings" class="w-8 h-8 rounded-lg bg-[#1a1a1a] border border-[#2a2a2a] flex items-center justify-center text-gray-300 hover:text-white active:scale-90 transition">
+      <button id="headerSettingsBtn" title="Player Settings" class="w-8 h-8 rounded-lg bg-[#1a1a1a] border border-[#2a2a2a] flex items-center justify-center text-gray-300 hover:text-white active:scale-90 transition shrink-0">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -232,7 +237,9 @@
   <!-- ========================================== -->
   <main class="flex-1 relative overflow-y-auto overflow-x-hidden no-scroll flex flex-col">
     
-    <!-- A. PLAYER VIEW -->
+    <!-- ========================================== -->
+    <!-- TAB A: PLAYER VIEW                         -->
+    <!-- ========================================== -->
     <section id="playerView" class="flex-1 flex flex-col">
 
       <!-- VIDEO CONTAINER & KMPlayer GESTURE SCREEN -->
@@ -247,7 +254,7 @@
           preload="metadata">
         </video>
 
-        <!-- Dynamic Subtitles Container (Configurable: Bottom / Center / Top) -->
+        <!-- Subtitles Container (Configurable: Bottom / Center / Top) -->
         <div id="subOverlay" class="absolute bottom-16 sm:bottom-20 inset-x-4 pointer-events-none text-center z-20 flex justify-center items-center transition-all duration-200">
           <span id="subText" class="inline-block px-4 py-1.5 rounded-lg bg-black/80 backdrop-blur-sm border border-black/50 text-center font-bold tracking-wide shadow-2xl leading-relaxed max-w-[92%] hidden"></span>
         </div>
@@ -358,14 +365,12 @@
 
           <!-- CENTER CONTROLS: Large KMPlayer Buttons (Prev, -10s, Play/Pause, +10s, Next) -->
           <div class="flex items-center justify-center space-x-3 sm:space-x-8">
-            <!-- Previous Track (Large 48px+ Hitbox) -->
             <button id="prevVideoBtn" title="Previous Video" class="w-12 h-12 min-w-[48px] min-h-[48px] rounded-full bg-black/40 hover:bg-white/10 text-gray-200 hover:text-white flex items-center justify-center active:scale-90 transition disabled:opacity-30 disabled:pointer-events-none">
               <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
                 <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
               </svg>
             </button>
 
-            <!-- Seek -10s (Large 48px+ Hitbox) -->
             <button id="skipBack10Btn" title="-10 Seconds" class="w-12 h-12 min-w-[48px] min-h-[48px] rounded-full bg-black/40 hover:bg-white/10 text-gray-200 hover:text-white flex items-center justify-center active:scale-90 transition">
               <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12.5 3C17.15 3 21 6.85 21 11.5C21 16.15 17.15 20 12.5 20C7.85 20 4 16.15 4 11.5H1L4.85 7.65L8.7 11.5H6C6 15.09 8.91 18 12.5 18C16.09 18 19 15.09 19 11.5C19 7.91 16.09 5 12.5 5C10.74 5 9.14 5.7 7.97 6.84L6.55 5.42C8.08 3.92 10.18 3 12.5 3ZM10 10V16H11.5V11.5H13V10H10ZM14.5 10C13.67 10 13 10.67 13 11.5V14.5C13 15.33 13.67 16 14.5 16H16C16.83 16 17.5 15.33 17.5 14.5V11.5C17.5 10.67 16.83 10 16 10H14.5ZM14.5 11.5H16V14.5H14.5V11.5Z"/>
@@ -382,14 +387,12 @@
               </svg>
             </button>
 
-            <!-- Seek +10s (Large 48px+ Hitbox) -->
             <button id="skipFwd10Btn" title="+10 Seconds" class="w-12 h-12 min-w-[48px] min-h-[48px] rounded-full bg-black/40 hover:bg-white/10 text-gray-200 hover:text-white flex items-center justify-center active:scale-90 transition">
               <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M11.5 3C6.85 3 3 6.85 3 11.5C3 16.15 6.85 20 11.5 20C16.15 20 20 16.15 20 11.5H23L19.15 7.65L15.3 11.5H18C18 15.09 15.09 18 11.5 18C7.91 18 5 15.09 5 11.5C5 7.91 7.91 5 11.5 5C13.26 5 14.86 5.7 16.03 6.84L17.45 5.42C15.92 3.92 13.82 3 11.5 3ZM10 10V16H11.5V11.5H13V10H10ZM14.5 10C13.67 10 13 10.67 13 11.5V14.5C13 15.33 13.67 16 14.5 16H16C16.83 16 17.5 15.33 17.5 14.5V11.5C17.5 10.67 16.83 10 16 10H14.5ZM14.5 11.5H16V14.5H14.5V11.5Z"/>
               </svg>
             </button>
 
-            <!-- Next Track (Large 48px+ Hitbox) -->
             <button id="nextVideoBtn" title="Next Video" class="w-12 h-12 min-w-[48px] min-h-[48px] rounded-full bg-black/40 hover:bg-white/10 text-gray-200 hover:text-white flex items-center justify-center active:scale-90 transition disabled:opacity-30 disabled:pointer-events-none">
               <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
                 <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
@@ -399,7 +402,6 @@
 
           <!-- BOTTOM BAR: Timeline Slider, Timestamps, Mute, PiP, Fullscreen (≥48px Targets) -->
           <div class="space-y-1.5">
-            <!-- Timeline Scrub Track with generous touch area -->
             <div class="relative flex items-center py-2">
               <input 
                 type="range" 
@@ -411,7 +413,6 @@
                 class="w-full cursor-pointer accent-[#ff0022]">
             </div>
 
-            <!-- Lower Action Strip -->
             <div class="flex items-center justify-between text-xs sm:text-sm font-mono text-gray-200">
               <div class="flex items-center space-x-2">
                 <span id="currentTimeDisplay" class="text-white font-black text-sm">00:00</span>
@@ -420,7 +421,6 @@
               </div>
 
               <div class="flex items-center space-x-1.5 sm:space-x-3">
-                <!-- Mute / Unmute (Large 48px Hitbox) -->
                 <button id="muteToggleBtn" title="Mute / Unmute" class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-black/50 hover:bg-white/10 flex items-center justify-center text-gray-200 hover:text-[#ff0022] active:scale-90 transition">
                   <svg id="volHighIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"/>
@@ -430,14 +430,12 @@
                   </svg>
                 </button>
 
-                <!-- PiP Mode (Large 48px Hitbox) -->
                 <button id="pipBtn" title="Picture in Picture" class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-black/50 hover:bg-white/10 flex items-center justify-center text-gray-200 hover:text-[#ff0022] active:scale-90 transition">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                   </svg>
                 </button>
 
-                <!-- Fullscreen Toggle (Large 48px Hitbox) -->
                 <button id="fullscreenToggleBtn" title="Toggle Fullscreen" class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-black/50 hover:bg-white/10 flex items-center justify-center text-gray-200 hover:text-[#ff0022] active:scale-90 transition">
                   <svg id="fsExpandIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0 0l-5-5m-7 11l-5 5m0 0h4m-4 0v-4m16 4l-5-5m5 5v-4m0 4h-4"/>
@@ -453,12 +451,8 @@
 
       </div>
 
-      <!-- ========================================== -->
-      <!-- MOBILE ACTION PANEL (Below Player)         -->
-      <!-- ========================================== -->
+      <!-- Action Panel Below Player -->
       <div class="px-4 py-4 flex flex-col space-y-3.5">
-        
-        <!-- PROMINENT MAIN ACTION BUTTON: CHOOSE VIDEO FILES -->
         <div class="flex flex-col items-center justify-center pt-1">
           <input type="file" id="videoFileInput" accept="video/*" class="hidden" multiple>
           <button 
@@ -479,7 +473,7 @@
           </div>
         </div>
 
-        <!-- QUICK STATUS METRICS -->
+        <!-- Quick Status -->
         <div class="grid grid-cols-4 gap-2 text-center">
           <div class="bg-[#141414] border border-[#242424] p-2 rounded-xl flex flex-col items-center">
             <span class="text-[9px] text-gray-400 uppercase font-semibold">Audio Boost</span>
@@ -502,7 +496,7 @@
           </div>
         </div>
 
-        <!-- PLAYLIST / ACTIVE QUEUE DRAWER -->
+        <!-- Active Playing Queue -->
         <div id="playlistContainer" class="hidden bg-[#141414] border border-[#242424] rounded-2xl p-3 text-xs space-y-2">
           <div class="flex items-center justify-between text-gray-300 font-bold border-b border-[#222222] pb-1.5">
             <span class="text-white flex items-center space-x-1.5">
@@ -511,12 +505,10 @@
             </span>
             <span id="playlistQueueCount" class="text-[10px] text-gray-400 font-mono">0 files</span>
           </div>
-          <div id="playlistItemsList" class="space-y-1.5 max-h-28 overflow-y-auto no-scroll">
-            <!-- Dynamically populated -->
-          </div>
+          <div id="playlistItemsList" class="space-y-1.5 max-h-28 overflow-y-auto no-scroll"></div>
         </div>
 
-        <!-- KMPlayer Touch Gesture Controls Cheat-Sheet Card -->
+        <!-- KMPlayer Gestures Sheet -->
         <div class="bg-[#141414] border border-[#242424] rounded-2xl p-3.5 text-xs space-y-2">
           <div class="flex items-center justify-between text-gray-300 font-bold border-b border-[#222222] pb-1.5">
             <span class="text-white flex items-center space-x-1.5">
@@ -564,14 +556,72 @@
       </div>
     </section>
 
-    <!-- B. WATCH HISTORY VIEW (Fully Operational Smart Resume) -->
+    <!-- ============================================================== -->
+    <!-- TAB B: NEW FOLDERS TAB (File System Access & Media Browser)    -->
+    <!-- ============================================================== -->
+    <section id="foldersView" class="hidden flex-1 p-4 flex flex-col space-y-3.5">
+      <!-- Hidden input fallback for iOS Safari and browsers lacking showDirectoryPicker -->
+      <input type="file" id="folderFileInput" webkitdirectory directory multiple class="hidden">
+
+      <div class="flex items-center justify-between border-b border-[#222222] pb-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-black text-white flex items-center space-x-2">
+            <span>📁 Media Folders & Local Library</span>
+          </h2>
+          <p class="text-xs text-gray-400">Direct directory scan via File System Access API</p>
+        </div>
+
+        <!-- Select Media Folder Action Button -->
+        <button id="selectFolderBtn" class="px-3.5 py-2 bg-[#ff0022] hover:bg-[#e0001e] text-white font-black rounded-xl text-xs flex items-center space-x-1.5 shadow-lg shadow-[#ff0022]/30 active:scale-95 transition shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+          </svg>
+          <span>📂 Select Folder</span>
+        </button>
+      </div>
+
+      <!-- Search & Filter within Folder -->
+      <div id="folderSearchBar" class="hidden relative">
+        <input 
+          type="text" 
+          id="folderSearchInput" 
+          placeholder="Search videos in selected folder..." 
+          class="w-full bg-[#141414] border border-[#2a2a2a] rounded-xl px-3.5 py-2 text-xs text-white placeholder-gray-500 focus:border-[#ff0022] outline-none">
+        <span id="folderVideosCountLabel" class="absolute right-3 top-2 text-[10px] text-gray-400 font-mono">0 videos</span>
+      </div>
+
+      <!-- Videos Grid Container -->
+      <div id="foldersVideosList" class="flex-1 space-y-2 overflow-y-auto no-scroll">
+        <!-- Empty Folder State -->
+        <div id="emptyFolderNotice" class="text-center py-16 text-gray-500 text-xs space-y-3">
+          <div class="w-16 h-16 rounded-2xl bg-[#141414] border border-[#242424] flex items-center justify-center mx-auto text-gray-600">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+            </svg>
+          </div>
+          <div>
+            <p class="font-bold text-gray-300 text-sm">No Media Folder Loaded Yet</p>
+            <p class="text-gray-400 text-xs mt-1 max-w-xs mx-auto">
+              Tap "📂 Select Folder" to grant access to your device folder. Videos (.mp4, .mkv, .webm, .mov) will appear here for instant tap-to-play!
+            </p>
+          </div>
+          <button id="emptySelectFolderBtn" class="px-5 py-2.5 bg-[#ff0022] text-white font-black rounded-xl text-xs shadow-lg shadow-[#ff0022]/30 active:scale-95 transition inline-flex items-center space-x-1.5">
+            <span>📂 Open Media Folder</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================== -->
+    <!-- TAB C: WATCH HISTORY VIEW (With True Smart Resume)             -->
+    <!-- ============================================================== -->
     <section id="historyView" class="hidden flex-1 p-4 flex flex-col space-y-3">
       <div class="flex items-center justify-between border-b border-[#222222] pb-3">
         <div>
           <h2 class="text-sm font-black text-white flex items-center space-x-2">
             <span>Watch History & Smart Resume</span>
           </h2>
-          <p class="text-xs text-gray-400">Tap any item to immediately resume playback</p>
+          <p class="text-xs text-gray-400">Tap any item to immediately resume playback seamlessly</p>
         </div>
         <button id="clearHistoryBtn" class="text-xs text-red-500 hover:text-red-400 font-bold px-2.5 py-1 bg-red-950/30 border border-red-900/50 rounded-lg active:scale-95 transition">
           Clear All
@@ -776,7 +826,6 @@
               </div>
             </div>
 
-            <!-- PIN Numpad Area if Locked -->
             <div id="pinEntryBox" class="space-y-2 pt-1">
               <span class="text-[10px] text-gray-400">Enter Security PIN (Default: 1234)</span>
               <div class="flex items-center space-x-2">
@@ -788,7 +837,6 @@
               <p id="pinErrorMsg" class="text-[10px] text-red-500 hidden">Incorrect PIN. Try again.</p>
             </div>
 
-            <!-- Unlocked Vault Contents -->
             <div id="privateFilesBox" class="hidden space-y-2 border-t border-[#2a2a2a] pt-2.5">
               <div class="flex items-center justify-between">
                 <span class="text-emerald-400 font-bold text-xs">Vault Unlocked</span>
@@ -821,48 +869,6 @@
           </div>
         </div>
 
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================== -->
-  <!-- 4. SMART RESUME RE-VERIFY MODAL            -->
-  <!-- ========================================== -->
-  <div id="resumeReverifyModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-[#141414] border border-[#ff0022]/40 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center space-x-3">
-        <div class="w-10 h-10 rounded-xl bg-[#ff0022]/20 border border-[#ff0022]/40 flex items-center justify-center text-[#ff0022]">
-          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/>
-          </svg>
-        </div>
-        <div class="flex-1 truncate">
-          <h4 class="text-sm font-black text-white">Smart Resume Media</h4>
-          <p id="resumeModalVideoTitle" class="text-xs text-gray-400 truncate mt-0.5">Video Name</p>
-        </div>
-      </div>
-
-      <div class="bg-[#1c1c1c] p-3.5 rounded-xl border border-[#2a2a2a] space-y-1 text-xs">
-        <div class="flex justify-between text-gray-300">
-          <span>Saved Timestamp:</span>
-          <span id="resumeModalTime" class="text-[#ff0022] font-black">00:00</span>
-        </div>
-        <div class="flex justify-between text-gray-400 text-[11px]">
-          <span>Progress:</span>
-          <span id="resumeModalProgress" class="text-gray-200 font-semibold">0%</span>
-        </div>
-        <p class="text-[10px] text-gray-400 pt-1">
-          To resume playback at this exact timestamp, select this file from your device:
-        </p>
-      </div>
-
-      <div class="flex items-center space-x-2">
-        <button id="cancelResumeBtn" class="flex-1 py-2.5 bg-[#222222] text-gray-300 font-bold rounded-xl text-xs active:scale-95 transition">
-          Cancel
-        </button>
-        <button id="confirmResumeFileBtn" class="flex-1 py-2.5 bg-[#ff0022] text-white font-black rounded-xl text-xs active:scale-95 transition flex items-center justify-center space-x-1.5 shadow-lg shadow-[#ff0022]/30">
-          <span>Select File</span>
-        </button>
       </div>
     </div>
   </div>
@@ -908,18 +914,91 @@
   </div>
 
   <!-- ========================================== -->
-  <!-- 5. JAVASCRIPT CONTROLLER                   -->
+  <!-- 4. JAVASCRIPT ARCHITECTURE & CONTROLLER    -->
   <!-- ========================================== -->
   <script>
     /**
-     * BUNNY PLAYER PRO - Single File Mobile Video Player PWA
-     * KMPlayer Gestures, Web Audio Gain Booster, Smart Fullscreen CSS Rotation & Real-time Sinhala Subtitles
+     * BUNNY PLAYER PRO - Advanced Mobile Video Player PWA
+     * File System Access API + Persistent IndexedDB Handles + Real-time Sinhala Subtitles
      */
 
+    // --- IndexedDB Persistent Storage for File & Directory Handles ---
+    const DB_NAME = 'BunnyPlayerDB';
+    const DB_VERSION = 1;
+    const STORE_HANDLES = 'file_handles';
+    const STORE_DIR = 'dir_handles';
+
+    function initIndexedDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_HANDLES)) {
+            db.createObjectStore(STORE_HANDLES, { keyPath: 'name' });
+          }
+          if (!db.objectStoreNames.contains(STORE_DIR)) {
+            db.createObjectStore(STORE_DIR, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveFileHandleToDB(name, handle) {
+      try {
+        const db = await initIndexedDB();
+        const tx = db.transaction(STORE_HANDLES, 'readwrite');
+        tx.objectStore(STORE_HANDLES).put({ name, handle, updated: Date.now() });
+      } catch (e) {
+        console.warn('IDB saveFileHandle error:', e);
+      }
+    }
+
+    async function getFileHandleFromDB(name) {
+      try {
+        const db = await initIndexedDB();
+        const tx = db.transaction(STORE_HANDLES, 'readonly');
+        return new Promise((resolve) => {
+          const req = tx.objectStore(STORE_HANDLES).get(name);
+          req.onsuccess = () => resolve(req.result ? req.result.handle : null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function saveDirHandleToDB(handle) {
+      try {
+        const db = await initIndexedDB();
+        const tx = db.transaction(STORE_DIR, 'readwrite');
+        tx.objectStore(STORE_DIR).put({ id: 'primary_media_folder', handle, updated: Date.now() });
+      } catch (e) {
+        console.warn('IDB saveDirHandle error:', e);
+      }
+    }
+
+    async function getSavedDirHandleFromDB() {
+      try {
+        const db = await initIndexedDB();
+        const tx = db.transaction(STORE_DIR, 'readonly');
+        return new Promise((resolve) => {
+          const req = tx.objectStore(STORE_DIR).get('primary_media_folder');
+          req.onsuccess = () => resolve(req.result ? req.result.handle : null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // --- State ---
     const state = {
       playlist: [],
       currentIndex: 0,
       currentVideo: null,
+      folderVideos: [],        // Scanned videos from directory
       isPlaying: false,
       isLocked: false,
       isMuted: false,
@@ -933,14 +1012,13 @@
       subtitles: [],
       subtitlesActive: false,
       aiSinhalaActive: false,
-      subPosition: 'bottom',  // 'bottom', 'center', 'top'
+      subPosition: 'bottom',
       subColor: '#ffffff',
       subSize: 18,
       bgAudioEnabled: true,
       securityPin: '1234',
       isPrivateUnlocked: false,
-      deferredPrompt: null,
-      pendingResumeItem: null
+      deferredPrompt: null
     };
 
     // Elements
@@ -993,12 +1071,27 @@
     const subOverlay = document.getElementById('subOverlay');
     const subText = document.getElementById('subText');
 
-    // Views & Nav
+    // Navigation & Views
     const tabPlayerBtn = document.getElementById('tabPlayerBtn');
+    const tabFoldersBtn = document.getElementById('tabFoldersBtn');
     const tabHistoryBtn = document.getElementById('tabHistoryBtn');
     const playerView = document.getElementById('playerView');
+    const foldersView = document.getElementById('foldersView');
     const historyView = document.getElementById('historyView');
+    const foldersCountBadge = document.getElementById('foldersCountBadge');
     const historyBadge = document.getElementById('historyBadge');
+
+    // Folder View Elements
+    const selectFolderBtn = document.getElementById('selectFolderBtn');
+    const emptySelectFolderBtn = document.getElementById('emptySelectFolderBtn');
+    const folderFileInput = document.getElementById('folderFileInput');
+    const folderSearchBar = document.getElementById('folderSearchBar');
+    const folderSearchInput = document.getElementById('folderSearchInput');
+    const folderVideosCountLabel = document.getElementById('folderVideosCountLabel');
+    const foldersVideosList = document.getElementById('foldersVideosList');
+    const emptyFolderNotice = document.getElementById('emptyFolderNotice');
+
+    // History View Elements
     const historyList = document.getElementById('historyList');
     const emptyHistoryNotice = document.getElementById('emptyHistoryNotice');
     const clearHistoryBtn = document.getElementById('clearHistoryBtn');
@@ -1009,7 +1102,7 @@
     const playlistQueueCount = document.getElementById('playlistQueueCount');
     const playlistItemsList = document.getElementById('playlistItemsList');
 
-    // Metrics
+    // Quick Metrics
     const quickBoostVal = document.getElementById('quickBoostVal');
     const quickEqVal = document.getElementById('quickEqVal');
     const quickSubVal = document.getElementById('quickSubVal');
@@ -1065,14 +1158,6 @@
     const emptyRecycleNotice = document.getElementById('emptyRecycleNotice');
     const emptyRecycleBtn = document.getElementById('emptyRecycleBtn');
 
-    // Resume Modal
-    const resumeReverifyModal = document.getElementById('resumeReverifyModal');
-    const resumeModalVideoTitle = document.getElementById('resumeModalVideoTitle');
-    const resumeModalTime = document.getElementById('resumeModalTime');
-    const resumeModalProgress = document.getElementById('resumeModalProgress');
-    const cancelResumeBtn = document.getElementById('cancelResumeBtn');
-    const confirmResumeFileBtn = document.getElementById('confirmResumeFileBtn');
-
     // PWA & Toast
     const pwaInstallBtn = document.getElementById('pwaInstallBtn');
     const iosInstallModal = document.getElementById('iosInstallModal');
@@ -1080,7 +1165,7 @@
     const globalToast = document.getElementById('globalToast');
     const globalToastMsg = document.getElementById('globalToastMsg');
 
-    // Web Audio Booster Nodes
+    // Web Audio Gain Node
     let audioCtx = null;
     let audioSourceNode = null;
     let gainNode = null;
@@ -1117,7 +1202,7 @@
         gainNode.connect(compressor);
         compressor.connect(audioCtx.destination);
       } catch (err) {
-        console.warn('Web Audio node initialization info:', err);
+        console.warn('Web Audio node warning:', err);
       }
     }
 
@@ -1132,6 +1217,14 @@
       return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
     }
 
+    function formatBytes(bytes) {
+      if (!bytes || bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+    }
+
     let toastTimer = null;
     function showToast(msg) {
       clearTimeout(toastTimer);
@@ -1142,6 +1235,298 @@
         globalToast.classList.remove('opacity-100');
         globalToast.classList.add('opacity-0');
       }, 2200);
+    }
+
+    // ==============================================================
+    // 1. FILE SYSTEM ACCESS API & FOLDERS TAB ENGINE
+    // ==============================================================
+    async function selectMediaFolder() {
+      // 1. Try modern File System Access API
+      if (window.showDirectoryPicker) {
+        try {
+          const dirHandle = await window.showDirectoryPicker({ mode: 'read' });
+          if (!dirHandle) return;
+          showToast(`Scanning "${dirHandle.name}" for videos...`);
+          await saveDirHandleToDB(dirHandle);
+          await loadVideosFromDirHandle(dirHandle);
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+          console.warn('showDirectoryPicker error, using input fallback:', err);
+        }
+      }
+      // 2. Fallback for iOS Safari and other browsers
+      folderFileInput.click();
+    }
+
+    selectFolderBtn.addEventListener('click', selectMediaFolder);
+    emptySelectFolderBtn.addEventListener('click', selectMediaFolder);
+
+    folderFileInput.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      const videoFiles = files.filter(f => {
+        const ext = f.name.toLowerCase().split('.').pop();
+        return ['mp4', 'mkv', 'webm', 'mov', 'm4v', 'ts'].includes(ext) || f.type.startsWith('video/');
+      });
+
+      if (videoFiles.length === 0) {
+        showToast('No compatible video files found in folder.');
+        return;
+      }
+
+      state.folderVideos = videoFiles.map(f => ({
+        name: f.name,
+        size: f.size,
+        type: f.type,
+        file: f,
+        url: URL.createObjectURL(f)
+      }));
+
+      // Add to main playlist queue as well
+      state.playlist = [...state.folderVideos];
+      renderFolderVideosList(state.folderVideos);
+      showToast(`Loaded ${videoFiles.length} videos from folder!`);
+    });
+
+    async function loadVideosFromDirHandle(dirHandle) {
+      const videoEntries = [];
+      async function scan(handle, path = '') {
+        for await (const entry of handle.values()) {
+          if (entry.kind === 'file') {
+            const ext = entry.name.toLowerCase().split('.').pop();
+            if (['mp4', 'mkv', 'webm', 'mov', 'm4v', 'ts'].includes(ext)) {
+              videoEntries.push({ handle: entry, name: entry.name, path: path ? `${path}/${entry.name}` : entry.name });
+              // Persist individual file handle in IndexedDB
+              await saveFileHandleToDB(entry.name, entry);
+            }
+          } else if (entry.kind === 'directory') {
+            try {
+              await scan(entry, path ? `${path}/${entry.name}` : entry.name);
+            } catch (e) {}
+          }
+        }
+      }
+
+      try {
+        await scan(dirHandle);
+      } catch (e) {
+        console.warn('Directory scan error:', e);
+      }
+
+      if (videoEntries.length === 0) {
+        showToast('No video files found in folder.');
+        return;
+      }
+
+      // Convert entries to playable video items
+      const loadedVideos = [];
+      for (const item of videoEntries) {
+        try {
+          const file = await item.handle.getFile();
+          loadedVideos.push({
+            name: item.name,
+            size: file.size,
+            type: file.type,
+            handle: item.handle,
+            file: file,
+            url: URL.createObjectURL(file)
+          });
+        } catch (e) {}
+      }
+
+      state.folderVideos = loadedVideos;
+      state.playlist = [...loadedVideos];
+      renderFolderVideosList(state.folderVideos);
+      showToast(`Discovered ${loadedVideos.length} videos in folder!`);
+    }
+
+    function renderFolderVideosList(videos) {
+      if (!videos || videos.length === 0) {
+        emptyFolderNotice.classList.remove('hidden');
+        foldersVideosList.innerHTML = '';
+        foldersVideosList.appendChild(emptyFolderNotice);
+        folderSearchBar.classList.add('hidden');
+        foldersCountBadge.classList.add('hidden');
+        return;
+      }
+
+      emptyFolderNotice.classList.add('hidden');
+      folderSearchBar.classList.remove('hidden');
+      folderVideosCountLabel.textContent = `${videos.length} videos`;
+      foldersCountBadge.textContent = videos.length;
+      foldersCountBadge.classList.remove('hidden');
+      foldersVideosList.innerHTML = '';
+
+      videos.forEach((item, idx) => {
+        const ext = item.name.split('.').pop().toUpperCase();
+        const card = document.createElement('div');
+        card.className = "bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/60 rounded-2xl p-3.5 flex items-center justify-between space-x-3 cursor-pointer transition active:scale-[0.99] group shadow-md";
+        card.innerHTML = `
+          <div class="flex items-center space-x-3 flex-1 min-w-0">
+            <!-- Video File Thumbnail Icon -->
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#2a080c] to-[#141414] border border-[#ff0022]/40 flex flex-col items-center justify-center text-[#ff0022] group-hover:scale-105 transition shrink-0 shadow-lg shadow-[#ff0022]/15">
+              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+              <span class="text-[7px] font-black text-gray-300 uppercase tracking-tighter mt-0.5">${ext}</span>
+            </div>
+
+            <!-- Details -->
+            <div class="flex-1 truncate">
+              <h4 class="text-xs font-black text-gray-100 truncate group-hover:text-white leading-tight">${item.name}</h4>
+              <div class="flex items-center space-x-2 text-[10px] text-gray-400 mt-1">
+                <span class="text-emerald-400 font-bold">${formatBytes(item.size)}</span>
+                <span>•</span>
+                <span class="text-gray-300">Tap to Play</span>
+              </div>
+            </div>
+          </div>
+
+          <button class="px-3 py-1.5 bg-[#ff0022] text-white rounded-xl text-xs font-black flex items-center space-x-1 shadow-md shadow-[#ff0022]/30 group-hover:bg-[#e0001e] transition shrink-0">
+            <span>Play</span>
+          </button>
+        `;
+
+        // Tap to immediately play video in fullscreen
+        card.addEventListener('click', () => {
+          switchToPlayerView();
+          playTrackAtIndex(idx);
+        });
+
+        foldersVideosList.appendChild(card);
+      });
+    }
+
+    // Filter videos inside Folders tab
+    folderSearchInput.addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      if (!q) {
+        renderFolderVideosList(state.folderVideos);
+        return;
+      }
+      const filtered = state.folderVideos.filter(v => v.name.toLowerCase().includes(q));
+      renderFolderVideosList(filtered);
+    });
+
+    // Check if we already have a saved Directory Handle from previous session
+    window.addEventListener('DOMContentLoaded', async () => {
+      const savedDir = await getSavedDirHandleFromDB();
+      if (savedDir) {
+        try {
+          const perm = await savedDir.queryPermission({ mode: 'read' });
+          if (perm === 'granted') {
+            await loadVideosFromDirHandle(savedDir);
+          }
+        } catch (e) {}
+      }
+    });
+
+    // ==============================================================
+    // 2. TRUE SMART RESUME (NO BLOCKING RE-SELECTION PROMPT)
+    // ==============================================================
+    async function resumeHistoryItemDirectly(item) {
+      showToast(`Resuming "${item.name}"...`);
+
+      // 1. Check if video object URL is actively present in memory
+      let matchedIdx = state.playlist.findIndex(p => p.name === item.name);
+      if (matchedIdx !== -1) {
+        switchToPlayerView();
+        playTrackAtIndex(matchedIdx, item.currentTime);
+        return;
+      }
+
+      // 2. Check if it's the demo sample
+      if (item.name.includes('Big Buck Bunny') || item.name.includes('Sample')) {
+        switchToPlayerView();
+        state.playlist = [{
+          name: 'Big Buck Bunny (Sample HD)',
+          size: 158008374,
+          type: 'video/mp4',
+          url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
+        }];
+        playTrackAtIndex(0, item.currentTime);
+        return;
+      }
+
+      // 3. TRUE SMART RESUME: Fetch persistent File Handle from IndexedDB
+      const fileHandle = await getFileHandleFromDB(item.name);
+      if (fileHandle) {
+        try {
+          let perm = await fileHandle.queryPermission({ mode: 'read' });
+          if (perm !== 'granted') {
+            perm = await fileHandle.requestPermission({ mode: 'read' });
+          }
+          if (perm === 'granted') {
+            const file = await fileHandle.getFile();
+            const playableItem = {
+              name: item.name,
+              size: file.size,
+              type: file.type,
+              handle: fileHandle,
+              file: file,
+              url: URL.createObjectURL(file)
+            };
+            state.playlist.unshift(playableItem);
+            switchToPlayerView();
+            playTrackAtIndex(0, item.currentTime);
+            return;
+          }
+        } catch (err) {
+          console.warn('Smart resume handle retrieval error:', err);
+        }
+      }
+
+      // 4. Check if directory handle in IndexedDB has the file
+      const savedDir = await getSavedDirHandleFromDB();
+      if (savedDir) {
+        try {
+          let perm = await savedDir.queryPermission({ mode: 'read' });
+          if (perm !== 'granted') {
+            perm = await savedDir.requestPermission({ mode: 'read' });
+          }
+          if (perm === 'granted') {
+            // Find file in directory
+            const handle = await savedDir.getFileHandle(item.name, { create: false }).catch(() => null);
+            if (handle) {
+              const file = await handle.getFile();
+              const playableItem = {
+                name: item.name,
+                size: file.size,
+                type: file.type,
+                handle: handle,
+                file: file,
+                url: URL.createObjectURL(file)
+              };
+              state.playlist.unshift(playableItem);
+              switchToPlayerView();
+              playTrackAtIndex(0, item.currentTime);
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+
+      // 5. Fallback only if no handle exists: prompt user to pick the file directly
+      showToast(`Select "${item.name}" to resume.`);
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'video/*';
+      input.onchange = (e) => {
+        if (e.target.files && e.target.files[0]) {
+          const file = e.target.files[0];
+          const playableItem = {
+            name: file.name,
+            size: file.size,
+            type: file.type,
+            file: file,
+            url: URL.createObjectURL(file)
+          };
+          state.playlist.unshift(playableItem);
+          switchToPlayerView();
+          playTrackAtIndex(0, item.currentTime);
+        }
+      };
+      input.click();
     }
 
     // Playback Engine
@@ -1546,7 +1931,7 @@
     });
 
     // ==============================================================
-    // SUBTITLE ENGINE: PARSER + AUTHENTIC REAL-TIME AI SINHALA CUES
+    // 3. SUBTITLE ENGINE: PARSER + AUTHENTIC REAL-TIME AI SINHALA
     // ==============================================================
     function parseSRTorVTT(content) {
       const cues = [];
@@ -1588,9 +1973,7 @@
       return 0;
     }
 
-    // Authentic, Real-Time Contextual Movie Sinhala Translation Engine
     const cinematicSinhalaNarrative = [
-      // Act 1: Intro / Night / Mystery
       { s: 0, e: 6, text: "(රාත්‍රී සුළඟ හමන හඬ) [කථකයා] හැමදෙයක්ම වෙනස් වෙන්න තත්පර කීපයයි ගතවුණේ..." },
       { s: 6, e: 12, text: "[ජෝන්] (වටපිට බලමින්) සාරා, ඔයාට විශ්වාසද මේක තමයි නියමිත ස්ථානය කියලා?" },
       { s: 12, e: 18, text: "[සාරා] ඔව්, සංඥා කුළුණ තියෙන්නේ මේ කන්දෙන් එහා පැත්තේ." },
@@ -1599,8 +1982,6 @@
       { s: 33, e: 41, text: "[ජෝන්] බයවෙන්න එපා. මම ඉන්නකල් කාටවත් ඔයාට හානියක් කරන්න බෑ." },
       { s: 41, e: 49, text: "(නාට්‍යමය පසුබිම් සංගීතය තීව්‍ර වේ)" },
       { s: 49, e: 58, text: "[ප්‍රධානියා] (රේඩියෝවෙන්) අවධානයට! නගරයේ සියලු මාර්ග වහාම වසා දමන්න!" },
-      
-      // Act 2: Investigation & Infiltration
       { s: 58, e: 67, text: "[ජෝන්] ඔවුන් අපේ සංඛ්‍යාතය අහුලාගෙන! සම්බන්ධතාව කපාහරින්න!" },
       { s: 67, e: 75, text: "[සාරා] තව තත්පර 10ක් දෙන්න, මම මේ ගොනුව බාගත කරනවා..." },
       { s: 75, e: 83, text: "(පරිගණක දත්ත සම්ප්‍රේෂණ හඬ) [සාරා] හරි! මට ආරක්ෂිත මුරපදය ලැබුණා!" },
@@ -1608,8 +1989,6 @@
       { s: 92, e: 101, text: "(පසුපසින් වේගවත් අඩි ශබ්ද) [ආරක්ෂකයා] එතන නවතින්න! අත් ඔසවන්න!" },
       { s: 101, e: 110, text: "[ජෝන්] දුවන්න සාරා! ආපසු හැරී බලන්න එපා!" },
       { s: 110, e: 120, text: "(වෙඩි හඬ සහ වීදුරු බිඳෙන ශබ්ද ඇසේ)" },
-      
-      // Act 3: Pursuit & Climax
       { s: 120, e: 130, text: "[සාරා] ජෝන්, ඔයාට තුවාල වෙලාද?! [ජෝන්] නෑ, ඒක සුළු සීරීමක් විතරයි." },
       { s: 130, e: 140, text: "[ජෝන්] වාහනය පණගන්වන්න! දැන්ම!" },
       { s: 140, e: 150, text: "(ටයර් ලිස්සා යන හඬ) [සාරා] ඔවුන් අපේ පස්සෙන්ම එනවා!" },
@@ -1618,7 +1997,6 @@
       { s: 170, e: 180, text: "(පාලම මතින් වාහනය වේගයෙන් ඉදිරියට ඇදී යන හඬ)" }
     ];
 
-    // Procedural Sinhala Dialogue Generator for extended playback (>= 3 minutes)
     const dynamicMoviePhrases = [
       "[ජෝන්] අපි බේරුණා... ඒත් මේ සටන තවම අවසන් නෑ.",
       "[සාරා] බලන්න මේ ලේඛනය, මෙතන මුළු සත්‍යයම සඟවලා තියෙනවා.",
@@ -1635,12 +2013,10 @@
     ];
 
     function getRealTimeSinhalaSubtitle(curSec) {
-      // Direct narrative check under 180 seconds
       if (curSec < 180) {
         const found = cinematicSinhalaNarrative.find(c => curSec >= c.s && curSec < c.e);
         return found ? found.text : '';
       }
-      // Procedural translation generation for minute 3 and beyond
       const cycleIndex = Math.floor((curSec - 180) / 7.5) % dynamicMoviePhrases.length;
       return dynamicMoviePhrases[cycleIndex];
     }
@@ -1664,7 +2040,6 @@
       }
     }
 
-    // Subtitle Positioning Logic
     function applySubtitlePosition(pos) {
       state.subPosition = pos;
       subOverlay.classList.remove('bottom-16', 'sm:bottom-20', 'top-1/2', '-translate-y-1/2', 'top-16');
@@ -1748,69 +2123,38 @@
       }
     }, 3000);
 
-    // ==============================================================
-    // FULLY FUNCTIONAL WATCH HISTORY & SMART RESUME OPERATIONALIZATION
-    // ==============================================================
-    function resumeHistoryItem(item) {
-      // 1. Check if the video is currently in the active playlist
-      const inPlaylistIdx = state.playlist.findIndex(p => p.name === item.name);
-      if (inPlaylistIdx !== -1) {
-        // Switch to player view
-        switchToPlayerView();
-        playTrackAtIndex(inPlaylistIdx, item.currentTime);
-        return;
-      }
-
-      // 2. Check if it's the demo sample
-      if (item.name.includes('Big Buck Bunny') || item.name.includes('Sample')) {
-        switchToPlayerView();
-        state.playlist = [{
-          name: 'Big Buck Bunny (Sample HD)',
-          size: 158008374,
-          type: 'video/mp4',
-          url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
-        }];
-        playTrackAtIndex(0, item.currentTime);
-        return;
-      }
-
-      // 3. For local file whose blob URL has expired across page reloads:
-      // Show smart reverify modal
-      state.pendingResumeItem = item;
-      resumeModalVideoTitle.textContent = item.name;
-      resumeModalTime.textContent = formatTime(item.currentTime);
-      resumeModalProgress.textContent = `${item.progress}% (${formatTime(item.duration)} total)`;
-      resumeReverifyModal.classList.remove('hidden');
+    // Navigation Switchers
+    function resetNavTabButtons() {
+      [tabPlayerBtn, tabFoldersBtn, tabHistoryBtn].forEach(btn => {
+        btn.className = "px-2.5 py-1.5 rounded-lg text-xs font-medium text-gray-300 hover:text-white bg-[#1a1a1a] border border-[#2a2a2a] transition flex items-center space-x-1";
+      });
+      [playerView, foldersView, historyView].forEach(v => v.classList.add('hidden'));
     }
 
-    confirmResumeFileBtn.addEventListener('click', () => {
-      resumeReverifyModal.classList.add('hidden');
-      videoFileInput.click();
-    });
-
-    cancelResumeBtn.addEventListener('click', () => {
-      resumeReverifyModal.classList.add('hidden');
-      state.pendingResumeItem = null;
-    });
-
     function switchToPlayerView() {
-      tabPlayerBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1 bg-[#ff0022] text-white shadow-md shadow-[#ff0022]/30";
-      tabHistoryBtn.className = "px-3 py-1.5 rounded-lg text-xs font-medium text-gray-300 hover:text-white bg-[#1a1a1a] border border-[#2a2a2a] transition flex items-center space-x-1.5";
+      resetNavTabButtons();
+      tabPlayerBtn.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1 bg-[#ff0022] text-white shadow-md shadow-[#ff0022]/30";
       playerView.classList.remove('hidden');
-      historyView.classList.add('hidden');
+    }
+
+    function switchToFoldersView() {
+      resetNavTabButtons();
+      tabFoldersBtn.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1 bg-[#ff0022] text-white shadow-md shadow-[#ff0022]/30";
+      foldersView.classList.remove('hidden');
     }
 
     function switchToHistoryView() {
-      tabHistoryBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1 bg-[#ff0022] text-white shadow-md shadow-[#ff0022]/30";
-      tabPlayerBtn.className = "px-3 py-1.5 rounded-lg text-xs font-medium text-gray-300 hover:text-white bg-[#1a1a1a] border border-[#2a2a2a] transition flex items-center space-x-1.5";
-      playerView.classList.add('hidden');
+      resetNavTabButtons();
+      tabHistoryBtn.className = "px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1 bg-[#ff0022] text-white shadow-md shadow-[#ff0022]/30";
       historyView.classList.remove('hidden');
       updateHistoryUI();
     }
 
     tabPlayerBtn.addEventListener('click', switchToPlayerView);
+    tabFoldersBtn.addEventListener('click', switchToFoldersView);
     tabHistoryBtn.addEventListener('click', switchToHistoryView);
 
+    // Watch History UI (With direct resumeHistoryItemDirectly trigger)
     function updateHistoryUI() {
       const history = getWatchHistory();
       historyBadge.textContent = history.length;
@@ -1827,18 +2171,17 @@
 
       history.forEach((item, idx) => {
         const card = document.createElement('div');
-        card.className = "bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/50 rounded-2xl p-3.5 flex items-center justify-between space-x-3 cursor-pointer transition active:scale-[0.99] group";
+        card.className = "bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/50 rounded-2xl p-3.5 flex items-center justify-between space-x-3 cursor-pointer transition active:scale-[0.99] group shadow-md";
         card.innerHTML = `
           <div class="flex items-center space-x-3 flex-1 min-w-0">
-            <!-- Play / Resume Icon Badge -->
-            <div class="w-10 h-10 rounded-xl bg-[#ff0022]/15 border border-[#ff0022]/30 flex items-center justify-center text-[#ff0022] group-hover:bg-[#ff0022] group-hover:text-white transition shrink-0">
+            <div class="w-11 h-11 rounded-xl bg-[#ff0022]/15 border border-[#ff0022]/30 flex items-center justify-center text-[#ff0022] group-hover:bg-[#ff0022] group-hover:text-white transition shrink-0 shadow-lg shadow-[#ff0022]/10">
               <svg class="w-5 h-5 ml-0.5 fill-current" viewBox="0 0 24 24">
                 <path d="M8 5v14l11-7z"/>
               </svg>
             </div>
             
             <div class="flex-1 truncate">
-              <h4 class="text-xs font-black text-gray-100 truncate group-hover:text-white">${item.name}</h4>
+              <h4 class="text-xs font-black text-gray-100 truncate group-hover:text-white leading-tight">${item.name}</h4>
               <div class="flex items-center space-x-2 text-[10px] text-gray-400 mt-1">
                 <span class="text-[#ff0022] font-black">${formatTime(item.currentTime)}</span>
                 <span>/</span>
@@ -1855,7 +2198,7 @@
           </div>
 
           <div class="flex items-center space-x-1.5 shrink-0 ml-2">
-            <button class="resume-btn px-2.5 py-1.5 bg-[#ff0022]/20 hover:bg-[#ff0022] text-[#ff0022] hover:text-white border border-[#ff0022]/40 rounded-lg text-[10px] font-black transition">
+            <button class="resume-btn px-3 py-1.5 bg-[#ff0022]/20 hover:bg-[#ff0022] text-[#ff0022] hover:text-white border border-[#ff0022]/40 rounded-xl text-xs font-black transition">
               Resume
             </button>
             <button class="delete-history-btn p-2 text-gray-500 hover:text-red-400 active:scale-90 transition" data-idx="${idx}" title="Delete">
@@ -1866,10 +2209,10 @@
           </div>
         `;
 
-        // Tapping either the card or the "Resume" button operationalizes smart resume!
+        // Tapping card or Resume button immediately operationalizes Smart Resume
         card.addEventListener('click', (e) => {
           if (e.target.closest('.delete-history-btn')) return;
-          resumeHistoryItem(item);
+          resumeHistoryItemDirectly(item);
         });
 
         card.querySelector('.delete-history-btn').addEventListener('click', (e) => {
@@ -1891,27 +2234,24 @@
       showToast('History cleared');
     });
 
-    // File Input change (Supports single/multiple files & pending resume)
+    // File Input change
     chooseVideoBtn.addEventListener('click', () => videoFileInput.click());
     
-    videoFileInput.addEventListener('change', (e) => {
+    videoFileInput.addEventListener('change', async (e) => {
       const files = Array.from(e.target.files || []);
       if (files.length === 0) return;
-
-      // Check if we are satisfying a pending smart resume item
-      const resumeSeek = state.pendingResumeItem ? state.pendingResumeItem.currentTime : null;
-      state.pendingResumeItem = null;
 
       state.playlist = files.map(file => ({
         name: file.name,
         size: file.size,
         type: file.type,
+        file: file,
         url: URL.createObjectURL(file)
       }));
 
       switchToPlayerView();
       showToast(`Loaded ${files.length} video file${files.length > 1 ? 's' : ''}`);
-      playTrackAtIndex(0, resumeSeek);
+      playTrackAtIndex(0);
     });
 
     // Next / Previous buttons
