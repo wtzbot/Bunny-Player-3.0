@@ -1,6 +1,6 @@
 {
   "name": "Bunny Player",
-  "description": "Premium mobile-first PWA video player with KMPlayer touch gestures, smart rotation, subtitle customization, and audio booster.",
+  "description": "Premium mobile-first PWA video player powered by Bunny Player Pro Engine, featuring responsive touch gestures, smart rotation, subtitle customization, and audio booster.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

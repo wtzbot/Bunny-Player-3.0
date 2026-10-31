@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Bunny Player",
   "short_name": "BunnyPlayer",
-  "description": "Advanced Mobile Video Player PWA with KMPlayer gestures and audio booster",
+  "description": "Advanced Mobile Video Player PWA powered by Bunny Player Pro Engine with gesture controls, smart resume, and audio booster",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

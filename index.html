@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Bunny Player - Premium Mobile Video Player PWA</title>
-  <meta name="description" content="KMPlayer-style mobile video player PWA with File System Access folder scanning, smart resume, audio booster, and real-time Sinhala subtitles.">
+  <meta name="description" content="Bunny Player Pro Engine - Mobile video player PWA with folder scanning, smart resume, audio booster, and real-time Sinhala subtitles.">
   <meta property="og:title" content="Bunny Player - Mobile Video Player PWA">
   <meta property="og:description" content="Ultra-fast, touch-optimized mobile video player with folder scanning, gesture controls, and audio booster.">
   <meta property="og:type" content="website">
@@ -170,6 +170,11 @@
       transition: all 0.15s ease-out;
     }
 
+    /* Smooth animated fade for overlay controls */
+    .controls-fade {
+      transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
     .no-scroll::-webkit-scrollbar { display: none; }
     .no-scroll { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -191,34 +196,33 @@
         <h1 class="text-xs sm:text-sm font-black tracking-wider flex items-center leading-none">
           BUNNY<span class="text-[#ff0022] ml-0.5">PLAYER</span>
         </h1>
-        <span class="text-[8px] sm:text-[9px] text-gray-400 font-semibold tracking-tight uppercase">KMPlayer Pro</span>
+        <span class="text-[8px] sm:text-[9px] text-gray-400 font-semibold tracking-tight uppercase" data-i18n="engineSub">Pro Engine</span>
       </div>
     </div>
 
     <!-- Header Navigation: Player, Folders, History -->
     <div class="flex items-center space-x-1">
-      <!-- In-App PWA Install Prompt Button -->
       <button id="pwaInstallBtn" class="hidden text-[11px] bg-[#ff0022]/20 text-[#ff0022] border border-[#ff0022]/40 px-2 py-1 rounded-full font-semibold items-center space-x-1 active:scale-95 transition">
         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
         </svg>
-        <span>Install</span>
+        <span data-i18n="install">Install</span>
       </button>
 
       <!-- 1. Player Tab Button -->
       <button id="tabPlayerBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1 bg-[#ff0022] text-white shadow-md shadow-[#ff0022]/30">
-        <span>► Player</span>
+        <span data-i18n="tabPlayer">► Player</span>
       </button>
 
-      <!-- 2. NEW: Folders Tab Button -->
+      <!-- 2. Folders Tab Button -->
       <button id="tabFoldersBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-gray-300 hover:text-white bg-[#1a1a1a] border border-[#2a2a2a] transition flex items-center space-x-1">
-        <span>📁 Folders</span>
+        <span data-i18n="tabFolders">📁 Folders</span>
         <span id="foldersCountBadge" class="hidden bg-[#ff0022] text-[9px] text-white font-black px-1.5 py-0.2 rounded-full min-w-[14px] text-center">0</span>
       </button>
 
       <!-- 3. Watch History Tab Button -->
       <button id="tabHistoryBtn" class="px-2 py-1.5 rounded-lg text-xs font-medium text-gray-300 hover:text-white bg-[#1a1a1a] border border-[#2a2a2a] transition flex items-center space-x-1">
-        <span>History</span>
+        <span data-i18n="tabHistory">History</span>
         <span id="historyBadge" class="bg-[#ff0022] text-[9px] text-white font-black px-1.5 py-0.2 rounded-full min-w-[14px] text-center">0</span>
       </button>
 
@@ -242,7 +246,7 @@
     <!-- ========================================== -->
     <section id="playerView" class="flex-1 flex flex-col">
 
-      <!-- VIDEO CONTAINER & KMPlayer GESTURE SCREEN -->
+      <!-- VIDEO CONTAINER & TOUCH SCREEN -->
       <div id="videoContainerWrapper" class="relative w-full bg-black flex items-center justify-center overflow-hidden transition-all duration-300 min-h-[220px] aspect-video">
         
         <!-- Video Element -->
@@ -254,7 +258,7 @@
           preload="metadata">
         </video>
 
-        <!-- Subtitles Container (Configurable: Bottom / Center / Top) -->
+        <!-- Dynamic Subtitles Container (Configurable: Bottom / Center / Top) -->
         <div id="subOverlay" class="absolute bottom-16 sm:bottom-20 inset-x-4 pointer-events-none text-center z-20 flex justify-center items-center transition-all duration-200">
           <span id="subText" class="inline-block px-4 py-1.5 rounded-lg bg-black/80 backdrop-blur-sm border border-black/50 text-center font-bold tracking-wide shadow-2xl leading-relaxed max-w-[92%] hidden"></span>
         </div>
@@ -291,29 +295,19 @@
           </div>
         </div>
 
-        <!-- Vertical Swipe Gesture Indicators (Volume & Brightness) -->
-        <div id="volumeHUD" class="absolute right-5 top-1/2 -translate-y-1/2 bg-black/85 border border-[#2a2a2a] rounded-2xl px-3 py-4 flex flex-col items-center z-20 pointer-events-none backdrop-blur-sm hidden shadow-2xl">
-          <svg class="w-5 h-5 text-[#ff0022] mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <!-- SLEEK MINIMALISTIC TOP VOLUME PILL HUD (Clean, Non-Intrusive, 1s Fade) -->
+        <div id="volumeMinimalHUD" class="absolute top-4 left-1/2 -translate-x-1/2 bg-black/85 border border-[#ff0022]/60 text-white px-4 py-1.5 rounded-full flex items-center space-x-2 z-30 pointer-events-none backdrop-blur-md shadow-2xl opacity-0 transition-opacity duration-300">
+          <svg class="w-4 h-4 text-[#ff0022] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"/>
           </svg>
-          <div class="w-2 h-20 bg-gray-800 rounded-full overflow-hidden flex flex-col justify-end">
-            <div id="volumeHUDFill" class="w-full bg-[#ff0022] h-1/2"></div>
+          <div class="w-24 h-1.5 bg-gray-700 rounded-full overflow-hidden">
+            <div id="volumeMinimalFill" class="h-full bg-[#ff0022] w-full"></div>
           </div>
-          <span id="volumeHUDText" class="text-[10px] font-bold text-white mt-2">100%</span>
+          <span id="volumeMinimalText" class="text-xs font-bold font-mono text-gray-200 min-w-[32px]">100%</span>
         </div>
 
-        <div id="brightnessHUD" class="absolute left-5 top-1/2 -translate-y-1/2 bg-black/85 border border-[#2a2a2a] rounded-2xl px-3 py-4 flex flex-col items-center z-20 pointer-events-none backdrop-blur-sm hidden shadow-2xl">
-          <svg class="w-5 h-5 text-yellow-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
-          </svg>
-          <div class="w-2 h-20 bg-gray-800 rounded-full overflow-hidden flex flex-col justify-end">
-            <div id="brightnessHUDFill" class="w-full bg-yellow-400 h-1/2"></div>
-          </div>
-          <span id="brightnessHUDText" class="text-[10px] font-bold text-white mt-2">100%</span>
-        </div>
-
-        <!-- Floating Screen Lock Padlock (Left Margin - Minimum 48px Touch Target) -->
-        <button id="screenLockBtn" title="Lock Screen" class="absolute left-3 top-1/2 -translate-y-1/2 z-40 w-12 h-12 min-w-[48px] min-h-[48px] rounded-full bg-black/80 border-2 border-[#ff0022]/50 text-gray-200 hover:text-white flex items-center justify-center backdrop-blur-md shadow-2xl active:scale-90 transition">
+        <!-- Floating Screen Lock Padlock (Left Margin - Minimum 46px Touch Target) -->
+        <button id="screenLockBtn" title="Lock Screen" class="absolute left-3 top-1/2 -translate-y-1/2 z-40 w-12 h-12 min-w-[46px] min-h-[46px] rounded-full bg-black/80 border-2 border-[#ff0022]/50 text-gray-200 hover:text-white flex items-center justify-center backdrop-blur-md shadow-2xl active:scale-90 transition">
           <svg id="lockIconOpen" class="w-6 h-6 text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/>
           </svg>
@@ -327,11 +321,11 @@
         </div>
 
         <!-- ============================================================== -->
-        <!-- KMPlayer-SIZED LARGE MOBILE CONTROLS OVERLAY (≥48px HITBOXES)  -->
+        <!-- LARGE MOBILE CONTROLS OVERLAY (≥46px HITBOXES, 2s SMOOTH FADE) -->
         <!-- ============================================================== -->
-        <div id="playerOverlay" class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-black/90 flex flex-col justify-between p-3 sm:p-5 z-30 transition-opacity duration-300">
+        <div id="playerOverlay" class="controls-fade absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-black/90 flex flex-col justify-between p-3 sm:p-5 z-30">
           
-          <!-- TOP BAR: Title, Aspect Ratio, Rotation Angle, Settings Gear -->
+          <!-- TOP BAR: Title, Metadata Info "ⓘ", Aspect Ratio, Rotation, Settings Gear -->
           <div class="flex items-center justify-between space-x-2">
             <div class="flex items-center space-x-2 truncate flex-1 min-w-0">
               <span class="w-2.5 h-2.5 rounded-full bg-[#ff0022] animate-ping shrink-0"></span>
@@ -339,22 +333,29 @@
               <span id="playlistBadge" class="hidden text-xs bg-[#ff0022]/20 text-[#ff0022] border border-[#ff0022]/40 px-2 py-0.5 rounded-md font-mono shrink-0">1/1</span>
             </div>
 
-            <div class="flex items-center space-x-2 shrink-0">
-              <!-- Aspect Ratio Button (Wide 48px+ touch target) -->
-              <button id="aspectBtn" title="Aspect Ratio" class="h-11 px-3.5 min-w-[52px] min-h-[44px] bg-black/70 border border-gray-700 rounded-xl text-xs font-black text-gray-200 hover:text-white hover:border-[#ff0022] active:scale-95 transition flex items-center justify-center">
+            <div class="flex items-center space-x-1.5 shrink-0">
+              <!-- Video Metadata Viewer Button "ⓘ" -->
+              <button id="infoMetaBtn" title="Video Information" class="w-11 h-11 min-w-[46px] min-h-[46px] bg-black/70 border border-gray-700 hover:border-[#ff0022] rounded-xl flex items-center justify-center text-gray-200 hover:text-[#ff0022] active:scale-95 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+              </button>
+
+              <!-- Aspect Ratio Button -->
+              <button id="aspectBtn" title="Aspect Ratio" class="h-11 px-3.5 min-w-[52px] min-h-[46px] bg-black/70 border border-gray-700 rounded-xl text-xs font-black text-gray-200 hover:text-white hover:border-[#ff0022] active:scale-95 transition flex items-center justify-center">
                 FIT
               </button>
 
-              <!-- Rotation Angle Quick Button (Wide 48px+ touch target) -->
-              <button id="rotateAngleBtn" title="Rotate Orientation" class="h-11 px-3.5 min-w-[54px] min-h-[44px] bg-black/70 border border-gray-700 rounded-xl text-xs font-black text-gray-200 hover:text-[#ff0022] active:scale-95 transition flex items-center space-x-1.5 justify-center">
+              <!-- Rotation Angle Quick Button -->
+              <button id="rotateAngleBtn" title="Rotate Orientation" class="h-11 px-3.5 min-w-[54px] min-h-[46px] bg-black/70 border border-gray-700 rounded-xl text-xs font-black text-gray-200 hover:text-[#ff0022] active:scale-95 transition flex items-center space-x-1.5 justify-center">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span id="rotateDegreeText">0°</span>
               </button>
 
-              <!-- Settings Gear Button (Large 48px Hitbox) -->
-              <button id="playerSettingsBtn" title="Settings" class="w-11 h-11 min-w-[44px] min-h-[44px] bg-black/70 border border-gray-700 rounded-xl flex items-center justify-center text-gray-200 hover:text-white active:scale-95 transition">
+              <!-- Settings Gear Button -->
+              <button id="playerSettingsBtn" title="Settings" class="w-11 h-11 min-w-[46px] min-h-[46px] bg-black/70 border border-gray-700 rounded-xl flex items-center justify-center text-gray-200 hover:text-white active:scale-95 transition">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -363,7 +364,7 @@
             </div>
           </div>
 
-          <!-- CENTER CONTROLS: Large KMPlayer Buttons (Prev, -10s, Play/Pause, +10s, Next) -->
+          <!-- CENTER CONTROLS: Large Buttons (Prev, -10s, Play/Pause, +10s, Next) -->
           <div class="flex items-center justify-center space-x-3 sm:space-x-8">
             <button id="prevVideoBtn" title="Previous Video" class="w-12 h-12 min-w-[48px] min-h-[48px] rounded-full bg-black/40 hover:bg-white/10 text-gray-200 hover:text-white flex items-center justify-center active:scale-90 transition disabled:opacity-30 disabled:pointer-events-none">
               <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
@@ -377,7 +378,7 @@
               </svg>
             </button>
 
-            <!-- Main Play/Pause (Massive 68px+ KMPlayer Button) -->
+            <!-- Main Play/Pause (Massive 68px+ Button) -->
             <button id="centerPlayPauseBtn" title="Play / Pause" class="w-16 h-16 sm:w-20 sm:h-20 min-w-[64px] min-h-[64px] rounded-full bg-[#ff0022] text-white flex items-center justify-center shadow-2xl shadow-[#ff0022]/50 hover:scale-105 active:scale-95 transition">
               <svg id="centerPlayIcon" class="w-8 h-8 sm:w-10 sm:h-10 ml-1" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M8 5v14l11-7z"/>
@@ -400,7 +401,7 @@
             </button>
           </div>
 
-          <!-- BOTTOM BAR: Timeline Slider, Timestamps, Mute, PiP, Fullscreen (≥48px Targets) -->
+          <!-- BOTTOM BAR: Timeline Slider, Timestamps, Mute, PiP, Fullscreen (≥46px Targets) -->
           <div class="space-y-1.5">
             <div class="relative flex items-center py-2">
               <input 
@@ -421,7 +422,7 @@
               </div>
 
               <div class="flex items-center space-x-1.5 sm:space-x-3">
-                <button id="muteToggleBtn" title="Mute / Unmute" class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-black/50 hover:bg-white/10 flex items-center justify-center text-gray-200 hover:text-[#ff0022] active:scale-90 transition">
+                <button id="muteToggleBtn" title="Mute / Unmute" class="w-11 h-11 min-w-[46px] min-h-[46px] rounded-xl bg-black/50 hover:bg-white/10 flex items-center justify-center text-gray-200 hover:text-[#ff0022] active:scale-90 transition">
                   <svg id="volHighIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"/>
                   </svg>
@@ -430,13 +431,13 @@
                   </svg>
                 </button>
 
-                <button id="pipBtn" title="Picture in Picture" class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-black/50 hover:bg-white/10 flex items-center justify-center text-gray-200 hover:text-[#ff0022] active:scale-90 transition">
+                <button id="pipBtn" title="Picture in Picture" class="w-11 h-11 min-w-[46px] min-h-[46px] rounded-xl bg-black/50 hover:bg-white/10 flex items-center justify-center text-gray-200 hover:text-[#ff0022] active:scale-90 transition">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                   </svg>
                 </button>
 
-                <button id="fullscreenToggleBtn" title="Toggle Fullscreen" class="w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl bg-black/50 hover:bg-white/10 flex items-center justify-center text-gray-200 hover:text-[#ff0022] active:scale-90 transition">
+                <button id="fullscreenToggleBtn" title="Toggle Fullscreen" class="w-11 h-11 min-w-[46px] min-h-[46px] rounded-xl bg-black/50 hover:bg-white/10 flex items-center justify-center text-gray-200 hover:text-[#ff0022] active:scale-90 transition">
                   <svg id="fsExpandIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0 0l-5-5m-7 11l-5 5m0 0h4m-4 0v-4m16 4l-5-5m5 5v-4m0 4h-4"/>
                   </svg>
@@ -461,14 +462,14 @@
             <svg class="w-5 h-5 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
             </svg>
-            <span>⬆ Choose Video Files</span>
+            <span data-i18n="chooseVideo">⬆ Choose Video Files</span>
           </button>
           
           <div class="flex items-center space-x-3 mt-2.5 text-xs text-gray-400">
-            <span>Supports MP4, WebM, MKV, MOV</span>
+            <span data-i18n="supports">Supports MP4, WebM, MKV, MOV</span>
             <span>•</span>
             <button id="loadSampleBtn" class="text-[#ff0022] hover:underline font-bold flex items-center space-x-1">
-              <span>▶ Load Demo Video</span>
+              <span data-i18n="loadDemo">▶ Load Demo Video</span>
             </button>
           </div>
         </div>
@@ -476,22 +477,22 @@
         <!-- Quick Status -->
         <div class="grid grid-cols-4 gap-2 text-center">
           <div class="bg-[#141414] border border-[#242424] p-2 rounded-xl flex flex-col items-center">
-            <span class="text-[9px] text-gray-400 uppercase font-semibold">Audio Boost</span>
+            <span class="text-[9px] text-gray-400 uppercase font-semibold" data-i18n="audioBoost">Audio Boost</span>
             <span id="quickBoostVal" class="text-xs font-bold text-[#ff0022] mt-0.5">100%</span>
           </div>
 
           <div class="bg-[#141414] border border-[#242424] p-2 rounded-xl flex flex-col items-center">
-            <span class="text-[9px] text-gray-400 uppercase font-semibold">EQ Preset</span>
+            <span class="text-[9px] text-gray-400 uppercase font-semibold" data-i18n="eqPreset">EQ Preset</span>
             <span id="quickEqVal" class="text-xs font-bold text-gray-200 mt-0.5">Standard</span>
           </div>
 
           <div class="bg-[#141414] border border-[#242424] p-2 rounded-xl flex flex-col items-center">
-            <span class="text-[9px] text-gray-400 uppercase font-semibold">Subtitles</span>
+            <span class="text-[9px] text-gray-400 uppercase font-semibold" data-i18n="subtitles">Subtitles</span>
             <span id="quickSubVal" class="text-xs font-bold text-gray-200 mt-0.5">Off</span>
           </div>
 
           <div class="bg-[#141414] border border-[#242424] p-2 rounded-xl flex flex-col items-center">
-            <span class="text-[9px] text-gray-400 uppercase font-semibold">Orientation</span>
+            <span class="text-[9px] text-gray-400 uppercase font-semibold" data-i18n="orientation">Orientation</span>
             <span id="quickOrientVal" class="text-xs font-bold text-gray-200 mt-0.5">0°</span>
           </div>
         </div>
@@ -501,53 +502,53 @@
           <div class="flex items-center justify-between text-gray-300 font-bold border-b border-[#222222] pb-1.5">
             <span class="text-white flex items-center space-x-1.5">
               <span class="w-2 h-2 rounded-full bg-[#ff0022]"></span>
-              <span>Playing Queue</span>
+              <span data-i18n="queueTitle">Playing Queue</span>
             </span>
             <span id="playlistQueueCount" class="text-[10px] text-gray-400 font-mono">0 files</span>
           </div>
           <div id="playlistItemsList" class="space-y-1.5 max-h-28 overflow-y-auto no-scroll"></div>
         </div>
 
-        <!-- KMPlayer Gestures Sheet -->
+        <!-- Gesture Controls Guide Sheet -->
         <div class="bg-[#141414] border border-[#242424] rounded-2xl p-3.5 text-xs space-y-2">
           <div class="flex items-center justify-between text-gray-300 font-bold border-b border-[#222222] pb-1.5">
             <span class="text-white flex items-center space-x-1.5">
               <span class="w-2 h-2 rounded-full bg-[#ff0022]"></span>
-              <span>KMPlayer Touch Gesture Engine</span>
+              <span data-i18n="gestureEngineTitle">Bunny Player Pro Engine</span>
             </span>
-            <span class="text-[10px] text-emerald-400 font-semibold">Active</span>
+            <span class="text-[10px] text-emerald-400 font-semibold" data-i18n="statusActive">Active</span>
           </div>
           
           <div class="grid grid-cols-2 gap-2 text-[11px] text-gray-300">
             <div class="flex items-center space-x-2">
               <span class="text-sm">👆</span>
               <div>
-                <strong class="text-white">One Tap:</strong>
-                <p class="text-gray-400 text-[10px]">Toggle controls overlay</p>
+                <strong class="text-white" data-i18n="oneTap">One Tap:</strong>
+                <p class="text-gray-400 text-[10px]" data-i18n="oneTapDesc">Toggle controls (Auto-fade 2s)</p>
               </div>
             </div>
 
             <div class="flex items-center space-x-2">
               <span class="text-sm">⏩</span>
               <div>
-                <strong class="text-white">Double Tap:</strong>
-                <p class="text-gray-400 text-[10px]">±5s Seek (Left/Right)</p>
+                <strong class="text-white" data-i18n="doubleTap">Double Tap:</strong>
+                <p class="text-gray-400 text-[10px]" data-i18n="doubleTapDesc">±5s Seek (Left/Right)</p>
               </div>
             </div>
 
             <div class="flex items-center space-x-2">
               <span class="text-sm">↔️</span>
               <div>
-                <strong class="text-white">Swipe Horizontal:</strong>
-                <p class="text-gray-400 text-[10px]">Fluid timeline scrubbing</p>
+                <strong class="text-white" data-i18n="swipeH">Swipe Horizontal:</strong>
+                <p class="text-gray-400 text-[10px]" data-i18n="swipeHDesc">Fluid timeline scrubbing</p>
               </div>
             </div>
 
             <div class="flex items-center space-x-2">
               <span class="text-sm">↕️</span>
               <div>
-                <strong class="text-white">Swipe Vertical:</strong>
-                <p class="text-gray-400 text-[10px]">Left: Bright • Right: Vol</p>
+                <strong class="text-white" data-i18n="swipeV">Swipe Vertical:</strong>
+                <p class="text-gray-400 text-[10px]" data-i18n="swipeVDesc">Right side: Volume control</p>
               </div>
             </div>
           </div>
@@ -557,26 +558,24 @@
     </section>
 
     <!-- ============================================================== -->
-    <!-- TAB B: NEW FOLDERS TAB (File System Access & Media Browser)    -->
+    <!-- TAB B: FOLDERS TAB (File System Access & Media Browser)        -->
     <!-- ============================================================== -->
     <section id="foldersView" class="hidden flex-1 p-4 flex flex-col space-y-3.5">
-      <!-- Hidden input fallback for iOS Safari and browsers lacking showDirectoryPicker -->
       <input type="file" id="folderFileInput" webkitdirectory directory multiple class="hidden">
 
       <div class="flex items-center justify-between border-b border-[#222222] pb-3">
         <div>
           <h2 class="text-sm sm:text-base font-black text-white flex items-center space-x-2">
-            <span>📁 Media Folders & Local Library</span>
+            <span data-i18n="mediaFoldersTitle">📁 Media Folders & Local Library</span>
           </h2>
-          <p class="text-xs text-gray-400">Direct directory scan via File System Access API</p>
+          <p class="text-xs text-gray-400" data-i18n="mediaFoldersSub">Direct directory scan via File System Access API</p>
         </div>
 
-        <!-- Select Media Folder Action Button -->
         <button id="selectFolderBtn" class="px-3.5 py-2 bg-[#ff0022] hover:bg-[#e0001e] text-white font-black rounded-xl text-xs flex items-center space-x-1.5 shadow-lg shadow-[#ff0022]/30 active:scale-95 transition shrink-0">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
           </svg>
-          <span>📂 Select Folder</span>
+          <span data-i18n="selectFolderBtn">📂 Select Folder</span>
         </button>
       </div>
 
@@ -586,13 +585,13 @@
           type="text" 
           id="folderSearchInput" 
           placeholder="Search videos in selected folder..." 
+          data-i18n-placeholder="searchFolderPlaceholder"
           class="w-full bg-[#141414] border border-[#2a2a2a] rounded-xl px-3.5 py-2 text-xs text-white placeholder-gray-500 focus:border-[#ff0022] outline-none">
         <span id="folderVideosCountLabel" class="absolute right-3 top-2 text-[10px] text-gray-400 font-mono">0 videos</span>
       </div>
 
       <!-- Videos Grid Container -->
       <div id="foldersVideosList" class="flex-1 space-y-2 overflow-y-auto no-scroll">
-        <!-- Empty Folder State -->
         <div id="emptyFolderNotice" class="text-center py-16 text-gray-500 text-xs space-y-3">
           <div class="w-16 h-16 rounded-2xl bg-[#141414] border border-[#242424] flex items-center justify-center mx-auto text-gray-600">
             <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -600,13 +599,13 @@
             </svg>
           </div>
           <div>
-            <p class="font-bold text-gray-300 text-sm">No Media Folder Loaded Yet</p>
-            <p class="text-gray-400 text-xs mt-1 max-w-xs mx-auto">
+            <p class="font-bold text-gray-300 text-sm" data-i18n="noFolderTitle">No Media Folder Loaded Yet</p>
+            <p class="text-gray-400 text-xs mt-1 max-w-xs mx-auto" data-i18n="noFolderDesc">
               Tap "📂 Select Folder" to grant access to your device folder. Videos (.mp4, .mkv, .webm, .mov) will appear here for instant tap-to-play!
             </p>
           </div>
           <button id="emptySelectFolderBtn" class="px-5 py-2.5 bg-[#ff0022] text-white font-black rounded-xl text-xs shadow-lg shadow-[#ff0022]/30 active:scale-95 transition inline-flex items-center space-x-1.5">
-            <span>📂 Open Media Folder</span>
+            <span data-i18n="selectFolderBtn">📂 Open Media Folder</span>
           </button>
         </div>
       </div>
@@ -619,20 +618,17 @@
       <div class="flex items-center justify-between border-b border-[#222222] pb-3">
         <div>
           <h2 class="text-sm font-black text-white flex items-center space-x-2">
-            <span>Watch History & Smart Resume</span>
+            <span data-i18n="historyTitle">Watch History & Smart Resume</span>
           </h2>
-          <p class="text-xs text-gray-400">Tap any item to immediately resume playback seamlessly</p>
+          <p class="text-xs text-gray-400" data-i18n="historySub">Tap any item to immediately resume playback seamlessly</p>
         </div>
-        <button id="clearHistoryBtn" class="text-xs text-red-500 hover:text-red-400 font-bold px-2.5 py-1 bg-red-950/30 border border-red-900/50 rounded-lg active:scale-95 transition">
+        <button id="clearHistoryBtn" class="text-xs text-red-500 hover:text-red-400 font-bold px-2.5 py-1 bg-red-950/30 border border-red-900/50 rounded-lg active:scale-95 transition" data-i18n="clearAll">
           Clear All
         </button>
       </div>
 
       <div id="historyList" class="flex-1 space-y-2.5 overflow-y-auto no-scroll">
-        <div id="emptyHistoryNotice" class="text-center py-12 text-gray-500 text-xs">
-          <svg class="w-10 h-10 mx-auto mb-2 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-          </svg>
+        <div id="emptyHistoryNotice" class="text-center py-12 text-gray-500 text-xs" data-i18n="emptyHistory">
           No watch history yet. Select or play a video to start tracking!
         </div>
       </div>
@@ -641,7 +637,58 @@
   </main>
 
   <!-- ========================================== -->
-  <!-- 3. SLEEK SETTINGS DRAWER BOTTOM SHEET      -->
+  <!-- 3. VIDEO METADATA VIEWER OVERLAY MODAL     -->
+  <!-- ========================================== -->
+  <div id="metaViewerModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-[#141414] border border-[#ff0022]/40 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-[#222222] pb-3">
+        <div class="flex items-center space-x-2">
+          <div class="w-8 h-8 rounded-lg bg-[#ff0022]/20 border border-[#ff0022]/40 flex items-center justify-center text-[#ff0022]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <h3 class="text-sm font-black text-white" data-i18n="metaModalTitle">Video Information</h3>
+        </div>
+        <button id="closeMetaModalBtn" class="w-7 h-7 rounded-full bg-[#222222] text-gray-400 hover:text-white flex items-center justify-center active:scale-90 transition">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <div class="bg-[#1c1c1c] p-2.5 rounded-xl border border-[#2a2a2a]">
+          <span class="text-gray-400 text-[10px] block uppercase font-bold" data-i18n="metaFileName">File Name</span>
+          <p id="metaValName" class="font-bold text-gray-100 truncate mt-0.5">No video loaded</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div class="bg-[#1c1c1c] p-2.5 rounded-xl border border-[#2a2a2a]">
+            <span class="text-gray-400 text-[10px] block uppercase font-bold" data-i18n="metaResolution">Resolution</span>
+            <p id="metaValRes" class="font-bold text-emerald-400 mt-0.5">-- × --</p>
+          </div>
+          <div class="bg-[#1c1c1c] p-2.5 rounded-xl border border-[#2a2a2a]">
+            <span class="text-gray-400 text-[10px] block uppercase font-bold" data-i18n="metaFormat">Format</span>
+            <p id="metaValFormat" class="font-bold text-[#ff0022] mt-0.5">--</p>
+          </div>
+          <div class="bg-[#1c1c1c] p-2.5 rounded-xl border border-[#2a2a2a]">
+            <span class="text-gray-400 text-[10px] block uppercase font-bold" data-i18n="metaSize">File Size</span>
+            <p id="metaValSize" class="font-bold text-gray-200 mt-0.5">--</p>
+          </div>
+          <div class="bg-[#1c1c1c] p-2.5 rounded-xl border border-[#2a2a2a]">
+            <span class="text-gray-400 text-[10px] block uppercase font-bold" data-i18n="metaDuration">Duration</span>
+            <p id="metaValDuration" class="font-bold text-gray-200 mt-0.5">00:00</p>
+          </div>
+        </div>
+      </div>
+
+      <button id="closeMetaConfirmBtn" class="w-full py-2.5 bg-[#ff0022] text-white font-bold rounded-xl text-xs active:scale-95 transition" data-i18n="close">
+        Close
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 4. SLEEK SETTINGS DRAWER BOTTOM SHEET      -->
   <!-- ========================================== -->
   <div id="settingsBackdrop" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300 flex flex-col justify-end">
     
@@ -651,7 +698,7 @@
       <div class="px-5 pt-3.5 pb-2.5 flex items-center justify-between border-b border-[#222222]">
         <div class="flex items-center space-x-2">
           <div class="w-2.5 h-2.5 rounded-full bg-[#ff0022]"></div>
-          <h3 class="text-xs font-black tracking-wider text-white uppercase">Player Settings</h3>
+          <h3 class="text-xs font-black tracking-wider text-white uppercase" data-i18n="settingsTitle">Player Settings</h3>
         </div>
         <button id="closeSettingsBtn" class="w-8 h-8 rounded-full bg-[#222222] text-gray-300 hover:text-white flex items-center justify-center active:scale-90 transition">
           ✕
@@ -660,16 +707,16 @@
 
       <!-- Settings Navigation Tabs (4 categories) -->
       <div class="flex border-b border-[#222222] px-2 bg-[#101010] text-xs font-semibold overflow-x-auto no-scroll">
-        <button id="setTabSubtitles" class="settings-tab-btn flex-1 py-3 text-center text-[#ff0022] border-b-2 border-[#ff0022] transition whitespace-nowrap px-2">
+        <button id="setTabSubtitles" class="settings-tab-btn flex-1 py-3 text-center text-[#ff0022] border-b-2 border-[#ff0022] transition whitespace-nowrap px-2" data-i18n="tabSubtitles">
           Display & Subtitles
         </button>
-        <button id="setTabAudio" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2">
+        <button id="setTabAudio" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2" data-i18n="tabAudio">
           Audio Booster
         </button>
-        <button id="setTabPrivacy" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2">
+        <button id="setTabPrivacy" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2" data-i18n="tabPrivacy">
           Privacy Lock
         </button>
-        <button id="setTabRecycle" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2">
+        <button id="setTabRecycle" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2" data-i18n="tabRecycle">
           Recycle Bin
         </button>
       </div>
@@ -677,24 +724,38 @@
       <!-- Settings Tab Contents Scrollable Body -->
       <div class="p-4 overflow-y-auto max-h-[60vh] space-y-4 no-scroll text-xs">
 
-        <!-- TAB 1: DISPLAY & SUBTITLES -->
+        <!-- TAB 1: DISPLAY, SUBTITLES & MULTI-LANGUAGE TOGGLE -->
         <div id="settingsContentSubtitles" class="settings-pane space-y-3.5">
+          
+          <!-- MULTI-LANGUAGE INTERFACE TOGGLE (English vs Sinhala) -->
+          <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2">
+            <span class="text-gray-200 font-bold block" data-i18n="appLanguage">App Language (භාෂාව)</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="langEnBtn" class="py-2 px-3 rounded-lg font-bold text-center border transition bg-[#ff0022] text-white border-[#ff0022]">
+                English
+              </button>
+              <button id="langSiBtn" class="py-2 px-3 rounded-lg font-bold text-center border transition bg-[#222222] text-gray-300 border-[#333333] hover:text-white">
+                සිංහල (Sinhala)
+              </button>
+            </div>
+          </div>
+
           <!-- Load Local Subtitles -->
           <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2">
-            <span class="text-gray-200 font-bold block">Load Local Subtitle (.srt / .vtt)</span>
+            <span class="text-gray-200 font-bold block" data-i18n="loadSubTitle">Load Local Subtitle (.srt / .vtt)</span>
             <div class="flex items-center space-x-2">
               <input type="file" id="subFileInput" accept=".srt,.vtt" class="hidden">
               <button id="loadSubFileBtn" class="flex-1 py-2.5 px-3 bg-[#262626] hover:bg-[#333333] text-gray-200 rounded-lg font-semibold flex items-center justify-center space-x-1.5 active:scale-95 transition">
                 <svg class="w-4 h-4 text-[#ff0022]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                 </svg>
-                <span>Select .SRT or .VTT</span>
+                <span data-i18n="selectSubBtn">Select .SRT or .VTT</span>
               </button>
               <button id="clearSubBtn" class="py-2.5 px-3 bg-red-950/40 text-red-400 border border-red-900/60 rounded-lg font-semibold hover:bg-red-900/50">
                 Off
               </button>
             </div>
-            <p id="subFileNameStatus" class="text-[11px] text-gray-400 truncate">No subtitle file loaded</p>
+            <p id="subFileNameStatus" class="text-[11px] text-gray-400 truncate" data-i18n="noSubLoaded">No subtitle file loaded</p>
           </div>
 
           <!-- REAL-TIME AI AUTO-SINHALA SUBTITLES PREVIEW TOGGLE -->
@@ -702,42 +763,41 @@
             <div class="flex items-center justify-between">
               <div class="flex items-center space-x-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-[#ff0022] animate-pulse"></span>
-                <span class="font-black text-white text-xs">AI Auto-Sinhala Subtitles (AI උපසිරැසි)</span>
+                <span class="font-black text-white text-xs" data-i18n="aiSinhalaTitle">AI Auto-Sinhala Subtitles (AI උපසිරැසි)</span>
               </div>
               <label class="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" id="aiSinhalaToggle" class="sr-only peer">
                 <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff0022]"></div>
               </label>
             </div>
-            <p class="text-[10px] text-gray-300 leading-normal">
+            <p class="text-[10px] text-gray-300 leading-normal" data-i18n="aiSinhalaDesc">
               Intelligent movie translation engine: Contextually generates authentic Sinhala dialogues & scene sound cues synchronized in real-time with playback timestamps.
             </p>
           </div>
 
           <!-- SUBTITLE POSITIONING (Bottom vs Center vs Top) -->
           <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2.5">
-            <span class="text-gray-200 font-bold block">Subtitle Position</span>
+            <span class="text-gray-200 font-bold block" data-i18n="subPosTitle">Subtitle Position</span>
             <div class="grid grid-cols-3 gap-2">
-              <button data-pos="bottom" class="sub-pos-btn py-2 px-2 bg-[#ff0022] text-white rounded-lg font-bold text-center border border-[#ff0022] transition">
+              <button data-pos="bottom" class="sub-pos-btn py-2 px-2 bg-[#ff0022] text-white rounded-lg font-bold text-center border border-[#ff0022] transition" data-i18n="subPosBottom">
                 Bottom
               </button>
-              <button data-pos="center" class="sub-pos-btn py-2 px-2 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] transition">
+              <button data-pos="center" class="sub-pos-btn py-2 px-2 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] transition" data-i18n="subPosCenter">
                 Center
               </button>
-              <button data-pos="top" class="sub-pos-btn py-2 px-2 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] transition">
+              <button data-pos="top" class="sub-pos-btn py-2 px-2 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] transition" data-i18n="subPosTop">
                 Top
               </button>
             </div>
-            <p class="text-[10px] text-gray-400">Baseline position: Clean bottom layout with semi-transparent backdrop to never obstruct center screen.</p>
+            <p class="text-[10px] text-gray-400" data-i18n="subPosDesc">Baseline position: Clean bottom layout with semi-transparent backdrop to never obstruct center screen.</p>
           </div>
 
           <!-- Subtitle Custom Styling Options -->
           <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-3">
-            <span class="text-gray-200 font-bold block">Subtitle Custom Styling</span>
+            <span class="text-gray-200 font-bold block" data-i18n="subStylingTitle">Subtitle Custom Styling</span>
             
-            <!-- Color options: White, Yellow, Green -->
             <div>
-              <span class="text-gray-400 text-[10px] block mb-1.5">Text Color</span>
+              <span class="text-gray-400 text-[10px] block mb-1.5" data-i18n="textColor">Text Color</span>
               <div class="flex items-center space-x-2">
                 <button data-color="#ffffff" class="sub-color-btn flex-1 py-1.5 rounded-lg border-2 border-[#ff0022] bg-[#ffffff] text-black font-bold text-center">White</button>
                 <button data-color="#facc15" class="sub-color-btn flex-1 py-1.5 rounded-lg border-2 border-transparent bg-[#facc15] text-black font-bold text-center">Yellow</button>
@@ -745,10 +805,9 @@
               </div>
             </div>
 
-            <!-- Font size slider -->
             <div>
               <div class="flex items-center justify-between text-[10px] text-gray-400 mb-1">
-                <span>Font Size</span>
+                <span data-i18n="fontSize">Font Size</span>
                 <span id="subSizeVal" class="text-white font-mono font-bold">18px</span>
               </div>
               <input type="range" id="subSizeSlider" min="12" max="32" value="18" class="w-full">
@@ -758,21 +817,19 @@
 
         <!-- TAB 2: AUDIO BOOSTER & EQUALIZER -->
         <div id="settingsContentAudio" class="settings-pane hidden space-y-3.5">
-          <!-- Audio Booster Slider (100% to 300%) -->
           <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2">
             <div class="flex items-center justify-between">
               <div>
-                <span class="text-gray-200 font-bold block">Audio Booster (GainNode)</span>
-                <span class="text-gray-400 text-[10px]">Boost low-volume video files safely up to 300%</span>
+                <span class="text-gray-200 font-bold block" data-i18n="audioBoosterTitle">Audio Booster (GainNode)</span>
+                <span class="text-gray-400 text-[10px]" data-i18n="audioBoosterDesc">Boost low-volume video files safely up to 300%</span>
               </div>
               <span id="audioBoostPercent" class="text-sm font-black text-[#ff0022]">100%</span>
             </div>
             <input type="range" id="audioBoostSlider" min="100" max="300" value="100" class="w-full">
           </div>
 
-          <!-- EQ Presets -->
           <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2">
-            <span class="text-gray-200 font-bold block">Equalizer Presets</span>
+            <span class="text-gray-200 font-bold block" data-i18n="eqPresetsTitle">Equalizer Presets</span>
             <div class="grid grid-cols-3 gap-2">
               <button id="eqStandardBtn" class="eq-btn py-2 px-2 bg-[#ff0022] text-white rounded-lg font-bold text-center border border-[#ff0022]">
                 Standard
@@ -787,9 +844,8 @@
             <p id="eqDescription" class="text-[10px] text-gray-400">Standard: Flat response with neutral dynamics.</p>
           </div>
 
-          <!-- Animated Audio Spectrum Visualizer -->
           <div class="bg-[#121212] p-3 rounded-xl border border-[#222222] flex items-center justify-between">
-            <span class="text-gray-400 text-[10px]">Audio Dynamic Spectrum</span>
+            <span class="text-gray-400 text-[10px]" data-i18n="audioSpectrum">Audio Dynamic Spectrum</span>
             <div class="flex items-end space-x-1 h-5">
               <div id="eqBar1" class="w-1 bg-[#ff0022] h-2 rounded-t transition-all duration-75"></div>
               <div id="eqBar2" class="w-1 bg-[#ff0022] h-4 rounded-t transition-all duration-75"></div>
@@ -802,11 +858,10 @@
 
         <!-- TAB 3: PRIVACY LOCK & BACKGROUND AUDIO -->
         <div id="settingsContentPrivacy" class="settings-pane hidden space-y-3.5">
-          <!-- Background Audio Switch -->
           <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] flex items-center justify-between">
             <div>
-              <span class="text-gray-200 font-bold block">Background Audio Playback</span>
-              <span class="text-gray-400 text-[10px]">Continue audio when app is minimized</span>
+              <span class="text-gray-200 font-bold block" data-i18n="bgAudioTitle">Background Audio Playback</span>
+              <span class="text-gray-400 text-[10px]" data-i18n="bgAudioDesc">Continue audio when app is minimized</span>
             </div>
             <label class="relative inline-flex items-center cursor-pointer">
               <input type="checkbox" id="bgAudioToggle" class="sr-only peer" checked>
@@ -814,39 +869,38 @@
             </label>
           </div>
 
-          <!-- Privacy Lock Simulation (PIN: 1234) -->
           <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2.5">
             <div class="flex items-center justify-between">
               <div>
                 <span class="text-gray-200 font-bold block flex items-center space-x-1.5">
-                  <span>🔒 Private Vault</span>
+                  <span data-i18n="vaultTitle">🔒 Private Vault</span>
                   <span id="privateLockStatusBadge" class="text-[9px] bg-red-950/50 text-[#ff0022] px-2 py-0.5 rounded-full border border-red-900/40 font-bold">Locked</span>
                 </span>
-                <span class="text-gray-400 text-[10px]">Protected with 4-Digit Security PIN</span>
+                <span class="text-gray-400 text-[10px]" data-i18n="vaultDesc">Protected with 4-Digit Security PIN</span>
               </div>
             </div>
 
             <div id="pinEntryBox" class="space-y-2 pt-1">
-              <span class="text-[10px] text-gray-400">Enter Security PIN (Default: 1234)</span>
+              <span class="text-[10px] text-gray-400" data-i18n="enterPin">Enter Security PIN (Default: 1234)</span>
               <div class="flex items-center space-x-2">
                 <input type="password" id="pinInput" maxlength="4" placeholder="••••" class="bg-[#101010] border border-[#333333] rounded-lg px-2.5 py-2 text-center text-base tracking-widest text-white w-28 focus:border-[#ff0022] outline-none">
-                <button id="unlockPrivateBtn" class="flex-1 py-2 bg-[#ff0022] text-white font-bold rounded-lg text-xs active:scale-95 transition">
+                <button id="unlockPrivateBtn" class="flex-1 py-2 bg-[#ff0022] text-white font-bold rounded-lg text-xs active:scale-95 transition" data-i18n="unlockVault">
                   Unlock Vault
                 </button>
               </div>
-              <p id="pinErrorMsg" class="text-[10px] text-red-500 hidden">Incorrect PIN. Try again.</p>
+              <p id="pinErrorMsg" class="text-[10px] text-red-500 hidden" data-i18n="pinError">Incorrect PIN. Try again.</p>
             </div>
 
             <div id="privateFilesBox" class="hidden space-y-2 border-t border-[#2a2a2a] pt-2.5">
               <div class="flex items-center justify-between">
-                <span class="text-emerald-400 font-bold text-xs">Vault Unlocked</span>
-                <button id="relockPrivateBtn" class="text-[11px] text-gray-400 hover:text-white underline">Lock Again</button>
+                <span class="text-emerald-400 font-bold text-xs" data-i18n="vaultUnlocked">Vault Unlocked</span>
+                <button id="relockPrivateBtn" class="text-[11px] text-gray-400 hover:text-white underline" data-i18n="lockAgain">Lock Again</button>
               </div>
               <div id="privateFileList" class="space-y-1.5 max-h-28 overflow-y-auto no-scroll">
-                <p class="text-gray-500 text-[10px]">No videos secured in Private Vault yet.</p>
+                <p class="text-gray-500 text-[10px]" data-i18n="noVaultFiles">No videos secured in Private Vault yet.</p>
               </div>
               <button id="addCurrentToPrivateBtn" class="w-full py-2 bg-[#262626] hover:bg-[#333333] text-gray-200 rounded-lg font-semibold text-xs flex items-center justify-center space-x-1">
-                <span>➕ Move Current Video to Vault</span>
+                <span data-i18n="addToVault">➕ Move Current Video to Vault</span>
               </button>
             </div>
           </div>
@@ -856,14 +910,14 @@
         <div id="settingsContentRecycle" class="settings-pane hidden space-y-3">
           <div class="flex items-center justify-between border-b border-[#262626] pb-2">
             <div>
-              <span class="text-gray-200 font-bold block">Recycle Bin</span>
-              <span class="text-gray-400 text-[10px]">Restore or permanently clear media references</span>
+              <span class="text-gray-200 font-bold block" data-i18n="recycleTitle">Recycle Bin</span>
+              <span class="text-gray-400 text-[10px]" data-i18n="recycleDesc">Restore or permanently clear media references</span>
             </div>
-            <button id="emptyRecycleBtn" class="text-[11px] text-red-500 hover:text-red-400 font-bold">Empty All</button>
+            <button id="emptyRecycleBtn" class="text-[11px] text-red-500 hover:text-red-400 font-bold" data-i18n="emptyAll">Empty All</button>
           </div>
 
           <div id="recycleList" class="space-y-2 max-h-44 overflow-y-auto no-scroll">
-            <div id="emptyRecycleNotice" class="text-center py-6 text-gray-500 text-xs">
+            <div id="emptyRecycleNotice" class="text-center py-6 text-gray-500 text-xs" data-i18n="recycleEmpty">
               Recycle bin is empty.
             </div>
           </div>
@@ -914,15 +968,15 @@
   </div>
 
   <!-- ========================================== -->
-  <!-- 4. JAVASCRIPT ARCHITECTURE & CONTROLLER    -->
+  <!-- 5. JAVASCRIPT ARCHITECTURE & CONTROLLER    -->
   <!-- ========================================== -->
   <script>
     /**
-     * BUNNY PLAYER PRO - Advanced Mobile Video Player PWA
-     * File System Access API + Persistent IndexedDB Handles + Real-time Sinhala Subtitles
+     * BUNNY PLAYER PRO ENGINE
+     * Modern File System Access API + Persistent IndexedDB + Clean Minimal Gestures & Sinhala i18n
      */
 
-    // --- IndexedDB Persistent Storage for File & Directory Handles ---
+    // --- IndexedDB Persistent Storage ---
     const DB_NAME = 'BunnyPlayerDB';
     const DB_VERSION = 1;
     const STORE_HANDLES = 'file_handles';
@@ -993,22 +1047,216 @@
       }
     }
 
+    // --- Multi-Language (i18n) Engine ---
+    const i18nData = {
+      en: {
+        engineSub: "Pro Engine",
+        install: "Install",
+        tabPlayer: "► Player",
+        tabFolders: "📁 Folders",
+        tabHistory: "History",
+        chooseVideo: "⬆ Choose Video Files",
+        supports: "Supports MP4, WebM, MKV, MOV",
+        loadDemo: "▶ Load Demo Video",
+        audioBoost: "Audio Boost",
+        eqPreset: "EQ Preset",
+        subtitles: "Subtitles",
+        orientation: "Orientation",
+        queueTitle: "Playing Queue",
+        gestureEngineTitle: "Bunny Player Pro Engine",
+        statusActive: "Active",
+        oneTap: "One Tap:",
+        oneTapDesc: "Toggle controls (Auto-fade 2s)",
+        doubleTap: "Double Tap:",
+        doubleTapDesc: "±5s Seek (Left/Right)",
+        swipeH: "Swipe Horizontal:",
+        swipeHDesc: "Fluid timeline scrubbing",
+        swipeV: "Swipe Vertical:",
+        swipeVDesc: "Right side: Volume control",
+        mediaFoldersTitle: "📁 Media Folders & Local Library",
+        mediaFoldersSub: "Direct directory scan via File System Access API",
+        selectFolderBtn: "📂 Select Folder",
+        searchFolderPlaceholder: "Search videos in selected folder...",
+        noFolderTitle: "No Media Folder Loaded Yet",
+        noFolderDesc: "Tap '📂 Select Folder' to grant access to your device folder. Videos (.mp4, .mkv, .webm, .mov) will appear here for instant tap-to-play!",
+        historyTitle: "Watch History & Smart Resume",
+        historySub: "Tap any item to immediately resume playback seamlessly",
+        clearAll: "Clear All",
+        emptyHistory: "No watch history yet. Select or play a video to start tracking!",
+        metaModalTitle: "Video Information",
+        metaFileName: "File Name",
+        metaResolution: "Resolution",
+        metaFormat: "Format",
+        metaSize: "File Size",
+        metaDuration: "Duration",
+        close: "Close",
+        settingsTitle: "Player Settings",
+        tabSubtitles: "Display & Subtitles",
+        tabAudio: "Audio Booster",
+        tabPrivacy: "Privacy Lock",
+        tabRecycle: "Recycle Bin",
+        appLanguage: "App Language (භාෂාව)",
+        loadSubTitle: "Load Local Subtitle (.srt / .vtt)",
+        selectSubBtn: "Select .SRT or .VTT",
+        noSubLoaded: "No subtitle file loaded",
+        aiSinhalaTitle: "AI Auto-Sinhala Subtitles (AI උපසිරැසි)",
+        aiSinhalaDesc: "Intelligent movie translation engine: Contextually generates authentic Sinhala dialogues & scene sound cues synchronized in real-time with playback timestamps.",
+        subPosTitle: "Subtitle Position",
+        subPosBottom: "Bottom",
+        subPosCenter: "Center",
+        subPosTop: "Top",
+        subPosDesc: "Baseline position: Clean bottom layout with semi-transparent backdrop to never obstruct center screen.",
+        subStylingTitle: "Subtitle Custom Styling",
+        textColor: "Text Color",
+        fontSize: "Font Size",
+        audioBoosterTitle: "Audio Booster (GainNode)",
+        audioBoosterDesc: "Boost low-volume video files safely up to 300%",
+        eqPresetsTitle: "Equalizer Presets",
+        audioSpectrum: "Audio Dynamic Spectrum",
+        bgAudioTitle: "Background Audio Playback",
+        bgAudioDesc: "Continue audio when app is minimized",
+        vaultTitle: "🔒 Private Vault",
+        vaultDesc: "Protected with 4-Digit Security PIN",
+        enterPin: "Enter Security PIN (Default: 1234)",
+        unlockVault: "Unlock Vault",
+        pinError: "Incorrect PIN. Try again.",
+        vaultUnlocked: "Vault Unlocked",
+        lockAgain: "Lock Again",
+        noVaultFiles: "No videos secured in Private Vault yet.",
+        addToVault: "➕ Move Current Video to Vault",
+        recycleTitle: "Recycle Bin",
+        recycleDesc: "Restore or permanently clear media references",
+        emptyAll: "Empty All",
+        recycleEmpty: "Recycle bin is empty."
+      },
+      si: {
+        engineSub: "ප්‍රෝ එන්ජිම",
+        install: "ස්ථාපනය",
+        tabPlayer: "► ධාවකය",
+        tabFolders: "📁 ගොනු",
+        tabHistory: "ඉතිහාසය",
+        chooseVideo: "⬆ වීඩියෝ තෝරන්න",
+        supports: "MP4, WebM, MKV, MOV සහය දක්වයි",
+        loadDemo: "▶ ආදර්ශ වීඩියෝව",
+        audioBoost: "ශබ්ද බූස්ටරය",
+        eqPreset: "ඊකියු සැකසුම",
+        subtitles: "උපසිරැසි",
+        orientation: "දිශානතිය",
+        queueTitle: "වාදනය වන පෝලිම",
+        gestureEngineTitle: "බනී ප්ලේයර් ප්‍රෝ එන්ජිම",
+        statusActive: "සක්‍රියයි",
+        oneTap: "තනි ස්පර්ශය:",
+        oneTapDesc: "පාලක පෙන්වීම/සැඟවීම (තත්. 2 කින් මැකේ)",
+        doubleTap: "ද්විත්ව ස්පර්ශය:",
+        doubleTapDesc: "±තත්. 5 ක් පෙරට/පසුපසට",
+        swipeH: "තිරස් ස්වයිප්:",
+        swipeHDesc: "කාලරේඛාව හරහා පහසුවෙන් ගමන් කිරීම",
+        swipeV: "සිරස් ස්වයිප්:",
+        swipeVDesc: "දකුණු පස: ශබ්ද පාලනය",
+        mediaFoldersTitle: "📁 මාධ්‍ය ෆෝල්ඩර සහ පුස්තකාලය",
+        mediaFoldersSub: "File System Access මඟින් ඍජුවම ගොනු පරිලෝකනය",
+        selectFolderBtn: "📂 ෆෝල්ඩරය තෝරන්න",
+        searchFolderPlaceholder: "ෆෝල්ඩරය තුළ වීඩියෝ සොයන්න...",
+        noFolderTitle: "තවමත් ෆෝල්ඩරයක් තෝරා නැත",
+        noFolderDesc: "ඔබගේ දුරකථනයේ ෆෝල්ඩරයක් තෝරා ගැනීමට '📂 ෆෝල්ඩරය තෝරන්න' ඔබන්න. වීඩියෝ ක්ෂණිකව මෙහි දිස්වේ!",
+        historyTitle: "නැරඹූ ඉතිහාසය සහ ස්මාර්ට් රෙසියුම්",
+        historySub: "නැවතු තැන සිටම වාදනය කිරීමට ඕනෑම වීඩියෝවක් මත තට්ටු කරන්න",
+        clearAll: "සියල්ල මකන්න",
+        emptyHistory: "තවමත් නැරඹූ ඉතිහාසයක් නොමැත!",
+        metaModalTitle: "වීඩියෝ තාක්ෂණික තොරතුරු",
+        metaFileName: "ගොනු නාමය",
+        metaResolution: "විභේදනය (Resolution)",
+        metaFormat: "ආකෘතිය (Format)",
+        metaSize: "ගොනු ප්‍රමාණය",
+        metaDuration: "කාලසීමාව",
+        close: "වසන්න",
+        settingsTitle: "ධාවක සැකසුම්",
+        tabSubtitles: "දර්ශන සහ උපසිරැසි",
+        tabAudio: "ඕඩියෝ බූස්ටරය",
+        tabPrivacy: "පුද්ගලික සේප්පුව",
+        tabRecycle: "කසළ බඳුන",
+        appLanguage: "යෙදුමේ භාෂාව (App Language)",
+        loadSubTitle: "උපසිරැසි ගොනුවක් එක් කරන්න (.srt / .vtt)",
+        selectSubBtn: ".SRT හෝ .VTT තෝරන්න",
+        noSubLoaded: "උපසිරැසි ගොනුවක් පටවා නැත",
+        aiSinhalaTitle: "AI Auto-Sinhala Subtitles (AI උපසිරැසි)",
+        aiSinhalaDesc: "බුද්ධිමත් AI උපසිරැසි එන්ජිම: චිත්‍රපටයේ සංවාද සහ ශබ්ද සජීවීව සිංහලෙන් තිරයේ දිස්වේ.",
+        subPosTitle: "උපසිරැසි පිහිටීම",
+        subPosBottom: "යටින් (Bottom)",
+        subPosCenter: "මැදින් (Center)",
+        subPosTop: "උඩින් (Top)",
+        subPosDesc: "පෙරනිමි පිහිටීම: වීඩියෝවේ මැද නොවැසෙන පරිදි තිරයේ පතුලට ආසන්නව පිහිටයි.",
+        subStylingTitle: "උපසිරැසි අකුරු සැකසුම්",
+        textColor: "අකුරු වල වර්ණය",
+        fontSize: "අකුරු වල ප්‍රමාණය",
+        audioBoosterTitle: "ඕඩියෝ බූස්ටරය (GainNode)",
+        audioBoosterDesc: "ශබ්දය 300% දක්වා ආරක්ෂිතව වැඩිකර ගන්න",
+        eqPresetsTitle: "ඊකියු පෙරසැකසුම්",
+        audioSpectrum: "ශබ්ද සංඛ්‍යාත චලනය",
+        bgAudioTitle: "පසුබිමින් ශබ්දය ධාවනය",
+        bgAudioDesc: "යෙදුම අවම කළ විටද ශබ්දය දිගටම ඇසෙයි",
+        vaultTitle: "🔒 පුද්ගලික සේප්පුව",
+        vaultDesc: "ඉලක්කම් 4 ක PIN අංකයකින් ආරක්ෂිතයි",
+        enterPin: "PIN අංකය ඇතුළත් කරන්න (පෙරනිමි: 1234)",
+        unlockVault: "සේප්පුව විවෘත කරන්න",
+        pinError: "වැරදි PIN අංකයක්. නැවත උත්සාහ කරන්න.",
+        vaultUnlocked: "සේප්පුව විවෘතයි",
+        lockAgain: "නැවත අගුළු දමන්න",
+        noVaultFiles: "සේප්පුවේ වීඩියෝ නොමැත.",
+        addToVault: "➕ වත්මන් වීඩියෝව සේප්පුවට දමන්න",
+        recycleTitle: "කසළ බඳුන",
+        recycleDesc: "ඉවත් කළ වීඩියෝ නැවත ලබාගන්න හෝ මුළුමනින්ම මකන්න",
+        emptyAll: "සියල්ල හිස් කරන්න",
+        recycleEmpty: "කසළ බඳුන හිස්ය."
+      }
+    };
+
+    let currentLang = localStorage.getItem('bunny_lang') || 'en';
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('bunny_lang', lang);
+      const dict = i18nData[lang] || i18nData.en;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (dict[key]) el.placeholder = dict[key];
+      });
+
+      const langEnBtn = document.getElementById('langEnBtn');
+      const langSiBtn = document.getElementById('langSiBtn');
+      if (langEnBtn && langSiBtn) {
+        if (lang === 'en') {
+          langEnBtn.className = "py-2 px-3 rounded-lg font-bold text-center border transition bg-[#ff0022] text-white border-[#ff0022]";
+          langSiBtn.className = "py-2 px-3 rounded-lg font-bold text-center border transition bg-[#222222] text-gray-300 border-[#333333] hover:text-white";
+        } else {
+          langSiBtn.className = "py-2 px-3 rounded-lg font-bold text-center border transition bg-[#ff0022] text-white border-[#ff0022]";
+          langEnBtn.className = "py-2 px-3 rounded-lg font-bold text-center border transition bg-[#222222] text-gray-300 border-[#333333] hover:text-white";
+        }
+      }
+    }
+
     // --- State ---
     const state = {
       playlist: [],
       currentIndex: 0,
       currentVideo: null,
-      folderVideos: [],        // Scanned videos from directory
+      folderVideos: [],
       isPlaying: false,
       isLocked: false,
       isMuted: false,
       controlsVisible: true,
       hideControlsTimer: null,
+      volumeHUDTimer: null,
       rotationDeg: 0,
       aspectMode: 'FIT',
       audioBoost: 100,
       eqPreset: 'standard',
-      brightness: 100,
       subtitles: [],
       subtitlesActive: false,
       aiSinhalaActive: false,
@@ -1021,7 +1269,7 @@
       deferredPrompt: null
     };
 
-    // Elements
+    // DOM Elements
     const video = document.getElementById('mainVideo');
     const videoContainer = document.getElementById('videoContainerWrapper');
     const playerOverlay = document.getElementById('playerOverlay');
@@ -1049,12 +1297,13 @@
     const aspectBtn = document.getElementById('aspectBtn');
     const rotateAngleBtn = document.getElementById('rotateAngleBtn');
     const rotateDegreeText = document.getElementById('rotateDegreeText');
+    const infoMetaBtn = document.getElementById('infoMetaBtn');
     const screenLockBtn = document.getElementById('screenLockBtn');
     const lockIconOpen = document.getElementById('lockIconOpen');
     const lockIconClosed = document.getElementById('lockIconClosed');
     const lockToast = document.getElementById('lockToast');
 
-    // Gesture HUDs & Subtitles
+    // Gesture Badges & Minimalist Volume HUD
     const seekRightBadge = document.getElementById('seekRightBadge');
     const seekLeftBadge = document.getElementById('seekLeftBadge');
     const scrubHUD = document.getElementById('scrubHUD');
@@ -1062,12 +1311,9 @@
     const scrubDuration = document.getElementById('scrubDuration');
     const scrubDelta = document.getElementById('scrubDelta');
     const scrubProgressFill = document.getElementById('scrubProgressFill');
-    const volumeHUD = document.getElementById('volumeHUD');
-    const volumeHUDFill = document.getElementById('volumeHUDFill');
-    const volumeHUDText = document.getElementById('volumeHUDText');
-    const brightnessHUD = document.getElementById('brightnessHUD');
-    const brightnessHUDFill = document.getElementById('brightnessHUDFill');
-    const brightnessHUDText = document.getElementById('brightnessHUDText');
+    const volumeMinimalHUD = document.getElementById('volumeMinimalHUD');
+    const volumeMinimalFill = document.getElementById('volumeMinimalFill');
+    const volumeMinimalText = document.getElementById('volumeMinimalText');
     const subOverlay = document.getElementById('subOverlay');
     const subText = document.getElementById('subText');
 
@@ -1101,6 +1347,16 @@
     const playlistContainer = document.getElementById('playlistContainer');
     const playlistQueueCount = document.getElementById('playlistQueueCount');
     const playlistItemsList = document.getElementById('playlistItemsList');
+
+    // Metadata Viewer Elements
+    const metaViewerModal = document.getElementById('metaViewerModal');
+    const closeMetaModalBtn = document.getElementById('closeMetaModalBtn');
+    const closeMetaConfirmBtn = document.getElementById('closeMetaConfirmBtn');
+    const metaValName = document.getElementById('metaValName');
+    const metaValRes = document.getElementById('metaValRes');
+    const metaValFormat = document.getElementById('metaValFormat');
+    const metaValSize = document.getElementById('metaValSize');
+    const metaValDuration = document.getElementById('metaValDuration');
 
     // Quick Metrics
     const quickBoostVal = document.getElementById('quickBoostVal');
@@ -1238,10 +1494,9 @@
     }
 
     // ==============================================================
-    // 1. FILE SYSTEM ACCESS API & FOLDERS TAB ENGINE
+    // 1. FILE SYSTEM ACCESS API & FOLDERS ENGINE
     // ==============================================================
     async function selectMediaFolder() {
-      // 1. Try modern File System Access API
       if (window.showDirectoryPicker) {
         try {
           const dirHandle = await window.showDirectoryPicker({ mode: 'read' });
@@ -1255,7 +1510,6 @@
           console.warn('showDirectoryPicker error, using input fallback:', err);
         }
       }
-      // 2. Fallback for iOS Safari and other browsers
       folderFileInput.click();
     }
 
@@ -1282,7 +1536,6 @@
         url: URL.createObjectURL(f)
       }));
 
-      // Add to main playlist queue as well
       state.playlist = [...state.folderVideos];
       renderFolderVideosList(state.folderVideos);
       showToast(`Loaded ${videoFiles.length} videos from folder!`);
@@ -1296,7 +1549,6 @@
             const ext = entry.name.toLowerCase().split('.').pop();
             if (['mp4', 'mkv', 'webm', 'mov', 'm4v', 'ts'].includes(ext)) {
               videoEntries.push({ handle: entry, name: entry.name, path: path ? `${path}/${entry.name}` : entry.name });
-              // Persist individual file handle in IndexedDB
               await saveFileHandleToDB(entry.name, entry);
             }
           } else if (entry.kind === 'directory') {
@@ -1318,7 +1570,6 @@
         return;
       }
 
-      // Convert entries to playable video items
       const loadedVideos = [];
       for (const item of videoEntries) {
         try {
@@ -1363,7 +1614,6 @@
         card.className = "bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/60 rounded-2xl p-3.5 flex items-center justify-between space-x-3 cursor-pointer transition active:scale-[0.99] group shadow-md";
         card.innerHTML = `
           <div class="flex items-center space-x-3 flex-1 min-w-0">
-            <!-- Video File Thumbnail Icon -->
             <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#2a080c] to-[#141414] border border-[#ff0022]/40 flex flex-col items-center justify-center text-[#ff0022] group-hover:scale-105 transition shrink-0 shadow-lg shadow-[#ff0022]/15">
               <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
                 <path d="M8 5v14l11-7z"/>
@@ -1371,7 +1621,6 @@
               <span class="text-[7px] font-black text-gray-300 uppercase tracking-tighter mt-0.5">${ext}</span>
             </div>
 
-            <!-- Details -->
             <div class="flex-1 truncate">
               <h4 class="text-xs font-black text-gray-100 truncate group-hover:text-white leading-tight">${item.name}</h4>
               <div class="flex items-center space-x-2 text-[10px] text-gray-400 mt-1">
@@ -1387,7 +1636,6 @@
           </button>
         `;
 
-        // Tap to immediately play video in fullscreen
         card.addEventListener('click', () => {
           switchToPlayerView();
           playTrackAtIndex(idx);
@@ -1397,7 +1645,6 @@
       });
     }
 
-    // Filter videos inside Folders tab
     folderSearchInput.addEventListener('input', (e) => {
       const q = e.target.value.toLowerCase().trim();
       if (!q) {
@@ -1408,8 +1655,8 @@
       renderFolderVideosList(filtered);
     });
 
-    // Check if we already have a saved Directory Handle from previous session
     window.addEventListener('DOMContentLoaded', async () => {
+      setLanguage(currentLang);
       const savedDir = await getSavedDirHandleFromDB();
       if (savedDir) {
         try {
@@ -1421,13 +1668,22 @@
       }
     });
 
+    // Language Toggle Buttons in Settings
+    document.getElementById('langEnBtn').addEventListener('click', () => {
+      setLanguage('en');
+      showToast('Switched to English');
+    });
+    document.getElementById('langSiBtn').addEventListener('click', () => {
+      setLanguage('si');
+      showToast('සිංහල භාෂාවට මාරු විය');
+    });
+
     // ==============================================================
-    // 2. TRUE SMART RESUME (NO BLOCKING RE-SELECTION PROMPT)
+    // 2. TRUE SMART RESUME (ZERO PROMPT POPUPS)
     // ==============================================================
     async function resumeHistoryItemDirectly(item) {
       showToast(`Resuming "${item.name}"...`);
 
-      // 1. Check if video object URL is actively present in memory
       let matchedIdx = state.playlist.findIndex(p => p.name === item.name);
       if (matchedIdx !== -1) {
         switchToPlayerView();
@@ -1435,7 +1691,6 @@
         return;
       }
 
-      // 2. Check if it's the demo sample
       if (item.name.includes('Big Buck Bunny') || item.name.includes('Sample')) {
         switchToPlayerView();
         state.playlist = [{
@@ -1448,7 +1703,6 @@
         return;
       }
 
-      // 3. TRUE SMART RESUME: Fetch persistent File Handle from IndexedDB
       const fileHandle = await getFileHandleFromDB(item.name);
       if (fileHandle) {
         try {
@@ -1476,7 +1730,6 @@
         }
       }
 
-      // 4. Check if directory handle in IndexedDB has the file
       const savedDir = await getSavedDirHandleFromDB();
       if (savedDir) {
         try {
@@ -1485,7 +1738,6 @@
             perm = await savedDir.requestPermission({ mode: 'read' });
           }
           if (perm === 'granted') {
-            // Find file in directory
             const handle = await savedDir.getFileHandle(item.name, { create: false }).catch(() => null);
             if (handle) {
               const file = await handle.getFile();
@@ -1506,7 +1758,6 @@
         } catch (e) {}
       }
 
-      // 5. Fallback only if no handle exists: prompt user to pick the file directly
       showToast(`Select "${item.name}" to resume.`);
       const input = document.createElement('input');
       input.type = 'file';
@@ -1556,15 +1807,13 @@
         durationDisplay.textContent = formatTime(video.duration);
         timeSlider.max = video.duration;
 
-        // Auto-orient landscape videos
         if (video.videoWidth > video.videoHeight && window.innerHeight > window.innerWidth) {
           enterFullscreenWithRotation(90);
-          showToast('Landscape Video: Auto-Rotated 90°');
+          showToast('Landscape: Auto-Rotated 90°');
         } else if (!isFullscreen) {
           setRotationClass(0);
         }
 
-        // Apply custom seek or smart resume
         if (customSeekTime !== null && customSeekTime > 0) {
           video.currentTime = Math.min(video.duration - 1, customSeekTime);
           showToast(`Resumed at ${formatTime(customSeekTime)}`);
@@ -1596,6 +1845,28 @@
 
       updatePlaylistDrawer();
     }
+
+    // Video Metadata Viewer Modal (ⓘ)
+    infoMetaBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!state.currentVideo) {
+        showToast('No video loaded yet');
+        return;
+      }
+      metaValName.textContent = state.currentVideo.name;
+      metaValRes.textContent = (video.videoWidth && video.videoHeight) 
+        ? `${video.videoWidth} × ${video.videoHeight} (${video.videoWidth >= 1920 ? 'Full HD' : video.videoWidth >= 1280 ? 'HD' : 'SD'})`
+        : 'Detecting...';
+      const ext = state.currentVideo.name.split('.').pop().toUpperCase();
+      metaValFormat.textContent = state.currentVideo.type ? `${ext} (${state.currentVideo.type})` : ext;
+      metaValSize.textContent = state.currentVideo.size ? formatBytes(state.currentVideo.size) : 'Stream/Local';
+      metaValDuration.textContent = formatTime(video.duration || 0);
+
+      metaViewerModal.classList.remove('hidden');
+    });
+
+    closeMetaModalBtn.addEventListener('click', () => metaViewerModal.classList.add('hidden'));
+    closeMetaConfirmBtn.addEventListener('click', () => metaViewerModal.classList.add('hidden'));
 
     // Fullscreen and CSS Rotation
     let isFullscreen = false;
@@ -1692,7 +1963,7 @@
       showToast(`Aspect: ${state.aspectMode}`);
     }
 
-    // Overlay Controls
+    // 2-Second Smooth Control Fade Out Logic
     function showControls() {
       if (state.isLocked) return;
       playerOverlay.style.opacity = '1';
@@ -1766,7 +2037,6 @@
       }
     }
 
-    // Screen Lock
     function toggleScreenLock() {
       state.isLocked = !state.isLocked;
       if (state.isLocked) {
@@ -1784,7 +2054,7 @@
       }
     }
 
-    // Seeking & Gestures
+    // Seeking & Sleek Volume Gesture (NO BRIGHTNESS GESTURE, NO GIANT SCREEN-BLOCKING BARS)
     function triggerSeekBadge(isForward) {
       if (isForward) {
         seekRightBadge.classList.remove('hidden');
@@ -1813,7 +2083,7 @@
     let lastTapTimestamp = 0;
     let singleTapTimeout = null;
     let isSwiping = false;
-    let swipeDirection = null;
+    let swipeDirection = null; // 'h-scrub' or 'v-vol'
     let scrubInitialTime = 0;
 
     videoContainer.addEventListener('touchstart', (e) => {
@@ -1839,7 +2109,10 @@
         if (Math.abs(dx) > Math.abs(dy)) {
           swipeDirection = 'h-scrub';
         } else {
-          swipeDirection = touchStartX < (rect.left + rect.width / 2) ? 'v-bright' : 'v-vol';
+          // STRICTLY RIGHT SIDE ONLY FOR VOLUME (No brightness gesture)
+          if (touchStartX >= (rect.left + rect.width / 2)) {
+            swipeDirection = 'v-vol';
+          }
         }
       }
 
@@ -1855,14 +2128,6 @@
           scrubDuration.textContent = formatTime(video.duration);
           scrubDelta.textContent = `[${deltaSec >= 0 ? '+' : ''}${Math.round(deltaSec)}s]`;
           scrubProgressFill.style.width = `${(targetSec / video.duration) * 100}%`;
-        } else if (swipeDirection === 'v-bright') {
-          e.preventDefault();
-          const brightDelta = (-dy / rect.height) * 100;
-          let newB = Math.max(20, Math.min(200, state.brightness + brightDelta));
-          video.style.filter = `brightness(${newB}%)`;
-          brightnessHUD.classList.remove('hidden');
-          brightnessHUDFill.style.height = `${(newB / 200) * 100}%`;
-          brightnessHUDText.textContent = `${Math.round(newB)}%`;
         } else if (swipeDirection === 'v-vol') {
           e.preventDefault();
           const volDelta = (-dy / rect.height);
@@ -1872,9 +2137,15 @@
             video.muted = false;
             updateMuteUI();
           }
-          volumeHUD.classList.remove('hidden');
-          volumeHUDFill.style.height = `${newV * 100}%`;
-          volumeHUDText.textContent = `${Math.round(newV * 100)}%`;
+
+          // Sleek Minimalist Top Pill Display (smooth 1s fade)
+          volumeMinimalFill.style.width = `${Math.round(newV * 100)}%`;
+          volumeMinimalText.textContent = `${Math.round(newV * 100)}%`;
+          volumeMinimalHUD.style.opacity = '1';
+          clearTimeout(state.volumeHUDTimer);
+          state.volumeHUDTimer = setTimeout(() => {
+            volumeMinimalHUD.style.opacity = '0';
+          }, 1000);
         }
       }
     }, { passive: false });
@@ -1895,11 +2166,6 @@
           video.currentTime = Math.max(0, Math.min(video.duration, scrubInitialTime + deltaSec));
           scrubHUD.classList.add('hidden');
           resetHideControlsTimer();
-        } else if (swipeDirection === 'v-bright') {
-          state.brightness = parseFloat(brightnessHUDText.textContent);
-          setTimeout(() => brightnessHUD.classList.add('hidden'), 600);
-        } else if (swipeDirection === 'v-vol') {
-          setTimeout(() => volumeHUD.classList.add('hidden'), 600);
         }
         isSwiping = false;
         return;
@@ -1930,9 +2196,7 @@
       }
     });
 
-    // ==============================================================
-    // 3. SUBTITLE ENGINE: PARSER + AUTHENTIC REAL-TIME AI SINHALA
-    // ==============================================================
+    // Subtitle Parser & Real-Time Sinhala Engine
     function parseSRTorVTT(content) {
       const cues = [];
       const blocks = content.trim().replace(/\r\n/g, '\n').split(/\n\s*\n/);
@@ -2154,7 +2418,6 @@
     tabFoldersBtn.addEventListener('click', switchToFoldersView);
     tabHistoryBtn.addEventListener('click', switchToHistoryView);
 
-    // Watch History UI (With direct resumeHistoryItemDirectly trigger)
     function updateHistoryUI() {
       const history = getWatchHistory();
       historyBadge.textContent = history.length;
@@ -2209,7 +2472,6 @@
           </div>
         `;
 
-        // Tapping card or Resume button immediately operationalizes Smart Resume
         card.addEventListener('click', (e) => {
           if (e.target.closest('.delete-history-btn')) return;
           resumeHistoryItemDirectly(item);
@@ -2729,7 +2991,7 @@
       });
     }
 
-    // Initialize History on start
+    // Boot
     updateHistoryUI();
   </script>
 </body>
