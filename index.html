@@ -306,18 +306,31 @@
           <span id="volumeMinimalText" class="text-xs font-bold font-mono text-gray-200 min-w-[32px]">100%</span>
         </div>
 
-        <!-- Floating Screen Lock Padlock (Left Margin - Minimum 46px Touch Target) -->
-        <button id="screenLockBtn" title="Lock Screen" class="absolute left-3 top-1/2 -translate-y-1/2 z-40 w-12 h-12 min-w-[46px] min-h-[46px] rounded-full bg-black/80 border-2 border-[#ff0022]/50 text-gray-200 hover:text-white flex items-center justify-center backdrop-blur-md shadow-2xl active:scale-90 transition">
-          <svg id="lockIconOpen" class="w-6 h-6 text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <!-- Floating Screen Lock Padlock (Left Margin - Ultra-Transparent Glassmorphism) -->
+        <button id="screenLockBtn" title="Lock Screen" class="absolute left-3 top-1/2 -translate-y-1/2 z-40 w-12 h-12 min-w-[46px] min-h-[46px] rounded-full bg-black/20 backdrop-blur-sm border border-white/10 hover:border-white/30 text-white/80 hover:text-white flex items-center justify-center shadow-lg active:scale-90 transition-all duration-300">
+          <svg id="lockIconOpen" class="w-5 h-5 text-white/80 drop-shadow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/>
           </svg>
-          <svg id="lockIconClosed" class="w-6 h-6 text-[#ff0022] hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg id="lockIconClosed" class="w-5 h-5 text-[#ff0022] hidden drop-shadow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
           </svg>
         </button>
 
-        <div id="lockToast" class="absolute top-4 left-1/2 -translate-x-1/2 bg-black/95 text-[#ff0022] border border-[#ff0022]/60 text-xs px-4 py-1.5 rounded-full z-40 pointer-events-none backdrop-blur-md hidden shadow-2xl font-bold">
+        <div id="lockToast" class="absolute top-4 left-1/2 -translate-x-1/2 bg-black/60 text-[#ff0022] border border-[#ff0022]/40 text-xs px-4 py-1.5 rounded-full z-40 pointer-events-none backdrop-blur-md hidden shadow-xl font-bold">
           🔒 Screen Locked. Tap padlock icon to unlock.
+        </div>
+
+        <!-- Instant Auto-Resume Overlay Banner (Glassmorphic, 1-tap activation if browser prompt needed) -->
+        <div id="autoResumeBanner" class="absolute bottom-20 left-1/2 -translate-x-1/2 z-40 bg-black/75 border border-[#ff0022]/60 text-white px-4 py-2.5 rounded-2xl backdrop-blur-md shadow-2xl flex items-center space-x-3 max-w-[90%] hidden cursor-pointer active:scale-95 transition-all">
+          <div class="w-9 h-9 rounded-xl bg-[#ff0022] flex items-center justify-center text-white shrink-0 shadow-lg shadow-[#ff0022]/40 animate-pulse">
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="text-[10px] uppercase font-black text-[#ff0022] tracking-wider">Smart Auto-Resume</div>
+            <div id="autoResumeTitle" class="text-xs font-bold text-gray-100 truncate">Video Name</div>
+            <div id="autoResumeTime" class="text-[10px] text-gray-300">Resuming at 00:00</div>
+          </div>
+          <button id="closeAutoResumeBtn" class="text-gray-400 hover:text-white p-1 ml-1 text-xs font-bold">✕</button>
         </div>
 
         <!-- ============================================================== -->
@@ -1302,6 +1315,10 @@
     const lockIconOpen = document.getElementById('lockIconOpen');
     const lockIconClosed = document.getElementById('lockIconClosed');
     const lockToast = document.getElementById('lockToast');
+    const autoResumeBanner = document.getElementById('autoResumeBanner');
+    const autoResumeTitle = document.getElementById('autoResumeTitle');
+    const autoResumeTime = document.getElementById('autoResumeTime');
+    const closeAutoResumeBtn = document.getElementById('closeAutoResumeBtn');
 
     // Gesture Badges & Minimalist Volume HUD
     const seekRightBadge = document.getElementById('seekRightBadge');
@@ -1655,16 +1672,172 @@
       renderFolderVideosList(filtered);
     });
 
-    window.addEventListener('DOMContentLoaded', async () => {
-      setLanguage(currentLang);
+    function showAutoResumeBannerUI(session, fileHandle = null, dirHandle = null) {
+      if (!session || !autoResumeBanner) return;
+      autoResumeTitle.textContent = session.name;
+      autoResumeTime.textContent = `Resume from ${formatTime(session.currentTime)}`;
+      autoResumeBanner.classList.remove('hidden');
+
+      const onBannerClick = async (e) => {
+        if (e.target.closest('#closeAutoResumeBtn')) return;
+        autoResumeBanner.classList.add('hidden');
+        if (fileHandle) {
+          try {
+            let perm = await fileHandle.queryPermission({ mode: 'read' });
+            if (perm !== 'granted') {
+              perm = await fileHandle.requestPermission({ mode: 'read' });
+            }
+            if (perm === 'granted') {
+              const file = await fileHandle.getFile();
+              const playableItem = {
+                name: session.name,
+                size: file.size,
+                type: file.type,
+                handle: fileHandle,
+                file: file,
+                url: URL.createObjectURL(file)
+              };
+              state.playlist = [playableItem];
+              switchToPlayerView();
+              playTrackAtIndex(0, session.currentTime);
+              showToast(`Resumed "${session.name}"`);
+              return;
+            }
+          } catch (e) {
+            console.warn('Banner resume file error:', e);
+          }
+        } else if (dirHandle) {
+          try {
+            let perm = await dirHandle.queryPermission({ mode: 'read' });
+            if (perm !== 'granted') {
+              perm = await dirHandle.requestPermission({ mode: 'read' });
+            }
+            if (perm === 'granted') {
+              await loadVideosFromDirHandle(dirHandle);
+              const matchedIdx = state.playlist.findIndex(p => p.name === session.name);
+              if (matchedIdx !== -1) {
+                switchToPlayerView();
+                playTrackAtIndex(matchedIdx, session.currentTime);
+                showToast(`Resumed "${session.name}"`);
+                return;
+              }
+            }
+          } catch (e) {
+            console.warn('Banner resume dir error:', e);
+          }
+        }
+        resumeHistoryItemDirectly(session);
+      };
+
+      autoResumeBanner.onclick = onBannerClick;
+      closeAutoResumeBtn.onclick = (e) => {
+        e.stopPropagation();
+        autoResumeBanner.classList.add('hidden');
+      };
+    }
+
+    async function attemptInstantAutoResume() {
+      let lastSession = null;
+      try {
+        const raw = localStorage.getItem('bunny_last_session');
+        if (raw) lastSession = JSON.parse(raw);
+      } catch (e) {}
+
+      if (!lastSession) {
+        const hist = getWatchHistory();
+        if (hist && hist.length > 0) lastSession = hist[0];
+      }
+
+      if (!lastSession || !lastSession.name || !lastSession.currentTime || lastSession.currentTime < 1) {
+        return false;
+      }
+
+      // Check if session has a remote URL (like sample video or network link)
+      if (lastSession.url || lastSession.name.includes('Big Buck Bunny') || lastSession.name.includes('Sample')) {
+        const url = lastSession.url || 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4';
+        const playableItem = {
+          name: lastSession.name,
+          size: lastSession.size || 158008374,
+          type: lastSession.type || 'video/mp4',
+          url: url
+        };
+        state.playlist = [playableItem];
+        switchToPlayerView();
+        playTrackAtIndex(0, lastSession.currentTime);
+        showToast(`⚡ Auto-Resumed "${lastSession.name}" from ${formatTime(lastSession.currentTime)}`);
+        return true;
+      }
+
+      // Query IndexedDB for persistent FileHandle
+      const fileHandle = await getFileHandleFromDB(lastSession.name);
+      if (fileHandle) {
+        try {
+          let perm = await fileHandle.queryPermission({ mode: 'read' });
+          if (perm === 'granted') {
+            const file = await fileHandle.getFile();
+            const playableItem = {
+              name: lastSession.name,
+              size: file.size,
+              type: file.type,
+              handle: fileHandle,
+              file: file,
+              url: URL.createObjectURL(file)
+            };
+            state.playlist = [playableItem];
+            switchToPlayerView();
+            playTrackAtIndex(0, lastSession.currentTime);
+            showToast(`⚡ Auto-Resumed "${lastSession.name}" at ${formatTime(lastSession.currentTime)}`);
+            return true;
+          } else {
+            switchToPlayerView();
+            showAutoResumeBannerUI(lastSession, fileHandle);
+            return true;
+          }
+        } catch (err) {
+          console.warn('Auto-resume file handle check error:', err);
+        }
+      }
+
+      // Check if directory handle is saved and has the video
       const savedDir = await getSavedDirHandleFromDB();
       if (savedDir) {
         try {
           const perm = await savedDir.queryPermission({ mode: 'read' });
           if (perm === 'granted') {
             await loadVideosFromDirHandle(savedDir);
+            const matchedIdx = state.playlist.findIndex(p => p.name === lastSession.name);
+            if (matchedIdx !== -1) {
+              switchToPlayerView();
+              playTrackAtIndex(matchedIdx, lastSession.currentTime);
+              showToast(`⚡ Auto-Resumed "${lastSession.name}" at ${formatTime(lastSession.currentTime)}`);
+              return true;
+            }
+          } else {
+            switchToPlayerView();
+            showAutoResumeBannerUI(lastSession, null, savedDir);
+            return true;
           }
         } catch (e) {}
+      }
+
+      return false;
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      setLanguage(currentLang);
+
+      // Instant Smart Auto-Resume on App Re-open
+      const resumed = await attemptInstantAutoResume();
+      if (!resumed) {
+        const savedDir = await getSavedDirHandleFromDB();
+        if (savedDir) {
+          try {
+            const perm = await savedDir.queryPermission({ mode: 'read' });
+            if (perm === 'granted') {
+              await loadVideosFromDirHandle(savedDir);
+            }
+          } catch (e) {}
+        }
       }
     });
 
@@ -1786,6 +1959,9 @@
       state.currentIndex = index;
       const item = state.playlist[index];
       state.currentVideo = item;
+      if (item.handle) {
+        saveFileHandleToDB(item.name, item.handle);
+      }
 
       initWebAudio();
 
@@ -1969,6 +2145,7 @@
       playerOverlay.style.opacity = '1';
       playerOverlay.style.pointerEvents = 'auto';
       state.controlsVisible = true;
+      if (screenLockBtn) screenLockBtn.style.opacity = '1';
       resetHideControlsTimer();
     }
 
@@ -1977,6 +2154,7 @@
       playerOverlay.style.opacity = '0';
       playerOverlay.style.pointerEvents = 'none';
       state.controlsVisible = false;
+      if (screenLockBtn) screenLockBtn.style.opacity = '0.35';
     }
 
     function resetHideControlsTimer() {
@@ -2042,6 +2220,8 @@
       if (state.isLocked) {
         lockIconOpen.classList.add('hidden');
         lockIconClosed.classList.remove('hidden');
+        screenLockBtn.className = "absolute left-3 top-1/2 -translate-y-1/2 z-40 w-12 h-12 min-w-[46px] min-h-[46px] rounded-full bg-black/25 backdrop-blur-sm border border-[#ff0022]/40 text-[#ff0022] flex items-center justify-center shadow-lg active:scale-90 transition-all duration-300";
+        screenLockBtn.style.opacity = '0.7';
         playerOverlay.style.opacity = '0';
         playerOverlay.style.pointerEvents = 'none';
         lockToast.classList.remove('hidden');
@@ -2049,6 +2229,8 @@
       } else {
         lockIconOpen.classList.remove('hidden');
         lockIconClosed.classList.add('hidden');
+        screenLockBtn.className = "absolute left-3 top-1/2 -translate-y-1/2 z-40 w-12 h-12 min-w-[46px] min-h-[46px] rounded-full bg-black/20 backdrop-blur-sm border border-white/10 hover:border-white/30 text-white/80 hover:text-white flex items-center justify-center shadow-lg active:scale-90 transition-all duration-300";
+        screenLockBtn.style.opacity = '1';
         showControls();
         showToast('Screen Unlocked');
       }
@@ -2354,13 +2536,20 @@
       const item = {
         name: state.currentVideo.name,
         size: state.currentVideo.size || 0,
+        type: state.currentVideo.type || 'video/mp4',
         currentTime: video.currentTime,
         duration: video.duration,
         progress: Math.min(100, Math.round((video.currentTime / video.duration) * 100)),
-        lastWatched: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+        lastWatched: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+        url: (state.currentVideo.url && (state.currentVideo.url.startsWith('http://') || state.currentVideo.url.startsWith('https://'))) ? state.currentVideo.url : null
       };
 
       localStorage.setItem(getFileKey(state.currentVideo), JSON.stringify(item));
+      localStorage.setItem('bunny_last_session', JSON.stringify(item));
+
+      if (state.currentVideo.handle) {
+        saveFileHandleToDB(state.currentVideo.name, state.currentVideo.handle);
+      }
 
       let history = getWatchHistory();
       const idx = history.findIndex(h => h.name === item.name && h.size === item.size);
@@ -2386,6 +2575,10 @@
         saveWatchProgress();
       }
     }, 3000);
+
+    window.addEventListener('beforeunload', () => saveWatchProgress());
+    window.addEventListener('pagehide', () => saveWatchProgress());
+    video.addEventListener('pause', () => saveWatchProgress());
 
     // Navigation Switchers
     function resetNavTabButtons() {
@@ -2496,8 +2689,43 @@
       showToast('History cleared');
     });
 
-    // File Input change
-    chooseVideoBtn.addEventListener('click', () => videoFileInput.click());
+    // File Input change with File System Access API
+    chooseVideoBtn.addEventListener('click', async () => {
+      if (window.showOpenFilePicker) {
+        try {
+          const handles = await window.showOpenFilePicker({
+            multiple: true,
+            types: [{
+              description: 'Video Files',
+              accept: { 'video/*': ['.mp4', '.mkv', '.webm', '.mov', '.m4v', '.ts'] }
+            }]
+          });
+          if (handles && handles.length > 0) {
+            const loaded = [];
+            for (const h of handles) {
+              const file = await h.getFile();
+              await saveFileHandleToDB(file.name, h);
+              loaded.push({
+                name: file.name,
+                size: file.size,
+                type: file.type,
+                handle: h,
+                file: file,
+                url: URL.createObjectURL(file)
+              });
+            }
+            state.playlist = loaded;
+            switchToPlayerView();
+            showToast(`Loaded ${loaded.length} video file${loaded.length > 1 ? 's' : ''}`);
+            playTrackAtIndex(0);
+            return;
+          }
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+      videoFileInput.click();
+    });
     
     videoFileInput.addEventListener('change', async (e) => {
       const files = Array.from(e.target.files || []);
