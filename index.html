@@ -721,7 +721,7 @@
       <!-- Settings Navigation Tabs (4 categories) -->
       <div class="flex border-b border-[#222222] px-2 bg-[#101010] text-xs font-semibold overflow-x-auto no-scroll">
         <button id="setTabSubtitles" class="settings-tab-btn flex-1 py-3 text-center text-[#ff0022] border-b-2 border-[#ff0022] transition whitespace-nowrap px-2" data-i18n="tabSubtitles">
-          Display & Subtitles
+          Playback & Subtitles
         </button>
         <button id="setTabAudio" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2" data-i18n="tabAudio">
           Audio Booster
@@ -749,6 +749,51 @@
               </button>
               <button id="langSiBtn" class="py-2 px-3 rounded-lg font-bold text-center border transition bg-[#222222] text-gray-300 border-[#333333] hover:text-white">
                 සිංහල (Sinhala)
+              </button>
+            </div>
+          </div>
+
+          <!-- PLAYBACK SPEED CONTROL (0.5x, 1x, 1.5x, 2x) -->
+          <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <svg class="w-4 h-4 text-[#ff0022]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+                <span class="text-gray-200 font-bold block" data-i18n="speedTitle">Playback Speed</span>
+              </div>
+              <span id="currentSpeedBadge" class="text-xs font-mono font-bold text-[#ff0022] bg-[#ff0022]/15 border border-[#ff0022]/40 px-2 py-0.5 rounded-md">1.0x</span>
+            </div>
+
+            <!-- Common Speed Buttons: 0.5x, 1x (Normal), 1.5x, 2x -->
+            <div class="grid grid-cols-4 gap-2">
+              <button data-speed="0.5" class="speed-btn py-2 px-1 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] active:scale-95 transition">
+                0.5x
+              </button>
+              <button data-speed="1" class="speed-btn py-2 px-1 bg-[#ff0022] text-white rounded-lg font-bold text-center border border-[#ff0022] active:scale-95 transition shadow-md shadow-[#ff0022]/30">
+                1x
+              </button>
+              <button data-speed="1.5" class="speed-btn py-2 px-1 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] active:scale-95 transition">
+                1.5x
+              </button>
+              <button data-speed="2" class="speed-btn py-2 px-1 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] active:scale-95 transition">
+                2x
+              </button>
+            </div>
+
+            <!-- Granular Speed Presets: 0.75x, 1.25x, 1.75x, 2.5x -->
+            <div class="grid grid-cols-4 gap-1.5 pt-1">
+              <button data-speed="0.75" class="speed-btn py-1.5 px-1 bg-[#1a1a1a] hover:bg-[#252525] text-gray-400 hover:text-gray-200 rounded-lg text-[11px] font-mono text-center border border-[#2e2e2e] active:scale-95 transition">
+                0.75x
+              </button>
+              <button data-speed="1.25" class="speed-btn py-1.5 px-1 bg-[#1a1a1a] hover:bg-[#252525] text-gray-400 hover:text-gray-200 rounded-lg text-[11px] font-mono text-center border border-[#2e2e2e] active:scale-95 transition">
+                1.25x
+              </button>
+              <button data-speed="1.75" class="speed-btn py-1.5 px-1 bg-[#1a1a1a] hover:bg-[#252525] text-gray-400 hover:text-gray-200 rounded-lg text-[11px] font-mono text-center border border-[#2e2e2e] active:scale-95 transition">
+                1.75x
+              </button>
+              <button data-speed="2.5" class="speed-btn py-1.5 px-1 bg-[#1a1a1a] hover:bg-[#252525] text-gray-400 hover:text-gray-200 rounded-lg text-[11px] font-mono text-center border border-[#2e2e2e] active:scale-95 transition">
+                2.5x
               </button>
             </div>
           </div>
@@ -1104,11 +1149,13 @@
         metaDuration: "Duration",
         close: "Close",
         settingsTitle: "Player Settings",
-        tabSubtitles: "Display & Subtitles",
+        tabSubtitles: "Playback & Subtitles",
         tabAudio: "Audio Booster",
         tabPrivacy: "Privacy Lock",
         tabRecycle: "Recycle Bin",
         appLanguage: "App Language (භාෂාව)",
+        speedTitle: "Playback Speed",
+        speedNormal: "Normal",
         loadSubTitle: "Load Local Subtitle (.srt / .vtt)",
         selectSubBtn: "Select .SRT or .VTT",
         noSubLoaded: "No subtitle file loaded",
@@ -1184,11 +1231,13 @@
         metaDuration: "කාලසීමාව",
         close: "වසන්න",
         settingsTitle: "ධාවක සැකසුම්",
-        tabSubtitles: "දර්ශන සහ උපසිරැසි",
+        tabSubtitles: "ධාවනය සහ උපසිරැසි",
         tabAudio: "ඕඩියෝ බූස්ටරය",
         tabPrivacy: "පුද්ගලික සේප්පුව",
         tabRecycle: "කසළ බඳුන",
         appLanguage: "යෙදුමේ භාෂාව (App Language)",
+        speedTitle: "ධාවන වේගය (Playback Speed)",
+        speedNormal: "සාමාන්‍ය",
         loadSubTitle: "උපසිරැසි ගොනුවක් එක් කරන්න (.srt / .vtt)",
         selectSubBtn: ".SRT හෝ .VTT තෝරන්න",
         noSubLoaded: "උපසිරැසි ගොනුවක් පටවා නැත",
@@ -1268,6 +1317,7 @@
       volumeHUDTimer: null,
       rotationDeg: 0,
       aspectMode: 'FIT',
+      playbackSpeed: parseFloat(localStorage.getItem('bunny_playback_speed')) || 1.0,
       audioBoost: 100,
       eqPreset: 'standard',
       subtitles: [],
@@ -1397,7 +1447,9 @@
     const settingsContentPrivacy = document.getElementById('settingsContentPrivacy');
     const settingsContentRecycle = document.getElementById('settingsContentRecycle');
 
-    // Subtitle Controls
+    // Playback Speed & Subtitle Controls
+    const currentSpeedBadge = document.getElementById('currentSpeedBadge');
+    const speedBtns = document.querySelectorAll('.speed-btn');
     const subFileInput = document.getElementById('subFileInput');
     const loadSubFileBtn = document.getElementById('loadSubFileBtn');
     const clearSubBtn = document.getElementById('clearSubBtn');
@@ -1982,6 +2034,7 @@
       video.onloadedmetadata = () => {
         durationDisplay.textContent = formatTime(video.duration);
         timeSlider.max = video.duration;
+        video.playbackRate = state.playbackSpeed;
 
         if (video.videoWidth > video.videoHeight && window.innerHeight > window.innerWidth) {
           enterFullscreenWithRotation(90);
@@ -2511,6 +2564,41 @@
     subPosBtns.forEach(btn => {
       btn.addEventListener('click', () => applySubtitlePosition(btn.dataset.pos));
     });
+
+    // Playback Speed Controller (0.5x, 1x, 1.5x, 2x, etc.)
+    function applyPlaybackSpeed(speed, announceToast = true) {
+      speed = parseFloat(speed);
+      if (isNaN(speed) || speed <= 0) speed = 1.0;
+      state.playbackSpeed = speed;
+      video.playbackRate = speed;
+      localStorage.setItem('bunny_playback_speed', speed.toString());
+
+      if (currentSpeedBadge) {
+        currentSpeedBadge.textContent = `${speed}x`;
+      }
+
+      speedBtns.forEach(b => {
+        const btnSpeed = parseFloat(b.dataset.speed);
+        if (Math.abs(btnSpeed - speed) < 0.01) {
+          b.className = "speed-btn py-2 px-1 bg-[#ff0022] text-white rounded-lg font-bold text-center border border-[#ff0022] active:scale-95 transition shadow-md shadow-[#ff0022]/30";
+        } else if (['0.5', '1', '1.5', '2'].includes(b.dataset.speed)) {
+          b.className = "speed-btn py-2 px-1 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] active:scale-95 transition";
+        } else {
+          b.className = "speed-btn py-1.5 px-1 bg-[#1a1a1a] hover:bg-[#252525] text-gray-400 hover:text-gray-200 rounded-lg text-[11px] font-mono text-center border border-[#2e2e2e] active:scale-95 transition";
+        }
+      });
+
+      if (announceToast) {
+        showToast(`Playback Speed: ${speed}x`);
+      }
+    }
+
+    speedBtns.forEach(btn => {
+      btn.addEventListener('click', () => applyPlaybackSpeed(btn.dataset.speed, true));
+    });
+
+    // Initialize saved speed on startup
+    applyPlaybackSpeed(state.playbackSpeed, false);
 
     // Smart Resume Storage
     function getFileKey(item) {
