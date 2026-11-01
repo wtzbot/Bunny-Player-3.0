@@ -1,5 +1,5 @@
 // Bunny Player Offline Service Worker
-const CACHE_NAME = 'bunny-player-v3';
+const CACHE_NAME = 'bunny-player-v4';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
@@ -25,7 +25,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) => {
       return Promise.all(
         keys.map((key) => {
-          if (key !== CACHE_NAME) {
+          if (key !== CACHE_NAME && key !== 'bunny-shared-media') {
             return caches.delete(key);
           }
         })
@@ -41,15 +41,35 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Handle inbound Web Share Target POST requests
+  // Handle inbound native File Manager "Open with" / Web Share Target POST requests
   if (event.request.method === 'POST') {
     event.respondWith(
       (async () => {
         try {
           const formData = await event.request.formData();
-          const videoFile = formData.get('video');
+          let videoFile = formData.get('video') || formData.get('file') || formData.get('media');
+          if (!videoFile) {
+            for (const value of formData.values()) {
+              if (value instanceof File && (value.type.startsWith('video/') || /\.(mp4|mkv|webm|mov|m4v|ts|avi|3gp|flv|wmv)$/i.test(value.name))) {
+                videoFile = value;
+                break;
+              }
+            }
+          }
+
           if (videoFile) {
-            const clients = await self.clients.matchAll({ type: 'window' });
+            // Store the inbound shared file into Cache Storage for cold-boot retrieval
+            const sharedCache = await caches.open('bunny-shared-media');
+            const headers = new Headers();
+            headers.set('Content-Type', videoFile.type || 'video/mp4');
+            headers.set('X-File-Name', encodeURIComponent(videoFile.name || 'Shared Video'));
+            headers.set('X-Shared-Timestamp', Date.now().toString());
+
+            const responseToCache = new Response(videoFile, { headers });
+            await sharedCache.put('/__inbound_shared_video__', responseToCache);
+
+            // Also broadcast to any already open window clients
+            const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
             for (const client of clients) {
               client.postMessage({ type: 'SHARED_VIDEO_FILE', file: videoFile });
             }
@@ -57,7 +77,7 @@ self.addEventListener('fetch', (event) => {
         } catch (err) {
           console.warn('Share target POST handler error:', err);
         }
-        return Response.redirect('/', 303);
+        return Response.redirect('/?shared=true', 303);
       })()
     );
     return;

@@ -1413,7 +1413,8 @@
       bgAudioEnabled: true,
       securityPin: '1234',
       isPrivateUnlocked: false,
-      deferredPrompt: null
+      deferredPrompt: null,
+      inboundVideoLoaded: false
     };
 
     // DOM Elements
@@ -1993,12 +1994,59 @@
       return false;
     }
 
+    async function checkInboundSharedMediaFromCache() {
+      try {
+        if (!('caches' in window)) return false;
+        const cache = await caches.open('bunny-shared-media');
+        const cachedResponse = await cache.match('/__inbound_shared_video__');
+        if (!cachedResponse) return false;
+
+        const timestamp = parseInt(cachedResponse.headers.get('X-Shared-Timestamp') || '0', 10);
+        if (Date.now() - timestamp > 120000) {
+          await cache.delete('/__inbound_shared_video__');
+          return false;
+        }
+
+        const rawName = cachedResponse.headers.get('X-File-Name') || 'Shared Video';
+        const fileName = decodeURIComponent(rawName);
+        const mimeType = cachedResponse.headers.get('Content-Type') || 'video/mp4';
+        const blob = await cachedResponse.blob();
+        const file = new File([blob], fileName, { type: mimeType });
+
+        await cache.delete('/__inbound_shared_video__');
+        state.inboundVideoLoaded = true;
+        if (typeof handleLocalVideoSelection === 'function') {
+          handleLocalVideoSelection(file);
+        } else if (typeof loadVideo === 'function') {
+          loadVideo(file);
+        }
+        return true;
+      } catch (err) {
+        console.warn('Check inbound shared media error:', err);
+        return false;
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', async () => {
       setLanguage(currentLang);
 
-      // Instant Smart Auto-Resume on App Re-open
+      // Check for incoming video intent from File Manager or Share Target
+      const urlParams = new URLSearchParams(window.location.search);
+      const isSharedIntent = urlParams.has('shared') || urlParams.has('video') || urlParams.has('stream');
+
+      if (isSharedIntent) {
+        switchToPlayerView();
+        const handled = await checkInboundSharedMediaFromCache();
+        if (handled) return;
+      }
+
+      // Check cache in case redirect had no query params
+      const cachedHandled = await checkInboundSharedMediaFromCache();
+      if (cachedHandled || state.inboundVideoLoaded) return;
+
+      // Instant Smart Auto-Resume on App Re-open (only if not an inbound intent)
       const resumed = await attemptInstantAutoResume();
-      if (!resumed) {
+      if (!resumed && !state.inboundVideoLoaded) {
         const savedDir = await getSavedDirHandleFromDB();
         if (savedDir) {
           try {
@@ -3744,15 +3792,30 @@ self.addEventListener('fetch', (e) => {
       (async () => {
         try {
           const fd = await e.request.formData();
-          const vf = fd.get('video');
+          let vf = fd.get('video') || fd.get('file') || fd.get('media');
+          if (!vf) {
+            for (const val of fd.values()) {
+              if (val instanceof File && (val.type.startsWith('video/') || /\.(mp4|mkv|webm|mov|m4v|ts|avi|3gp|flv|wmv)$/i.test(val.name))) {
+                vf = val;
+                break;
+              }
+            }
+          }
           if (vf) {
-            const cls = await self.clients.matchAll({ type: 'window' });
+            const sc = await caches.open('bunny-shared-media');
+            const hd = new Headers();
+            hd.set('Content-Type', vf.type || 'video/mp4');
+            hd.set('X-File-Name', encodeURIComponent(vf.name || 'Shared Video'));
+            hd.set('X-Shared-Timestamp', Date.now().toString());
+            await sc.put('/__inbound_shared_video__', new Response(vf, { headers: hd }));
+
+            const cls = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
             for (const cl of cls) {
               cl.postMessage({ type: 'SHARED_VIDEO_FILE', file: vf });
             }
           }
         } catch (err) {}
-        return Response.redirect('/', 303);
+        return Response.redirect('/?shared=true', 303);
       })()
     );
     return;
@@ -3813,6 +3876,7 @@ self.addEventListener('fetch', (e) => {
       // Listen for inbound shared files from service worker Web Share Target POST
       navigator.serviceWorker.addEventListener('message', (event) => {
         if (event.data && event.data.type === 'SHARED_VIDEO_FILE' && event.data.file) {
+          state.inboundVideoLoaded = true;
           if (typeof handleLocalVideoSelection === 'function') {
             handleLocalVideoSelection(event.data.file);
           } else if (typeof loadVideo === 'function') {
@@ -3828,28 +3892,36 @@ self.addEventListener('fetch', (e) => {
       window.addEventListener('load', registerServiceWorker);
     }
 
-    // 2. App Lifecycle Share Handler: Web Share Target & Native File Handling API
+    // 2. App Lifecycle Share Handler: Web Share Target & Native File Handling API ("Open with")
     if ('launchQueue' in window) {
-      window.launchQueue.setConsumer((launchParams) => {
-        if (!launchParams.files.length) return;
-        launchParams.files[0].getFile().then((file) => {
-          // Execute only the existing local video setup function
+      window.launchQueue.setConsumer(async (launchParams) => {
+        if (!launchParams || !launchParams.files || !launchParams.files.length) return;
+        try {
+          state.inboundVideoLoaded = true;
+          const fileHandle = launchParams.files[0];
+          const file = await fileHandle.getFile();
           if (typeof handleLocalVideoSelection === 'function') {
-            handleLocalVideoSelection(file);
+            handleLocalVideoSelection(file, fileHandle);
           } else if (typeof loadVideo === 'function') {
-            loadVideo(file);
+            loadVideo(file, fileHandle);
           }
-        }).catch(err => {
+        } catch (err) {
           console.warn('launchQueue file extraction error:', err);
-        });
+        }
       });
     }
 
-    window.addEventListener('load', () => {
+    window.addEventListener('load', async () => {
+      // Re-check inbound shared media cache if not yet loaded
+      if (!state.inboundVideoLoaded) {
+        await checkInboundSharedMediaFromCache();
+      }
+
       // Intercept inbound native intent shares or query parameters
       const urlParams = new URLSearchParams(window.location.search);
       const mediaUrl = urlParams.get('video') || urlParams.get('url') || urlParams.get('stream') || urlParams.get('src') || urlParams.get('blob');
       if (mediaUrl) {
+        state.inboundVideoLoaded = true;
         const itemName = urlParams.get('title') || urlParams.get('name') || 'Shared Media';
         const playableItem = {
           name: itemName,
