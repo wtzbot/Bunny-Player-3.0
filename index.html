@@ -1532,6 +1532,8 @@
     const settingsContentAudio = document.getElementById('settingsContentAudio');
     const settingsContentPrivacy = document.getElementById('settingsContentPrivacy');
     const settingsContentRecycle = document.getElementById('settingsContentRecycle');
+    const settingsTabBtns = document.querySelectorAll('.settings-tab-btn');
+    const settingsPanes = document.querySelectorAll('.settings-pane');
 
     const gestureHScrubToggle = document.getElementById('gestureHScrubToggle');
     const gestureVVolToggle = document.getElementById('gestureVVolToggle');
@@ -1557,6 +1559,13 @@
     const eqMovieBtn = document.getElementById('eqMovieBtn');
     const eqBassBtn = document.getElementById('eqBassBtn');
     const eqDescription = document.getElementById('eqDescription');
+    const eqBars = [
+      document.getElementById('eqBar1'),
+      document.getElementById('eqBar2'),
+      document.getElementById('eqBar3'),
+      document.getElementById('eqBar4'),
+      document.getElementById('eqBar5')
+    ];
 
     // Privacy & Recycle
     const bgAudioToggle = document.getElementById('bgAudioToggle');
@@ -3341,14 +3350,14 @@
     });
 
     function setSettingsTab(activeBtn, targetPane) {
-      document.querySelectorAll('.settings-tab-btn').forEach(btn => {
+      settingsTabBtns.forEach(btn => {
         btn.classList.remove('text-[#ff0022]', 'border-[#ff0022]');
         btn.classList.add('text-gray-400', 'border-transparent');
       });
       activeBtn.classList.remove('text-gray-400', 'border-transparent');
       activeBtn.classList.add('text-[#ff0022]', 'border-[#ff0022]');
 
-      document.querySelectorAll('.settings-pane').forEach(p => p.classList.add('hidden'));
+      settingsPanes.forEach(p => p.classList.add('hidden'));
       targetPane.classList.remove('hidden');
     }
 
@@ -3432,9 +3441,13 @@
 
     subColorBtns.forEach(btn => {
       btn.addEventListener('click', () => {
-        subColorBtns.forEach(b => b.classList.replace('border-[#ff0022]', 'border-transparent'));
-        btn.classList.replace('border-transparent', 'border-[#ff0022]');
-        state.subColor = btn.getAttribute('data-color');
+        subColorBtns.forEach(b => {
+          b.classList.remove('border-[#ff0022]');
+          b.classList.add('border-transparent');
+        });
+        btn.classList.remove('border-transparent');
+        btn.classList.add('border-[#ff0022]');
+        state.subColor = btn.getAttribute('data-color') || '#ffffff';
         subText.style.color = state.subColor;
       });
     });
@@ -3489,12 +3502,12 @@
     eqBassBtn.addEventListener('click', () => setEQ('bass'));
 
     setInterval(() => {
-      if (!video.paused) {
-        document.getElementById('eqBar1').style.height = `${Math.random() * 14 + 4}px`;
-        document.getElementById('eqBar2').style.height = `${Math.random() * 18 + 4}px`;
-        document.getElementById('eqBar3').style.height = `${Math.random() * 20 + 4}px`;
-        document.getElementById('eqBar4').style.height = `${Math.random() * 16 + 4}px`;
-        document.getElementById('eqBar5').style.height = `${Math.random() * 12 + 4}px`;
+      if (!video.paused && video.duration) {
+        if (eqBars[0]) eqBars[0].style.height = `${Math.random() * 14 + 4}px`;
+        if (eqBars[1]) eqBars[1].style.height = `${Math.random() * 18 + 4}px`;
+        if (eqBars[2]) eqBars[2].style.height = `${Math.random() * 20 + 4}px`;
+        if (eqBars[3]) eqBars[3].style.height = `${Math.random() * 16 + 4}px`;
+        if (eqBars[4]) eqBars[4].style.height = `${Math.random() * 12 + 4}px`;
       }
     }, 110);
 
