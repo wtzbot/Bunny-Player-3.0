@@ -1,11 +1,19 @@
 {
   "short_name": "Bunny Player",
   "name": "Bunny Player Pro Engine",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
   "start_url": "/",
   "background_color": "#0a0a0a",
   "theme_color": "#ff0022",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "share_target": {
     "action": "/",
     "method": "GET",
