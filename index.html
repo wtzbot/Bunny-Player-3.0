@@ -2036,8 +2036,16 @@
 
       if (isSharedIntent) {
         switchToPlayerView();
-        const handled = await checkInboundSharedMediaFromCache();
-        if (handled) return;
+        let pollCount = 0;
+        const pollSharedCache = async () => {
+          const ok = await checkInboundSharedMediaFromCache();
+          if (!ok && pollCount < 15 && !state.inboundVideoLoaded) {
+            pollCount++;
+            setTimeout(pollSharedCache, 200);
+          }
+        };
+        pollSharedCache();
+        return;
       }
 
       // Check cache in case redirect had no query params
@@ -3815,7 +3823,8 @@ self.addEventListener('fetch', (e) => {
             }
           }
         } catch (err) {}
-        return Response.redirect('/?shared=true', 303);
+        const rUrl = new URL('/?shared=true&t=' + Date.now(), self.location.origin).href;
+        return Response.redirect(rUrl, 303);
       })()
     );
     return;
@@ -3939,6 +3948,17 @@ self.addEventListener('fetch', (e) => {
       } else if (urlParams.has('shared') || urlParams.has('video')) {
         switchToPlayerView();
         video.style.objectFit = state.aspectMode || 'contain';
+        if (urlParams.has('shared') && !state.inboundVideoLoaded) {
+          let pollCount = 0;
+          const pollSharedCache = async () => {
+            const ok = await checkInboundSharedMediaFromCache();
+            if (!ok && pollCount < 15 && !state.inboundVideoLoaded) {
+              pollCount++;
+              setTimeout(pollSharedCache, 200);
+            }
+          };
+          pollSharedCache();
+        }
       }
     });
 

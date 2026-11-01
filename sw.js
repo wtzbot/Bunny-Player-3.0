@@ -77,7 +77,8 @@ self.addEventListener('fetch', (event) => {
         } catch (err) {
           console.warn('Share target POST handler error:', err);
         }
-        return Response.redirect('/?shared=true', 303);
+        const redirectUrl = new URL('/?shared=true&t=' + Date.now(), self.location.origin).href;
+        return Response.redirect(redirectUrl, 303);
       })()
     );
     return;
