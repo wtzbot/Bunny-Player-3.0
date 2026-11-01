@@ -43,16 +43,10 @@
           "name": "video",
           "accept": [
             "video/*",
-            "video/mp4",
-            "video/webm",
-            "video/x-matroska",
-            "video/quicktime",
             ".mp4",
             ".mkv",
             ".webm",
-            ".mov",
-            ".m4v",
-            ".ts"
+            ".mov"
           ]
         }
       ]
@@ -70,13 +64,11 @@
         }
       ],
       "accept": {
+        "video/*": [".mp4", ".mkv", ".webm", ".mov"],
         "video/mp4": [".mp4"],
         "video/webm": [".webm"],
         "video/x-matroska": [".mkv"],
-        "video/quicktime": [".mov"],
-        "video/x-m4v": [".m4v"],
-        "video/mp2t": [".ts"],
-        "video/*": [".mp4", ".mkv", ".webm", ".mov", ".m4v", ".ts"]
+        "video/quicktime": [".mov"]
       },
       "launch_type": "single-client"
     }
