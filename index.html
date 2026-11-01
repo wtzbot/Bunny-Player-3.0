@@ -3065,6 +3065,10 @@
       }, 150);
     }
 
+    function loadVideo(file, fileHandle = null) {
+      return handleLocalVideoSelection(file, fileHandle);
+    }
+
     // File Input change with File System Access API
     chooseVideoBtn.addEventListener('click', async () => {
       if (window.showOpenFilePicker) {
@@ -3687,7 +3691,11 @@
       // Listen for inbound shared files from service worker Web Share Target POST
       navigator.serviceWorker.addEventListener('message', (event) => {
         if (event.data && event.data.type === 'SHARED_VIDEO_FILE' && event.data.file) {
-          handleLocalVideoSelection(event.data.file);
+          if (typeof handleLocalVideoSelection === 'function') {
+            handleLocalVideoSelection(event.data.file);
+          } else if (typeof loadVideo === 'function') {
+            loadVideo(event.data.file);
+          }
         }
       });
     }
@@ -3695,11 +3703,14 @@
     // 2. App Lifecycle Share Handler: Web Share Target & Native File Handling API
     if ('launchQueue' in window) {
       window.launchQueue.setConsumer((launchParams) => {
-        if (!launchParams || !launchParams.files || !launchParams.files.length) return;
-        const fileHandle = launchParams.files[0];
-        fileHandle.getFile().then((file) => {
-          // Trigger the app's existing file loader logic directly
-          handleLocalVideoSelection(file, fileHandle);
+        if (!launchParams.files.length) return;
+        launchParams.files[0].getFile().then((file) => {
+          // Execute only the existing local video setup function
+          if (typeof handleLocalVideoSelection === 'function') {
+            handleLocalVideoSelection(file);
+          } else if (typeof loadVideo === 'function') {
+            loadVideo(file);
+          }
         }).catch(err => {
           console.warn('launchQueue file extraction error:', err);
         });
@@ -3709,8 +3720,25 @@
     window.addEventListener('load', () => {
       // Intercept inbound native intent shares or query parameters
       const urlParams = new URLSearchParams(window.location.search);
-      if (urlParams.has('shared') || urlParams.has('video')) {
+      const mediaUrl = urlParams.get('video') || urlParams.get('url') || urlParams.get('stream') || urlParams.get('src') || urlParams.get('blob');
+      if (mediaUrl) {
+        const itemName = urlParams.get('title') || urlParams.get('name') || 'Shared Media';
+        const playableItem = {
+          name: itemName,
+          size: 0,
+          type: 'video/mp4',
+          handle: null,
+          file: null,
+          url: mediaUrl
+        };
+        state.playlist = [playableItem];
         switchToPlayerView();
+        video.style.objectFit = state.aspectMode || 'contain';
+        showToast(`⚡ Opened shared media`);
+        playTrackAtIndex(0);
+      } else if (urlParams.has('shared') || urlParams.has('video')) {
+        switchToPlayerView();
+        video.style.objectFit = state.aspectMode || 'contain';
       }
     });
 
