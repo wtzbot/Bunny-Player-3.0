@@ -1,18 +1,20 @@
 // Bunny Player Offline Service Worker
-const CACHE_NAME = 'bunny-player-v2';
+const CACHE_NAME = 'bunny-player-v3';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
+  '/manifest.json',
   '/public/manifest.json',
+  '/icon.svg',
   '/public/icon.svg'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE).catch(() => {
-        // Fallback gracefully for dynamic CDN resources
-      });
+      return Promise.allSettled(
+        ASSETS_TO_CACHE.map((url) => cache.add(url).catch(() => {}))
+      );
     })
   );
   self.skipWaiting();
@@ -34,8 +36,8 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Let video media stream requests pass through
-  if (event.request.headers.get('range') || event.request.url.startsWith('blob:')) {
+  // Pass through media streams, blob URLs, data URLs, and range requests
+  if (event.request.headers.get('range') || event.request.url.startsWith('blob:') || event.request.url.startsWith('data:')) {
     return;
   }
 
@@ -66,10 +68,17 @@ self.addEventListener('fetch', (event) => {
       if (cachedResponse) {
         return cachedResponse;
       }
-      return fetch(event.request).catch(() => {
+      return fetch(event.request).then((networkResponse) => {
+        // Cache same-origin successful GET requests dynamically
+        if (networkResponse && networkResponse.status === 200 && event.request.method === 'GET' && event.request.url.startsWith(self.location.origin)) {
+          const clone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return networkResponse;
+      }).catch(() => {
         // Return offline cached index if HTML navigation
         if (event.request.mode === 'navigate') {
-          return caches.match('/index.html');
+          return caches.match('/index.html') || caches.match('/');
         }
       });
     })

@@ -1,35 +1,33 @@
 {
   "id": "/",
-  "name": "Bunny Player",
-  "short_name": "BunnyPlayer",
-  "description": "Advanced Mobile Video Player PWA powered by Bunny Player Pro Engine with gesture controls, smart resume, and audio booster",
+  "name": "Bunny Player Pro Engine",
+  "short_name": "Bunny Player",
+  "description": "Premium mobile-first PWA video player powered by Bunny Player Pro Engine, featuring responsive touch gestures, smart rotation, subtitle customization, and audio booster.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0a0a0a",
-  "theme_color": "#0a0a0a",
-  "file_handlers": [
+  "theme_color": "#ff0022",
+  "categories": ["multimedia", "video", "entertainment"],
+  "icons": [
     {
-      "action": "/",
-      "name": "Video Files",
-      "icons": [
-        {
-          "src": "/public/icon.svg",
-          "sizes": "192x192 512x512",
-          "type": "image/svg+xml"
-        }
-      ],
-      "accept": {
-        "video/mp4": [".mp4"],
-        "video/webm": [".webm"],
-        "video/x-matroska": [".mkv"],
-        "video/quicktime": [".mov"],
-        "video/x-m4v": [".m4v"],
-        "video/mp2t": [".ts"],
-        "video/*": [".mp4", ".mkv", ".webm", ".mov", ".m4v", ".ts"]
-      },
-      "launch_type": "single-client"
+      "src": "/icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/public/icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ],
   "share_target": {
@@ -60,12 +58,27 @@
       ]
     }
   },
-  "icons": [
+  "file_handlers": [
     {
-      "src": "/public/icon.svg",
-      "sizes": "192x192 512x512",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "action": "/",
+      "name": "Video Files",
+      "icons": [
+        {
+          "src": "/icon.svg",
+          "sizes": "192x192 512x512",
+          "type": "image/svg+xml"
+        }
+      ],
+      "accept": {
+        "video/mp4": [".mp4"],
+        "video/webm": [".webm"],
+        "video/x-matroska": [".mkv"],
+        "video/quicktime": [".mov"],
+        "video/x-m4v": [".m4v"],
+        "video/mp2t": [".ts"],
+        "video/*": [".mp4", ".mkv", ".webm", ".mov", ".m4v", ".ts"]
+      },
+      "launch_type": "single-client"
     }
   ]
 }

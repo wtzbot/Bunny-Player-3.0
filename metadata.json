@@ -1,38 +1,6 @@
 {
-  "short_name": "Bunny Player",
-  "name": "Bunny Player Pro Engine",
-  "icons": [
-    {
-      "src": "https://flaticon.com",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ],
-  "start_url": "/",
-  "background_color": "#0a0a0a",
-  "theme_color": "#ff0022",
-  "display": "standalone",
-  "orientation": "any",
-  "share_target": {
-    "action": "/",
-    "method": "GET",
-    "enctype": "multipart/form-data",
-    "params": {
-      "files": [
-        {
-          "name": "video",
-          "accept": ["video/*", ".mp4", ".mkv", ".webm", ".mov"]
-        }
-      ]
-    }
-  },
-  "file_handlers": [
-    {
-      "action": "/",
-      "accept": {
-        "video/*": [".mp4", ".mkv", ".webm", ".mov"]
-      }
-    }
-  ]
+  "name": "Bunny Player",
+  "description": "Premium mobile-first PWA video player powered by Bunny Player Pro Engine, featuring responsive touch gestures, smart rotation, subtitle customization, and audio booster.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

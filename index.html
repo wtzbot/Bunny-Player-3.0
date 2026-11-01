@@ -16,9 +16,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Bunny Player">
-  <link rel="manifest" href="/public/manifest.json">
-  <link rel="icon" type="image/svg+xml" href="/public/icon.svg">
-  <link rel="apple-touch-icon" href="/public/icon.svg">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="apple-touch-icon" href="/icon.svg">
 
   <!-- Tailwind CSS via CDN (zero node_modules peer dependency friction for Vercel) -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -3664,43 +3664,152 @@
       showToast('Recycle bin emptied');
     });
 
-    // PWA Prompt
+    // PWA Install Prompt & Lifecycle Detection
+    const isStandaloneMode = window.matchMedia('(display-mode: standalone)').matches || (window.navigator && window.navigator.standalone === true);
+    if (isStandaloneMode && pwaInstallBtn) {
+      pwaInstallBtn.classList.add('hidden');
+    }
+
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       state.deferredPrompt = e;
-      pwaInstallBtn.classList.remove('hidden');
-      pwaInstallBtn.classList.add('flex');
+      if (pwaInstallBtn) {
+        pwaInstallBtn.classList.remove('hidden');
+        pwaInstallBtn.classList.add('flex');
+      }
     });
 
-    pwaInstallBtn.addEventListener('click', async () => {
-      const isIOS = /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase());
-      if (isIOS) {
-        iosInstallModal.classList.remove('hidden');
-        return;
-      }
-      if (state.deferredPrompt) {
-        state.deferredPrompt.prompt();
-        const { outcome } = await state.deferredPrompt.userChoice;
-        if (outcome === 'accepted') {
-          pwaInstallBtn.classList.add('hidden');
-          showToast('Bunny Player installed!');
+    window.addEventListener('appinstalled', () => {
+      if (pwaInstallBtn) pwaInstallBtn.classList.add('hidden');
+      state.deferredPrompt = null;
+      showToast('🎉 Bunny Player installed successfully!');
+    });
+
+    if (pwaInstallBtn) {
+      pwaInstallBtn.addEventListener('click', async () => {
+        const isIOS = /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase());
+        if (isIOS) {
+          iosInstallModal.classList.remove('hidden');
+          return;
         }
-        state.deferredPrompt = null;
-      } else {
-        iosInstallModal.classList.remove('hidden');
-      }
-    });
-
-    closeIosGuideBtn.addEventListener('click', () => {
-      iosInstallModal.classList.add('hidden');
-    });
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/public/sw.js')
-          .then(() => console.log('Bunny Player Service Worker ready.'))
-          .catch(err => console.log('SW register info:', err));
+        if (state.deferredPrompt) {
+          state.deferredPrompt.prompt();
+          const { outcome } = await state.deferredPrompt.userChoice;
+          if (outcome === 'accepted') {
+            pwaInstallBtn.classList.add('hidden');
+            showToast('Bunny Player installed!');
+          }
+          state.deferredPrompt = null;
+        } else {
+          showToast('Tap ⋮ (Menu) in Chrome and select "Install app"');
+        }
       });
+    }
+
+    if (closeIosGuideBtn) {
+      closeIosGuideBtn.addEventListener('click', () => {
+        iosInstallModal.classList.add('hidden');
+      });
+    }
+
+    // 1. Robust Embedded Service Worker Registration & Dynamic Generation Fallback
+    const INLINE_SW_SOURCE = `
+const CACHE_NAME = 'bunny-player-v3';
+const CORE_ASSETS = ['/', '/index.html', '/manifest.json', '/icon.svg'];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => {
+      return Promise.allSettled(CORE_ASSETS.map((u) => cache.add(u).catch(() => {})));
+    })
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys().then((keys) => {
+      return Promise.all(keys.map((k) => (k !== CACHE_NAME ? caches.delete(k) : null)));
+    })
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (e) => {
+  if (e.request.headers.get('range') || e.request.url.startsWith('blob:') || e.request.url.startsWith('data:')) {
+    return;
+  }
+  if (e.request.method === 'POST') {
+    e.respondWith(
+      (async () => {
+        try {
+          const fd = await e.request.formData();
+          const vf = fd.get('video');
+          if (vf) {
+            const cls = await self.clients.matchAll({ type: 'window' });
+            for (const cl of cls) {
+              cl.postMessage({ type: 'SHARED_VIDEO_FILE', file: vf });
+            }
+          }
+        } catch (err) {}
+        return Response.redirect('/', 303);
+      })()
+    );
+    return;
+  }
+  e.respondWith(
+    caches.match(e.request).then((res) => {
+      if (res) return res;
+      return fetch(e.request).then((netRes) => {
+        if (netRes && netRes.status === 200 && e.request.method === 'GET' && e.request.url.startsWith(self.location.origin)) {
+          const clone = netRes.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
+        }
+        return netRes;
+      }).catch(() => {
+        if (e.request.mode === 'navigate') {
+          return caches.match('/index.html') || caches.match('/');
+        }
+      });
+    })
+  );
+});
+`;
+
+    async function registerServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+
+      const endpoints = ['/sw.js', '/public/sw.js'];
+      let registered = false;
+
+      for (const endpoint of endpoints) {
+        try {
+          const reg = await navigator.serviceWorker.register(endpoint, { scope: '/' });
+          if (reg) {
+            console.log(`[PWA] Service Worker registered via ${endpoint} with scope:`, reg.scope);
+            registered = true;
+            break;
+          }
+        } catch (err) {
+          console.log(`[PWA] Service Worker endpoint ${endpoint} info:`, err.message);
+        }
+      }
+
+      // Dynamic Local Fallback via Blob if external static files encounter sandbox blocks
+      if (!registered) {
+        try {
+          const blob = new Blob([INLINE_SW_SOURCE], { type: 'application/javascript' });
+          const blobUrl = URL.createObjectURL(blob);
+          const reg = await navigator.serviceWorker.register(blobUrl, { scope: '/' });
+          if (reg) {
+            console.log('[PWA] Service Worker registered via programmatic inline fallback:', reg.scope);
+            registered = true;
+          }
+        } catch (blobErr) {
+          console.warn('[PWA] Programmatic SW fallback info:', blobErr.message);
+        }
+      }
+
       // Listen for inbound shared files from service worker Web Share Target POST
       navigator.serviceWorker.addEventListener('message', (event) => {
         if (event.data && event.data.type === 'SHARED_VIDEO_FILE' && event.data.file) {
@@ -3711,6 +3820,12 @@
           }
         }
       });
+    }
+
+    if (document.readyState === 'complete') {
+      registerServiceWorker();
+    } else {
+      window.addEventListener('load', registerServiceWorker);
     }
 
     // 2. App Lifecycle Share Handler: Web Share Target & Native File Handling API
