@@ -1198,6 +1198,10 @@
         historySub: "Tap any item to immediately resume playback seamlessly",
         clearAll: "Clear All",
         emptyHistory: "No watch history yet. Select or play a video to start tracking!",
+        groupToday: "Today",
+        groupYesterday: "Yesterday",
+        groupLastWeek: "Last Week",
+        groupOlder: "Older",
         metaModalTitle: "Video Information",
         metaFileName: "File Name",
         metaResolution: "Resolution",
@@ -1288,6 +1292,10 @@
         historySub: "නැවතු තැන සිටම වාදනය කිරීමට ඕනෑම වීඩියෝවක් මත තට්ටු කරන්න",
         clearAll: "සියල්ල මකන්න",
         emptyHistory: "තවමත් නැරඹූ ඉතිහාසයක් නොමැත!",
+        groupToday: "අද (Today)",
+        groupYesterday: "ඊයේ (Yesterday)",
+        groupLastWeek: "පසුගිය සතියේ (Last Week)",
+        groupOlder: "පෙර (Older)",
         metaModalTitle: "වීඩියෝ තාක්ෂණික තොරතුරු",
         metaFileName: "ගොනු නාමය",
         metaResolution: "විභේදනය (Resolution)",
@@ -2804,6 +2812,7 @@
         duration: video.duration,
         progress: Math.min(100, Math.round((video.currentTime / video.duration) * 100)),
         lastWatched: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+        lastWatchedTimestamp: Date.now(),
         url: (state.currentVideo.url && (state.currentVideo.url.startsWith('http://') || state.currentVideo.url.startsWith('https://'))) ? state.currentVideo.url : null
       };
 
@@ -2874,6 +2883,42 @@
     tabFoldersBtn.addEventListener('click', switchToFoldersView);
     tabHistoryBtn.addEventListener('click', switchToHistoryView);
 
+    function getWatchDateGroupKey(item) {
+      let date = null;
+      if (item.lastWatchedTimestamp) {
+        date = new Date(item.lastWatchedTimestamp);
+      } else if (item.lastWatched) {
+        const parsed = Date.parse(item.lastWatched);
+        if (!isNaN(parsed)) {
+          date = new Date(parsed);
+        } else {
+          const parts = item.lastWatched.split(' ')[0];
+          const dp = Date.parse(parts);
+          if (!isNaN(dp)) date = new Date(dp);
+        }
+      }
+      
+      if (!date || isNaN(date.getTime())) {
+        return 'Today';
+      }
+
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const oneDayMs = 24 * 60 * 60 * 1000;
+      const itemDayStart = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+      const diffDays = Math.floor((todayStart - itemDayStart) / oneDayMs);
+
+      if (diffDays <= 0) {
+        return 'Today';
+      } else if (diffDays === 1) {
+        return 'Yesterday';
+      } else if (diffDays <= 7) {
+        return 'Last Week';
+      } else {
+        return 'Older';
+      }
+    }
+
     function updateHistoryUI() {
       const history = getWatchHistory();
       historyBadge.textContent = history.length;
@@ -2888,61 +2933,101 @@
       emptyHistoryNotice.classList.add('hidden');
       historyList.innerHTML = '';
 
-      history.forEach((item, idx) => {
-        const card = document.createElement('div');
-        card.className = "bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/50 rounded-2xl p-3.5 flex items-center justify-between space-x-3 cursor-pointer transition active:scale-[0.99] group shadow-md";
-        card.innerHTML = `
-          <div class="flex items-center space-x-3 flex-1 min-w-0">
-            <div class="w-11 h-11 rounded-xl bg-[#ff0022]/15 border border-[#ff0022]/30 flex items-center justify-center text-[#ff0022] group-hover:bg-[#ff0022] group-hover:text-white transition shrink-0 shadow-lg shadow-[#ff0022]/10">
-              <svg class="w-5 h-5 ml-0.5 fill-current" viewBox="0 0 24 24">
-                <path d="M8 5v14l11-7z"/>
-              </svg>
-            </div>
-            
-            <div class="flex-1 truncate">
-              <h4 class="text-xs font-black text-gray-100 truncate group-hover:text-white leading-tight">${item.name}</h4>
-              <div class="flex items-center space-x-2 text-[10px] text-gray-400 mt-1">
-                <span class="text-[#ff0022] font-black">${formatTime(item.currentTime)}</span>
-                <span>/</span>
-                <span>${formatTime(item.duration)}</span>
-                <span>•</span>
-                <span>${item.progress}%</span>
-                <span>•</span>
-                <span>${item.lastWatched}</span>
-              </div>
-              <div class="w-full h-1 bg-gray-800 rounded-full mt-2 overflow-hidden">
-                <div class="h-full bg-[#ff0022]" style="width: ${item.progress}%"></div>
-              </div>
-            </div>
-          </div>
+      const groupBuckets = {
+        'Today': [],
+        'Yesterday': [],
+        'Last Week': [],
+        'Older': []
+      };
 
-          <div class="flex items-center space-x-1.5 shrink-0 ml-2">
-            <button class="resume-btn px-3 py-1.5 bg-[#ff0022]/20 hover:bg-[#ff0022] text-[#ff0022] hover:text-white border border-[#ff0022]/40 rounded-xl text-xs font-black transition">
-              Resume
-            </button>
-            <button class="delete-history-btn p-2 text-gray-500 hover:text-red-400 active:scale-90 transition" data-idx="${idx}" title="Delete">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-              </svg>
-            </button>
-          </div>
+      history.forEach((item, originalIdx) => {
+        const grp = getWatchDateGroupKey(item);
+        if (groupBuckets[grp]) {
+          groupBuckets[grp].push({ item, idx: originalIdx });
+        } else {
+          groupBuckets['Older'].push({ item, idx: originalIdx });
+        }
+      });
+
+      const groupKeys = ['Today', 'Yesterday', 'Last Week', 'Older'];
+      const dict = i18nData[currentLang] || i18nData.en;
+      const groupLabels = {
+        'Today': dict.groupToday || 'Today',
+        'Yesterday': dict.groupYesterday || 'Yesterday',
+        'Last Week': dict.groupLastWeek || 'Last Week',
+        'Older': dict.groupOlder || 'Older'
+      };
+
+      groupKeys.forEach(key => {
+        const entries = groupBuckets[key];
+        if (!entries || entries.length === 0) return;
+
+        // Date Group Header
+        const grpHeader = document.createElement('div');
+        grpHeader.className = "sticky top-0 z-10 bg-[#0a0a0a]/90 backdrop-blur-md pt-3 pb-1.5 px-1 flex items-center space-x-2";
+        grpHeader.innerHTML = `
+          <span class="w-1.5 h-1.5 rounded-full bg-[#ff0022]"></span>
+          <span class="text-[11px] font-black text-gray-300 uppercase tracking-wider">${groupLabels[key]}</span>
+          <span class="text-[9px] bg-white/5 border border-white/10 text-gray-400 font-mono px-1.5 py-0.2 rounded-full">${entries.length}</span>
         `;
+        historyList.appendChild(grpHeader);
 
-        card.addEventListener('click', (e) => {
-          if (e.target.closest('.delete-history-btn')) return;
-          resumeHistoryItemDirectly(item);
+        entries.forEach(({ item, idx }) => {
+          const card = document.createElement('div');
+          card.className = "bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/50 rounded-2xl p-3.5 flex items-center justify-between space-x-3 cursor-pointer transition active:scale-[0.99] group shadow-md";
+          card.innerHTML = `
+            <div class="flex items-center space-x-3 flex-1 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-[#ff0022]/15 border border-[#ff0022]/30 flex items-center justify-center text-[#ff0022] group-hover:bg-[#ff0022] group-hover:text-white transition shrink-0 shadow-lg shadow-[#ff0022]/10">
+                <svg class="w-5 h-5 ml-0.5 fill-current" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+              </div>
+              
+              <div class="flex-1 truncate">
+                <h4 class="text-xs font-black text-gray-100 truncate group-hover:text-white leading-tight">${item.name}</h4>
+                <div class="flex items-center space-x-2 text-[10px] text-gray-400 mt-1">
+                  <span class="text-[#ff0022] font-black">${formatTime(item.currentTime)}</span>
+                  <span>/</span>
+                  <span>${formatTime(item.duration)}</span>
+                  <span>•</span>
+                  <span>${item.progress}%</span>
+                  <span>•</span>
+                  <span>${item.lastWatched}</span>
+                </div>
+                <div class="w-full h-1 bg-gray-800 rounded-full mt-2 overflow-hidden">
+                  <div class="h-full bg-[#ff0022]" style="width: ${item.progress}%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center space-x-1.5 shrink-0 ml-2">
+              <button class="resume-btn px-3 py-1.5 bg-[#ff0022]/20 hover:bg-[#ff0022] text-[#ff0022] hover:text-white border border-[#ff0022]/40 rounded-xl text-xs font-black transition">
+                Resume
+              </button>
+              <button class="delete-history-btn p-2 text-gray-500 hover:text-red-400 active:scale-90 transition" data-idx="${idx}" title="Delete">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </div>
+          `;
+
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('.delete-history-btn')) return;
+            resumeHistoryItemDirectly(item);
+          });
+
+          card.querySelector('.delete-history-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            moveToRecycleBin(item);
+            history.splice(idx, 1);
+            localStorage.setItem('bunny_watch_history', JSON.stringify(history));
+            updateHistoryUI();
+            showToast('Moved to Recycle Bin');
+          });
+
+          historyList.appendChild(card);
         });
-
-        card.querySelector('.delete-history-btn').addEventListener('click', (e) => {
-          e.stopPropagation();
-          moveToRecycleBin(item);
-          history.splice(idx, 1);
-          localStorage.setItem('bunny_watch_history', JSON.stringify(history));
-          updateHistoryUI();
-          showToast('Moved to Recycle Bin');
-        });
-
-        historyList.appendChild(card);
       });
     }
 
@@ -2951,6 +3036,34 @@
       updateHistoryUI();
       showToast('History cleared');
     });
+
+    // Dedicated Native File & Share Loader Handler
+    function handleLocalVideoSelection(file, fileHandle = null) {
+      if (!file) return;
+      const playableItem = {
+        name: file.name,
+        size: file.size,
+        type: file.type || 'video/mp4',
+        handle: fileHandle,
+        file: file,
+        url: URL.createObjectURL(file)
+      };
+      if (fileHandle) {
+        saveFileHandleToDB(file.name, fileHandle);
+      }
+      state.playlist = [playableItem];
+      switchToPlayerView();
+      showToast(`⚡ Opened "${file.name}"`);
+      playTrackAtIndex(0);
+
+      // Automatically trigger full-screen mode adaptation and playback
+      setTimeout(() => {
+        if (!isFullscreen) {
+          const targetDeg = (window.innerHeight > window.innerWidth) ? 90 : 0;
+          enterFullscreenWithRotation(targetDeg);
+        }
+      }, 150);
+    }
 
     // File Input change with File System Access API
     chooseVideoBtn.addEventListener('click', async () => {
@@ -2964,6 +3077,11 @@
             }]
           });
           if (handles && handles.length > 0) {
+            if (handles.length === 1) {
+              const file = await handles[0].getFile();
+              handleLocalVideoSelection(file, handles[0]);
+              return;
+            }
             const loaded = [];
             for (const h of handles) {
               const file = await h.getFile();
@@ -2979,7 +3097,7 @@
             }
             state.playlist = loaded;
             switchToPlayerView();
-            showToast(`Loaded ${loaded.length} video file${loaded.length > 1 ? 's' : ''}`);
+            showToast(`Loaded ${loaded.length} video files`);
             playTrackAtIndex(0);
             return;
           }
@@ -2994,6 +3112,11 @@
       const files = Array.from(e.target.files || []);
       if (files.length === 0) return;
 
+      if (files.length === 1) {
+        handleLocalVideoSelection(files[0]);
+        return;
+      }
+
       state.playlist = files.map(file => ({
         name: file.name,
         size: file.size,
@@ -3003,7 +3126,7 @@
       }));
 
       switchToPlayerView();
-      showToast(`Loaded ${files.length} video file${files.length > 1 ? 's' : ''}`);
+      showToast(`Loaded ${files.length} video files`);
       playTrackAtIndex(0);
     });
 
@@ -3561,7 +3684,35 @@
           .then(() => console.log('Bunny Player Service Worker ready.'))
           .catch(err => console.log('SW register info:', err));
       });
+      // Listen for inbound shared files from service worker Web Share Target POST
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'SHARED_VIDEO_FILE' && event.data.file) {
+          handleLocalVideoSelection(event.data.file);
+        }
+      });
     }
+
+    // 2. App Lifecycle Share Handler: Web Share Target & Native File Handling API
+    if ('launchQueue' in window) {
+      window.launchQueue.setConsumer((launchParams) => {
+        if (!launchParams || !launchParams.files || !launchParams.files.length) return;
+        const fileHandle = launchParams.files[0];
+        fileHandle.getFile().then((file) => {
+          // Trigger the app's existing file loader logic directly
+          handleLocalVideoSelection(file, fileHandle);
+        }).catch(err => {
+          console.warn('launchQueue file extraction error:', err);
+        });
+      });
+    }
+
+    window.addEventListener('load', () => {
+      // Intercept inbound native intent shares or query parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.has('shared') || urlParams.has('video')) {
+        switchToPlayerView();
+      }
+    });
 
     // Boot
     updateHistoryUI();

@@ -1,5 +1,5 @@
 // Bunny Player Offline Service Worker
-const CACHE_NAME = 'bunny-player-v1';
+const CACHE_NAME = 'bunny-player-v2';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
@@ -38,6 +38,29 @@ self.addEventListener('fetch', (event) => {
   if (event.request.headers.get('range') || event.request.url.startsWith('blob:')) {
     return;
   }
+
+  // Handle inbound Web Share Target POST requests
+  if (event.request.method === 'POST') {
+    event.respondWith(
+      (async () => {
+        try {
+          const formData = await event.request.formData();
+          const videoFile = formData.get('video');
+          if (videoFile) {
+            const clients = await self.clients.matchAll({ type: 'window' });
+            for (const client of clients) {
+              client.postMessage({ type: 'SHARED_VIDEO_FILE', file: videoFile });
+            }
+          }
+        } catch (err) {
+          console.warn('Share target POST handler error:', err);
+        }
+        return Response.redirect('/', 303);
+      })()
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) {
