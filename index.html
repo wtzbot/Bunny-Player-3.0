@@ -72,6 +72,10 @@
       height: 6px;
       border-radius: 9999px;
       outline: none;
+      transition: height 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    input[type=range]:hover {
+      height: 8px;
     }
     input[type=range]::-webkit-slider-thumb {
       -webkit-appearance: none;
@@ -82,6 +86,15 @@
       box-shadow: 0 0 12px rgba(255, 0, 34, 0.9);
       cursor: pointer;
       border: 2px solid #ffffff;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    input[type=range]:hover::-webkit-slider-thumb {
+      transform: scale(1.18);
+      box-shadow: 0 0 16px rgba(255, 0, 34, 1);
+    }
+    input[type=range]:active::-webkit-slider-thumb {
+      transform: scale(1.38);
+      box-shadow: 0 0 24px rgba(255, 0, 34, 1);
     }
     input[type=range]::-moz-range-thumb {
       height: 18px;
@@ -91,6 +104,15 @@
       box-shadow: 0 0 12px rgba(255, 0, 34, 0.9);
       cursor: pointer;
       border: 2px solid #ffffff;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    input[type=range]:hover::-moz-range-thumb {
+      transform: scale(1.18);
+      box-shadow: 0 0 16px rgba(255, 0, 34, 1);
+    }
+    input[type=range]:active::-moz-range-thumb {
+      transform: scale(1.38);
+      box-shadow: 0 0 24px rgba(255, 0, 34, 1);
     }
 
     /* Fullscreen CSS Smart Rotation Engine */
@@ -1076,6 +1098,31 @@
     </div>
   </div>
 
+  <!-- Premium Matte Black Access Request Popup Modal -->
+  <div id="dirPermissionModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-neutral-900/90 border border-white/10 text-white rounded-2xl p-6 max-w-sm w-full space-y-4 shadow-2xl backdrop-blur-md text-center transform transition-all">
+      <div class="w-12 h-12 rounded-full bg-[#ff0022]/20 border border-[#ff0022]/40 text-[#ff0022] flex items-center justify-center mx-auto text-xl shadow-lg shadow-[#ff0022]/20">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+        </svg>
+      </div>
+      <div>
+        <h3 class="text-base font-black text-white tracking-wide">Access Media Directory</h3>
+        <p class="text-xs text-gray-300 leading-relaxed mt-1.5">
+          Re-verify folder access to instantly browse and play your offline media content.
+        </p>
+      </div>
+      <div class="space-y-2 pt-1">
+        <button id="grantDirPermissionBtn" class="w-full py-3 px-4 bg-[#ff0022] hover:bg-[#e0001e] text-white font-black rounded-xl text-xs active:scale-95 transition shadow-lg shadow-[#ff0022]/30 flex items-center justify-center space-x-2">
+          <span>📂 Grant Folder Access</span>
+        </button>
+        <button id="dismissDirPermissionBtn" class="w-full py-1.5 text-xs text-gray-400 hover:text-white transition">
+          Later
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Global Toast -->
   <div id="globalToast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-black/95 border border-[#ff0022]/60 text-white text-xs px-4 py-2 rounded-full shadow-2xl z-50 pointer-events-none opacity-0 transition-opacity duration-300 flex items-center space-x-2 backdrop-blur-md font-bold">
     <span class="w-2 h-2 rounded-full bg-[#ff0022]"></span>
@@ -1590,6 +1637,55 @@
     const globalToast = document.getElementById('globalToast');
     const globalToastMsg = document.getElementById('globalToastMsg');
 
+    // Premium Matte Black Directory Access Request Modal
+    const dirPermissionModal = document.getElementById('dirPermissionModal');
+    const grantDirPermissionBtn = document.getElementById('grantDirPermissionBtn');
+    const dismissDirPermissionBtn = document.getElementById('dismissDirPermissionBtn');
+    let pendingDirHandleForPerm = null;
+
+    function showDirPermissionModal(dirHandle) {
+      pendingDirHandleForPerm = dirHandle;
+      if (dirPermissionModal) {
+        dirPermissionModal.classList.remove('hidden');
+      }
+    }
+
+    function hideDirPermissionModal() {
+      if (dirPermissionModal) {
+        dirPermissionModal.classList.add('hidden');
+      }
+      pendingDirHandleForPerm = null;
+    }
+
+    if (grantDirPermissionBtn) {
+      grantDirPermissionBtn.addEventListener('click', async () => {
+        if (!pendingDirHandleForPerm) {
+          hideDirPermissionModal();
+          return;
+        }
+        try {
+          const status = await pendingDirHandleForPerm.requestPermission({ mode: 'read' });
+          if (status === 'granted') {
+            await loadVideosFromDirHandle(pendingDirHandleForPerm);
+            showToast('📂 Folder access granted!');
+            hideDirPermissionModal();
+          } else {
+            showToast('Folder access not granted');
+            hideDirPermissionModal();
+          }
+        } catch (err) {
+          console.warn('Directory permission request error:', err);
+          hideDirPermissionModal();
+        }
+      });
+    }
+
+    if (dismissDirPermissionBtn) {
+      dismissDirPermissionBtn.addEventListener('click', () => {
+        hideDirPermissionModal();
+      });
+    }
+
     // Web Audio Gain Node
     let audioCtx = null;
     let audioSourceNode = null;
@@ -1710,7 +1806,7 @@
       showToast(`Loaded ${videoFiles.length} videos from folder!`);
     });
 
-    async function loadVideosFromDirHandle(dirHandle) {
+    async function loadVideosFromDirHandle(dirHandle, silent = false) {
       const videoEntries = [];
       async function scan(handle, path = '') {
         for await (const entry of handle.values()) {
@@ -1735,7 +1831,7 @@
       }
 
       if (videoEntries.length === 0) {
-        showToast('No video files found in folder.');
+        if (!silent) showToast('No video files found in folder.');
         return;
       }
 
@@ -1757,7 +1853,9 @@
       state.folderVideos = loadedVideos;
       state.playlist = [...loadedVideos];
       renderFolderVideosList(state.folderVideos);
-      showToast(`Discovered ${loadedVideos.length} videos in folder!`);
+      if (!silent) {
+        showToast(`Discovered ${loadedVideos.length} videos in folder!`);
+      }
     }
 
     function renderFolderVideosList(videos) {
@@ -2052,19 +2150,25 @@
       const cachedHandled = await checkInboundSharedMediaFromCache();
       if (cachedHandled || state.inboundVideoLoaded) return;
 
-      // Instant Smart Auto-Resume on App Re-open (only if not an inbound intent)
-      const resumed = await attemptInstantAutoResume();
-      if (!resumed && !state.inboundVideoLoaded) {
+      // 1. Automated Entry Permission Verification
+      try {
         const savedDir = await getSavedDirHandleFromDB();
         if (savedDir) {
-          try {
-            const perm = await savedDir.queryPermission({ mode: 'read' });
-            if (perm === 'granted') {
-              await loadVideosFromDirHandle(savedDir);
-            }
-          } catch (e) {}
+          const perm = await savedDir.queryPermission({ mode: 'read' });
+          if (perm === 'granted') {
+            // Silently populate the "📁 Folders" Grid View without user friction
+            await loadVideosFromDirHandle(savedDir, true);
+          } else if (perm === 'prompt' || perm === 'denied') {
+            // Display Premium Matte Black Access Request Popup Modal
+            showDirPermissionModal(savedDir);
+          }
         }
+      } catch (err) {
+        console.warn('Automated directory permission check error:', err);
       }
+
+      // 2. Instant Smart Auto-Resume on App Re-open (only if not an inbound intent)
+      await attemptInstantAutoResume();
     });
 
     // Language Toggle Buttons in Settings
