@@ -197,6 +197,17 @@
       transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
+    @keyframes vinyl-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .vinyl-spinning {
+      animation: vinyl-spin 5s linear infinite;
+    }
+    .vinyl-paused {
+      animation-play-state: paused !important;
+    }
+
     .no-scroll::-webkit-scrollbar { display: none; }
     .no-scroll { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -280,6 +291,60 @@
           class="w-full h-full object-contain pointer-events-none transition-all duration-200"
           preload="metadata">
         </video>
+
+        <!-- Dedicated Audio Music Visualizer Overlay Layer (Hidden for video, shown for audio files) -->
+        <div id="audioVisualizerWrapper" class="absolute inset-0 bg-gradient-to-b from-[#180306] via-[#0d0d0d] to-[#050505] hidden flex-col items-center justify-center pointer-events-none z-10 p-6 overflow-hidden">
+          <!-- Ambient glowing pulsing backdrop circle -->
+          <div class="absolute w-64 h-64 sm:w-96 sm:h-96 rounded-full bg-[#ff0022]/15 blur-3xl pointer-events-none animate-pulse"></div>
+
+          <!-- Stylized Spinning Modern Album Vinyl Disc Vector Graphics Layer -->
+          <div class="relative w-32 h-32 sm:w-44 sm:h-44 rounded-full border-4 border-white/10 shadow-2xl shadow-[#ff0022]/30 flex items-center justify-center mb-4 bg-neutral-900 shrink-0">
+            <div id="audioVinylDisc" class="w-full h-full rounded-full border border-white/5 flex items-center justify-center transition-transform duration-700">
+              <div class="w-24 h-24 sm:w-32 sm:h-32 rounded-full border border-dashed border-white/10 flex items-center justify-center">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full border border-white/15 flex items-center justify-center">
+                  <!-- Vinyl Center Label -->
+                  <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-tr from-[#ff0022] to-[#800011] flex items-center justify-center shadow-lg border-2 border-black/40">
+                    <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Center spindle hole -->
+            <div class="absolute w-2 h-2 rounded-full bg-black border border-white/40"></div>
+          </div>
+
+          <!-- Active Track Name & Audio Format Badge -->
+          <div class="text-center z-10 max-w-[85%] mb-3">
+            <h3 id="audioTrackTitle" class="text-xs sm:text-sm font-black text-white truncate tracking-wide">Audio Track</h3>
+            <div class="flex items-center justify-center space-x-2 mt-1">
+              <span id="audioTrackFormatBadge" class="text-[9px] font-mono font-black uppercase bg-[#ff0022]/20 text-[#ff0022] border border-[#ff0022]/40 px-2 py-0.5 rounded-full shadow-sm">MP3 AUDIO</span>
+              <span class="text-gray-500 text-[10px]">•</span>
+              <span class="text-[9px] text-gray-300 font-semibold tracking-wider uppercase">Lossless Hi-Fi</span>
+            </div>
+          </div>
+
+          <!-- Fluidly Dancing Neon Electric Red Linear Visualizer Bars -->
+          <div id="audioVisualizerBars" class="flex items-end justify-center space-x-1 sm:space-x-1.5 h-10 sm:h-12 px-4 z-10">
+            <div class="aud-bar w-1 sm:w-1.5 bg-[#ff0022] rounded-full shadow-lg shadow-[#ff0022]/70 h-3 transition-all duration-75"></div>
+            <div class="aud-bar w-1 sm:w-1.5 bg-[#ff0022] rounded-full shadow-lg shadow-[#ff0022]/70 h-7 transition-all duration-75"></div>
+            <div class="aud-bar w-1 sm:w-1.5 bg-[#ff0022] rounded-full shadow-lg shadow-[#ff0022]/70 h-5 transition-all duration-75"></div>
+            <div class="aud-bar w-1 sm:w-1.5 bg-[#ff0022] rounded-full shadow-lg shadow-[#ff0022]/70 h-10 transition-all duration-75"></div>
+            <div class="aud-bar w-1 sm:w-1.5 bg-[#ff0022] rounded-full shadow-lg shadow-[#ff0022]/70 h-8 transition-all duration-75"></div>
+            <div class="aud-bar w-1 sm:w-1.5 bg-[#ff0022] rounded-full shadow-lg shadow-[#ff0022]/70 h-12 transition-all duration-75"></div>
+            <div class="aud-bar w-1 sm:w-1.5 bg-[#ff0022] rounded-full shadow-lg shadow-[#ff0022]/70 h-7 transition-all duration-75"></div>
+            <div class="aud-bar w-1 sm:w-1.5 bg-[#ff0022] rounded-full shadow-lg shadow-[#ff0022]/70 h-11 transition-all duration-75"></div>
+            <div class="aud-bar w-1 sm:w-1.5 bg-[#ff0022] rounded-full shadow-lg shadow-[#ff0022]/70 h-12 transition-all duration-75"></div>
+            <div class="aud-bar w-1 sm:w-1.5 bg-[#ff0022] rounded-full shadow-lg shadow-[#ff0022]/70 h-6 transition-all duration-75"></div>
+            <div class="aud-bar w-1 sm:w-1.5 bg-[#ff0022] rounded-full shadow-lg shadow-[#ff0022]/70 h-9 transition-all duration-75"></div>
+            <div class="aud-bar w-1 sm:w-1.5 bg-[#ff0022] rounded-full shadow-lg shadow-[#ff0022]/70 h-4 transition-all duration-75"></div>
+            <div class="aud-bar w-1 sm:w-1.5 bg-[#ff0022] rounded-full shadow-lg shadow-[#ff0022]/70 h-8 transition-all duration-75"></div>
+            <div class="aud-bar w-1 sm:w-1.5 bg-[#ff0022] rounded-full shadow-lg shadow-[#ff0022]/70 h-6 transition-all duration-75"></div>
+            <div class="aud-bar w-1 sm:w-1.5 bg-[#ff0022] rounded-full shadow-lg shadow-[#ff0022]/70 h-5 transition-all duration-75"></div>
+            <div class="aud-bar w-1 sm:w-1.5 bg-[#ff0022] rounded-full shadow-lg shadow-[#ff0022]/70 h-3 transition-all duration-75"></div>
+          </div>
+        </div>
 
         <!-- Dynamic Subtitles Container (Configurable: Bottom / Center / Top) -->
         <div id="subOverlay" class="absolute bottom-16 sm:bottom-20 inset-x-4 pointer-events-none text-center z-20 flex justify-center items-center transition-all duration-200">
@@ -831,18 +896,18 @@
       <!-- Action Panel Below Player -->
       <div class="px-4 py-4 flex flex-col space-y-3.5">
         <div class="flex flex-col items-center justify-center pt-1">
-          <input type="file" id="videoFileInput" accept="video/*" class="hidden" multiple>
+          <input type="file" id="videoFileInput" accept="video/*,audio/*,.mp4,.mkv,.webm,.mov,.m4v,.ts,.mp3,.wav,.m4a,.flac" class="hidden" multiple>
           <button 
             id="chooseVideoBtn" 
             class="w-full max-w-sm py-4 px-6 rounded-2xl bg-[#ff0022] hover:bg-[#e0001e] text-white font-black text-sm sm:text-base tracking-wide flex items-center justify-center space-x-2.5 shadow-xl shadow-[#ff0022]/35 active:scale-[0.98] transition pulse-brand">
             <svg class="w-5 h-5 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
             </svg>
-            <span data-i18n="chooseVideo">⬆ Choose Video Files</span>
+            <span data-i18n="chooseVideo">⬆ Choose Media Files</span>
           </button>
           
           <div class="flex items-center space-x-3 mt-2.5 text-xs text-gray-400">
-            <span data-i18n="supports">Supports MP4, WebM, MKV, MOV</span>
+            <span data-i18n="supports">Supports MP4, MKV, MP3, WAV, FLAC, M4A</span>
             <span>•</span>
             <button id="loadSampleBtn" class="text-[#ff0022] hover:underline font-bold flex items-center space-x-1">
               <span data-i18n="loadDemo">▶ Load Demo Video</span>
@@ -1463,8 +1528,28 @@
       deferredPrompt: null,
       inboundVideoLoaded: false,
       isVideoVertical: false,
-      videoOrientationType: 'landscape'
+      videoOrientationType: 'landscape',
+      isCurrentAudio: false
     };
+
+    // Media Format Categories
+    const VIDEO_EXTENSIONS = ['mp4', 'mkv', 'webm', 'mov', 'm4v', 'ts'];
+    const AUDIO_EXTENSIONS = ['mp3', 'wav', 'm4a', 'flac'];
+    const ALL_MEDIA_EXTENSIONS = [...VIDEO_EXTENSIONS, ...AUDIO_EXTENSIONS];
+
+    function getFileExtension(name = '') {
+      return (name.split('.').pop() || '').toLowerCase();
+    }
+
+    function isAudioFileName(name = '') {
+      const ext = getFileExtension(name);
+      return AUDIO_EXTENSIONS.includes(ext);
+    }
+
+    function isVideoFileName(name = '') {
+      const ext = getFileExtension(name);
+      return VIDEO_EXTENSIONS.includes(ext);
+    }
 
     // DOM Elements
     const video = document.getElementById('mainVideo');
@@ -1475,6 +1560,13 @@
     const durationDisplay = document.getElementById('durationDisplay');
     const currentVideoTitle = document.getElementById('currentVideoTitle');
     const playlistBadge = document.getElementById('playlistBadge');
+
+    // Audio Visualizer Elements
+    const audioVisualizerWrapper = document.getElementById('audioVisualizerWrapper');
+    const audioVinylDisc = document.getElementById('audioVinylDisc');
+    const audioTrackTitle = document.getElementById('audioTrackTitle');
+    const audioTrackFormatBadge = document.getElementById('audioTrackFormatBadge');
+    const audioVisualizerBars = document.getElementById('audioVisualizerBars');
 
     // Controls
     const centerPlayPauseBtn = document.getElementById('centerPlayPauseBtn');
@@ -1768,7 +1860,7 @@
         try {
           const dirHandle = await window.showDirectoryPicker({ mode: 'read' });
           if (!dirHandle) return;
-          showToast(`Scanning "${dirHandle.name}" for videos...`);
+          showToast(`Scanning "${dirHandle.name}" for media files...`);
           await saveDirHandleToDB(dirHandle);
           await loadVideosFromDirHandle(dirHandle);
           return;
@@ -1785,17 +1877,17 @@
 
     folderFileInput.addEventListener('change', (e) => {
       const files = Array.from(e.target.files || []);
-      const videoFiles = files.filter(f => {
+      const mediaFiles = files.filter(f => {
         const ext = f.name.toLowerCase().split('.').pop();
-        return ['mp4', 'mkv', 'webm', 'mov', 'm4v', 'ts'].includes(ext) || f.type.startsWith('video/');
+        return ALL_MEDIA_EXTENSIONS.includes(ext) || f.type.startsWith('video/') || f.type.startsWith('audio/');
       });
 
-      if (videoFiles.length === 0) {
-        showToast('No compatible video files found in folder.');
+      if (mediaFiles.length === 0) {
+        showToast('No compatible media files found in folder.');
         return;
       }
 
-      state.folderVideos = videoFiles.map(f => ({
+      state.folderVideos = mediaFiles.map(f => ({
         name: f.name,
         size: f.size,
         type: f.type,
@@ -1805,7 +1897,7 @@
 
       state.playlist = [...state.folderVideos];
       renderFolderVideosList(state.folderVideos);
-      showToast(`Loaded ${videoFiles.length} videos from folder!`);
+      showToast(`Loaded ${mediaFiles.length} media files!`);
     });
 
     async function loadVideosFromDirHandle(dirHandle, silent = false) {
@@ -1814,7 +1906,7 @@
         for await (const entry of handle.values()) {
           if (entry.kind === 'file') {
             const ext = entry.name.toLowerCase().split('.').pop();
-            if (['mp4', 'mkv', 'webm', 'mov', 'm4v', 'ts'].includes(ext)) {
+            if (ALL_MEDIA_EXTENSIONS.includes(ext)) {
               videoEntries.push({ handle: entry, name: entry.name, path: path ? `${path}/${entry.name}` : entry.name });
               await saveFileHandleToDB(entry.name, entry);
             }
@@ -1833,7 +1925,7 @@
       }
 
       if (videoEntries.length === 0) {
-        if (!silent) showToast('No video files found in folder.');
+        if (!silent) showToast('No media files found in folder.');
         return;
       }
 
@@ -1856,7 +1948,7 @@
       state.playlist = [...loadedVideos];
       renderFolderVideosList(state.folderVideos);
       if (!silent) {
-        showToast(`Discovered ${loadedVideos.length} videos in folder!`);
+        showToast(`Discovered ${loadedVideos.length} media files in folder!`);
       }
     }
 
@@ -1872,21 +1964,28 @@
 
       emptyFolderNotice.classList.add('hidden');
       folderSearchBar.classList.remove('hidden');
-      folderVideosCountLabel.textContent = `${videos.length} videos`;
+      folderVideosCountLabel.textContent = `${videos.length} media files`;
       foldersCountBadge.textContent = videos.length;
       foldersCountBadge.classList.remove('hidden');
       foldersVideosList.innerHTML = '';
 
       videos.forEach((item, idx) => {
         const ext = item.name.split('.').pop().toUpperCase();
+        const isAudio = isAudioFileName(item.name) || (item.type && item.type.startsWith('audio/'));
+        const iconSvg = isAudio
+          ? `<svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`
+          : `<svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
+        const iconGradient = isAudio
+          ? `from-[#2a1708] to-[#141414] border-amber-500/40 text-amber-400 shadow-amber-500/15`
+          : `from-[#2a080c] to-[#141414] border-[#ff0022]/40 text-[#ff0022] shadow-[#ff0022]/15`;
+        const mediaTypeLabel = isAudio ? 'Audio Track' : 'Video';
+
         const card = document.createElement('div');
         card.className = "bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/60 rounded-2xl p-3.5 flex items-center justify-between space-x-3 cursor-pointer transition active:scale-[0.99] group shadow-md";
         card.innerHTML = `
           <div class="flex items-center space-x-3 flex-1 min-w-0">
-            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#2a080c] to-[#141414] border border-[#ff0022]/40 flex flex-col items-center justify-center text-[#ff0022] group-hover:scale-105 transition shrink-0 shadow-lg shadow-[#ff0022]/15">
-              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
-                <path d="M8 5v14l11-7z"/>
-              </svg>
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${iconGradient} border flex flex-col items-center justify-center group-hover:scale-105 transition shrink-0 shadow-lg">
+              ${iconSvg}
               <span class="text-[7px] font-black text-gray-300 uppercase tracking-tighter mt-0.5">${ext}</span>
             </div>
 
@@ -1895,7 +1994,7 @@
               <div class="flex items-center space-x-2 text-[10px] text-gray-400 mt-1">
                 <span class="text-emerald-400 font-bold">${formatBytes(item.size)}</span>
                 <span>•</span>
-                <span class="text-gray-300">Tap to Play</span>
+                <span class="text-gray-300">${mediaTypeLabel}</span>
               </div>
             </div>
           </div>
@@ -2308,11 +2407,65 @@
       prevVideoBtn.disabled = index === 0;
       nextVideoBtn.disabled = index === state.playlist.length - 1;
 
+      // Audio vs Video Dynamic Viewport Layout Switcher
+      const isAudio = isAudioFileName(item.name) || (item.type && item.type.startsWith('audio/'));
+      state.isCurrentAudio = isAudio;
+
+      if (isAudio) {
+        // Automatically HIDE the empty video view screen container
+        video.classList.add('hidden');
+        // Render the beautiful, responsive Audio Music Visualizer layer full-screen
+        if (audioVisualizerWrapper) {
+          audioVisualizerWrapper.classList.remove('hidden');
+          audioVisualizerWrapper.classList.add('flex');
+        }
+        if (audioTrackTitle) {
+          audioTrackTitle.textContent = item.name;
+        }
+        if (audioTrackFormatBadge) {
+          const ext = getFileExtension(item.name).toUpperCase() || 'AUDIO';
+          audioTrackFormatBadge.textContent = `${ext} AUDIO`;
+        }
+        if (audioVinylDisc) {
+          audioVinylDisc.classList.add('vinyl-spinning');
+          audioVinylDisc.classList.remove('vinyl-paused');
+        }
+        // Hide unneeded video control UI targets (like 'FIT' or '90° Rotation' anchors)
+        if (aspectBtn) aspectBtn.classList.add('hidden');
+        if (rotateAngleBtn) rotateAngleBtn.classList.add('hidden');
+        if (subOverlay) subOverlay.classList.add('hidden');
+
+        // Initialize sound tracks execution directly with active Background Audio parameters enabled
+        state.bgAudioEnabled = true;
+        if (bgAudioToggle) bgAudioToggle.checked = true;
+
+        // Reset rotation to upright 0 degrees
+        setRotationClass(0);
+      } else {
+        // When a clicked item file extension is a Video formatting:
+        // Dynamically HIDE the audio viewer layer and ensure standard camera viewports function smoothly with auto-rotation
+        video.classList.remove('hidden');
+        if (audioVisualizerWrapper) {
+          audioVisualizerWrapper.classList.add('hidden');
+          audioVisualizerWrapper.classList.remove('flex');
+        }
+        if (audioVinylDisc) {
+          audioVinylDisc.classList.remove('vinyl-spinning');
+        }
+        if (aspectBtn) aspectBtn.classList.remove('hidden');
+        if (rotateAngleBtn) rotateAngleBtn.classList.remove('hidden');
+        if (subOverlay) subOverlay.classList.remove('hidden');
+      }
+
       video.src = item.url;
       video.load();
 
       // 1. Dynamic Video Aspect Ratio Detection & Intelligent Orientation Mapping
       const applyDynamicVideoOrientation = () => {
+        if (state.isCurrentAudio) {
+          setRotationClass(0);
+          return;
+        }
         if (!video.videoWidth || !video.videoHeight) return;
 
         const isLandscape = video.videoWidth >= video.videoHeight;
@@ -2387,19 +2540,22 @@
       updatePlaylistDrawer();
     }
 
-    // Video Metadata Viewer Modal (ⓘ)
+    // Video / Audio Metadata Viewer Modal (ⓘ)
     infoMetaBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       if (!state.currentVideo) {
-        showToast('No video loaded yet');
+        showToast('No media loaded yet');
         return;
       }
+      const isAudio = isAudioFileName(state.currentVideo.name) || (state.currentVideo.type && state.currentVideo.type.startsWith('audio/'));
       metaValName.textContent = state.currentVideo.name;
-      metaValRes.textContent = (video.videoWidth && video.videoHeight) 
-        ? `${video.videoWidth} × ${video.videoHeight} (${video.videoWidth >= 1920 ? 'Full HD' : video.videoWidth >= 1280 ? 'HD' : 'SD'})`
-        : 'Detecting...';
+      metaValRes.textContent = isAudio
+        ? 'Hi-Fi Audio Master (Stereo)'
+        : ((video.videoWidth && video.videoHeight) 
+            ? `${video.videoWidth} × ${video.videoHeight} (${video.videoWidth >= 1920 ? 'Full HD' : video.videoWidth >= 1280 ? 'HD' : 'SD'})`
+            : 'Detecting...');
       const ext = state.currentVideo.name.split('.').pop().toUpperCase();
-      metaValFormat.textContent = state.currentVideo.type ? `${ext} (${state.currentVideo.type})` : ext;
+      metaValFormat.textContent = isAudio ? `${ext} (Audio Track)` : (state.currentVideo.type ? `${ext} (${state.currentVideo.type})` : ext);
       metaValSize.textContent = state.currentVideo.size ? formatBytes(state.currentVideo.size) : 'Stream/Local';
       metaValDuration.textContent = formatTime(video.duration || 0);
 
@@ -2413,6 +2569,7 @@
     let isFullscreen = false;
 
     function isCurrentVideoLandscape() {
+      if (state.isCurrentAudio) return false;
       if (video.videoWidth && video.videoHeight) {
         return video.videoWidth >= video.videoHeight;
       }
@@ -2573,11 +2730,37 @@
       if (video.paused) {
         centerPlayIcon.classList.remove('hidden');
         centerPauseIcon.classList.add('hidden');
+        if (audioVinylDisc) {
+          audioVinylDisc.classList.add('vinyl-paused');
+        }
       } else {
         centerPlayIcon.classList.add('hidden');
         centerPauseIcon.classList.remove('hidden');
+        if (audioVinylDisc && state.isCurrentAudio) {
+          audioVinylDisc.classList.remove('vinyl-paused');
+          audioVinylDisc.classList.add('vinyl-spinning');
+        }
       }
     }
+
+    // Fluidly Dancing Neon Electric Red Linear Visualizer Bars Loop
+    function updateVisualizerBars() {
+      if (state.isCurrentAudio && !video.paused) {
+        const bars = document.querySelectorAll('#audioVisualizerBars .aud-bar');
+        bars.forEach((bar, i) => {
+          const wave = Math.sin((Date.now() / 150) + i * 0.55);
+          const rand = Math.random() * 0.5;
+          const h = Math.max(5, Math.min(48, Math.round((wave + 1.25 + rand) * 15)));
+          bar.style.height = `${h}px`;
+        });
+      } else if (state.isCurrentAudio && video.paused) {
+        const bars = document.querySelectorAll('#audioVisualizerBars .aud-bar');
+        bars.forEach((bar) => {
+          bar.style.height = '6px';
+        });
+      }
+    }
+    setInterval(updateVisualizerBars, 75);
 
     function toggleMute() {
       state.isMuted = !state.isMuted;
@@ -3247,10 +3430,11 @@
     // Dedicated Native File & Share Loader Handler
     function handleLocalVideoSelection(file, fileHandle = null) {
       if (!file) return;
+      const isAudio = isAudioFileName(file.name) || (file.type && file.type.startsWith('audio/'));
       const playableItem = {
         name: file.name,
         size: file.size,
-        type: file.type || 'video/mp4',
+        type: file.type || (isAudio ? 'audio/mpeg' : 'video/mp4'),
         handle: fileHandle,
         file: file,
         url: URL.createObjectURL(file)
@@ -3263,9 +3447,9 @@
       showToast(`⚡ Opened "${file.name}"`);
       playTrackAtIndex(0);
 
-      // Automatically trigger full-screen mode adaptation and playback
+      // Automatically trigger full-screen mode adaptation for video
       setTimeout(() => {
-        if (!isFullscreen) {
+        if (!isFullscreen && !isAudio) {
           const isLandscape = isCurrentVideoLandscape();
           const targetDeg = (isLandscape && window.innerHeight > window.innerWidth) ? 90 : 0;
           enterFullscreenWithRotation(targetDeg);
@@ -3284,8 +3468,11 @@
           const handles = await window.showOpenFilePicker({
             multiple: true,
             types: [{
-              description: 'Video Files',
-              accept: { 'video/*': ['.mp4', '.mkv', '.webm', '.mov', '.m4v', '.ts'] }
+              description: 'Media Files (Video & Audio)',
+              accept: { 
+                'video/*': ['.mp4', '.mkv', '.webm', '.mov', '.m4v', '.ts'],
+                'audio/*': ['.mp3', '.wav', '.m4a', '.flac']
+              }
             }]
           });
           if (handles && handles.length > 0) {
