@@ -1461,7 +1461,9 @@
       securityPin: '1234',
       isPrivateUnlocked: false,
       deferredPrompt: null,
-      inboundVideoLoaded: false
+      inboundVideoLoaded: false,
+      isVideoVertical: false,
+      videoOrientationType: 'landscape'
     };
 
     // DOM Elements
@@ -2309,17 +2311,37 @@
       video.src = item.url;
       video.load();
 
+      // 1. Dynamic Video Aspect Ratio Detection & Intelligent Orientation Mapping
+      const applyDynamicVideoOrientation = () => {
+        if (!video.videoWidth || !video.videoHeight) return;
+
+        const isLandscape = video.videoWidth >= video.videoHeight;
+        state.isVideoVertical = !isLandscape;
+        state.videoOrientationType = isLandscape ? 'landscape' : 'portrait';
+
+        if (isLandscape) {
+          // Landscape Videos: Automatically apply 90-degree CSS transform orientation on mobile portrait viewports
+          if (window.innerHeight > window.innerWidth && !isFullscreen) {
+            enterFullscreenWithRotation(90);
+            showToast('Landscape: Auto-Rotated 90°');
+          } else if (!isFullscreen) {
+            setRotationClass(0);
+          }
+        } else {
+          // Vertical/Portrait Videos: Strictly BYPASS and DISABLE any 90-degree angle transforms.
+          // Container and overlay button arrays remain entirely upright at 0 degrees.
+          setRotationClass(0);
+        }
+      };
+
+      video.oncanplay = applyDynamicVideoOrientation;
+
       video.onloadedmetadata = () => {
         durationDisplay.textContent = formatTime(video.duration);
         timeSlider.max = video.duration;
         video.playbackRate = state.playbackSpeed;
 
-        if (video.videoWidth > video.videoHeight && window.innerHeight > window.innerWidth) {
-          enterFullscreenWithRotation(90);
-          showToast('Landscape: Auto-Rotated 90°');
-        } else if (!isFullscreen) {
-          setRotationClass(0);
-        }
+        applyDynamicVideoOrientation();
 
         if (customSeekTime !== null && customSeekTime > 0) {
           video.currentTime = Math.min(video.duration - 1, customSeekTime);
@@ -2390,7 +2412,22 @@
     // Fullscreen and CSS Rotation
     let isFullscreen = false;
 
+    function isCurrentVideoLandscape() {
+      if (video.videoWidth && video.videoHeight) {
+        return video.videoWidth >= video.videoHeight;
+      }
+      return !state.isVideoVertical;
+    }
+
     function enterFullscreenWithRotation(deg) {
+      // Intelligent Orientation Mapping:
+      // For Vertical/Portrait Videos: Strictly BYPASS and DISABLE any 90-degree angle transforms.
+      // The video container and overlay button arrays must remain entirely upright at 0 degrees.
+      const isLandscape = isCurrentVideoLandscape();
+      if (!isLandscape && (deg === 90 || deg === 270)) {
+        deg = 0;
+      }
+
       isFullscreen = true;
       fsExpandIcon.classList.add('hidden');
       fsCompressIcon.classList.remove('hidden');
@@ -2442,9 +2479,10 @@
         exitFullscreen();
         showToast('Exited Fullscreen');
       } else {
-        const targetDeg = (video.videoWidth > video.videoHeight && window.innerHeight > window.innerWidth) ? 90 : 0;
+        const isLandscape = isCurrentVideoLandscape();
+        const targetDeg = (isLandscape && window.innerHeight > window.innerWidth) ? 90 : 0;
         enterFullscreenWithRotation(targetDeg);
-        showToast(`Fullscreen (${targetDeg}°)`);
+        showToast(targetDeg === 90 ? 'Fullscreen (90°)' : 'Fullscreen (Portrait)');
       }
     }
 
@@ -3228,7 +3266,8 @@
       // Automatically trigger full-screen mode adaptation and playback
       setTimeout(() => {
         if (!isFullscreen) {
-          const targetDeg = (window.innerHeight > window.innerWidth) ? 90 : 0;
+          const isLandscape = isCurrentVideoLandscape();
+          const targetDeg = (isLandscape && window.innerHeight > window.innerWidth) ? 90 : 0;
           enterFullscreenWithRotation(targetDeg);
         }
       }, 150);
