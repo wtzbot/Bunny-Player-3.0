@@ -766,7 +766,7 @@
                   </div>
 
                   <!-- Toggle 3: Double-Tap Seeking -->
-                  <div class="flex items-center justify-between py-1.5">
+                  <div class="flex items-center justify-between py-1.5 border-b border-[#222222]">
                     <div class="flex-1 pr-3">
                       <span class="text-gray-200 font-bold block text-xs" data-i18n="gestureDoubleTapTitle">Double-Tap Seeking (±5s)</span>
                       <span class="text-[10px] text-gray-400 block" data-i18n="gestureDoubleTapDesc">Double-tap right for +5s, double-tap left for -5s</span>
@@ -775,6 +775,23 @@
                       <input type="checkbox" id="gestureDoubleTapToggle" class="sr-only peer" checked>
                       <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff0022]"></div>
                     </label>
+                  </div>
+
+                  <!-- Slider: Gesture Sensitivity -->
+                  <div class="pt-2 space-y-2">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <span class="text-gray-200 font-bold block text-xs" data-i18n="gestureSensitivityTitle">Gesture Sensitivity</span>
+                        <span class="text-[10px] text-gray-400 block" data-i18n="gestureSensitivityDesc">Adjust responsiveness of timeline scrub & volume swipe</span>
+                      </div>
+                      <span id="gestureSensitivityVal" class="text-xs font-mono font-bold text-[#ff0022] bg-[#ff0022]/15 border border-[#ff0022]/40 px-2 py-0.5 rounded-md">1.0x</span>
+                    </div>
+                    <input type="range" id="gestureSensitivitySlider" min="0.5" max="2.0" step="0.1" value="1.0" class="w-full">
+                    <div class="flex justify-between text-[9px] text-gray-400 font-mono">
+                      <span>0.5x (Fine)</span>
+                      <span>1.0x (Normal)</span>
+                      <span>2.0x (Fast)</span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1334,6 +1351,8 @@
         gestureVolDesc: "Swipe vertically on right half of screen to adjust sound",
         gestureDoubleTapTitle: "Double-Tap Seeking (±5s)",
         gestureDoubleTapDesc: "Double-tap right for +5s, double-tap left for -5s",
+        gestureSensitivityTitle: "Gesture Sensitivity",
+        gestureSensitivityDesc: "Adjust responsiveness of timeline scrub & volume swipe",
         appLanguage: "App Language (භාෂාව)",
         speedTitle: "Playback Speed",
         speedNormal: "Normal",
@@ -1428,6 +1447,8 @@
         gestureVolDesc: "ශබ්දය පාලනය කිරීමට තිරයේ දකුණු පස සිරස්ව ස්වයිප් කරන්න",
         gestureDoubleTapTitle: "ද්විත්ව ස්පර්ශ පැනීම (±තත්. 5)",
         gestureDoubleTapDesc: "තත්පර 5ක් පෙරට හෝ පසුපසට පැනීමට දකුණ හෝ වම දෙවරක් තට්ටු කරන්න",
+        gestureSensitivityTitle: "ස්පර්ශ සංවේදීතාව (Sensitivity)",
+        gestureSensitivityDesc: "කාලරේඛා ස්වයිප් සහ ශබ්ද පාලන සංවේදීතාව වෙනස් කරන්න",
         appLanguage: "යෙදුමේ භාෂාව (App Language)",
         speedTitle: "ධාවන වේගය (Playback Speed)",
         speedNormal: "සාමාන්‍ය",
@@ -1522,6 +1543,7 @@
       gestureHScrub: localStorage.getItem('bunny_gesture_hscrub') !== 'false',
       gestureVVol: localStorage.getItem('bunny_gesture_vvol') !== 'false',
       gestureDoubleTap: localStorage.getItem('bunny_gesture_doubletap') !== 'false',
+      gestureSensitivity: parseFloat(localStorage.getItem('bunny_gesture_sensitivity')) || 1.0,
       bgAudioEnabled: true,
       securityPin: '1234',
       isPrivateUnlocked: false,
@@ -1680,6 +1702,8 @@
     const gestureHScrubToggle = document.getElementById('gestureHScrubToggle');
     const gestureVVolToggle = document.getElementById('gestureVVolToggle');
     const gestureDoubleTapToggle = document.getElementById('gestureDoubleTapToggle');
+    const gestureSensitivitySlider = document.getElementById('gestureSensitivitySlider');
+    const gestureSensitivityVal = document.getElementById('gestureSensitivityVal');
 
     // Playback Speed & Subtitle Controls
     const currentSpeedBadge = document.getElementById('currentSpeedBadge');
@@ -2925,7 +2949,7 @@
       if (isSwiping) {
         if (swipeDirection === 'h-scrub' && state.gestureHScrub) {
           e.preventDefault();
-          const sensitivity = 60;
+          const sensitivity = 60 * (state.gestureSensitivity || 1.0);
           const deltaSec = (dx / touchStartWLocal) * sensitivity;
           const targetSec = Math.max(0, Math.min(video.duration, scrubInitialTime + deltaSec));
 
@@ -2936,7 +2960,7 @@
           scrubProgressFill.style.width = `${(targetSec / video.duration) * 100}%`;
         } else if (swipeDirection === 'v-vol' && state.gestureVVol) {
           e.preventDefault();
-          const volDelta = (-dy / touchStartHLocal);
+          const volDelta = (-dy / touchStartHLocal) * (state.gestureSensitivity || 1.0);
           let newV = Math.max(0, Math.min(1, video.volume + volDelta));
           video.volume = newV;
           if (newV > 0 && video.muted) {
@@ -3781,6 +3805,25 @@
         state.gestureDoubleTap = e.target.checked;
         localStorage.setItem('bunny_gesture_doubletap', e.target.checked);
         showToast(e.target.checked ? 'Double-tap seek enabled' : 'Double-tap seek disabled');
+      });
+    }
+
+    if (gestureSensitivitySlider) {
+      gestureSensitivitySlider.value = (state.gestureSensitivity || 1.0).toString();
+      if (gestureSensitivityVal) {
+        gestureSensitivityVal.textContent = `${(state.gestureSensitivity || 1.0).toFixed(1)}x`;
+      }
+      gestureSensitivitySlider.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value) || 1.0;
+        state.gestureSensitivity = val;
+        localStorage.setItem('bunny_gesture_sensitivity', val.toString());
+        if (gestureSensitivityVal) {
+          gestureSensitivityVal.textContent = `${val.toFixed(1)}x`;
+        }
+      });
+      gestureSensitivitySlider.addEventListener('change', (e) => {
+        const val = parseFloat(e.target.value) || 1.0;
+        showToast(`Gesture Sensitivity: ${val.toFixed(1)}x`);
       });
     }
 
