@@ -288,6 +288,7 @@
           id="mainVideo" 
           playsinline 
           webkit-playsinline 
+          crossorigin="anonymous" 
           class="w-full h-full object-contain pointer-events-none transition-all duration-200"
           preload="metadata">
         </video>
@@ -448,20 +449,35 @@
 
             <!-- Right: Single consolidated horizontal control bar pinned cleanly -->
             <div class="flex items-center space-x-0.5 bg-black/30 backdrop-blur-md border border-white/10 rounded-full p-1 shrink-0 shadow-lg">
+              <!-- Video Snapshot Button (📸) -->
+              <button id="snapshotBtn" title="Take Snapshot" class="w-8 h-8 sm:w-9 sm:h-9 min-w-[34px] sm:min-w-[42px] min-h-[34px] sm:min-h-[42px] rounded-full hover:bg-white/10 text-gray-300 hover:text-[#ff0022] active:scale-90 transition flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+              </button>
+
+              <!-- Quick Share Button (↗) -->
+              <button id="quickShareBtn" title="Quick Share" class="w-8 h-8 sm:w-9 sm:h-9 min-w-[34px] sm:min-w-[42px] min-h-[34px] sm:min-h-[42px] rounded-full hover:bg-white/10 text-gray-300 hover:text-[#ff0022] active:scale-90 transition flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                </svg>
+              </button>
+
               <!-- Video Metadata Viewer Button "ⓘ" -->
-              <button id="infoMetaBtn" title="Video Information" class="w-9 h-9 min-w-[44px] min-h-[44px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center active:scale-90 transition">
+              <button id="infoMetaBtn" title="Video Information" class="w-8 h-8 sm:w-9 sm:h-9 min-w-[34px] sm:min-w-[42px] min-h-[34px] sm:min-h-[42px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center active:scale-90 transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
               </button>
 
               <!-- Aspect Ratio Button -->
-              <button id="aspectBtn" title="Aspect Ratio" class="h-9 px-2 min-w-[44px] min-h-[44px] rounded-full hover:bg-white/10 text-[11px] font-black text-gray-300 hover:text-white active:scale-90 transition flex items-center justify-center">
+              <button id="aspectBtn" title="Aspect Ratio" class="h-8 sm:h-9 px-2 min-w-[34px] sm:min-w-[42px] rounded-full hover:bg-white/10 text-[11px] font-black text-gray-300 hover:text-white active:scale-90 transition flex items-center justify-center">
                 FIT
               </button>
 
               <!-- Rotation Angle Quick Button -->
-              <button id="rotateAngleBtn" title="Rotate Orientation" class="h-9 px-2 min-w-[44px] min-h-[44px] rounded-full hover:bg-white/10 text-[11px] font-black text-gray-300 hover:text-white active:scale-90 transition flex items-center space-x-1 justify-center">
+              <button id="rotateAngleBtn" title="Rotate Orientation" class="h-8 sm:h-9 px-2 min-w-[34px] sm:min-w-[42px] rounded-full hover:bg-white/10 text-[11px] font-black text-gray-300 hover:text-white active:scale-90 transition flex items-center space-x-1 justify-center">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
@@ -469,7 +485,7 @@
               </button>
 
               <!-- Settings Gear Button -->
-              <button id="playerSettingsBtn" title="Settings" class="w-9 h-9 min-w-[44px] min-h-[44px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white active:scale-90 transition flex items-center justify-center">
+              <button id="playerSettingsBtn" title="Settings" class="w-8 h-8 sm:w-9 sm:h-9 min-w-[34px] sm:min-w-[42px] min-h-[34px] sm:min-h-[42px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white active:scale-90 transition flex items-center justify-center">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -617,6 +633,69 @@
                     </button>
                     <button id="langSiBtn" class="py-2 px-3 rounded-lg font-bold text-center border transition bg-[#222222] text-gray-300 border-[#333333] hover:text-white">
                       සිංහල (Sinhala)
+                    </button>
+                  </div>
+                </div>
+
+                <!-- SMART ROTATION LOCK (Portrait vs Landscape vs Auto-Rotate) -->
+                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                      <svg class="w-4 h-4 text-[#ff0022]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                      </svg>
+                      <div>
+                        <span class="text-gray-200 font-bold block" data-i18n="rotLockTitle">Smart Rotation Lock</span>
+                        <span class="text-[10px] text-gray-400" data-i18n="rotLockDesc">Lock orientation regardless of physical gyroscope sensor</span>
+                      </div>
+                    </div>
+                    <span id="currentRotModeBadge" class="text-xs font-mono font-bold text-[#ff0022] bg-[#ff0022]/15 border border-[#ff0022]/40 px-2 py-0.5 rounded-md">Auto</span>
+                  </div>
+
+                  <!-- 3 Segmented Mode Buttons: Portrait, Landscape, Auto-Rotate -->
+                  <div class="grid grid-cols-3 gap-2">
+                    <button id="rotModePortraitBtn" data-rotmode="portrait" class="rot-mode-btn py-2.5 px-1.5 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] active:scale-95 transition flex flex-col items-center justify-center space-y-1">
+                      <span class="text-sm">📱</span>
+                      <span class="text-[11px]" data-i18n="rotModePortrait">Portrait</span>
+                    </button>
+                    <button id="rotModeLandscapeBtn" data-rotmode="landscape" class="rot-mode-btn py-2.5 px-1.5 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] active:scale-95 transition flex flex-col items-center justify-center space-y-1">
+                      <span class="text-sm">🖥️</span>
+                      <span class="text-[11px]" data-i18n="rotModeLandscape">Landscape</span>
+                    </button>
+                    <button id="rotModeAutoBtn" data-rotmode="auto" class="rot-mode-btn py-2.5 px-1.5 bg-[#ff0022] text-white rounded-lg font-bold text-center border border-[#ff0022] active:scale-95 transition shadow-md shadow-[#ff0022]/30 flex flex-col items-center justify-center space-y-1">
+                      <span class="text-sm">🔄</span>
+                      <span class="text-[11px]" data-i18n="rotModeAuto">Auto-Rotate</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- QUICK MEDIA TOOLS (Snapshot & Quick Share) -->
+                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                      <svg class="w-4 h-4 text-[#ff0022]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                      </svg>
+                      <div>
+                        <span class="text-gray-200 font-bold block" data-i18n="quickToolsTitle">Quick Media Tools</span>
+                        <span class="text-[10px] text-gray-400" data-i18n="quickToolsDesc">Capture video moments or share instantly</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-2">
+                    <button id="drawerSnapshotBtn" class="py-2.5 px-3 bg-[#222222] hover:bg-[#2c2c2c] text-white rounded-lg font-bold text-center border border-[#333333] active:scale-95 transition flex items-center justify-center space-x-2">
+                      <svg class="w-4 h-4 text-[#ff0022]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                      </svg>
+                      <span data-i18n="takeSnapshot">📸 Snapshot</span>
+                    </button>
+                    <button id="drawerQuickShareBtn" class="py-2.5 px-3 bg-[#222222] hover:bg-[#2c2c2c] text-white rounded-lg font-bold text-center border border-[#333333] active:scale-95 transition flex items-center justify-center space-x-2">
+                      <svg class="w-4 h-4 text-[#ff0022]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                      </svg>
+                      <span data-i18n="quickShare">↗️ Quick Share</span>
                     </button>
                   </div>
                 </div>
@@ -1400,7 +1479,16 @@
         recycleTitle: "Recycle Bin",
         recycleDesc: "Restore or permanently clear media references",
         emptyAll: "Empty All",
-        recycleEmpty: "Recycle bin is empty."
+        recycleEmpty: "Recycle bin is empty.",
+        rotLockTitle: "Smart Rotation Lock",
+        rotLockDesc: "Lock orientation regardless of physical gyroscope sensor",
+        rotModePortrait: "Portrait",
+        rotModeLandscape: "Landscape",
+        rotModeAuto: "Auto-Rotate",
+        quickToolsTitle: "Quick Media Tools",
+        quickToolsDesc: "Capture video moments or share instantly",
+        takeSnapshot: "Snapshot",
+        quickShare: "Quick Share"
       },
       si: {
         engineSub: "ප්‍රෝ එන්ජිම",
@@ -1496,7 +1584,16 @@
         recycleTitle: "කසළ බඳුන",
         recycleDesc: "ඉවත් කළ වීඩියෝ නැවත ලබාගන්න හෝ මුළුමනින්ම මකන්න",
         emptyAll: "සියල්ල හිස් කරන්න",
-        recycleEmpty: "කසළ බඳුන හිස්ය."
+        recycleEmpty: "කසළ බඳුන හිස්ය.",
+        rotLockTitle: "ස්මාර්ට් තිර දිශානතිය (Smart Rotation)",
+        rotLockDesc: "දුරකථනයේ සංවේදක නොසලකා තිරය අවශ්‍ය දිශාවට අගුළු ලන්න",
+        rotModePortrait: "සිරස් (Portrait)",
+        rotModeLandscape: "තිරස් (Landscape)",
+        rotModeAuto: "ස්වයංක්‍රීය (Auto)",
+        quickToolsTitle: "ඉක්මන් මෙවලම් (Quick Tools)",
+        quickToolsDesc: "වීඩියෝ ඡායාරූප ලබාගැනීම හෝ ක්ෂණිකව බෙදාගැනීම",
+        takeSnapshot: "ඡායාරූපය (Snapshot)",
+        quickShare: "බෙදාගන්න (Share)"
       }
     };
 
@@ -1564,7 +1661,8 @@
       inboundVideoLoaded: false,
       isVideoVertical: false,
       videoOrientationType: 'landscape',
-      isCurrentAudio: false
+      isCurrentAudio: false,
+      rotationLockMode: localStorage.getItem('bunny_rotation_mode') || 'auto'
     };
 
     // Media Format Categories
@@ -1621,6 +1719,8 @@
     const aspectBtn = document.getElementById('aspectBtn');
     const rotateAngleBtn = document.getElementById('rotateAngleBtn');
     const rotateDegreeText = document.getElementById('rotateDegreeText');
+    const snapshotBtn = document.getElementById('snapshotBtn');
+    const quickShareBtn = document.getElementById('quickShareBtn');
     const infoMetaBtn = document.getElementById('infoMetaBtn');
     const floatingBackBtn = document.getElementById('floatingBackBtn');
     const screenLockBtn = document.getElementById('screenLockBtn');
@@ -1718,6 +1818,14 @@
     const gestureDoubleTapToggle = document.getElementById('gestureDoubleTapToggle');
     const gestureSensitivitySlider = document.getElementById('gestureSensitivitySlider');
     const gestureSensitivityVal = document.getElementById('gestureSensitivityVal');
+
+    // Smart Rotation & Quick Tools Drawer References
+    const rotModePortraitBtn = document.getElementById('rotModePortraitBtn');
+    const rotModeLandscapeBtn = document.getElementById('rotModeLandscapeBtn');
+    const rotModeAutoBtn = document.getElementById('rotModeAutoBtn');
+    const currentRotModeBadge = document.getElementById('currentRotModeBadge');
+    const drawerSnapshotBtn = document.getElementById('drawerSnapshotBtn');
+    const drawerQuickShareBtn = document.getElementById('drawerQuickShareBtn');
 
     // Playback Speed & Subtitle Controls
     const currentSpeedBadge = document.getElementById('currentSpeedBadge');
@@ -2292,6 +2400,7 @@
 
     window.addEventListener('DOMContentLoaded', async () => {
       setLanguage(currentLang);
+      applyRotationLockMode(state.rotationLockMode, true);
 
       // Check for incoming video intent from File Manager or Share Target
       const urlParams = new URLSearchParams(window.location.search);
@@ -2448,6 +2557,50 @@
       input.click();
     }
 
+    // 1. Dynamic Video Aspect Ratio Detection & Intelligent Orientation Mapping
+    function applyDynamicVideoOrientation() {
+      if (state.isCurrentAudio) {
+        setRotationClass(0);
+        return;
+      }
+      if (!video.videoWidth || !video.videoHeight) return;
+
+      const isLandscape = video.videoWidth >= video.videoHeight;
+      state.isVideoVertical = !isLandscape;
+      state.videoOrientationType = isLandscape ? 'landscape' : 'portrait';
+
+      // Manual Smart Rotation Lock rules (overriding physical gyroscope state)
+      if (state.rotationLockMode === 'portrait') {
+        setRotationClass(0);
+        return;
+      }
+      if (state.rotationLockMode === 'landscape') {
+        if (window.innerHeight > window.innerWidth && !isFullscreen) {
+          enterFullscreenWithRotation(90);
+        } else if (window.innerHeight > window.innerWidth && isFullscreen && state.rotationDeg !== 90) {
+          setRotationClass(90);
+        } else {
+          setRotationClass(0);
+        }
+        return;
+      }
+
+      // Auto-Rotate Mode (dynamically adapt to video aspect ratio and viewport):
+      if (isLandscape) {
+        // Landscape Videos: Automatically apply 90-degree CSS transform orientation on mobile portrait viewports
+        if (window.innerHeight > window.innerWidth && !isFullscreen) {
+          enterFullscreenWithRotation(90);
+          showToast('Landscape: Auto-Rotated 90°');
+        } else if (!isFullscreen) {
+          setRotationClass(0);
+        }
+      } else {
+        // Vertical/Portrait Videos: Strictly BYPASS and DISABLE any 90-degree angle transforms.
+        // Container and overlay button arrays remain entirely upright at 0 degrees.
+        setRotationClass(0);
+      }
+    }
+
     // Playback Engine
     function playTrackAtIndex(index, customSeekTime = null) {
       if (!state.playlist[index]) return;
@@ -2494,9 +2647,10 @@
           audioVinylDisc.classList.add('vinyl-spinning');
           audioVinylDisc.classList.remove('vinyl-paused');
         }
-        // Hide unneeded video control UI targets (like 'FIT' or '90° Rotation' anchors)
+        // Hide unneeded video control UI targets (like 'FIT', '90° Rotation', or 'Snapshot' anchors)
         if (aspectBtn) aspectBtn.classList.add('hidden');
         if (rotateAngleBtn) rotateAngleBtn.classList.add('hidden');
+        if (snapshotBtn) snapshotBtn.classList.add('hidden');
         if (subOverlay) subOverlay.classList.add('hidden');
 
         // Initialize sound tracks execution directly with active Background Audio parameters enabled
@@ -2518,38 +2672,12 @@
         }
         if (aspectBtn) aspectBtn.classList.remove('hidden');
         if (rotateAngleBtn) rotateAngleBtn.classList.remove('hidden');
+        if (snapshotBtn) snapshotBtn.classList.remove('hidden');
         if (subOverlay) subOverlay.classList.remove('hidden');
       }
 
       video.src = item.url;
       video.load();
-
-      // 1. Dynamic Video Aspect Ratio Detection & Intelligent Orientation Mapping
-      const applyDynamicVideoOrientation = () => {
-        if (state.isCurrentAudio) {
-          setRotationClass(0);
-          return;
-        }
-        if (!video.videoWidth || !video.videoHeight) return;
-
-        const isLandscape = video.videoWidth >= video.videoHeight;
-        state.isVideoVertical = !isLandscape;
-        state.videoOrientationType = isLandscape ? 'landscape' : 'portrait';
-
-        if (isLandscape) {
-          // Landscape Videos: Automatically apply 90-degree CSS transform orientation on mobile portrait viewports
-          if (window.innerHeight > window.innerWidth && !isFullscreen) {
-            enterFullscreenWithRotation(90);
-            showToast('Landscape: Auto-Rotated 90°');
-          } else if (!isFullscreen) {
-            setRotationClass(0);
-          }
-        } else {
-          // Vertical/Portrait Videos: Strictly BYPASS and DISABLE any 90-degree angle transforms.
-          // Container and overlay button arrays remain entirely upright at 0 degrees.
-          setRotationClass(0);
-        }
-      };
 
       video.oncanplay = applyDynamicVideoOrientation;
 
@@ -2654,12 +2782,15 @@
     }
 
     function enterFullscreenWithRotation(deg) {
-      // Intelligent Orientation Mapping:
-      // For Vertical/Portrait Videos: Strictly BYPASS and DISABLE any 90-degree angle transforms.
-      // The video container and overlay button arrays must remain entirely upright at 0 degrees.
-      const isLandscape = isCurrentVideoLandscape();
-      if (!isLandscape && (deg === 90 || deg === 270)) {
+      if (state.rotationLockMode === 'portrait') {
         deg = 0;
+      } else if (state.rotationLockMode === 'landscape' && deg === 0 && window.innerHeight > window.innerWidth) {
+        deg = 90;
+      } else if (state.rotationLockMode === 'auto') {
+        const isLandscape = isCurrentVideoLandscape();
+        if (!isLandscape && (deg === 90 || deg === 270)) {
+          deg = 0;
+        }
       }
 
       isFullscreen = true;
@@ -2688,7 +2819,8 @@
     function setRotationClass(deg) {
       state.rotationDeg = deg;
       rotateDegreeText.textContent = `${deg}°`;
-      quickOrientVal.textContent = `${deg}°`;
+      const modeLabel = state.rotationLockMode === 'portrait' ? 'Portrait' : (state.rotationLockMode === 'landscape' ? 'Landscape' : 'Auto');
+      quickOrientVal.textContent = `${modeLabel} (${deg}°)`;
 
       videoContainer.classList.remove('fs-portrait', 'fs-rotated-90', 'fs-rotated-180', 'fs-rotated-270');
 
@@ -3804,7 +3936,23 @@
       });
     }
 
-    window.addEventListener('resize', updateFullscreenBackBtn);
+    function handleOrientationOrResize() {
+      updateFullscreenBackBtn();
+      if (state.rotationLockMode === 'portrait') {
+        if (state.rotationDeg !== 0) setRotationClass(0);
+      } else if (state.rotationLockMode === 'landscape') {
+        if (window.innerHeight > window.innerWidth) {
+          if (isFullscreen && state.rotationDeg !== 90) setRotationClass(90);
+        } else {
+          if (state.rotationDeg !== 0) setRotationClass(0);
+        }
+      }
+    }
+
+    window.addEventListener('resize', handleOrientationOrResize);
+    if (window.screen && window.screen.orientation) {
+      window.screen.orientation.addEventListener('change', handleOrientationOrResize);
+    }
     document.addEventListener('fullscreenchange', () => {
       if (!document.fullscreenElement && isFullscreen) {
         exitFullscreen();
@@ -3923,6 +4071,258 @@
       setSettingsTab(setTabRecycle, settingsContentRecycle);
       updateRecycleUI();
     });
+
+    // ==============================================================
+    // SMART ROTATION LOCK ENGINE (PORTRAIT, LANDSCAPE, AUTO-ROTATE)
+    // ==============================================================
+    function applyRotationLockMode(mode, silent = false) {
+      state.rotationLockMode = mode;
+      localStorage.setItem('bunny_rotation_mode', mode);
+
+      const buttons = [
+        { btn: rotModePortraitBtn, key: 'portrait' },
+        { btn: rotModeLandscapeBtn, key: 'landscape' },
+        { btn: rotModeAutoBtn, key: 'auto' }
+      ];
+
+      buttons.forEach(({ btn, key }) => {
+        if (!btn) return;
+        if (key === mode) {
+          btn.className = "rot-mode-btn py-2.5 px-1.5 bg-[#ff0022] text-white rounded-lg font-bold text-center border border-[#ff0022] active:scale-95 transition shadow-md shadow-[#ff0022]/30 flex flex-col items-center justify-center space-y-1";
+        } else {
+          btn.className = "rot-mode-btn py-2.5 px-1.5 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] active:scale-95 transition flex flex-col items-center justify-center space-y-1";
+        }
+      });
+
+      if (currentRotModeBadge) {
+        currentRotModeBadge.textContent = mode === 'portrait' ? 'Portrait' : (mode === 'landscape' ? 'Landscape' : 'Auto');
+      }
+      if (quickOrientVal) {
+        const modeLabel = mode === 'portrait' ? 'Portrait' : (mode === 'landscape' ? 'Landscape' : 'Auto');
+        quickOrientVal.textContent = `${modeLabel} (${state.rotationDeg}°)`;
+      }
+
+      if (mode === 'portrait') {
+        // Strictly lock to upright 0 degrees regardless of device physical gyroscope
+        setRotationClass(0);
+        try {
+          if (window.screen && window.screen.orientation && window.screen.orientation.lock) {
+            window.screen.orientation.lock('portrait').catch(() => {});
+          }
+        } catch (e) {}
+        if (!silent) showToast('Orientation Locked: 📱 Portrait');
+      } else if (mode === 'landscape') {
+        // Strictly lock to landscape orientation regardless of device physical gyroscope
+        if (window.innerHeight > window.innerWidth) {
+          enterFullscreenWithRotation(90);
+        } else {
+          enterFullscreenWithRotation(0);
+        }
+        try {
+          if (window.screen && window.screen.orientation && window.screen.orientation.lock) {
+            window.screen.orientation.lock('landscape').catch(() => {});
+          }
+        } catch (e) {}
+        if (!silent) showToast('Orientation Locked: 🖥️ Landscape');
+      } else {
+        // Auto-Rotate: release lock and adapt dynamically to video dimensions & device
+        try {
+          if (window.screen && window.screen.orientation && window.screen.orientation.unlock) {
+            window.screen.orientation.unlock();
+          }
+        } catch (e) {}
+        applyDynamicVideoOrientation();
+        if (!silent) showToast('Orientation: 🔄 Auto-Rotate');
+      }
+    }
+
+    if (rotModePortraitBtn) {
+      rotModePortraitBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        applyRotationLockMode('portrait');
+      });
+    }
+    if (rotModeLandscapeBtn) {
+      rotModeLandscapeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        applyRotationLockMode('landscape');
+      });
+    }
+    if (rotModeAutoBtn) {
+      rotModeAutoBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        applyRotationLockMode('auto');
+      });
+    }
+
+    // ==============================================================
+    // SNAPSHOT OPTION & QUICK SHARE ENGINE
+    // ==============================================================
+    function takeSnapshot() {
+      if (!state.currentVideo || !video.src) {
+        showToast('No active video to capture');
+        return;
+      }
+      if (state.isCurrentAudio) {
+        showToast('Snapshot is only available for video');
+        return;
+      }
+      if (!video.videoWidth || !video.videoHeight || video.readyState < 2) {
+        showToast('Video frame not ready for snapshot');
+        return;
+      }
+
+      try {
+        // Camera shutter flash visual feedback
+        const flash = document.createElement('div');
+        flash.className = 'absolute inset-0 bg-white z-50 pointer-events-none transition-opacity duration-200 opacity-60';
+        videoContainer.appendChild(flash);
+        requestAnimationFrame(() => {
+          flash.style.opacity = '0';
+          setTimeout(() => flash.remove(), 220);
+        });
+
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          showToast('Could not initialize snapshot context');
+          return;
+        }
+
+        // Draw video frame onto canvas
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        // If subtitles are currently active and visible, render subtitle overlay into snapshot
+        if (state.subtitlesActive && subText && !subText.classList.contains('hidden') && subText.textContent.trim()) {
+          const text = subText.textContent.trim();
+          const fontSize = Math.max(22, Math.round(canvas.height * 0.04));
+          ctx.font = `bold ${fontSize}px system-ui, -apple-system, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+
+          const textMetrics = ctx.measureText(text);
+          const paddingX = fontSize * 0.6;
+          const paddingY = fontSize * 0.25;
+          const boxW = textMetrics.width + paddingX * 2;
+          const boxH = fontSize * 1.3 + paddingY * 2;
+          const posX = canvas.width / 2;
+          const posY = canvas.height - Math.round(canvas.height * 0.07);
+
+          // Subtitle pill background
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+          const rx = posX - boxW / 2;
+          const ry = posY - boxH + paddingY;
+          ctx.beginPath();
+          if (ctx.roundRect) {
+            ctx.roundRect(rx, ry, boxW, boxH, fontSize * 0.3);
+          } else {
+            ctx.rect(rx, ry, boxW, boxH);
+          }
+          ctx.fill();
+
+          // Subtitle text
+          ctx.fillStyle = state.subColor || '#ffffff';
+          ctx.fillText(text, posX, posY);
+        }
+
+        const rawName = (state.currentVideo.name || 'video').replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const timestamp = formatTime(video.currentTime).replace(/:/g, '-');
+        const fileName = `Bunny_${rawName}_${timestamp}.png`;
+
+        canvas.toBlob((blob) => {
+          if (!blob) {
+            showToast('Snapshot generation failed');
+            return;
+          }
+          const blobUrl = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = blobUrl;
+          link.download = fileName;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+
+          showToast(`📸 Snapshot saved: ${fileName}`);
+        }, 'image/png');
+
+      } catch (err) {
+        console.warn('Snapshot error:', err);
+        showToast('Snapshot failed (CORS or format constraint)');
+      }
+    }
+
+    async function quickShareMedia() {
+      if (!state.currentVideo) {
+        showToast('No active media to share');
+        return;
+      }
+
+      const title = state.currentVideo.name || 'Media File';
+      const text = `Watching "${title}" on Bunny Player Pro`;
+      const url = window.location.href;
+
+      if (navigator.share) {
+        try {
+          if (state.currentVideo.file && navigator.canShare && navigator.canShare({ files: [state.currentVideo.file] })) {
+            await navigator.share({
+              title: title,
+              text: text,
+              files: [state.currentVideo.file]
+            });
+            showToast('Media shared successfully! ↗️');
+            return;
+          }
+
+          await navigator.share({
+            title: title,
+            text: text,
+            url: url
+          });
+          showToast('Media shared successfully! ↗️');
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+          console.warn('Share error, using clipboard fallback:', err);
+        }
+      }
+
+      // Clipboard fallback
+      try {
+        const shareText = `🎬 ${title} - Playing on Bunny Player Pro (${formatTime(video.currentTime || 0)} / ${formatTime(video.duration || 0)})\n${url}`;
+        await navigator.clipboard.writeText(shareText);
+        showToast('📋 Media details copied to clipboard!');
+      } catch (e) {
+        showToast(`Media: ${title}`);
+      }
+    }
+
+    if (snapshotBtn) {
+      snapshotBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        takeSnapshot();
+      });
+    }
+    if (drawerSnapshotBtn) {
+      drawerSnapshotBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        takeSnapshot();
+      });
+    }
+    if (quickShareBtn) {
+      quickShareBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        quickShareMedia();
+      });
+    }
+    if (drawerQuickShareBtn) {
+      drawerQuickShareBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        quickShareMedia();
+      });
+    }
 
     // 4. Custom Gesture Toggles Wiring & Persistence
     if (gestureHScrubToggle) {
