@@ -1183,7 +1183,7 @@
   </div>
 
   <!-- Premium Matte Black Access Request Popup Modal -->
-  <div id="dirPermissionModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+  <div id="dirPermissionModal" data-modal="access-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
     <div class="bg-neutral-900/90 border border-white/10 text-white rounded-2xl p-6 max-w-sm w-full space-y-4 shadow-2xl backdrop-blur-md text-center transform transition-all">
       <div class="w-12 h-12 rounded-full bg-[#ff0022]/20 border border-[#ff0022]/40 text-[#ff0022] flex items-center justify-center mx-auto text-xl shadow-lg shadow-[#ff0022]/20">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1770,21 +1770,25 @@
     const globalToastMsg = document.getElementById('globalToastMsg');
 
     // Premium Matte Black Directory Access Request Modal
-    const dirPermissionModal = document.getElementById('dirPermissionModal');
+    const dirPermissionModal = document.getElementById('dirPermissionModal') || document.getElementById('access-modal');
     const grantDirPermissionBtn = document.getElementById('grantDirPermissionBtn');
     const dismissDirPermissionBtn = document.getElementById('dismissDirPermissionBtn');
     let pendingDirHandleForPerm = null;
 
     function showDirPermissionModal(dirHandle) {
       pendingDirHandleForPerm = dirHandle;
-      if (dirPermissionModal) {
-        dirPermissionModal.classList.remove('hidden');
+      const modalEl = dirPermissionModal || document.getElementById('dirPermissionModal') || document.getElementById('access-modal');
+      if (modalEl) {
+        modalEl.style.display = 'flex';
+        modalEl.classList.remove('hidden');
       }
     }
 
     function hideDirPermissionModal() {
-      if (dirPermissionModal) {
-        dirPermissionModal.classList.add('hidden');
+      const modalEl = dirPermissionModal || document.getElementById('dirPermissionModal') || document.getElementById('access-modal');
+      if (modalEl) {
+        modalEl.classList.add('hidden');
+        modalEl.style.display = 'none';
       }
       pendingDirHandleForPerm = null;
     }
@@ -1795,19 +1799,37 @@
           hideDirPermissionModal();
           return;
         }
+        const targetFolderHandle = pendingDirHandleForPerm;
         try {
-          const status = await pendingDirHandleForPerm.requestPermission({ mode: 'read' });
+          const status = await targetFolderHandle.requestPermission({ mode: 'read' });
           if (status === 'granted') {
-            await loadVideosFromDirHandle(pendingDirHandleForPerm);
+            // 1. Immediate Modal Hiding on Permission Grant
+            hideDirPermissionModal();
+            const modalEl = dirPermissionModal || document.getElementById('dirPermissionModal') || document.getElementById('access-modal');
+            if (modalEl) {
+              modalEl.classList.add('hidden');
+              modalEl.style.display = 'none';
+            }
             showToast('📂 Folder access granted!');
-            hideDirPermissionModal();
+            // 2. Dynamic View Refresh Trigger: scan folder and populate "📁 Folders" Grid View
+            await loadVideosFromDirHandle(targetFolderHandle);
           } else {
-            showToast('Folder access not granted');
             hideDirPermissionModal();
+            const modalEl = dirPermissionModal || document.getElementById('dirPermissionModal') || document.getElementById('access-modal');
+            if (modalEl) {
+              modalEl.classList.add('hidden');
+              modalEl.style.display = 'none';
+            }
+            showToast('Folder access not granted');
           }
         } catch (err) {
           console.warn('Directory permission request error:', err);
           hideDirPermissionModal();
+          const modalEl = dirPermissionModal || document.getElementById('dirPermissionModal') || document.getElementById('access-modal');
+          if (modalEl) {
+            modalEl.classList.add('hidden');
+            modalEl.style.display = 'none';
+          }
         }
       });
     }
@@ -2060,6 +2082,10 @@
       const filtered = state.folderVideos.filter(v => v.name.toLowerCase().includes(q));
       renderFolderVideosList(filtered);
     });
+
+    // Engine aliases for dynamic view refresh triggers
+    window.loadDirectoryFiles = loadVideosFromDirHandle;
+    window.renderFolderGrid = renderFolderVideosList;
 
     let autoResumeTimer = null;
 
