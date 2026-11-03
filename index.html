@@ -281,7 +281,7 @@
     <section id="playerView" class="flex-1 flex flex-col">
 
       <!-- VIDEO CONTAINER & TOUCH SCREEN -->
-      <div id="videoContainerWrapper" class="relative w-full bg-black flex items-center justify-center overflow-hidden transition-all duration-300 min-h-[220px] aspect-video">
+      <div id="videoContainerWrapper" class="relative w-full bg-black flex items-center justify-center overflow-hidden transition-all duration-300 min-h-[220px] aspect-video touch-none">
         
         <!-- Video Element -->
         <video 
@@ -393,6 +393,17 @@
           </div>
           <span id="volumeMinimalText" class="text-xs font-bold font-mono text-gray-200 min-w-[32px]">100%</span>
         </div>
+
+        <!-- Dynamic Floating Full-Screen Back Arrow Button (Top-Left - Glassmorphic) -->
+        <button 
+          id="floatingBackBtn" 
+          title="Exit Fullscreen" 
+          aria-label="Exit Fullscreen" 
+          class="absolute top-3.5 left-3.5 z-40 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-black/40 hover:bg-black/60 active:scale-90 backdrop-blur-md border border-white/20 hover:border-white/40 text-white flex items-center justify-center shadow-xl transition-all duration-300 hidden">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+          </svg>
+        </button>
 
         <!-- Floating Screen Lock Padlock (Left Margin - Ultra-Transparent Glassmorphism) -->
         <button id="screenLockBtn" title="Lock Screen" class="absolute left-3 top-1/2 -translate-y-1/2 z-40 w-12 h-12 min-w-[46px] min-h-[46px] rounded-full bg-black/20 backdrop-blur-sm border border-white/10 hover:border-white/30 text-white/80 hover:text-white flex items-center justify-center shadow-lg active:scale-90 transition-all duration-300">
@@ -557,9 +568,9 @@
         <!-- ============================================================== -->
         <!-- FULL-SCREEN ACCESSIBLE SETTINGS OVERLAY (INSIDE VIDEOCONTAINER) -->
         <!-- ============================================================== -->
-        <div id="settingsBackdrop" class="absolute inset-0 bg-black/60 backdrop-blur-md z-50 hidden opacity-0 transition-opacity duration-300 flex flex-col justify-end pointer-events-auto">
+        <div id="settingsBackdrop" class="fixed inset-0 bg-black/70 backdrop-blur-md z-[10000] hidden opacity-0 transition-opacity duration-300 flex flex-col justify-end pointer-events-auto">
           
-          <div id="settingsSheet" class="w-full bg-[#141414] border-t border-[#2a2a2a] rounded-t-3xl max-h-[85%] flex flex-col transform translate-y-full transition-transform duration-300 safe-pb shadow-2xl">
+          <div id="settingsSheet" class="w-full bg-[#141414] border-t border-[#2a2a2a] rounded-t-3xl min-h-[75vh] max-h-[85vh] overflow-y-auto flex flex-col transform translate-y-full transition-transform duration-300 safe-pb shadow-2xl">
             
             <!-- Drag Handle & Header -->
             <div class="px-5 pt-3.5 pb-2.5 flex items-center justify-between border-b border-[#222222] shrink-0">
@@ -592,7 +603,7 @@
             </div>
 
             <!-- Settings Tab Contents Scrollable Body -->
-            <div class="p-4 overflow-y-auto max-h-[60vh] sm:max-h-full space-y-4 no-scroll text-xs flex-1">
+            <div class="p-4 overflow-y-auto min-h-[55vh] max-h-[70vh] space-y-4 no-scroll text-xs flex-1">
 
               <!-- TAB 1: DISPLAY, SUBTITLES & MULTI-LANGUAGE TOGGLE -->
               <div id="settingsContentSubtitles" class="settings-pane space-y-3.5">
@@ -911,25 +922,16 @@
       </div>
 
       <!-- Action Panel Below Player -->
-      <div class="px-4 py-4 flex flex-col space-y-3.5">
-        <div class="flex flex-col items-center justify-center pt-1">
+      <div class="px-4 py-3 flex flex-col space-y-3">
+        <div class="flex items-center justify-between bg-[#141414] border border-[#242424] px-4 py-3 rounded-2xl shadow-md">
           <input type="file" id="videoFileInput" accept="video/*,audio/*,.mp4,.mkv,.webm,.mov,.m4v,.ts,.mp3,.wav,.m4a,.flac" class="hidden" multiple>
-          <button 
-            id="chooseVideoBtn" 
-            class="w-full max-w-sm py-4 px-6 rounded-2xl bg-[#ff0022] hover:bg-[#e0001e] text-white font-black text-sm sm:text-base tracking-wide flex items-center justify-center space-x-2.5 shadow-xl shadow-[#ff0022]/35 active:scale-[0.98] transition pulse-brand">
-            <svg class="w-5 h-5 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
-            </svg>
-            <span data-i18n="chooseVideo">⬆ Choose Media Files</span>
-          </button>
-          
-          <div class="flex items-center space-x-3 mt-2.5 text-xs text-gray-400">
-            <span data-i18n="supports">Supports MP4, MKV, MP3, WAV, FLAC, M4A</span>
-            <span>•</span>
-            <button id="loadSampleBtn" class="text-[#ff0022] hover:underline font-bold flex items-center space-x-1">
-              <span data-i18n="loadDemo">▶ Load Demo Video</span>
-            </button>
+          <div class="flex items-center space-x-2 truncate">
+            <span class="w-2 h-2 rounded-full bg-[#ff0022] shrink-0"></span>
+            <span class="text-[11px] text-gray-300 font-semibold truncate" data-i18n="supports">Supports MP4, MKV, MP3, WAV, FLAC, M4A</span>
           </div>
+          <button id="loadSampleBtn" class="text-xs text-[#ff0022] hover:underline font-bold flex items-center space-x-1 shrink-0 ml-2">
+            <span data-i18n="loadDemo">▶ Load Demo Video</span>
+          </button>
         </div>
 
         <!-- Quick Status -->
@@ -1204,6 +1206,17 @@
       </div>
     </div>
   </div>
+
+  <!-- Premium Floating Action Button (FAB) for Media Uploads -->
+  <button 
+    id="chooseVideoBtn" 
+    title="Upload Media Files" 
+    aria-label="Upload Media Files" 
+    class="fixed bottom-6 right-5 sm:bottom-8 sm:right-8 bg-red-600 hover:bg-[#ff0022] active:scale-90 shadow-lg shadow-red-600/50 w-14 h-14 rounded-full flex items-center justify-center font-bold text-white text-2xl z-40 transition-all duration-300 group border border-white/20 hover:border-white/40 cursor-pointer focus:outline-none">
+    <svg class="w-7 h-7 text-white group-hover:-translate-y-0.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
+    </svg>
+  </button>
 
   <!-- Global Toast -->
   <div id="globalToast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-black/95 border border-[#ff0022]/60 text-white text-xs px-4 py-2 rounded-full shadow-2xl z-50 pointer-events-none opacity-0 transition-opacity duration-300 flex items-center space-x-2 backdrop-blur-md font-bold">
@@ -1609,6 +1622,7 @@
     const rotateAngleBtn = document.getElementById('rotateAngleBtn');
     const rotateDegreeText = document.getElementById('rotateDegreeText');
     const infoMetaBtn = document.getElementById('infoMetaBtn');
+    const floatingBackBtn = document.getElementById('floatingBackBtn');
     const screenLockBtn = document.getElementById('screenLockBtn');
     const lockIconOpen = document.getElementById('lockIconOpen');
     const lockIconClosed = document.getElementById('lockIconClosed');
@@ -2600,6 +2614,19 @@
       return !state.isVideoVertical;
     }
 
+    function updateFullscreenBackBtn() {
+      if (!floatingBackBtn) return;
+      const isLandscapeOrientation = (state.rotationDeg === 90 || state.rotationDeg === 270);
+      const isLandscapeWindow = window.innerWidth > window.innerHeight;
+      const isPlayerActive = playerView && !playerView.classList.contains('hidden');
+      const shouldShow = isFullscreen || isLandscapeOrientation || (isLandscapeWindow && isPlayerActive);
+      if (shouldShow) {
+        floatingBackBtn.classList.remove('hidden');
+      } else {
+        floatingBackBtn.classList.add('hidden');
+      }
+    }
+
     function enterFullscreenWithRotation(deg) {
       // Intelligent Orientation Mapping:
       // For Vertical/Portrait Videos: Strictly BYPASS and DISABLE any 90-degree angle transforms.
@@ -2613,6 +2640,7 @@
       fsExpandIcon.classList.add('hidden');
       fsCompressIcon.classList.remove('hidden');
       setRotationClass(deg);
+      updateFullscreenBackBtn();
       
       if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
         document.documentElement.requestFullscreen().catch(() => {});
@@ -2624,6 +2652,7 @@
       fsExpandIcon.classList.remove('hidden');
       fsCompressIcon.classList.add('hidden');
       setRotationClass(0);
+      updateFullscreenBackBtn();
 
       if (document.exitFullscreen && document.fullscreenElement) {
         document.exitFullscreen().catch(() => {});
@@ -2641,6 +2670,7 @@
         videoContainer.style.transform = 'none';
         videoContainer.style.width = '100%';
         videoContainer.style.height = 'auto';
+        updateFullscreenBackBtn();
         return;
       }
 
@@ -2653,6 +2683,7 @@
       } else if (deg === 270) {
         videoContainer.classList.add('fs-rotated-270');
       }
+      updateFullscreenBackBtn();
     }
 
     function toggleFullscreen() {
@@ -2708,6 +2739,7 @@
       playerOverlay.style.pointerEvents = 'auto';
       state.controlsVisible = true;
       if (screenLockBtn) screenLockBtn.style.opacity = '1';
+      if (floatingBackBtn) floatingBackBtn.style.opacity = '1';
       resetHideControlsTimer();
     }
 
@@ -2717,6 +2749,7 @@
       playerOverlay.style.pointerEvents = 'none';
       state.controlsVisible = false;
       if (screenLockBtn) screenLockBtn.style.opacity = '0.35';
+      if (floatingBackBtn) floatingBackBtn.style.opacity = '0.35';
     }
 
     function resetHideControlsTimer() {
@@ -2810,6 +2843,10 @@
         lockIconClosed.classList.remove('hidden');
         screenLockBtn.className = "absolute left-3 top-1/2 -translate-y-1/2 z-40 w-12 h-12 min-w-[46px] min-h-[46px] rounded-full bg-black/25 backdrop-blur-sm border border-[#ff0022]/40 text-[#ff0022] flex items-center justify-center shadow-lg active:scale-90 transition-all duration-300";
         screenLockBtn.style.opacity = '0.7';
+        if (floatingBackBtn) {
+          floatingBackBtn.style.opacity = '0';
+          floatingBackBtn.style.pointerEvents = 'none';
+        }
         playerOverlay.style.opacity = '0';
         playerOverlay.style.pointerEvents = 'none';
         lockToast.classList.remove('hidden');
@@ -2819,6 +2856,10 @@
         lockIconClosed.classList.add('hidden');
         screenLockBtn.className = "absolute left-3 top-1/2 -translate-y-1/2 z-40 w-12 h-12 min-w-[46px] min-h-[46px] rounded-full bg-black/20 backdrop-blur-sm border border-white/10 hover:border-white/30 text-white/80 hover:text-white flex items-center justify-center shadow-lg active:scale-90 transition-all duration-300";
         screenLockBtn.style.opacity = '1';
+        if (floatingBackBtn) {
+          floatingBackBtn.style.opacity = '1';
+          floatingBackBtn.style.pointerEvents = 'auto';
+        }
         showControls();
         showToast('Screen Unlocked');
       }
@@ -2903,11 +2944,68 @@
     let swipeDirection = null; // 'h-scrub' or 'v-vol'
     let scrubInitialTime = 0;
 
+    // Performance Hardware Optimization Framework for Legacy Android Devices:
+    // Throttled rAF scheduling for touch gestures with zero main-thread blocking
+    let gestureRafId = null;
+    let pendingScrubDx = null;
+    let pendingVolDy = null;
+    let lastGestureRenderTime = 0;
+
+    function flushGestureUpdates() {
+      gestureRafId = null;
+      const now = performance.now();
+      if (now - lastGestureRenderTime < 14) {
+        gestureRafId = requestAnimationFrame(flushGestureUpdates);
+        return;
+      }
+      lastGestureRenderTime = now;
+
+      if (pendingScrubDx !== null && state.gestureHScrub && video.duration) {
+        const sensitivity = 60 * (state.gestureSensitivity || 1.0);
+        const deltaSec = (pendingScrubDx / touchStartWLocal) * sensitivity;
+        const targetSec = Math.max(0, Math.min(video.duration, scrubInitialTime + deltaSec));
+
+        scrubHUD.classList.remove('hidden');
+        scrubTargetTime.textContent = formatTime(targetSec);
+        scrubDuration.textContent = formatTime(video.duration);
+        scrubDelta.textContent = `[${deltaSec >= 0 ? '+' : ''}${Math.round(deltaSec)}s]`;
+        scrubProgressFill.style.width = `${(targetSec / video.duration) * 100}%`;
+        pendingScrubDx = null;
+      }
+
+      if (pendingVolDy !== null && state.gestureVVol) {
+        const volDelta = (-pendingVolDy / touchStartHLocal) * (state.gestureSensitivity || 1.0);
+        let newV = Math.max(0, Math.min(1, video.volume + volDelta));
+        video.volume = newV;
+        if (newV > 0 && video.muted) {
+          video.muted = false;
+          updateMuteUI();
+        }
+
+        // Sleek Minimalist Top Pill Display (smooth 1s fade)
+        volumeMinimalFill.style.width = `${Math.round(newV * 100)}%`;
+        volumeMinimalText.textContent = `${Math.round(newV * 100)}%`;
+        volumeMinimalHUD.style.opacity = '1';
+        clearTimeout(state.volumeHUDTimer);
+        state.volumeHUDTimer = setTimeout(() => {
+          volumeMinimalHUD.style.opacity = '0';
+        }, 1000);
+        pendingVolDy = null;
+      }
+    }
+
     videoContainer.addEventListener('touchstart', (e) => {
       if (state.isLocked) return;
       if (e.target.closest('#settingsSheet') || e.target.closest('button') || e.target.closest('input')) {
         return;
       }
+      if (gestureRafId) {
+        cancelAnimationFrame(gestureRafId);
+        gestureRafId = null;
+      }
+      pendingScrubDx = null;
+      pendingVolDy = null;
+
       const t = e.touches[0];
       const p = getRotatedTouchPoint(t.clientX, t.clientY);
       touchStartLocalX = p.localX;
@@ -2948,37 +3046,18 @@
 
       if (isSwiping) {
         if (swipeDirection === 'h-scrub' && state.gestureHScrub) {
-          e.preventDefault();
-          const sensitivity = 60 * (state.gestureSensitivity || 1.0);
-          const deltaSec = (dx / touchStartWLocal) * sensitivity;
-          const targetSec = Math.max(0, Math.min(video.duration, scrubInitialTime + deltaSec));
-
-          scrubHUD.classList.remove('hidden');
-          scrubTargetTime.textContent = formatTime(targetSec);
-          scrubDuration.textContent = formatTime(video.duration);
-          scrubDelta.textContent = `[${deltaSec >= 0 ? '+' : ''}${Math.round(deltaSec)}s]`;
-          scrubProgressFill.style.width = `${(targetSec / video.duration) * 100}%`;
-        } else if (swipeDirection === 'v-vol' && state.gestureVVol) {
-          e.preventDefault();
-          const volDelta = (-dy / touchStartHLocal) * (state.gestureSensitivity || 1.0);
-          let newV = Math.max(0, Math.min(1, video.volume + volDelta));
-          video.volume = newV;
-          if (newV > 0 && video.muted) {
-            video.muted = false;
-            updateMuteUI();
+          pendingScrubDx = dx;
+          if (!gestureRafId) {
+            gestureRafId = requestAnimationFrame(flushGestureUpdates);
           }
-
-          // Sleek Minimalist Top Pill Display (smooth 1s fade)
-          volumeMinimalFill.style.width = `${Math.round(newV * 100)}%`;
-          volumeMinimalText.textContent = `${Math.round(newV * 100)}%`;
-          volumeMinimalHUD.style.opacity = '1';
-          clearTimeout(state.volumeHUDTimer);
-          state.volumeHUDTimer = setTimeout(() => {
-            volumeMinimalHUD.style.opacity = '0';
-          }, 1000);
+        } else if (swipeDirection === 'v-vol' && state.gestureVVol) {
+          pendingVolDy = dy;
+          if (!gestureRafId) {
+            gestureRafId = requestAnimationFrame(flushGestureUpdates);
+          }
         }
       }
-    }, { passive: false });
+    }, { passive: true });
 
     videoContainer.addEventListener('touchend', (e) => {
       if (state.isLocked) {
@@ -2994,12 +3073,19 @@
       const dx = p.localX - touchStartLocalX;
 
       if (isSwiping) {
+        if (gestureRafId) {
+          cancelAnimationFrame(gestureRafId);
+          gestureRafId = null;
+        }
         if (swipeDirection === 'h-scrub' && video.duration && state.gestureHScrub) {
-          const deltaSec = (dx / touchStartWLocal) * 60;
+          const sensitivity = 60 * (state.gestureSensitivity || 1.0);
+          const deltaSec = (dx / touchStartWLocal) * sensitivity;
           video.currentTime = Math.max(0, Math.min(video.duration, scrubInitialTime + deltaSec));
           scrubHUD.classList.add('hidden');
           resetHideControlsTimer();
         }
+        pendingScrubDx = null;
+        pendingVolDy = null;
         isSwiping = false;
         return;
       }
@@ -3272,12 +3358,14 @@
         btn.className = "h-full px-1 text-xs font-medium text-gray-400 hover:text-white border-b-2 border-transparent pb-1 transition flex items-center space-x-1";
       });
       [playerView, foldersView, historyView].forEach(v => v.classList.add('hidden'));
+      if (typeof updateFullscreenBackBtn === 'function') updateFullscreenBackBtn();
     }
 
     function switchToPlayerView() {
       resetNavTabButtons();
       tabPlayerBtn.className = "h-full px-1 text-xs font-bold text-white border-b-2 border-[#ff0022] pb-1 transition flex items-center space-x-1";
       playerView.classList.remove('hidden');
+      if (typeof updateFullscreenBackBtn === 'function') updateFullscreenBackBtn();
     }
 
     function switchToFoldersView() {
@@ -3680,6 +3768,24 @@
       toggleScreenLock();
     });
 
+    if (floatingBackBtn) {
+      floatingBackBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        exitFullscreen();
+        setRotationClass(0);
+        updateFullscreenBackBtn();
+        showToast('Returned to Portrait');
+      });
+    }
+
+    window.addEventListener('resize', updateFullscreenBackBtn);
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && isFullscreen) {
+        exitFullscreen();
+      }
+      updateFullscreenBackBtn();
+    });
+
     // Settings Drawer: Full-Screen Accessible Side Drawer / Bottom Sheet Engine
     let wasPlayingBeforeSettings = false;
     let isSideDrawerOpen = false;
@@ -3700,13 +3806,25 @@
       const isSide = isSettingsSideDrawerMode();
       isSideDrawerOpen = isSide;
 
-      // 3. Side Drawer Layout for Full-Screen Settings with Modern Backdrop Dim Blur
-      if (isSide) {
-        settingsBackdrop.className = "absolute inset-0 bg-black/60 backdrop-blur-md z-50 flex justify-end items-stretch pointer-events-auto transition-opacity duration-300 opacity-0";
-        settingsSheet.className = "w-full max-w-xs sm:max-w-sm md:max-w-md h-full bg-[#141414] border-l border-[#2a2a2a] rounded-none rounded-l-3xl flex flex-col transform translate-x-full transition-transform duration-300 safe-pb shadow-2xl";
+      // Ensure settingsBackdrop is attached to document.body when not in rotated fullscreen,
+      // so whether opened from player controls or dashboard header, it spans full screen without clipping
+      if (isFullscreen && (state.rotationDeg === 90 || state.rotationDeg === 270)) {
+        if (settingsBackdrop.parentElement !== videoContainer) {
+          videoContainer.appendChild(settingsBackdrop);
+        }
       } else {
-        settingsBackdrop.className = "absolute inset-0 bg-black/60 backdrop-blur-md z-50 flex flex-col justify-end items-stretch pointer-events-auto transition-opacity duration-300 opacity-0";
-        settingsSheet.className = "w-full bg-[#141414] border-t border-[#2a2a2a] rounded-t-3xl max-h-[85%] flex flex-col transform translate-y-full transition-transform duration-300 safe-pb shadow-2xl";
+        if (settingsBackdrop.parentElement !== document.body) {
+          document.body.appendChild(settingsBackdrop);
+        }
+      }
+
+      // Standardized Settings Panel Viewports (Fix Layout Clipping Block)
+      if (isSide) {
+        settingsBackdrop.className = "fixed inset-0 bg-black/75 backdrop-blur-md z-[10000] flex justify-end items-stretch pointer-events-auto transition-opacity duration-300 opacity-0";
+        settingsSheet.className = "w-full max-w-xs sm:max-w-sm md:max-w-md h-full min-h-[75vh] max-h-[100vh] bg-[#141414] border-l border-[#2a2a2a] rounded-none rounded-l-3xl flex flex-col transform translate-x-full transition-transform duration-300 safe-pb shadow-2xl overflow-y-auto";
+      } else {
+        settingsBackdrop.className = "fixed inset-0 bg-black/75 backdrop-blur-md z-[10000] flex flex-col justify-end items-stretch pointer-events-auto transition-opacity duration-300 opacity-0";
+        settingsSheet.className = "w-full bg-[#141414] border-t border-[#2a2a2a] rounded-t-3xl min-h-[75vh] max-h-[85vh] overflow-y-auto flex flex-col transform translate-y-full transition-transform duration-300 safe-pb shadow-2xl";
       }
 
       settingsBackdrop.classList.remove('hidden');
