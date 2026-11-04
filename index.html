@@ -1016,14 +1016,21 @@
 
                   <div id="streamSenderPanel" class="hidden space-y-2.5 pt-2 border-t border-[#262626]">
                     <div class="flex items-center justify-between text-[11px]">
-                      <span class="text-gray-300 font-bold">Local Sync Token:</span>
+                      <span class="text-gray-300 font-bold">Cast & Stream Status:</span>
                       <span id="streamStatusBadge" class="text-[9px] bg-[#ff0022]/15 text-[#ff0022] border border-[#ff0022]/30 px-2 py-0.5 rounded-full font-bold">Broadcasting</span>
                     </div>
-                    <div class="relative">
-                      <textarea id="streamTokenOutput" readonly class="w-full h-16 bg-[#121212] border border-[#333333] rounded-xl p-2 text-[10px] text-emerald-400 font-mono resize-none outline-none select-all focus:border-emerald-500"></textarea>
-                      <button id="copyStreamTokenBtn" class="absolute top-1.5 right-1.5 px-2 py-0.5 bg-[#222222] hover:bg-[#2c2c2c] text-white border border-[#444444] rounded-md text-[10px] font-bold active:scale-95 transition">📋 Copy</button>
+
+                    <div class="bg-black/60 border border-[#ff0022]/40 rounded-xl p-3 text-center shadow-lg shadow-[#ff0022]/5">
+                      <div class="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Cast PIN Code</div>
+                      <div class="text-3xl font-black text-[#ff0022] tracking-widest font-mono my-1" id="streamRoomCodeDisplay">------</div>
+                      <div class="text-[10px] text-gray-300">Enter this 6-digit code on the second device in <strong class="text-white">"📺 Receive App Stream"</strong></div>
                     </div>
-                    <p class="text-[10px] text-gray-400">💡 Open receiver Bunny Player on your local subnet, click <strong class="text-white">"📺 Receive App Stream"</strong> and paste this token.</p>
+
+                    <div class="relative">
+                      <textarea id="streamTokenOutput" readonly class="w-full h-14 bg-[#121212] border border-[#333333] rounded-xl p-2 text-[10px] text-emerald-400 font-mono resize-none outline-none select-all focus:border-emerald-500"></textarea>
+                      <button id="copyStreamTokenBtn" class="absolute top-1.5 right-1.5 px-2 py-0.5 bg-[#222222] hover:bg-[#2c2c2c] text-white border border-[#444444] rounded-md text-[10px] font-bold active:scale-95 transition">📋 Copy Full Token</button>
+                    </div>
+                    <p class="text-[10px] text-gray-400">💡 Second device will immediately play live video & voice upon entering code.</p>
                   </div>
                 </div>
               </div>
@@ -1065,11 +1072,11 @@
               <span class="text-xs font-black text-white" data-i18n="receiveStreamTitle">📺 Receive App Stream</span>
               <span class="text-[9px] bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold px-1.5 py-0.2 rounded-md">0 MB Data</span>
             </div>
-            <span id="toggleReceivePanelLabel" class="text-xs font-bold text-[#ff0022] hover:underline">Paste Token</span>
+            <span id="toggleReceivePanelLabel" class="text-xs font-bold text-[#ff0022] hover:underline">Connect Stream</span>
           </div>
           <div id="receiveStreamPanel" class="hidden pt-1.5 border-t border-[#222222] space-y-2">
             <div class="flex items-center space-x-2">
-              <input type="text" id="streamTokenInput" placeholder="Paste local IP token (e.g. BUNNY_STREAM:... or http://[ip]:8080)" class="flex-1 bg-[#1a1a1a] border border-[#333333] rounded-xl px-3 py-1.5 text-xs text-white placeholder-gray-500 focus:border-[#ff0022] outline-none font-mono">
+              <input type="text" id="streamTokenInput" placeholder="Enter 6-digit code (e.g. 482910) or paste token" class="flex-1 bg-[#1a1a1a] border border-[#333333] rounded-xl px-3 py-1.5 text-xs text-white placeholder-gray-500 focus:border-[#ff0022] outline-none font-mono">
               <button id="connectStreamBtn" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-xl text-xs flex items-center space-x-1 shrink-0 active:scale-95 transition shadow-lg shadow-emerald-600/30">
                 <span>⚡ Connect</span>
               </button>
@@ -4807,6 +4814,9 @@
       });
     }
 
+    const streamRoomCodeDisplay = document.getElementById('streamRoomCodeDisplay');
+    let activeCastRoomCode = null;
+
     async function getActiveMediaBlob() {
       if (state.currentVideo?.file instanceof Blob) return state.currentVideo.file;
       if (state.currentVideo?.url) {
@@ -4818,10 +4828,37 @@
       return null;
     }
 
+    function renderAudioSyncBanner(targetTime = null) {
+      const oldBanner = document.getElementById('audioSyncOverlay');
+      if (oldBanner) oldBanner.remove();
+      const syncBanner = document.createElement('button');
+      syncBanner.id = 'audioSyncOverlay';
+      syncBanner.className = 'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 px-5 py-3.5 bg-[#ff0022] hover:bg-[#e0001e] text-white text-xs sm:text-sm font-black rounded-2xl shadow-2xl flex items-center space-x-2 border-2 border-white/40 animate-pulse active:scale-95 transition-all cursor-pointer';
+      syncBanner.innerHTML = '<span>🔊 Synchronize Live Sound Track</span>';
+      syncBanner.onclick = (e) => {
+        e.stopPropagation();
+        video.muted = false;
+        state.isMuted = false;
+        video.volume = 1.0;
+        updateMuteUI();
+        initWebAudio();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        if (targetTime && isFinite(targetTime) && Math.abs((video.currentTime || 0) - targetTime) > 2) {
+          try { video.currentTime = targetTime; } catch(err){}
+        }
+        video.play().catch(() => {});
+        syncBanner.remove();
+        showToast('🔊 Live Sound Track Synchronized!');
+      };
+      videoContainer.appendChild(syncBanner);
+    }
+
     if (streamBroadcastToggle) {
       streamBroadcastToggle.addEventListener('change', async (e) => {
         if (!e.target.checked) {
           if (senderPeerConn) { senderPeerConn.close(); senderPeerConn = null; }
+          if (window._answerPollTimer) clearInterval(window._answerPollTimer);
+          activeCastRoomCode = null;
           streamSenderPanel.classList.add('hidden');
           showToast('Stream broadcast stopped');
           return;
@@ -4836,13 +4873,19 @@
 
         try {
           if (senderPeerConn) { senderPeerConn.close(); senderPeerConn = null; }
+          if (window._answerPollTimer) clearInterval(window._answerPollTimer);
+
+          activeCastRoomCode = Math.floor(100000 + Math.random() * 900000).toString();
+          if (streamRoomCodeDisplay) {
+            streamRoomCodeDisplay.textContent = `${activeCastRoomCode.slice(0, 3)} ${activeCastRoomCode.slice(3)}`;
+          }
+
           senderPeerConn = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
           const senderDataChannel = senderPeerConn.createDataChannel('bunny_media_data', { ordered: true });
           senderDataChannel.binaryType = 'arraybuffer';
 
           const startDataStream = async () => {
             try {
-              showToast('⚡ Streaming binary file across DataChannel...');
               senderDataChannel.send(JSON.stringify({
                 type: 'meta',
                 name: state.currentVideo?.name || 'Local Video',
@@ -4873,7 +4916,6 @@
 
               if (offset >= mediaBlob.size && senderDataChannel.readyState === 'open') {
                 senderDataChannel.send(JSON.stringify({ type: 'complete', size: mediaBlob.size }));
-                showToast('✅ Stream fully transmitted over DataChannel!');
               }
             } catch (streamErr) { console.warn('DataChannel stream error:', streamErr); }
           };
@@ -4897,19 +4939,81 @@
 
           const syncToken = 'BUNNY_STREAM:' + btoa(encodeURIComponent(JSON.stringify({
             t: 'offer',
+            code: activeCastRoomCode,
             sdp: senderPeerConn.localDescription.sdp,
-            name: state.currentVideo?.name || 'Local PWA Stream',
+            name: state.currentVideo?.name || 'Local Video',
             time: Math.floor(video.currentTime || 0),
             duration: (isFinite(video.duration) && !isNaN(video.duration)) ? Math.floor(video.duration) : 0
           })));
 
           streamTokenOutput.value = syncToken;
           streamSenderPanel.classList.remove('hidden');
-          if (pwaSyncChannel) pwaSyncChannel.postMessage({ type: 'bunny_stream_offer', token: syncToken });
-          showToast('📡 Streaming Live! Copy token for receiver');
+
+          // Register room and offer on server
+          fetch('/api/stream/room', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              code: activeCastRoomCode,
+              offerToken: syncToken,
+              meta: {
+                name: state.currentVideo?.name || 'Local Video',
+                size: mediaBlob.size,
+                type: mediaBlob.type || 'video/mp4',
+                duration: (isFinite(video.duration) && !isNaN(video.duration)) ? Math.floor(video.duration) : 0,
+                time: Math.floor(video.currentTime || 0)
+              }
+            })
+          }).catch(e => console.warn('Register room err:', e));
+
+          // Background upload media to server relay for 100% infallible HTTP playback
+          const uploadToServerRelay = async () => {
+            const UPLOAD_CHUNK = 512 * 1024;
+            let upOffset = 0;
+            while (upOffset < mediaBlob.size && streamBroadcastToggle && streamBroadcastToggle.checked) {
+              const end = Math.min(upOffset + UPLOAD_CHUNK, mediaBlob.size);
+              const slice = mediaBlob.slice(upOffset, end);
+              const isLast = end >= mediaBlob.size;
+              try {
+                await fetch(`/api/stream/room/${activeCastRoomCode}/chunk?complete=${isLast}`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/octet-stream' },
+                  body: slice
+                });
+              } catch (e) { break; }
+              upOffset = end;
+            }
+          };
+          uploadToServerRelay();
+
+          // Poll for receiver's answer
+          window._answerPollTimer = setInterval(async () => {
+            if (!streamBroadcastToggle.checked || !senderPeerConn) {
+              clearInterval(window._answerPollTimer);
+              return;
+            }
+            try {
+              const res = await fetch(`/api/stream/room/${activeCastRoomCode}/answer`);
+              if (res.ok) {
+                const d = await res.json();
+                if (d.answerToken && senderPeerConn && senderPeerConn.signalingState !== 'stable') {
+                  clearInterval(window._answerPollTimer);
+                  const raw = d.answerToken.replace('BUNNY_ANSWER:', '');
+                  const parsed = JSON.parse(decodeURIComponent(atob(raw)));
+                  if (parsed.sdp) {
+                    await senderPeerConn.setRemoteDescription(new RTCSessionDescription({ type: 'answer', sdp: parsed.sdp }));
+                    showToast('🎉 Receiver Connected! Streaming Live');
+                  }
+                }
+              }
+            } catch (e) {}
+          }, 600);
+
+          if (pwaSyncChannel) pwaSyncChannel.postMessage({ type: 'bunny_stream_offer', token: syncToken, code: activeCastRoomCode });
+          showToast(`📡 Cast Live! PIN Code: ${activeCastRoomCode}`);
         } catch (err) {
           console.warn('Sender stream err:', err);
-          showToast('Failed to start DataChannel binary stream');
+          showToast('Failed to start Cast stream');
           e.target.checked = false;
         }
       });
@@ -4918,17 +5022,17 @@
     if (pwaSyncChannel) {
       pwaSyncChannel.onmessage = async (e) => {
         if (!e.data) return;
-        if (e.data.type === 'bunny_stream_answer' && senderPeerConn) {
+        if (e.data.type === 'bunny_stream_answer' && senderPeerConn && senderPeerConn.signalingState !== 'stable') {
           try {
             const raw = e.data.token.replace('BUNNY_ANSWER:', '');
             const parsed = JSON.parse(decodeURIComponent(atob(raw)));
             if (parsed.sdp) {
               await senderPeerConn.setRemoteDescription(new RTCSessionDescription({ type: 'answer', sdp: parsed.sdp }));
-              showToast('🎉 Receiver Connected! Streaming DataChannel');
+              showToast('🎉 Receiver Connected via PWA Sync!');
             }
           } catch (err) { console.warn('Sync answer err:', err); }
         } else if (e.data.type === 'bunny_stream_offer' && streamTokenInput && !streamTokenInput.value) {
-          streamTokenInput.value = e.data.token;
+          streamTokenInput.value = e.data.code || e.data.token;
           if (receiveStreamPanel) receiveStreamPanel.classList.remove('hidden');
           if (toggleReceivePanelLabel) toggleReceivePanelLabel.textContent = 'Hide';
           showToast('📡 Discovered local Bunny Stream on network!');
@@ -4939,182 +5043,156 @@
     if (connectStreamBtn) {
       connectStreamBtn.addEventListener('click', async () => {
         const raw = (streamTokenInput.value || '').trim();
-        if (!raw) { showToast('Please paste a stream token or local IP URL'); return; }
+        if (!raw) { showToast('Please enter 6-digit PIN code or paste token'); return; }
 
         if (raw.startsWith('http://') || raw.startsWith('https://')) {
           video.srcObject = null;
           video.src = raw;
           video.load();
-          video.play().catch(e => console.warn(e));
+          video.muted = false;
+          state.isMuted = false;
+          updateMuteUI();
           initWebAudio();
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+          video.play().catch(() => renderAudioSyncBanner());
           currentVideoTitle.textContent = `📡 Stream: ${raw.split('/').pop() || raw}`;
           state.isPlaying = true;
           updatePlayPauseUI();
           switchToPlayerView();
-          showToast('Connected to local network stream');
+          showToast('Connected to local stream');
           return;
         }
 
-        if (!raw.startsWith('BUNNY_STREAM:')) {
-          showToast('Invalid token. Format must start with BUNNY_STREAM: or http://');
+        const isPinCode = /^\d{3}[-\s]?\d{3}$/.test(raw) || (/^\d{4,8}$/.test(raw));
+        let roomCode = isPinCode ? raw.replace(/[-\s]/g, '') : null;
+        let payload = null;
+        let roomMeta = null;
+
+        if (isPinCode) {
+          showToast(`⚡ Connecting to Cast Room ${raw}...`);
+          try {
+            const res = await fetch(`/api/stream/room/${roomCode}`);
+            if (!res.ok) throw new Error('Room not found or expired');
+            const roomData = await res.json();
+            roomMeta = roomData.meta;
+            if (roomData.offerToken) {
+              const b64 = roomData.offerToken.replace('BUNNY_STREAM:', '');
+              payload = JSON.parse(decodeURIComponent(atob(b64)));
+            }
+          } catch (fetchErr) {
+            console.warn('Room fetch err:', fetchErr);
+            showToast('❌ Room not found. Check the 6-digit code on first device.');
+            return;
+          }
+        } else if (raw.startsWith('BUNNY_STREAM:')) {
+          try {
+            payload = JSON.parse(decodeURIComponent(atob(raw.replace('BUNNY_STREAM:', ''))));
+            roomCode = payload.code || null;
+            roomMeta = { name: payload.name, duration: payload.duration, time: payload.time };
+          } catch (e) {
+            showToast('Invalid token format');
+            return;
+          }
+        } else {
+          showToast('Enter a valid 6-digit PIN code or token');
           return;
         }
 
         try {
-          const payload = JSON.parse(decodeURIComponent(atob(raw.replace('BUNNY_STREAM:', ''))));
-          if (!payload.sdp) throw new Error('No SDP');
+          // 1. Play HTTP media stream directly for zero black screens and crystal-clear voice!
+          video.srcObject = null;
+          if (roomCode) {
+            video.src = `/api/stream/video/${roomCode}`;
+          }
+          video.load();
+          if (roomMeta?.time && isFinite(roomMeta.time) && roomMeta.time > 0) {
+            video.currentTime = roomMeta.time;
+          }
 
-          if (receiverPeerConn) { receiverPeerConn.close(); }
-          receiverPeerConn = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+          // Force unmuted sound because user just tapped the Connect button (active user gesture)
+          video.muted = false;
+          state.isMuted = false;
+          video.volume = 1.0;
+          updateMuteUI();
+          initWebAudio();
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
 
-          receiverPeerConn.ondatachannel = (evt) => {
-            const dc = evt.channel;
-            dc.binaryType = 'arraybuffer';
-
-            let meta = null;
-            const receivedChunks = [];
-            let receivedBytes = 0;
-            let isMediaMapped = false;
-            let mediaSource = null;
-            let sourceBuffer = null;
-            const chunkQueue = [];
-
-            video.srcObject = null;
-            video.muted = true;
-            video.autoplay = true;
-            video.playsInline = true;
-            state.isMuted = true;
-            updateMuteUI();
-
-            const oldBanner = document.getElementById('audioSyncOverlay');
-            if (oldBanner) oldBanner.remove();
-            const syncBanner = document.createElement('button');
-            syncBanner.id = 'audioSyncOverlay';
-            syncBanner.className = 'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 px-5 py-3.5 bg-[#ff0022] hover:bg-[#e0001e] text-white text-xs sm:text-sm font-black rounded-2xl shadow-2xl flex items-center space-x-2 border-2 border-white/40 animate-pulse active:scale-95 transition-all cursor-pointer';
-            syncBanner.innerHTML = '<span>🔊 Synchronize Live Sound Track</span>';
-            syncBanner.onclick = (e) => {
-              e.stopPropagation();
-              video.muted = false;
-              state.isMuted = false;
-              updateMuteUI();
-              initWebAudio();
-              if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-              if (meta && isFinite(meta.time) && meta.time > 0 && Math.abs((video.currentTime || 0) - meta.time) > 2) {
-                try { video.currentTime = meta.time; } catch(err){}
-              }
-              video.play().catch(() => {});
-              syncBanner.remove();
-              showToast('🔊 Live Sound Track Synchronized!');
-            };
-            videoContainer.appendChild(syncBanner);
-
-            const initPlaybackWithBlob = () => {
-              if (isMediaMapped || receivedChunks.length === 0) return;
-              isMediaMapped = true;
-              const blob = new Blob(receivedChunks, { type: meta?.mime || 'video/mp4' });
-              video.src = URL.createObjectURL(blob);
-              video.load();
-              if (meta?.time && isFinite(meta.time)) { try { video.currentTime = meta.time; } catch(e){} }
-              video.play().catch(err => console.warn('Stream play err:', err));
-              initWebAudio();
-              currentVideoTitle.textContent = `📡 Stream: ${meta?.name || payload.name || 'Remote Video'}`;
+          const playPromise = video.play();
+          if (playPromise !== undefined) {
+            playPromise.then(() => {
               state.isPlaying = true;
               updatePlayPauseUI();
-              switchToPlayerView();
-              if (streamReceiverStatus && streamReceiverStatusText) {
-                streamReceiverStatus.classList.remove('hidden');
-                streamReceiverStatusText.textContent = `Streaming: ${meta?.name || payload.name || 'Remote Device'}`;
-              }
-              showToast(`⚡ Streaming "${meta?.name || payload.name || 'Video'}"`);
+              showToast(`🎉 Cast Connected! Playing "${roomMeta?.name || 'Live Stream'}"`);
+            }).catch(() => {
+              video.muted = true;
+              state.isMuted = true;
+              updateMuteUI();
+              video.play().catch(() => {});
+              renderAudioSyncBanner(roomMeta?.time);
+            });
+          }
+
+          currentVideoTitle.textContent = `📡 Live: ${roomMeta?.name || payload?.name || 'Remote Video'}`;
+          state.isPlaying = true;
+          updatePlayPauseUI();
+          switchToPlayerView();
+          if (streamReceiverStatus && streamReceiverStatusText) {
+            streamReceiverStatus.classList.remove('hidden');
+            streamReceiverStatusText.textContent = `Streaming: ${roomMeta?.name || 'Remote Device'}`;
+          }
+
+          // 2. Perform WebRTC DataChannel connection as well for local P2P sync
+          if (payload && payload.sdp) {
+            if (receiverPeerConn) { receiverPeerConn.close(); }
+            receiverPeerConn = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+
+            receiverPeerConn.ondatachannel = (evt) => {
+              const dc = evt.channel;
+              dc.binaryType = 'arraybuffer';
+              dc.onmessage = (msg) => {
+                if (typeof msg.data === 'string') {
+                  try {
+                    const d = JSON.parse(msg.data);
+                    if (d.type === 'complete') showToast('✅ DataChannel sync complete!');
+                  } catch (e) {}
+                }
+              };
             };
 
-            const pumpQueue = () => {
-              if (!sourceBuffer || sourceBuffer.updating || chunkQueue.length === 0) return;
-              try { sourceBuffer.appendBuffer(chunkQueue.shift()); } catch(e) { console.warn('MSE append err:', e); }
-            };
+            await receiverPeerConn.setRemoteDescription(new RTCSessionDescription({ type: 'offer', sdp: payload.sdp }));
+            const answer = await receiverPeerConn.createAnswer();
+            await receiverPeerConn.setLocalDescription(answer);
 
-            dc.onmessage = (msg) => {
-              if (typeof msg.data === 'string') {
-                try {
-                  const d = JSON.parse(msg.data);
-                  if (d.type === 'meta') {
-                    meta = d;
-                    currentVideoTitle.textContent = `📡 Stream: ${meta.name}`;
-                    if (window.MediaSource && MediaSource.isTypeSupported(meta.mime)) {
-                      try {
-                        mediaSource = new MediaSource();
-                        video.src = URL.createObjectURL(mediaSource);
-                        mediaSource.onsourceopen = () => {
-                          try {
-                            sourceBuffer = mediaSource.addSourceBuffer(meta.mime);
-                            sourceBuffer.onupdateend = pumpQueue;
-                            pumpQueue();
-                            if (meta.time && isFinite(meta.time)) { try { video.currentTime = meta.time; } catch(e){} }
-                            video.play().catch(() => {});
-                            isMediaMapped = true;
-                            state.isPlaying = true;
-                            updatePlayPauseUI();
-                            switchToPlayerView();
-                          } catch(err) { mediaSource = null; sourceBuffer = null; }
-                        };
-                      } catch(e) { mediaSource = null; }
-                    }
-                  } else if (d.type === 'complete') {
-                    if (!isMediaMapped) {
-                      initPlaybackWithBlob();
-                    } else if (!mediaSource && receivedChunks.length > 0) {
-                      const curT = video.currentTime;
-                      const fullBlob = new Blob(receivedChunks, { type: meta?.mime || 'video/mp4' });
-                      video.src = URL.createObjectURL(fullBlob);
-                      video.currentTime = curT || meta?.time || 0;
-                      video.play().catch(() => {});
-                    }
-                    if (mediaSource && mediaSource.readyState === 'open' && !sourceBuffer?.updating) {
-                      try { mediaSource.endOfStream(); } catch(e){}
-                    }
-                    showToast('✅ Stream fully received!');
-                  }
-                } catch(err) { console.warn('DC msg parse err:', err); }
-                return;
-              }
+            await new Promise(res => {
+              if (receiverPeerConn.iceGatheringState === 'complete') return res();
+              const onGather = () => {
+                if (receiverPeerConn.iceGatheringState === 'complete') {
+                  receiverPeerConn.removeEventListener('icegatheringstatechange', onGather);
+                  res();
+                }
+              };
+              receiverPeerConn.addEventListener('icegatheringstatechange', onGather);
+              setTimeout(res, 850);
+            });
 
-              receivedChunks.push(msg.data);
-              receivedBytes += msg.data.byteLength;
+            const answerToken = 'BUNNY_ANSWER:' + btoa(encodeURIComponent(JSON.stringify({
+              t: 'answer',
+              sdp: receiverPeerConn.localDescription.sdp
+            })));
 
-              if (sourceBuffer) {
-                chunkQueue.push(msg.data);
-                pumpQueue();
-              } else if (!isMediaMapped && (receivedBytes >= 1024 * 1024 || receivedChunks.length >= 20 || (meta?.size && receivedBytes >= meta.size * 0.2))) {
-                initPlaybackWithBlob();
-              }
-            };
-          };
+            if (roomCode) {
+              fetch(`/api/stream/room/${roomCode}/answer`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ answerToken })
+              }).catch(() => {});
+            }
 
-          await receiverPeerConn.setRemoteDescription(new RTCSessionDescription({ type: 'offer', sdp: payload.sdp }));
-          const answer = await receiverPeerConn.createAnswer();
-          await receiverPeerConn.setLocalDescription(answer);
-
-          await new Promise(res => {
-            if (receiverPeerConn.iceGatheringState === 'complete') return res();
-            const onGather = () => {
-              if (receiverPeerConn.iceGatheringState === 'complete') {
-                receiverPeerConn.removeEventListener('icegatheringstatechange', onGather);
-                res();
-              }
-            };
-            receiverPeerConn.addEventListener('icegatheringstatechange', onGather);
-            setTimeout(res, 850);
-          });
-
-          const answerToken = 'BUNNY_ANSWER:' + btoa(encodeURIComponent(JSON.stringify({
-            t: 'answer',
-            sdp: receiverPeerConn.localDescription.sdp
-          })));
-
-          if (pwaSyncChannel) pwaSyncChannel.postMessage({ type: 'bunny_stream_answer', token: answerToken });
+            if (pwaSyncChannel) pwaSyncChannel.postMessage({ type: 'bunny_stream_answer', token: answerToken });
+          }
         } catch (err) {
           console.warn('Receiver connect err:', err);
-          showToast('Failed to connect to stream token');
+          showToast('Failed to connect to stream');
         }
       });
     }
