@@ -4807,6 +4807,17 @@
       });
     }
 
+    async function getActiveMediaBlob() {
+      if (state.currentVideo?.file instanceof Blob) return state.currentVideo.file;
+      if (state.currentVideo?.url) {
+        try { const r = await fetch(state.currentVideo.url); return await r.blob(); } catch(e){}
+      }
+      if (video.src && (video.src.startsWith('blob:') || video.src.startsWith('http'))) {
+        try { const r = await fetch(video.src); return await r.blob(); } catch(e){}
+      }
+      return null;
+    }
+
     if (streamBroadcastToggle) {
       streamBroadcastToggle.addEventListener('change', async (e) => {
         if (!e.target.checked) {
@@ -4816,30 +4827,58 @@
           return;
         }
 
-        if (!video.src && !video.srcObject && (!state.currentVideo || !state.currentVideo.url)) {
+        const mediaBlob = await getActiveMediaBlob();
+        if (!mediaBlob) {
           showToast('Please load and play a video first to cast stream');
           e.target.checked = false;
           return;
         }
 
         try {
-          if (video.readyState < 1) {
-            await new Promise(res => {
-              const onM = () => { video.removeEventListener('loadedmetadata', onM); res(); };
-              video.addEventListener('loadedmetadata', onM);
-              setTimeout(res, 1200);
-            });
-          }
-          if (video.paused) await video.play().catch(() => {});
-          const captureFn = video.captureStream || video.mozCaptureStream;
-          if (!captureFn) {
-            showToast('captureStream() not supported in this browser engine');
-            e.target.checked = false;
-            return;
-          }
-          const mStream = captureFn.call(video);
+          if (senderPeerConn) { senderPeerConn.close(); senderPeerConn = null; }
           senderPeerConn = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
-          mStream.getTracks().forEach(t => { t.enabled = true; senderPeerConn.addTrack(t, mStream); });
+          const senderDataChannel = senderPeerConn.createDataChannel('bunny_media_data', { ordered: true });
+          senderDataChannel.binaryType = 'arraybuffer';
+
+          const startDataStream = async () => {
+            try {
+              showToast('⚡ Streaming binary file across DataChannel...');
+              senderDataChannel.send(JSON.stringify({
+                type: 'meta',
+                name: state.currentVideo?.name || 'Local Video',
+                mime: mediaBlob.type || 'video/mp4',
+                size: mediaBlob.size,
+                duration: (isFinite(video.duration) && !isNaN(video.duration)) ? Math.floor(video.duration) : 0,
+                time: Math.floor(video.currentTime || 0)
+              }));
+
+              const CHUNK_SIZE = 64 * 1024;
+              let offset = 0;
+              senderDataChannel.bufferedAmountLowThreshold = 256 * 1024;
+
+              while (offset < mediaBlob.size && senderDataChannel.readyState === 'open') {
+                if (senderDataChannel.bufferedAmount > 512 * 1024) {
+                  await new Promise(r => {
+                    const onLow = () => { senderDataChannel.removeEventListener('bufferedamountlow', onLow); r(); };
+                    senderDataChannel.addEventListener('bufferedamountlow', onLow);
+                    setTimeout(r, 100);
+                  });
+                }
+                const end = Math.min(offset + CHUNK_SIZE, mediaBlob.size);
+                const chunk = await mediaBlob.slice(offset, end).arrayBuffer();
+                if (senderDataChannel.readyState !== 'open') break;
+                senderDataChannel.send(chunk);
+                offset = end;
+              }
+
+              if (offset >= mediaBlob.size && senderDataChannel.readyState === 'open') {
+                senderDataChannel.send(JSON.stringify({ type: 'complete', size: mediaBlob.size }));
+                showToast('✅ Stream fully transmitted over DataChannel!');
+              }
+            } catch (streamErr) { console.warn('DataChannel stream error:', streamErr); }
+          };
+
+          senderDataChannel.onopen = startDataStream;
 
           const offer = await senderPeerConn.createOffer();
           await senderPeerConn.setLocalDescription(offer);
@@ -4870,7 +4909,7 @@
           showToast('📡 Streaming Live! Copy token for receiver');
         } catch (err) {
           console.warn('Sender stream err:', err);
-          showToast('Failed to start media capture stream');
+          showToast('Failed to start DataChannel binary stream');
           e.target.checked = false;
         }
       });
@@ -4885,7 +4924,7 @@
             const parsed = JSON.parse(decodeURIComponent(atob(raw)));
             if (parsed.sdp) {
               await senderPeerConn.setRemoteDescription(new RTCSessionDescription({ type: 'answer', sdp: parsed.sdp }));
-              showToast('🎉 Receiver Connected! Streaming Audio/Video');
+              showToast('🎉 Receiver Connected! Streaming DataChannel');
             }
           } catch (err) { console.warn('Sync answer err:', err); }
         } else if (e.data.type === 'bunny_stream_offer' && streamTokenInput && !streamTokenInput.value) {
@@ -4928,23 +4967,31 @@
           if (receiverPeerConn) { receiverPeerConn.close(); }
           receiverPeerConn = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
 
-          let streamStartTs = Date.now();
-          receiverPeerConn.ontrack = (evt) => {
-            const remoteStream = (evt.streams && evt.streams[0]) ? evt.streams[0] : new MediaStream([evt.track]);
-            video.src = '';
+          receiverPeerConn.ondatachannel = (evt) => {
+            const dc = evt.channel;
+            dc.binaryType = 'arraybuffer';
+
+            let meta = null;
+            const receivedChunks = [];
+            let receivedBytes = 0;
+            let isMediaMapped = false;
+            let mediaSource = null;
+            let sourceBuffer = null;
+            const chunkQueue = [];
+
+            video.srcObject = null;
             video.muted = true;
             video.autoplay = true;
             video.playsInline = true;
             state.isMuted = true;
             updateMuteUI();
-            video.srcObject = remoteStream;
 
             const oldBanner = document.getElementById('audioSyncOverlay');
             if (oldBanner) oldBanner.remove();
             const syncBanner = document.createElement('button');
             syncBanner.id = 'audioSyncOverlay';
             syncBanner.className = 'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 px-5 py-3.5 bg-[#ff0022] hover:bg-[#e0001e] text-white text-xs sm:text-sm font-black rounded-2xl shadow-2xl flex items-center space-x-2 border-2 border-white/40 animate-pulse active:scale-95 transition-all cursor-pointer';
-            syncBanner.innerHTML = '<span>🔊 Tap to Synchronize Audio Track</span>';
+            syncBanner.innerHTML = '<span>🔊 Synchronize Live Sound Track</span>';
             syncBanner.onclick = (e) => {
               e.stopPropagation();
               video.muted = false;
@@ -4952,38 +4999,95 @@
               updateMuteUI();
               initWebAudio();
               if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+              if (meta && isFinite(meta.time) && meta.time > 0 && Math.abs((video.currentTime || 0) - meta.time) > 2) {
+                try { video.currentTime = meta.time; } catch(err){}
+              }
               video.play().catch(() => {});
               syncBanner.remove();
-              showToast('🔊 Audio Track Synchronized!');
+              showToast('🔊 Live Sound Track Synchronized!');
             };
             videoContainer.appendChild(syncBanner);
 
-            if (window._streamTimelineHook) clearInterval(window._streamTimelineHook);
-            const fallbackDur = payload.duration || 0;
-            const evalStreamTimeline = () => {
-              if (!video.srcObject) { clearInterval(window._streamTimelineHook); return; }
-              const isInvalidDur = !isFinite(video.duration) || isNaN(video.duration) || video.duration <= 0;
-              const curT = (isFinite(video.currentTime) && !isNaN(video.currentTime) && video.currentTime > 0) ? video.currentTime : Math.max(0, (Date.now() - streamStartTs) / 1000);
-              currentTimeDisplay.textContent = formatTime(curT);
-              if (isInvalidDur) {
-                durationDisplay.textContent = fallbackDur > 0 ? formatTime(fallbackDur) : 'LIVE';
-                timeSlider.max = fallbackDur > 0 ? fallbackDur : Math.max(100, Math.floor(curT) + 60);
-                timeSlider.value = curT;
+            const initPlaybackWithBlob = () => {
+              if (isMediaMapped || receivedChunks.length === 0) return;
+              isMediaMapped = true;
+              const blob = new Blob(receivedChunks, { type: meta?.mime || 'video/mp4' });
+              video.src = URL.createObjectURL(blob);
+              video.load();
+              if (meta?.time && isFinite(meta.time)) { try { video.currentTime = meta.time; } catch(e){} }
+              video.play().catch(err => console.warn('Stream play err:', err));
+              initWebAudio();
+              currentVideoTitle.textContent = `📡 Stream: ${meta?.name || payload.name || 'Remote Video'}`;
+              state.isPlaying = true;
+              updatePlayPauseUI();
+              switchToPlayerView();
+              if (streamReceiverStatus && streamReceiverStatusText) {
+                streamReceiverStatus.classList.remove('hidden');
+                streamReceiverStatusText.textContent = `Streaming: ${meta?.name || payload.name || 'Remote Device'}`;
+              }
+              showToast(`⚡ Streaming "${meta?.name || payload.name || 'Video'}"`);
+            };
+
+            const pumpQueue = () => {
+              if (!sourceBuffer || sourceBuffer.updating || chunkQueue.length === 0) return;
+              try { sourceBuffer.appendBuffer(chunkQueue.shift()); } catch(e) { console.warn('MSE append err:', e); }
+            };
+
+            dc.onmessage = (msg) => {
+              if (typeof msg.data === 'string') {
+                try {
+                  const d = JSON.parse(msg.data);
+                  if (d.type === 'meta') {
+                    meta = d;
+                    currentVideoTitle.textContent = `📡 Stream: ${meta.name}`;
+                    if (window.MediaSource && MediaSource.isTypeSupported(meta.mime)) {
+                      try {
+                        mediaSource = new MediaSource();
+                        video.src = URL.createObjectURL(mediaSource);
+                        mediaSource.onsourceopen = () => {
+                          try {
+                            sourceBuffer = mediaSource.addSourceBuffer(meta.mime);
+                            sourceBuffer.onupdateend = pumpQueue;
+                            pumpQueue();
+                            if (meta.time && isFinite(meta.time)) { try { video.currentTime = meta.time; } catch(e){} }
+                            video.play().catch(() => {});
+                            isMediaMapped = true;
+                            state.isPlaying = true;
+                            updatePlayPauseUI();
+                            switchToPlayerView();
+                          } catch(err) { mediaSource = null; sourceBuffer = null; }
+                        };
+                      } catch(e) { mediaSource = null; }
+                    }
+                  } else if (d.type === 'complete') {
+                    if (!isMediaMapped) {
+                      initPlaybackWithBlob();
+                    } else if (!mediaSource && receivedChunks.length > 0) {
+                      const curT = video.currentTime;
+                      const fullBlob = new Blob(receivedChunks, { type: meta?.mime || 'video/mp4' });
+                      video.src = URL.createObjectURL(fullBlob);
+                      video.currentTime = curT || meta?.time || 0;
+                      video.play().catch(() => {});
+                    }
+                    if (mediaSource && mediaSource.readyState === 'open' && !sourceBuffer?.updating) {
+                      try { mediaSource.endOfStream(); } catch(e){}
+                    }
+                    showToast('✅ Stream fully received!');
+                  }
+                } catch(err) { console.warn('DC msg parse err:', err); }
+                return;
+              }
+
+              receivedChunks.push(msg.data);
+              receivedBytes += msg.data.byteLength;
+
+              if (sourceBuffer) {
+                chunkQueue.push(msg.data);
+                pumpQueue();
+              } else if (!isMediaMapped && (receivedBytes >= 1024 * 1024 || receivedChunks.length >= 20 || (meta?.size && receivedBytes >= meta.size * 0.2))) {
+                initPlaybackWithBlob();
               }
             };
-            window._streamTimelineHook = setInterval(evalStreamTimeline, 500);
-            video.onloadedmetadata = () => { evalStreamTimeline(); };
-
-            video.play().catch(e => console.warn('Stream play err:', e));
-            currentVideoTitle.textContent = `📡 Live: ${payload.name || 'Remote Video'}`;
-            state.isPlaying = true;
-            updatePlayPauseUI();
-            switchToPlayerView();
-            if (streamReceiverStatus && streamReceiverStatusText) {
-              streamReceiverStatus.classList.remove('hidden');
-              streamReceiverStatusText.textContent = `Streaming: ${payload.name || 'Remote Device'}`;
-            }
-            showToast(`Connected! Playing "${payload.name || 'Stream'}"`);
           };
 
           await receiverPeerConn.setRemoteDescription(new RTCSessionDescription({ type: 'offer', sdp: payload.sdp }));
