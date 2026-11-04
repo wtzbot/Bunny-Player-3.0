@@ -616,6 +616,9 @@
               <button id="setTabRecycle" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2" data-i18n="tabRecycle">
                 Recycle Bin
               </button>
+              <button id="setTabCast" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2" data-i18n="tabCast">
+                📡 Cast / Stream
+              </button>
             </div>
 
             <!-- Settings Tab Contents Scrollable Body -->
@@ -994,6 +997,37 @@
                 </div>
               </div>
 
+              <!-- TAB 6: CAST / STREAM (PWA-to-PWA Local Offline Sync Engine) -->
+              <div id="settingsContentCast" class="settings-pane hidden space-y-3.5">
+                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-3">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                      <svg class="w-5 h-5 text-[#ff0022]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/></svg>
+                      <div>
+                        <span class="text-gray-200 font-bold block" data-i18n="castStreamTitle">PWA-to-PWA Offline Stream</span>
+                        <span class="text-[10px] text-gray-400" data-i18n="castStreamDesc">Zero-data low-latency casting across local Wi-Fi / Hotspot</span>
+                      </div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                      <input type="checkbox" id="streamBroadcastToggle" class="sr-only peer">
+                      <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff0022]"></div>
+                    </label>
+                  </div>
+
+                  <div id="streamSenderPanel" class="hidden space-y-2.5 pt-2 border-t border-[#262626]">
+                    <div class="flex items-center justify-between text-[11px]">
+                      <span class="text-gray-300 font-bold">Local Sync Token:</span>
+                      <span id="streamStatusBadge" class="text-[9px] bg-[#ff0022]/15 text-[#ff0022] border border-[#ff0022]/30 px-2 py-0.5 rounded-full font-bold">Broadcasting</span>
+                    </div>
+                    <div class="relative">
+                      <textarea id="streamTokenOutput" readonly class="w-full h-16 bg-[#121212] border border-[#333333] rounded-xl p-2 text-[10px] text-emerald-400 font-mono resize-none outline-none select-all focus:border-emerald-500"></textarea>
+                      <button id="copyStreamTokenBtn" class="absolute top-1.5 right-1.5 px-2 py-0.5 bg-[#222222] hover:bg-[#2c2c2c] text-white border border-[#444444] rounded-md text-[10px] font-bold active:scale-95 transition">📋 Copy</button>
+                    </div>
+                    <p class="text-[10px] text-gray-400">💡 Open receiver Bunny Player on your local subnet, click <strong class="text-white">"📺 Receive App Stream"</strong> and paste this token.</p>
+                  </div>
+                </div>
+              </div>
+
             </div>
           </div>
         </div>
@@ -1011,6 +1045,30 @@
           <button id="loadSampleBtn" class="text-xs text-[#ff0022] hover:underline font-bold flex items-center space-x-1 shrink-0 ml-2">
             <span data-i18n="loadDemo">▶ Load Demo Video</span>
           </button>
+        </div>
+
+        <!-- PWA-to-PWA Stream Receiver Block -->
+        <div class="bg-[#141414] border border-[#242424] px-4 py-2.5 rounded-2xl shadow-md space-y-2">
+          <div class="flex items-center justify-between cursor-pointer select-none" id="toggleReceivePanelBtn">
+            <div class="flex items-center space-x-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span class="text-xs font-black text-white" data-i18n="receiveStreamTitle">📺 Receive App Stream</span>
+              <span class="text-[9px] bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold px-1.5 py-0.2 rounded-md">0 MB Data</span>
+            </div>
+            <span id="toggleReceivePanelLabel" class="text-xs font-bold text-[#ff0022] hover:underline">Paste Token</span>
+          </div>
+          <div id="receiveStreamPanel" class="hidden pt-1.5 border-t border-[#222222] space-y-2">
+            <div class="flex items-center space-x-2">
+              <input type="text" id="streamTokenInput" placeholder="Paste local IP token (e.g. BUNNY_STREAM:... or http://[ip]:8080)" class="flex-1 bg-[#1a1a1a] border border-[#333333] rounded-xl px-3 py-1.5 text-xs text-white placeholder-gray-500 focus:border-[#ff0022] outline-none font-mono">
+              <button id="connectStreamBtn" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-xl text-xs flex items-center space-x-1 shrink-0 active:scale-95 transition shadow-lg shadow-emerald-600/30">
+                <span>⚡ Connect</span>
+              </button>
+            </div>
+            <div id="streamReceiverStatus" class="hidden text-[10px] font-mono text-gray-400 flex items-center space-x-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span id="streamReceiverStatusText">Ready</span>
+            </div>
+          </div>
         </div>
 
         <!-- Quick Status -->
@@ -1839,7 +1897,11 @@
         groupHuge: "Huge (> 500 MB)",
         groupLarge: "Medium (50 MB – 500 MB)",
         groupSmall: "Small (< 50 MB)",
-        groupUnknownSize: "Unknown Size"
+        groupUnknownSize: "Unknown Size",
+        receiveStreamTitle: "📺 Receive App Stream",
+        tabCast: "📡 Cast / Stream",
+        castStreamTitle: "PWA-to-PWA Offline Stream",
+        castStreamDesc: "Zero-data low-latency casting across local Wi-Fi / Hotspot"
       },
       si: {
         engineSub: "ප්‍රෝ එන්ජිම",
@@ -1954,7 +2016,11 @@
         groupHuge: "විශාල (> 500 MB)",
         groupLarge: "මධ්‍යම (50 MB – 500 MB)",
         groupSmall: "කුඩා (< 50 MB)",
-        groupUnknownSize: "ප්‍රමාණය නොදනී"
+        groupUnknownSize: "ප්‍රමාණය නොදනී",
+        receiveStreamTitle: "📺 සජීවී විකාශය ලබාගන්න",
+        tabCast: "📡 විකාශනය (Cast)",
+        castStreamTitle: "PWA-to-PWA නොමිලේ විකාශනය",
+        castStreamDesc: "Hotspot / Wi-Fi හරහා 0MB ඩේටා වැය නොවන සජීවී විකාශය"
       }
     };
 
@@ -2168,13 +2234,29 @@
     const setTabAudio = document.getElementById('setTabAudio');
     const setTabPrivacy = document.getElementById('setTabPrivacy');
     const setTabRecycle = document.getElementById('setTabRecycle');
+    const setTabCast = document.getElementById('setTabCast');
     const settingsContentSubtitles = document.getElementById('settingsContentSubtitles');
     const settingsContentGestures = document.getElementById('settingsContentGestures');
     const settingsContentAudio = document.getElementById('settingsContentAudio');
     const settingsContentPrivacy = document.getElementById('settingsContentPrivacy');
     const settingsContentRecycle = document.getElementById('settingsContentRecycle');
+    const settingsContentCast = document.getElementById('settingsContentCast');
     const settingsTabBtns = document.querySelectorAll('.settings-tab-btn');
     const settingsPanes = document.querySelectorAll('.settings-pane');
+
+    // PWA-to-PWA Stream Elements
+    const toggleReceivePanelBtn = document.getElementById('toggleReceivePanelBtn');
+    const toggleReceivePanelLabel = document.getElementById('toggleReceivePanelLabel');
+    const receiveStreamPanel = document.getElementById('receiveStreamPanel');
+    const streamTokenInput = document.getElementById('streamTokenInput');
+    const connectStreamBtn = document.getElementById('connectStreamBtn');
+    const streamReceiverStatus = document.getElementById('streamReceiverStatus');
+    const streamReceiverStatusText = document.getElementById('streamReceiverStatusText');
+    const streamBroadcastToggle = document.getElementById('streamBroadcastToggle');
+    const streamSenderPanel = document.getElementById('streamSenderPanel');
+    const streamStatusBadge = document.getElementById('streamStatusBadge');
+    const streamTokenOutput = document.getElementById('streamTokenOutput');
+    const copyStreamTokenBtn = document.getElementById('copyStreamTokenBtn');
 
     const gestureHScrubToggle = document.getElementById('gestureHScrubToggle');
     const gestureVVolToggle = document.getElementById('gestureVVolToggle');
@@ -4690,6 +4772,188 @@
       setSettingsTab(setTabRecycle, settingsContentRecycle);
       updateRecycleUI();
     });
+    setTabCast.addEventListener('click', () => setSettingsTab(setTabCast, settingsContentCast));
+
+    // ==============================================================
+    // PWA-TO-PWA ZERO-DATA MEDIA STREAM SYNC ENGINE
+    // ==============================================================
+    let senderPeerConn = null;
+    let receiverPeerConn = null;
+    const pwaSyncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('bunny_pwa_stream_sync') : null;
+
+    if (toggleReceivePanelBtn) {
+      toggleReceivePanelBtn.addEventListener('click', () => {
+        const isHidden = receiveStreamPanel.classList.toggle('hidden');
+        toggleReceivePanelLabel.textContent = isHidden ? 'Paste Token' : 'Hide';
+      });
+    }
+
+    if (copyStreamTokenBtn) {
+      copyStreamTokenBtn.addEventListener('click', () => {
+        if (!streamTokenOutput.value) return;
+        navigator.clipboard.writeText(streamTokenOutput.value).then(() => showToast('📋 Stream Token Copied!'));
+      });
+    }
+
+    if (streamBroadcastToggle) {
+      streamBroadcastToggle.addEventListener('change', async (e) => {
+        if (!e.target.checked) {
+          if (senderPeerConn) { senderPeerConn.close(); senderPeerConn = null; }
+          streamSenderPanel.classList.add('hidden');
+          showToast('Stream broadcast stopped');
+          return;
+        }
+
+        if (!video.src && !video.srcObject && (!state.currentVideo || !state.currentVideo.url)) {
+          showToast('Please load and play a video first to cast stream');
+          e.target.checked = false;
+          return;
+        }
+
+        try {
+          if (video.paused) await video.play().catch(() => {});
+          const captureFn = video.captureStream || video.mozCaptureStream;
+          if (!captureFn) {
+            showToast('captureStream() not supported in this browser engine');
+            e.target.checked = false;
+            return;
+          }
+          const mStream = captureFn.call(video);
+          senderPeerConn = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+          mStream.getTracks().forEach(t => senderPeerConn.addTrack(t, mStream));
+
+          const offer = await senderPeerConn.createOffer();
+          await senderPeerConn.setLocalDescription(offer);
+
+          await new Promise(res => {
+            if (senderPeerConn.iceGatheringState === 'complete') return res();
+            const onGather = () => {
+              if (senderPeerConn.iceGatheringState === 'complete') {
+                senderPeerConn.removeEventListener('icegatheringstatechange', onGather);
+                res();
+              }
+            };
+            senderPeerConn.addEventListener('icegatheringstatechange', onGather);
+            setTimeout(res, 850);
+          });
+
+          const syncToken = 'BUNNY_STREAM:' + btoa(encodeURIComponent(JSON.stringify({
+            t: 'offer',
+            sdp: senderPeerConn.localDescription.sdp,
+            name: state.currentVideo?.name || 'Local PWA Stream',
+            time: Math.floor(video.currentTime || 0)
+          })));
+
+          streamTokenOutput.value = syncToken;
+          streamSenderPanel.classList.remove('hidden');
+          if (pwaSyncChannel) pwaSyncChannel.postMessage({ type: 'bunny_stream_offer', token: syncToken });
+          showToast('📡 Streaming Live! Copy token for receiver');
+        } catch (err) {
+          console.warn('Sender stream err:', err);
+          showToast('Failed to start media capture stream');
+          e.target.checked = false;
+        }
+      });
+    }
+
+    if (pwaSyncChannel) {
+      pwaSyncChannel.onmessage = async (e) => {
+        if (!e.data) return;
+        if (e.data.type === 'bunny_stream_answer' && senderPeerConn) {
+          try {
+            const raw = e.data.token.replace('BUNNY_ANSWER:', '');
+            const parsed = JSON.parse(decodeURIComponent(atob(raw)));
+            if (parsed.sdp) {
+              await senderPeerConn.setRemoteDescription(new RTCSessionDescription({ type: 'answer', sdp: parsed.sdp }));
+              showToast('🎉 Receiver Connected! Streaming Audio/Video');
+            }
+          } catch (err) { console.warn('Sync answer err:', err); }
+        } else if (e.data.type === 'bunny_stream_offer' && streamTokenInput && !streamTokenInput.value) {
+          streamTokenInput.value = e.data.token;
+          if (receiveStreamPanel) receiveStreamPanel.classList.remove('hidden');
+          if (toggleReceivePanelLabel) toggleReceivePanelLabel.textContent = 'Hide';
+          showToast('📡 Discovered local Bunny Stream on network!');
+        }
+      };
+    }
+
+    if (connectStreamBtn) {
+      connectStreamBtn.addEventListener('click', async () => {
+        const raw = (streamTokenInput.value || '').trim();
+        if (!raw) { showToast('Please paste a stream token or local IP URL'); return; }
+
+        if (raw.startsWith('http://') || raw.startsWith('https://')) {
+          video.srcObject = null;
+          video.src = raw;
+          video.load();
+          video.play().catch(e => console.warn(e));
+          initWebAudio();
+          currentVideoTitle.textContent = `📡 Stream: ${raw.split('/').pop() || raw}`;
+          state.isPlaying = true;
+          updatePlayPauseUI();
+          switchToPlayerView();
+          showToast('Connected to local network stream');
+          return;
+        }
+
+        if (!raw.startsWith('BUNNY_STREAM:')) {
+          showToast('Invalid token. Format must start with BUNNY_STREAM: or http://');
+          return;
+        }
+
+        try {
+          const payload = JSON.parse(decodeURIComponent(atob(raw.replace('BUNNY_STREAM:', ''))));
+          if (!payload.sdp) throw new Error('No SDP');
+
+          if (receiverPeerConn) { receiverPeerConn.close(); }
+          receiverPeerConn = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+
+          receiverPeerConn.ontrack = (evt) => {
+            if (evt.streams && evt.streams[0]) {
+              video.src = '';
+              video.srcObject = evt.streams[0];
+              video.play().catch(e => console.warn('Stream play err:', e));
+              initWebAudio();
+              currentVideoTitle.textContent = `📡 Live: ${payload.name || 'Remote Video'}`;
+              state.isPlaying = true;
+              updatePlayPauseUI();
+              switchToPlayerView();
+              if (streamReceiverStatus && streamReceiverStatusText) {
+                streamReceiverStatus.classList.remove('hidden');
+                streamReceiverStatusText.textContent = `Streaming: ${payload.name || 'Remote Device'}`;
+              }
+              showToast(`Connected! Playing "${payload.name || 'Stream'}"`);
+            }
+          };
+
+          await receiverPeerConn.setRemoteDescription(new RTCSessionDescription({ type: 'offer', sdp: payload.sdp }));
+          const answer = await receiverPeerConn.createAnswer();
+          await receiverPeerConn.setLocalDescription(answer);
+
+          await new Promise(res => {
+            if (receiverPeerConn.iceGatheringState === 'complete') return res();
+            const onGather = () => {
+              if (receiverPeerConn.iceGatheringState === 'complete') {
+                receiverPeerConn.removeEventListener('icegatheringstatechange', onGather);
+                res();
+              }
+            };
+            receiverPeerConn.addEventListener('icegatheringstatechange', onGather);
+            setTimeout(res, 850);
+          });
+
+          const answerToken = 'BUNNY_ANSWER:' + btoa(encodeURIComponent(JSON.stringify({
+            t: 'answer',
+            sdp: receiverPeerConn.localDescription.sdp
+          })));
+
+          if (pwaSyncChannel) pwaSyncChannel.postMessage({ type: 'bunny_stream_answer', token: answerToken });
+        } catch (err) {
+          console.warn('Receiver connect err:', err);
+          showToast('Failed to connect to stream token');
+        }
+      });
+    }
 
     // ==============================================================
     // SMART ROTATION LOCK ENGINE (PORTRAIT, LANDSCAPE, AUTO-ROTATE)
