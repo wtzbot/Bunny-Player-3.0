@@ -1166,6 +1166,33 @@
         </button>
       </div>
 
+      <!-- History Controls Bar: Sorting Dropdown & Counter -->
+      <div id="historyToolbar" class="flex items-center justify-between bg-[#141414] border border-[#242424] px-3.5 py-2 rounded-xl shadow-sm">
+        <div class="flex items-center space-x-2 text-gray-300">
+          <svg class="w-4 h-4 text-[#ff0022] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"/>
+          </svg>
+          <label for="historySortSelect" class="text-xs font-bold text-gray-300 select-none cursor-pointer" data-i18n="sortHistoryLabel">Sort By</label>
+        </div>
+
+        <div class="flex items-center space-x-2">
+          <div class="relative flex items-center">
+            <select id="historySortSelect" class="bg-[#1c1c1c] hover:bg-[#222222] text-white text-xs font-bold pl-3 pr-8 py-1.5 rounded-lg border border-[#333333] focus:border-[#ff0022] outline-none appearance-none cursor-pointer transition shadow-inner">
+              <option value="recent" data-i18n="sortRecent">Most Recent</option>
+              <option value="oldest" data-i18n="sortOldest">Oldest</option>
+              <option value="size" data-i18n="sortSize">File Size</option>
+              <option value="alphabetical" data-i18n="sortAlphabetical">Alphabetical</option>
+            </select>
+            <div class="pointer-events-none absolute right-2.5 flex items-center text-gray-400">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </div>
+          </div>
+          <span id="historyItemCountBadge" class="text-[10px] text-gray-400 font-mono bg-[#1c1c1c] px-2 py-1 rounded-md border border-[#2a2a2a] shrink-0">0 items</span>
+        </div>
+      </div>
+
       <div id="historyList" class="flex-1 space-y-2.5 overflow-y-auto no-scroll">
         <div id="emptyHistoryNotice" class="text-center py-12 text-gray-500 text-xs" data-i18n="emptyHistory">
           No watch history yet. Select or play a video to start tracking!
@@ -1498,7 +1525,17 @@
         quickToolsTitle: "Quick Media Tools",
         quickToolsDesc: "Capture video moments or share instantly",
         takeSnapshot: "Snapshot",
-        quickShare: "Quick Share"
+        quickShare: "Quick Share",
+        sortHistoryLabel: "Sort By",
+        sortRecent: "Most Recent",
+        sortOldest: "Oldest",
+        sortSize: "File Size",
+        sortAlphabetical: "Alphabetical",
+        historyItemsCount: "items",
+        groupHuge: "Huge (> 500 MB)",
+        groupLarge: "Medium (50 MB – 500 MB)",
+        groupSmall: "Small (< 50 MB)",
+        groupUnknownSize: "Unknown Size"
       },
       si: {
         engineSub: "ප්‍රෝ එන්ජිම",
@@ -1603,7 +1640,17 @@
         quickToolsTitle: "ඉක්මන් මෙවලම් (Quick Tools)",
         quickToolsDesc: "වීඩියෝ ඡායාරූප ලබාගැනීම හෝ ක්ෂණිකව බෙදාගැනීම",
         takeSnapshot: "ඡායාරූපය (Snapshot)",
-        quickShare: "බෙදාගන්න (Share)"
+        quickShare: "බෙදාගන්න (Share)",
+        sortHistoryLabel: "වර්ග කිරීම (Sort)",
+        sortRecent: "නවතම (Most Recent)",
+        sortOldest: "පැරණිතම (Oldest)",
+        sortSize: "ගොනු ප්‍රමාණය (File Size)",
+        sortAlphabetical: "අකාරාදී (A → Z)",
+        historyItemsCount: "වීඩියෝ",
+        groupHuge: "විශාල (> 500 MB)",
+        groupLarge: "මධ්‍යම (50 MB – 500 MB)",
+        groupSmall: "කුඩා (< 50 MB)",
+        groupUnknownSize: "ප්‍රමාණය නොදනී"
       }
     };
 
@@ -1780,6 +1827,8 @@
     const historyList = document.getElementById('historyList');
     const emptyHistoryNotice = document.getElementById('emptyHistoryNotice');
     const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+    const historySortSelect = document.getElementById('historySortSelect');
+    const historyItemCountBadge = document.getElementById('historyItemCountBadge');
     const chooseVideoBtn = document.getElementById('chooseVideoBtn');
     const videoFileInput = document.getElementById('videoFileInput');
     const loadSampleBtn = document.getElementById('loadSampleBtn');
@@ -2458,10 +2507,12 @@
     // Language Toggle Buttons in Settings
     document.getElementById('langEnBtn').addEventListener('click', () => {
       setLanguage('en');
+      updateHistoryUI();
       showToast('Switched to English');
     });
     document.getElementById('langSiBtn').addEventListener('click', () => {
       setLanguage('si');
+      updateHistoryUI();
       showToast('සිංහල භාෂාවට මාරු විය');
     });
 
@@ -3589,9 +3640,31 @@
       }
     }
 
+    function getItemTimestamp(item) {
+      if (!item) return 0;
+      if (item.lastWatchedTimestamp && !isNaN(item.lastWatchedTimestamp)) {
+        return Number(item.lastWatchedTimestamp);
+      }
+      if (item.lastWatched) {
+        const parsed = Date.parse(item.lastWatched);
+        if (!isNaN(parsed)) return parsed;
+        const parts = item.lastWatched.split(' ')[0];
+        const dp = Date.parse(parts);
+        if (!isNaN(dp)) return dp;
+      }
+      return 0;
+    }
+
     function updateHistoryUI() {
       const history = getWatchHistory();
       historyBadge.textContent = history.length;
+
+      const dict = i18nData[currentLang] || i18nData.en;
+      const countLabel = dict.historyItemsCount || 'items';
+
+      if (historyItemCountBadge) {
+        historyItemCountBadge.textContent = `${history.length} ${countLabel}`;
+      }
 
       if (history.length === 0) {
         emptyHistoryNotice.classList.remove('hidden');
@@ -3603,41 +3676,135 @@
       emptyHistoryNotice.classList.add('hidden');
       historyList.innerHTML = '';
 
-      const groupBuckets = {
-        'Today': [],
-        'Yesterday': [],
-        'Last Week': [],
-        'Older': []
-      };
+      // Determine active sorting mode: 'recent', 'oldest', 'size', 'alphabetical'
+      const activeSortMode = (historySortSelect && historySortSelect.value)
+        ? historySortSelect.value
+        : (localStorage.getItem('bunny_history_sort') || 'recent');
+      if (historySortSelect && historySortSelect.value !== activeSortMode) {
+        historySortSelect.value = activeSortMode;
+      }
 
-      history.forEach((item, originalIdx) => {
-        const grp = getWatchDateGroupKey(item);
-        if (groupBuckets[grp]) {
-          groupBuckets[grp].push({ item, idx: originalIdx });
-        } else {
-          groupBuckets['Older'].push({ item, idx: originalIdx });
-        }
-      });
+      let groupBuckets = {};
+      let groupKeys = [];
+      let groupLabels = {};
 
-      const groupKeys = ['Today', 'Yesterday', 'Last Week', 'Older'];
-      const dict = i18nData[currentLang] || i18nData.en;
-      const groupLabels = {
-        'Today': dict.groupToday || 'Today',
-        'Yesterday': dict.groupYesterday || 'Yesterday',
-        'Last Week': dict.groupLastWeek || 'Last Week',
-        'Older': dict.groupOlder || 'Older'
-      };
+      if (activeSortMode === 'recent') {
+        groupBuckets = { 'Today': [], 'Yesterday': [], 'Last Week': [], 'Older': [] };
+        groupKeys = ['Today', 'Yesterday', 'Last Week', 'Older'];
+        groupLabels = {
+          'Today': dict.groupToday || 'Today',
+          'Yesterday': dict.groupYesterday || 'Yesterday',
+          'Last Week': dict.groupLastWeek || 'Last Week',
+          'Older': dict.groupOlder || 'Older'
+        };
+
+        history.forEach((item, originalIdx) => {
+          const grp = getWatchDateGroupKey(item);
+          if (groupBuckets[grp]) {
+            groupBuckets[grp].push({ item, idx: originalIdx });
+          } else {
+            groupBuckets['Older'].push({ item, idx: originalIdx });
+          }
+        });
+
+        // Sort items inside each group by timestamp descending (newest first)
+        groupKeys.forEach(k => {
+          groupBuckets[k].sort((a, b) => getItemTimestamp(b.item) - getItemTimestamp(a.item));
+        });
+
+      } else if (activeSortMode === 'oldest') {
+        groupBuckets = { 'Older': [], 'Last Week': [], 'Yesterday': [], 'Today': [] };
+        groupKeys = ['Older', 'Last Week', 'Yesterday', 'Today'];
+        groupLabels = {
+          'Older': dict.groupOlder || 'Older',
+          'Last Week': dict.groupLastWeek || 'Last Week',
+          'Yesterday': dict.groupYesterday || 'Yesterday',
+          'Today': dict.groupToday || 'Today'
+        };
+
+        history.forEach((item, originalIdx) => {
+          const grp = getWatchDateGroupKey(item);
+          if (groupBuckets[grp]) {
+            groupBuckets[grp].push({ item, idx: originalIdx });
+          } else {
+            groupBuckets['Older'].push({ item, idx: originalIdx });
+          }
+        });
+
+        // Sort items inside each group by timestamp ascending (oldest first)
+        groupKeys.forEach(k => {
+          groupBuckets[k].sort((a, b) => getItemTimestamp(a.item) - getItemTimestamp(b.item));
+        });
+
+      } else if (activeSortMode === 'size') {
+        groupBuckets = {
+          'huge': [],
+          'large': [],
+          'small': [],
+          'unknown': []
+        };
+        groupKeys = ['huge', 'large', 'small', 'unknown'];
+        groupLabels = {
+          'huge': dict.groupHuge || 'Huge (> 500 MB)',
+          'large': dict.groupLarge || 'Medium (50 MB – 500 MB)',
+          'small': dict.groupSmall || 'Small (< 50 MB)',
+          'unknown': dict.groupUnknownSize || 'Unknown Size'
+        };
+
+        history.forEach((item, originalIdx) => {
+          const sz = item.size || 0;
+          if (sz >= 500 * 1024 * 1024) {
+            groupBuckets['huge'].push({ item, idx: originalIdx });
+          } else if (sz >= 50 * 1024 * 1024) {
+            groupBuckets['large'].push({ item, idx: originalIdx });
+          } else if (sz > 0) {
+            groupBuckets['small'].push({ item, idx: originalIdx });
+          } else {
+            groupBuckets['unknown'].push({ item, idx: originalIdx });
+          }
+        });
+
+        // Sort each bucket by file size descending
+        groupKeys.forEach(k => {
+          groupBuckets[k].sort((a, b) => (b.item.size || 0) - (a.item.size || 0) || getItemTimestamp(b.item) - getItemTimestamp(a.item));
+        });
+
+      } else if (activeSortMode === 'alphabetical') {
+        groupBuckets = {};
+        groupLabels = {};
+
+        history.forEach((item, originalIdx) => {
+          const firstChar = ((item.name || '').trim().charAt(0) || '#').toUpperCase();
+          const letterKey = /[A-Z]/.test(firstChar) ? firstChar : '#';
+          if (!groupBuckets[letterKey]) {
+            groupBuckets[letterKey] = [];
+            groupLabels[letterKey] = letterKey;
+          }
+          groupBuckets[letterKey].push({ item, idx: originalIdx });
+        });
+
+        groupKeys = Object.keys(groupBuckets).sort((a, b) => {
+          if (a === '#') return 1;
+          if (b === '#') return -1;
+          return a.localeCompare(b);
+        });
+
+        // Sort within each letter bucket alphabetically
+        groupKeys.forEach(k => {
+          groupBuckets[k].sort((a, b) => (a.item.name || '').localeCompare(b.item.name || '', undefined, { numeric: true, sensitivity: 'base' }));
+        });
+      }
 
       groupKeys.forEach(key => {
         const entries = groupBuckets[key];
         if (!entries || entries.length === 0) return;
 
-        // Date Group Header
+        // Group Header
         const grpHeader = document.createElement('div');
         grpHeader.className = "sticky top-0 z-10 bg-[#0a0a0a]/90 backdrop-blur-md pt-3 pb-1.5 px-1 flex items-center space-x-2";
         grpHeader.innerHTML = `
           <span class="w-1.5 h-1.5 rounded-full bg-[#ff0022]"></span>
-          <span class="text-[11px] font-black text-gray-300 uppercase tracking-wider">${groupLabels[key]}</span>
+          <span class="text-[11px] font-black text-gray-300 uppercase tracking-wider">${groupLabels[key] || key}</span>
           <span class="text-[9px] bg-white/5 border border-white/10 text-gray-400 font-mono px-1.5 py-0.2 rounded-full">${entries.length}</span>
         `;
         historyList.appendChild(grpHeader);
@@ -3663,6 +3830,7 @@
                   <span>${item.progress}%</span>
                   <span>•</span>
                   <span>${item.lastWatched}</span>
+                  ${item.size ? `<span>•</span><span class="text-gray-300 font-mono font-medium">${formatBytes(item.size)}</span>` : ''}
                 </div>
                 <div class="w-full h-1 bg-gray-800 rounded-full mt-2 overflow-hidden">
                   <div class="h-full bg-[#ff0022]" style="width: ${item.progress}%"></div>
@@ -3696,8 +3864,14 @@
           card.querySelector('.delete-history-btn').addEventListener('click', (e) => {
             e.stopPropagation();
             moveToRecycleBin(item);
-            history.splice(idx, 1);
-            localStorage.setItem('bunny_watch_history', JSON.stringify(history));
+            let currentHist = getWatchHistory();
+            const targetIdx = currentHist.findIndex(h => h.name === item.name && (h.lastWatchedTimestamp === item.lastWatchedTimestamp || h.size === item.size));
+            if (targetIdx !== -1) {
+              currentHist.splice(targetIdx, 1);
+            } else {
+              currentHist = currentHist.filter(h => h.name !== item.name);
+            }
+            localStorage.setItem('bunny_watch_history', JSON.stringify(currentHist));
             updateHistoryUI();
             showToast('Moved to Recycle Bin');
           });
@@ -3748,8 +3922,14 @@
                 await deleteFileHandleFromDB(item.name);
 
                 // 3. Remove item from Watch History array and persist
-                history.splice(idx, 1);
-                localStorage.setItem('bunny_watch_history', JSON.stringify(history));
+                let currentHist = getWatchHistory();
+                const targetIdx = currentHist.findIndex(h => h.name === item.name);
+                if (targetIdx !== -1) {
+                  currentHist.splice(targetIdx, 1);
+                } else {
+                  currentHist = currentHist.filter(h => h.name !== item.name);
+                }
+                localStorage.setItem('bunny_watch_history', JSON.stringify(currentHist));
 
                 // 4. Remove from folder videos and playlist
                 state.folderVideos = state.folderVideos.filter(v => v.name !== item.name);
@@ -3783,6 +3963,22 @@
 
           historyList.appendChild(card);
         });
+      });
+    }
+
+    if (historySortSelect) {
+      const savedSort = localStorage.getItem('bunny_history_sort') || 'recent';
+      historySortSelect.value = savedSort;
+      historySortSelect.addEventListener('change', (e) => {
+        localStorage.setItem('bunny_history_sort', e.target.value);
+        updateHistoryUI();
+        const sortNameMap = {
+          'recent': 'Most Recent',
+          'oldest': 'Oldest',
+          'size': 'File Size',
+          'alphabetical': 'Alphabetical'
+        };
+        showToast(`Sorted by ${sortNameMap[e.target.value] || e.target.value}`);
       });
     }
 
