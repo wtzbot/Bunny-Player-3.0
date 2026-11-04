@@ -1,9 +1,8 @@
 // Bunny Player Offline Service Worker
-const CACHE_NAME = 'bunny-player-v5';
+const CACHE_NAME = 'bunny-player-v4';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
-  '/peerjs.min.js',
   '/manifest.json',
   '/public/manifest.json',
   '/icon.svg',
