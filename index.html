@@ -2445,7 +2445,7 @@
     }
 
     function formatTime(seconds) {
-      if (isNaN(seconds) || seconds < 0) return '00:00';
+      if (isNaN(seconds) || !isFinite(seconds) || seconds < 0) return '00:00';
       const s = Math.floor(seconds % 60);
       const m = Math.floor((seconds / 60) % 60);
       const h = Math.floor(seconds / 3600);
@@ -3073,6 +3073,8 @@
       }
 
       initWebAudio();
+      const prevSyncOverlay = document.getElementById('audioSyncOverlay'); if (prevSyncOverlay) prevSyncOverlay.remove();
+      if (window._streamTimelineHook) { clearInterval(window._streamTimelineHook); window._streamTimelineHook = null; }
 
       currentVideoTitle.textContent = item.name;
       if (state.playlist.length > 1) {
@@ -4575,7 +4577,7 @@
     // Media Listeners
     video.addEventListener('timeupdate', () => {
       currentTimeDisplay.textContent = formatTime(video.currentTime);
-      timeSlider.value = video.currentTime;
+      if (isFinite(video.duration) && !isNaN(video.duration) && video.duration > 0) { timeSlider.value = video.currentTime; }
       updateSubtitles();
     });
 
@@ -4821,6 +4823,13 @@
         }
 
         try {
+          if (video.readyState < 1) {
+            await new Promise(res => {
+              const onM = () => { video.removeEventListener('loadedmetadata', onM); res(); };
+              video.addEventListener('loadedmetadata', onM);
+              setTimeout(res, 1200);
+            });
+          }
           if (video.paused) await video.play().catch(() => {});
           const captureFn = video.captureStream || video.mozCaptureStream;
           if (!captureFn) {
@@ -4830,7 +4839,7 @@
           }
           const mStream = captureFn.call(video);
           senderPeerConn = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
-          mStream.getTracks().forEach(t => senderPeerConn.addTrack(t, mStream));
+          mStream.getTracks().forEach(t => { t.enabled = true; senderPeerConn.addTrack(t, mStream); });
 
           const offer = await senderPeerConn.createOffer();
           await senderPeerConn.setLocalDescription(offer);
@@ -4851,7 +4860,8 @@
             t: 'offer',
             sdp: senderPeerConn.localDescription.sdp,
             name: state.currentVideo?.name || 'Local PWA Stream',
-            time: Math.floor(video.currentTime || 0)
+            time: Math.floor(video.currentTime || 0),
+            duration: (isFinite(video.duration) && !isNaN(video.duration)) ? Math.floor(video.duration) : 0
           })));
 
           streamTokenOutput.value = syncToken;
@@ -4918,22 +4928,62 @@
           if (receiverPeerConn) { receiverPeerConn.close(); }
           receiverPeerConn = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
 
+          let streamStartTs = Date.now();
           receiverPeerConn.ontrack = (evt) => {
-            if (evt.streams && evt.streams[0]) {
-              video.src = '';
-              video.srcObject = evt.streams[0];
-              video.play().catch(e => console.warn('Stream play err:', e));
+            const remoteStream = (evt.streams && evt.streams[0]) ? evt.streams[0] : new MediaStream([evt.track]);
+            video.src = '';
+            video.muted = true;
+            video.autoplay = true;
+            video.playsInline = true;
+            state.isMuted = true;
+            updateMuteUI();
+            video.srcObject = remoteStream;
+
+            const oldBanner = document.getElementById('audioSyncOverlay');
+            if (oldBanner) oldBanner.remove();
+            const syncBanner = document.createElement('button');
+            syncBanner.id = 'audioSyncOverlay';
+            syncBanner.className = 'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 px-5 py-3.5 bg-[#ff0022] hover:bg-[#e0001e] text-white text-xs sm:text-sm font-black rounded-2xl shadow-2xl flex items-center space-x-2 border-2 border-white/40 animate-pulse active:scale-95 transition-all cursor-pointer';
+            syncBanner.innerHTML = '<span>🔊 Tap to Synchronize Audio Track</span>';
+            syncBanner.onclick = (e) => {
+              e.stopPropagation();
+              video.muted = false;
+              state.isMuted = false;
+              updateMuteUI();
               initWebAudio();
-              currentVideoTitle.textContent = `📡 Live: ${payload.name || 'Remote Video'}`;
-              state.isPlaying = true;
-              updatePlayPauseUI();
-              switchToPlayerView();
-              if (streamReceiverStatus && streamReceiverStatusText) {
-                streamReceiverStatus.classList.remove('hidden');
-                streamReceiverStatusText.textContent = `Streaming: ${payload.name || 'Remote Device'}`;
+              if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+              video.play().catch(() => {});
+              syncBanner.remove();
+              showToast('🔊 Audio Track Synchronized!');
+            };
+            videoContainer.appendChild(syncBanner);
+
+            if (window._streamTimelineHook) clearInterval(window._streamTimelineHook);
+            const fallbackDur = payload.duration || 0;
+            const evalStreamTimeline = () => {
+              if (!video.srcObject) { clearInterval(window._streamTimelineHook); return; }
+              const isInvalidDur = !isFinite(video.duration) || isNaN(video.duration) || video.duration <= 0;
+              const curT = (isFinite(video.currentTime) && !isNaN(video.currentTime) && video.currentTime > 0) ? video.currentTime : Math.max(0, (Date.now() - streamStartTs) / 1000);
+              currentTimeDisplay.textContent = formatTime(curT);
+              if (isInvalidDur) {
+                durationDisplay.textContent = fallbackDur > 0 ? formatTime(fallbackDur) : 'LIVE';
+                timeSlider.max = fallbackDur > 0 ? fallbackDur : Math.max(100, Math.floor(curT) + 60);
+                timeSlider.value = curT;
               }
-              showToast(`Connected! Playing "${payload.name || 'Stream'}"`);
+            };
+            window._streamTimelineHook = setInterval(evalStreamTimeline, 500);
+            video.onloadedmetadata = () => { evalStreamTimeline(); };
+
+            video.play().catch(e => console.warn('Stream play err:', e));
+            currentVideoTitle.textContent = `📡 Live: ${payload.name || 'Remote Video'}`;
+            state.isPlaying = true;
+            updatePlayPauseUI();
+            switchToPlayerView();
+            if (streamReceiverStatus && streamReceiverStatusText) {
+              streamReceiverStatus.classList.remove('hidden');
+              streamReceiverStatusText.textContent = `Streaming: ${payload.name || 'Remote Device'}`;
             }
+            showToast(`Connected! Playing "${payload.name || 'Stream'}"`);
           };
 
           await receiverPeerConn.setRemoteDescription(new RTCSessionDescription({ type: 'offer', sdp: payload.sdp }));
