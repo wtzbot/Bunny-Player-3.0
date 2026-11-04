@@ -1029,6 +1029,16 @@
               </div>
 
             </div>
+
+            <!-- Application Update & Cache Purge Layer -->
+            <div class="p-3 border-t border-[#222222] bg-[#101010] shrink-0">
+              <div class="bg-[#181818] p-2.5 rounded-xl border border-[#ff0022]/40 flex flex-col space-y-1.5">
+                <button id="clearCacheUpdateBtn" class="w-full py-2 px-3 bg-[#ff0022]/15 hover:bg-[#ff0022] text-[#ff0022] hover:text-white border border-[#ff0022]/40 rounded-lg text-xs font-black active:scale-95 transition flex items-center justify-center space-x-1.5 shadow-md shadow-[#ff0022]/10">
+                  <span>🔄 Clear Cache & Update App</span>
+                </button>
+                <p class="text-[10px] text-gray-400 text-center leading-tight">Force-delete stored browser cache and reload the application context to fetch the latest Vercel deployment updates instantly.</p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -4951,6 +4961,22 @@
         } catch (err) {
           console.warn('Receiver connect err:', err);
           showToast('Failed to connect to stream token');
+        }
+      });
+    const clearCacheUpdateBtn = document.getElementById('clearCacheUpdateBtn');
+    if (clearCacheUpdateBtn) {
+      clearCacheUpdateBtn.addEventListener('click', async () => {
+        const confirmUpdate = confirm("Clear cached data and restart Bunny Player to apply the latest version updates?");
+        if (confirmUpdate) {
+          if ('serviceWorker' in navigator) {
+            const registrations = await navigator.serviceWorker.getRegistrations();
+            for (let registration of registrations) { await registration.unregister(); }
+          }
+          if ('caches' in window) {
+            const cacheNames = await caches.keys();
+            await Promise.all(cacheNames.map(name => caches.delete(name)));
+          }
+          window.location.reload(true);
         }
       });
     }
