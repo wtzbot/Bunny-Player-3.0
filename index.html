@@ -1420,6 +1420,310 @@
       }
     }
 
+    // --- Video Thumbnail Extraction & Caching Engine ---
+    const THUMB_DB_NAME = 'BunnyThumbnailsDB';
+    const THUMB_STORE = 'thumbnails';
+    const thumbnailMemoryCache = new Map();
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function initThumbnailsDB() {
+      return new Promise((resolve) => {
+        try {
+          const req = indexedDB.open(THUMB_DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(THUMB_STORE)) {
+              db.createObjectStore(THUMB_STORE, { keyPath: 'name' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+
+    async function saveThumbnailToCacheAndDB(name, dataUrl) {
+      if (!name || !dataUrl) return;
+      thumbnailMemoryCache.set(name, dataUrl);
+      try {
+        const db = await initThumbnailsDB();
+        if (db) {
+          const tx = db.transaction(THUMB_STORE, 'readwrite');
+          tx.objectStore(THUMB_STORE).put({ name, dataUrl, updated: Date.now() });
+        }
+      } catch (e) {
+        console.warn('IDB saveThumbnail error:', e);
+      }
+    }
+
+    async function getThumbnailFromDB(name) {
+      if (!name) return null;
+      if (thumbnailMemoryCache.has(name)) {
+        return thumbnailMemoryCache.get(name);
+      }
+      try {
+        const db = await initThumbnailsDB();
+        if (!db) return null;
+        return new Promise((resolve) => {
+          const tx = db.transaction(THUMB_STORE, 'readonly');
+          const req = tx.objectStore(THUMB_STORE).get(name);
+          req.onsuccess = () => {
+            if (req.result && req.result.dataUrl) {
+              thumbnailMemoryCache.set(name, req.result.dataUrl);
+              resolve(req.result.dataUrl);
+            } else {
+              resolve(null);
+            }
+          };
+          req.onerror = () => resolve(null);
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    // Throttled Worker Queue for Thumbnail Extraction (Prevents CPU/Frame spikes on mobile)
+    const thumbQueue = [];
+    let activeThumbWorkers = 0;
+    const MAX_CONCURRENT_THUMB_WORKERS = 2;
+
+    function enqueueThumbnailTask(task) {
+      thumbQueue.push(task);
+      processThumbQueue();
+    }
+
+    async function processThumbQueue() {
+      if (activeThumbWorkers >= MAX_CONCURRENT_THUMB_WORKERS || thumbQueue.length === 0) return;
+      activeThumbWorkers++;
+      const task = thumbQueue.shift();
+      try {
+        await task();
+      } catch (err) {
+        console.warn('Thumb task worker error:', err);
+      } finally {
+        activeThumbWorkers--;
+        processThumbQueue();
+      }
+    }
+
+    function generateVideoThumbnail(sourceUrl, seekTime = 2, itemName = '') {
+      return new Promise((resolve) => {
+        if (!sourceUrl) return resolve(null);
+
+        const v = document.createElement('video');
+        v.crossOrigin = 'anonymous';
+        v.preload = 'metadata';
+        v.muted = true;
+        v.playsInline = true;
+        let isDone = false;
+
+        const cleanup = () => {
+          v.removeAttribute('src');
+          v.load();
+        };
+
+        const timer = setTimeout(() => {
+          if (!isDone) {
+            isDone = true;
+            cleanup();
+            resolve(null);
+          }
+        }, 4500);
+
+        v.onloadedmetadata = () => {
+          try {
+            const duration = v.duration || 10;
+            const target = Math.min(Math.max(seekTime || 1.5, 0.5), duration > 1 ? duration - 0.5 : 0.5);
+            v.currentTime = isFinite(target) ? target : 1;
+          } catch {
+            v.currentTime = 0.5;
+          }
+        };
+
+        v.onseeked = () => {
+          if (isDone) return;
+          try {
+            const canvas = document.createElement('canvas');
+            const targetW = 200;
+            const targetH = Math.round(targetW * (9 / 16));
+            canvas.width = targetW;
+            canvas.height = targetH;
+            const ctx = canvas.getContext('2d');
+            if (ctx && v.videoWidth > 0) {
+              ctx.drawImage(v, 0, 0, targetW, targetH);
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+              isDone = true;
+              clearTimeout(timer);
+              cleanup();
+              if (itemName && dataUrl) {
+                saveThumbnailToCacheAndDB(itemName, dataUrl);
+              }
+              resolve(dataUrl);
+              return;
+            }
+          } catch (e) {
+            console.warn('Canvas thumbnail capture error:', e);
+          }
+          isDone = true;
+          clearTimeout(timer);
+          cleanup();
+          resolve(null);
+        };
+
+        v.onerror = () => {
+          if (!isDone) {
+            isDone = true;
+            clearTimeout(timer);
+            cleanup();
+            resolve(null);
+          }
+        };
+
+        v.src = sourceUrl;
+      });
+    }
+
+    async function resolveThumbnailForItem(item) {
+      if (!item || !item.name) return null;
+      const cached = await getThumbnailFromDB(item.name);
+      if (cached) return cached;
+
+      const isAudio = isAudioFileName(item.name) || (item.type && item.type.startsWith('audio/'));
+      if (isAudio) return null;
+
+      let src = item.url;
+      let needRevoke = false;
+
+      if (!src) {
+        if (item.file) {
+          src = URL.createObjectURL(item.file);
+          needRevoke = true;
+        } else if (item.handle) {
+          try {
+            const f = await item.handle.getFile();
+            src = URL.createObjectURL(f);
+            needRevoke = true;
+          } catch {}
+        } else if (item.name.includes('Big Buck Bunny') || item.name.includes('Sample')) {
+          src = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4';
+        } else {
+          const h = await getFileHandleFromDB(item.name);
+          if (h) {
+            try {
+              const f = await h.getFile();
+              src = URL.createObjectURL(f);
+              needRevoke = true;
+            } catch {}
+          }
+        }
+      }
+
+      if (!src) return null;
+
+      try {
+        const seek = (item.currentTime && item.currentTime > 0) ? item.currentTime : 2;
+        const thumb = await generateVideoThumbnail(src, seek, item.name);
+        if (needRevoke && src) {
+          try { URL.revokeObjectURL(src); } catch {}
+        }
+        return thumb;
+      } catch (e) {
+        if (needRevoke && src) {
+          try { URL.revokeObjectURL(src); } catch {}
+        }
+        return null;
+      }
+    }
+
+    function renderThumbnailMarkup(item, cachedThumb = null, isHistory = false) {
+      const isAudio = isAudioFileName(item.name) || (item.type && item.type.startsWith('audio/'));
+      const ext = (item.name.split('.').pop() || '').toUpperCase();
+      const badgeText = isHistory ? `${item.progress}%` : ext;
+      const badgeColor = isHistory ? 'text-[#ff0022] border-[#ff0022]/30' : 'text-gray-200 border-white/10';
+
+      if (isAudio) {
+        return `
+          <div class="w-full h-full bg-gradient-to-br from-[#2a1708] via-[#141414] to-[#1e1005] border border-amber-500/30 flex flex-col items-center justify-center text-amber-400 group-hover:scale-105 transition">
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+              <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+            </svg>
+            <span class="text-[7px] font-black text-amber-300 uppercase tracking-tighter mt-0.5">${ext || 'AUDIO'}</span>
+          </div>
+          <span class="absolute bottom-1 right-1 bg-black/85 text-[8px] font-mono font-bold text-amber-300 px-1 py-0.2 rounded border border-amber-500/30 shadow-xs">${ext || 'AUD'}</span>
+        `;
+      }
+
+      if (cachedThumb) {
+        return `
+          <img src="${cachedThumb}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
+          <div class="absolute inset-0 bg-black/25 group-hover:bg-transparent transition flex items-center justify-center">
+            <div class="w-5 h-5 rounded-full bg-black/60 backdrop-blur-xs flex items-center justify-center text-white/95 group-hover:bg-[#ff0022] group-hover:scale-110 transition shadow">
+              <svg class="w-2.5 h-2.5 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+          <span class="absolute bottom-1 right-1 bg-black/85 text-[8px] font-mono font-bold ${badgeColor} px-1 py-0.2 rounded border shadow-xs">${badgeText}</span>
+          ${isHistory ? `
+            <div class="absolute bottom-0 left-0 right-0 h-0.5 bg-gray-800">
+              <div class="h-full bg-[#ff0022]" style="width: ${item.progress}%"></div>
+            </div>
+          ` : ''}
+        `;
+      }
+
+      return `
+        <div class="w-full h-full bg-gradient-to-br from-[#220a0d] to-[#0f0f0f] flex flex-col items-center justify-center text-[#ff0022] group-hover:text-white transition">
+          <svg class="w-5 h-5 fill-current ml-0.5" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          <span class="text-[7px] font-black text-gray-400 uppercase tracking-tighter mt-0.5">${ext || 'VIDEO'}</span>
+        </div>
+        <span class="absolute bottom-1 right-1 bg-black/85 text-[8px] font-mono font-bold ${badgeColor} px-1 py-0.2 rounded border shadow-xs">${badgeText}</span>
+        ${isHistory ? `
+          <div class="absolute bottom-0 left-0 right-0 h-0.5 bg-gray-800">
+            <div class="h-full bg-[#ff0022]" style="width: ${item.progress}%"></div>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    async function attachThumbnailLoader(container, item, isHistory = false) {
+      if (!container || !item) return;
+      const isAudio = isAudioFileName(item.name) || (item.type && item.type.startsWith('audio/'));
+      if (isAudio) return;
+
+      const thumb = await resolveThumbnailForItem(item);
+      if (thumb && container) {
+        const ext = (item.name.split('.').pop() || '').toUpperCase();
+        const badgeText = isHistory ? `${item.progress}%` : ext;
+        const badgeColor = isHistory ? 'text-[#ff0022] border-[#ff0022]/30' : 'text-gray-200 border-white/10';
+        container.innerHTML = `
+          <img src="${thumb}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 opacity-0 transition-opacity duration-300" onload="this.classList.remove('opacity-0')" loading="lazy" />
+          <div class="absolute inset-0 bg-black/25 group-hover:bg-transparent transition flex items-center justify-center">
+            <div class="w-5 h-5 rounded-full bg-black/60 backdrop-blur-xs flex items-center justify-center text-white/95 group-hover:bg-[#ff0022] group-hover:scale-110 transition shadow">
+              <svg class="w-2.5 h-2.5 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+          <span class="absolute bottom-1 right-1 bg-black/85 text-[8px] font-mono font-bold ${badgeColor} px-1 py-0.2 rounded border shadow-xs">${badgeText}</span>
+          ${isHistory ? `
+            <div class="absolute bottom-0 left-0 right-0 h-0.5 bg-gray-800">
+              <div class="h-full bg-[#ff0022]" style="width: ${item.progress}%"></div>
+            </div>
+          ` : ''}
+        `;
+      }
+    }
+
     // --- Multi-Language (i18n) Engine ---
     const i18nData = {
       en: {
@@ -2197,27 +2501,19 @@
       foldersVideosList.innerHTML = '';
 
       videos.forEach((item, idx) => {
-        const ext = item.name.split('.').pop().toUpperCase();
         const isAudio = isAudioFileName(item.name) || (item.type && item.type.startsWith('audio/'));
-        const iconSvg = isAudio
-          ? `<svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>`
-          : `<svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
-        const iconGradient = isAudio
-          ? `from-[#2a1708] to-[#141414] border-amber-500/40 text-amber-400 shadow-amber-500/15`
-          : `from-[#2a080c] to-[#141414] border-[#ff0022]/40 text-[#ff0022] shadow-[#ff0022]/15`;
         const mediaTypeLabel = isAudio ? 'Audio Track' : 'Video';
 
         const card = document.createElement('div');
-        card.className = "bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/60 rounded-2xl p-3.5 flex items-center justify-between space-x-3 cursor-pointer transition active:scale-[0.99] group shadow-md";
+        card.className = "bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/60 rounded-2xl p-3 flex items-center justify-between space-x-3 cursor-pointer transition active:scale-[0.99] group shadow-md";
         card.innerHTML = `
           <div class="flex items-center space-x-3 flex-1 min-w-0">
-            <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${iconGradient} border flex flex-col items-center justify-center group-hover:scale-105 transition shrink-0 shadow-lg">
-              ${iconSvg}
-              <span class="text-[7px] font-black text-gray-300 uppercase tracking-tighter mt-0.5">${ext}</span>
+            <div class="video-thumb-preview relative w-20 sm:w-24 h-12 sm:h-14 rounded-xl bg-[#0c0c0c] border border-[#262626] overflow-hidden flex items-center justify-center shrink-0 shadow-md group-hover:border-[#ff0022]/60 transition">
+              ${renderThumbnailMarkup(item, thumbnailMemoryCache.get(item.name), false)}
             </div>
 
             <div class="flex-1 truncate">
-              <h4 class="text-xs font-black text-gray-100 truncate group-hover:text-white leading-tight">${item.name}</h4>
+              <h4 class="text-xs font-black text-gray-100 truncate group-hover:text-white leading-tight">${escapeHtml(item.name)}</h4>
               <div class="flex items-center space-x-2 text-[10px] text-gray-400 mt-1">
                 <span class="text-emerald-400 font-bold">${formatBytes(item.size)}</span>
                 <span>•</span>
@@ -2230,6 +2526,11 @@
             <span>Play</span>
           </button>
         `;
+
+        const thumbContainer = card.querySelector('.video-thumb-preview');
+        if (!isAudio && !thumbnailMemoryCache.has(item.name)) {
+          enqueueThumbnailTask(() => attachThumbnailLoader(thumbContainer, item, false));
+        }
 
         card.addEventListener('click', () => {
           switchToPlayerView();
@@ -2502,6 +2803,13 @@
 
       // 2. Instant Smart Auto-Resume on App Re-open (only if not an inbound intent)
       await attemptInstantAutoResume();
+
+      // 3. Pre-warm demo video thumbnail in background
+      getThumbnailFromDB('Big Buck Bunny (Sample HD)').then(cached => {
+        if (!cached) {
+          generateVideoThumbnail('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4', 2.0, 'Big Buck Bunny (Sample HD)');
+        }
+      });
     });
 
     // Language Toggle Buttons in Settings
@@ -3542,6 +3850,23 @@
         saveFileHandleToDB(state.currentVideo.name, state.currentVideo.handle);
       }
 
+      // Live video thumbnail capture from active playback frame
+      if (video && video.videoWidth > 0 && !state.isCurrentAudio) {
+        try {
+          const c = document.createElement('canvas');
+          c.width = 200;
+          c.height = Math.round(200 * ((video.videoHeight || 9) / (video.videoWidth || 16)));
+          const ctx = c.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(video, 0, 0, c.width, c.height);
+            const liveThumb = c.toDataURL('image/jpeg', 0.75);
+            if (liveThumb) {
+              saveThumbnailToCacheAndDB(state.currentVideo.name, liveThumb);
+            }
+          }
+        } catch (e) {}
+      }
+
       let history = getWatchHistory();
       const idx = history.findIndex(h => h.name === item.name && h.size === item.size);
       if (idx !== -1) {
@@ -3811,17 +4136,15 @@
 
         entries.forEach(({ item, idx }) => {
           const card = document.createElement('div');
-          card.className = "bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/50 rounded-2xl p-3.5 flex items-center justify-between space-x-3 cursor-pointer transition active:scale-[0.99] group shadow-md";
+          card.className = "bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/50 rounded-2xl p-3 flex items-center justify-between space-x-3 cursor-pointer transition active:scale-[0.99] group shadow-md";
           card.innerHTML = `
             <div class="flex items-center space-x-3 flex-1 min-w-0">
-              <div class="w-11 h-11 rounded-xl bg-[#ff0022]/15 border border-[#ff0022]/30 flex items-center justify-center text-[#ff0022] group-hover:bg-[#ff0022] group-hover:text-white transition shrink-0 shadow-lg shadow-[#ff0022]/10">
-                <svg class="w-5 h-5 ml-0.5 fill-current" viewBox="0 0 24 24">
-                  <path d="M8 5v14l11-7z"/>
-                </svg>
+              <div class="video-thumb-preview relative w-20 sm:w-24 h-12 sm:h-14 rounded-xl bg-[#0c0c0c] border border-[#262626] overflow-hidden flex items-center justify-center shrink-0 shadow-md group-hover:border-[#ff0022]/60 transition">
+                ${renderThumbnailMarkup(item, thumbnailMemoryCache.get(item.name), true)}
               </div>
               
               <div class="flex-1 truncate">
-                <h4 class="text-xs font-black text-gray-100 truncate group-hover:text-white leading-tight">${item.name}</h4>
+                <h4 class="text-xs font-black text-gray-100 truncate group-hover:text-white leading-tight">${escapeHtml(item.name)}</h4>
                 <div class="flex items-center space-x-2 text-[10px] text-gray-400 mt-1">
                   <span class="text-[#ff0022] font-black">${formatTime(item.currentTime)}</span>
                   <span>/</span>
@@ -3855,6 +4178,11 @@
               </button>
             </div>
           `;
+
+          const thumbContainer = card.querySelector('.video-thumb-preview');
+          if (!isAudioFileName(item.name) && !thumbnailMemoryCache.has(item.name)) {
+            enqueueThumbnailTask(() => attachThumbnailLoader(thumbContainer, item, true));
+          }
 
           card.addEventListener('click', (e) => {
             if (e.target.closest('.delete-history-btn') || e.target.closest('.delete-native-file-btn')) return;
