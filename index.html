@@ -255,9 +255,14 @@
       </button>
 
       <!-- 3. Watch History Tab Button (Inactive default) -->
-      <button id="tabHistoryBtn" class="h-full px-1 text-xs font-medium text-gray-400 hover:text-white border-b-2 border-transparent pb-1 transition flex items-center space-x-1">
+      <button id="tabHistoryBtn" class="h-full px-1 text-xs font-medium text-gray-400 hover:text-white border-b-2 border-transparent pb-1 transition flex items-center space-x-1 shrink-0">
         <span data-i18n="tabHistory">History</span>
         <span id="historyBadge" class="bg-[#ff0022] text-[9px] text-white font-black px-1.5 py-0.2 rounded-full min-w-[14px] text-center">0</span>
+      </button>
+
+      <!-- 4. Audio Editor Tab Button (Inactive default) -->
+      <button id="tabAudioEditorBtn" class="h-full px-1 text-xs font-medium text-gray-400 hover:text-white border-b-2 border-transparent pb-1 transition flex items-center space-x-1 shrink-0">
+        <span data-i18n="tabAudioEditor">✂️ Audio Editor</span>
       </button>
 
       <!-- Global Settings Gear Icon -->
@@ -1274,6 +1279,147 @@
       </div>
     </section>
 
+    <!-- ========================================== -->
+    <!-- 4. AUDIO EDITOR VIEW                       -->
+    <!-- ========================================== -->
+    <section id="audioEditorView" class="hidden flex-1 p-3 sm:p-5 flex flex-col space-y-4 max-w-4xl mx-auto w-full pb-20">
+      <div class="flex items-center justify-between border-b border-[#222222] pb-3">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 font-bold">✂️</div>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white flex items-center space-x-2">
+              <span data-i18n="audioEditorTitle">Audio Editing Suite</span>
+              <span class="text-[9px] font-mono bg-cyan-950/80 text-cyan-300 border border-cyan-500/40 px-2 py-0.5 rounded-full">100% Offline</span>
+            </h2>
+            <p class="text-[10px] text-gray-400" data-i18n="audioEditorDesc">Waveform slicing, Web Audio trimming & multi-format export</p>
+          </div>
+        </div>
+        <button id="audioEditorResetBtn" class="hidden px-2.5 py-1 text-[11px] rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 border border-white/10 active:scale-95 transition" title="Reset to original">↺ Reset</button>
+      </div>
+
+      <!-- File Ingestion Dropzone -->
+      <div id="audioEditorUploadCard" class="bg-[#121418] border border-white/10 hover:border-cyan-500/40 rounded-2xl p-5 sm:p-6 text-center transition flex flex-col items-center justify-center space-y-3 cursor-pointer group shadow-lg">
+        <input type="file" id="audioEditorFileInput" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.mp4,.mkv,.webm,.mov" class="hidden">
+        <div class="w-14 h-14 rounded-full bg-cyan-500/10 border border-cyan-500/30 group-hover:scale-110 group-hover:bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-2xl transition">🎵</div>
+        <div>
+          <button type="button" id="loadTrackBtn" class="text-sm sm:text-base font-bold text-white group-hover:text-cyan-400 transition">🎵 Load Audio/Video Track</button>
+          <p class="text-[11px] text-gray-400 mt-1">Tap to select any Audio (MP3, WAV, M4A) or Video track (MP4, WebM, MKV)</p>
+        </div>
+        <div id="audioEditorQuickImportWrap" class="hidden pt-1">
+          <button type="button" id="audioEditorQuickImportBtn" class="text-[11px] px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/20 active:scale-95 transition flex items-center space-x-1.5">
+            <span>⚡ Import Audio from Current Player</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Editor Workspace -->
+      <div id="audioEditorWorkspace" class="hidden space-y-4">
+        <div class="bg-[#121418] border border-white/10 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between text-xs gap-2">
+          <div class="flex items-center space-x-2 truncate max-w-xs sm:max-w-md">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="editorTrackName" class="font-semibold text-white truncate text-xs">track.mp3</span>
+          </div>
+          <div class="flex items-center space-x-3 text-[11px] text-gray-400 font-mono">
+            <span id="editorTrackMeta">44.1 kHz • 2ch</span>
+            <span class="text-gray-600">|</span>
+            <span id="editorTrackTotalDuration" class="text-white font-bold">00:00.000</span>
+          </div>
+        </div>
+
+        <!-- Waveform Canvas -->
+        <div class="relative bg-[#0d0f14] border border-white/10 rounded-2xl p-3 shadow-inner overflow-hidden">
+          <div class="flex items-center justify-between text-[10px] text-gray-400 font-mono mb-2 px-1">
+            <span>Waveform Timeline</span>
+            <span class="text-cyan-400 font-bold">● Selection: <span id="trimDurationVal">00:00.000</span></span>
+          </div>
+          <div class="relative w-full h-32 rounded-xl bg-[#090a0d] border border-white/5 overflow-hidden">
+            <canvas id="waveformCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+            <div id="waveformLoading" class="absolute inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center text-xs text-cyan-300 font-mono hidden">Decoding audio array...</div>
+          </div>
+        </div>
+
+        <!-- Interactive Range Trimming Bars -->
+        <div class="bg-[#121418] border border-white/10 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5 bg-black/30 p-3 rounded-xl border border-white/5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-cyan-400 font-semibold flex items-center space-x-1.5">
+                  <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                  <span>Trim Start Point</span>
+                </span>
+                <span id="trimStartVal" class="font-mono text-cyan-300 font-bold bg-cyan-950/60 px-2 py-0.5 rounded border border-cyan-500/30 text-xs">00:00.000</span>
+              </div>
+              <input type="range" id="trimStartSlider" min="0" max="100" step="0.001" value="0" class="w-full h-2 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-cyan-400">
+              <div class="flex justify-between text-[9px] text-gray-500 font-mono"><span>00:00.000</span><span>Start Offset</span></div>
+            </div>
+
+            <div class="space-y-1.5 bg-black/30 p-3 rounded-xl border border-white/5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-[#ff0022] font-semibold flex items-center space-x-1.5">
+                  <span class="w-2 h-2 rounded-full bg-[#ff0022]"></span>
+                  <span>Trim End Point</span>
+                </span>
+                <span id="trimEndVal" class="font-mono text-[#ff4455] font-bold bg-[#ff0022]/10 px-2 py-0.5 rounded border border-[#ff0022]/30 text-xs">00:00.000</span>
+              </div>
+              <input type="range" id="trimEndSlider" min="0" max="100" step="0.001" value="100" class="w-full h-2 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-[#ff0022]">
+              <div class="flex justify-between text-[9px] text-gray-500 font-mono"><span>End Offset</span><span id="trimEndMaxLabel">00:00.000</span></div>
+            </div>
+          </div>
+
+          <!-- Playback Audition Controls -->
+          <div class="flex flex-wrap items-center justify-between pt-2 border-t border-white/5 gap-2">
+            <div class="flex items-center space-x-2">
+              <button id="editorPreviewBtn" class="px-4 py-2 bg-white/10 hover:bg-white/15 text-white text-xs font-bold rounded-xl active:scale-95 transition flex items-center space-x-1.5 border border-white/10">
+                <span id="editorPreviewIcon">▶</span>
+                <span id="editorPreviewText">Play Selection</span>
+              </button>
+              <button id="editorPlayAllBtn" class="px-3 py-2 bg-white/5 hover:bg-white/10 text-gray-300 text-xs rounded-xl active:scale-95 transition border border-white/5">Play Full</button>
+              <button id="editorStopBtn" class="px-3 py-2 bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white text-xs rounded-xl active:scale-95 transition border border-white/5">⏹ Stop</button>
+            </div>
+            <div class="text-[11px] font-mono text-gray-400">Selected: <span id="trimSummaryLabel" class="text-white font-bold">0.000s</span></div>
+          </div>
+        </div>
+
+        <!-- Core Action Commands -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button id="trimKeepBtn" class="bg-gradient-to-r from-emerald-600/20 to-teal-600/20 hover:from-emerald-600/30 hover:to-teal-600/30 border border-emerald-500/40 p-3.5 rounded-2xl active:scale-95 transition flex flex-col items-center justify-center space-y-1 shadow-lg text-center">
+            <div class="flex items-center space-x-1.5 text-emerald-300 font-bold text-xs sm:text-sm"><span>✂️</span><span>Keep Selected</span></div>
+            <span class="text-[10px] text-emerald-400/80">Crop to inner selection only</span>
+          </button>
+          <button id="trimDeleteBtn" class="bg-gradient-to-r from-red-600/20 to-rose-600/20 hover:from-red-600/30 hover:to-rose-600/30 border border-red-500/40 p-3.5 rounded-2xl active:scale-95 transition flex flex-col items-center justify-center space-y-1 shadow-lg text-center">
+            <div class="flex items-center space-x-1.5 text-red-300 font-bold text-xs sm:text-sm"><span>🗑️</span><span>Delete Selected</span></div>
+            <span class="text-[10px] text-red-400/80">Cut out inner & stitch outer</span>
+          </button>
+          <button id="appendAudioTriggerBtn" class="bg-gradient-to-r from-purple-600/20 to-indigo-600/20 hover:from-purple-600/30 hover:to-indigo-600/30 border border-purple-500/40 p-3.5 rounded-2xl active:scale-95 transition flex flex-col items-center justify-center space-y-1 shadow-lg text-center">
+            <input type="file" id="audioAppendFileInput" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.mp4" class="hidden">
+            <div class="flex items-center space-x-1.5 text-purple-300 font-bold text-xs sm:text-sm"><span>➕</span><span>Append Audio</span></div>
+            <span class="text-[10px] text-purple-400/80">Merge second file to end</span>
+          </button>
+        </div>
+
+        <!-- Export & Encoder Section -->
+        <div class="bg-[#121418] border border-blue-500/30 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
+          <div class="flex items-center space-x-3 w-full sm:w-auto">
+            <div class="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 text-lg shrink-0">💾</div>
+            <div class="flex-1 sm:flex-initial">
+              <label for="exportFormatSelect" class="block text-[10px] text-gray-400 font-mono uppercase tracking-wider">Output Format</label>
+              <select id="exportFormatSelect" class="bg-black/60 border border-white/15 text-white text-xs font-semibold rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-blue-400 mt-1 cursor-pointer">
+                <option value="wav">WAV (Lossless 16-bit PCM)</option>
+                <option value="mp3">MP3 (Universal Audio)</option>
+                <option value="m4a">M4A (AAC Audio)</option>
+              </select>
+            </div>
+          </div>
+          <div class="w-full sm:w-auto flex items-center space-x-3">
+            <button id="exportAudioBtn" class="w-full sm:w-auto bg-[#1a73e8] hover:bg-[#1557b0] text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-lg shadow-blue-500/30 active:scale-95 transition flex items-center justify-center space-x-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span>Confirm & Export</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- ========================================== -->
@@ -1806,6 +1952,9 @@
         tabPlayer: "Player",
         tabFolders: "Folders",
         tabHistory: "History",
+        tabAudioEditor: "✂️ Audio Editor",
+        audioEditorTitle: "Audio Editing Suite",
+        audioEditorDesc: "Waveform slicing, Web Audio trimming & multi-format export",
         chooseVideo: "⬆ Choose Video Files",
         supports: "Supports MP4, WebM, MKV, MOV",
         loadDemo: "▶ Load Demo Video",
@@ -1929,6 +2078,9 @@
         tabPlayer: "ධාවකය",
         tabFolders: "ගොනු",
         tabHistory: "ඉතිහාසය",
+        tabAudioEditor: "✂️ ඕඩියෝ සංස්කාරකය",
+        audioEditorTitle: "ශ්‍රව්‍ය සංස්කරණ මෙවලම්",
+        audioEditorDesc: "ශ්‍රව්‍ය තරංග කැපීම සහ බහු ආකෘති අපනයනය",
         chooseVideo: "⬆ වීඩියෝ තෝරන්න",
         supports: "MP4, WebM, MKV, MOV සහය දක්වයි",
         loadDemo: "▶ ආදර්ශ වීඩියෝව",
@@ -2201,9 +2353,11 @@
     const tabPlayerBtn = document.getElementById('tabPlayerBtn');
     const tabFoldersBtn = document.getElementById('tabFoldersBtn');
     const tabHistoryBtn = document.getElementById('tabHistoryBtn');
+    const tabAudioEditorBtn = document.getElementById('tabAudioEditorBtn');
     const playerView = document.getElementById('playerView');
     const foldersView = document.getElementById('foldersView');
     const historyView = document.getElementById('historyView');
+    const audioEditorView = document.getElementById('audioEditorView');
     const foldersCountBadge = document.getElementById('foldersCountBadge');
     const historyBadge = document.getElementById('historyBadge');
 
@@ -4067,36 +4221,47 @@
 
     // Navigation Switchers
     function resetNavTabButtons() {
-      [tabPlayerBtn, tabFoldersBtn, tabHistoryBtn].forEach(btn => {
-        btn.className = "h-full px-1 text-xs font-medium text-gray-400 hover:text-white border-b-2 border-transparent pb-1 transition flex items-center space-x-1";
+      [tabPlayerBtn, tabFoldersBtn, tabHistoryBtn, tabAudioEditorBtn].forEach(btn => {
+        if (btn) btn.className = "h-full px-1 text-xs font-medium text-gray-400 hover:text-white border-b-2 border-transparent pb-1 transition flex items-center space-x-1 shrink-0";
       });
-      [playerView, foldersView, historyView].forEach(v => v.classList.add('hidden'));
+      [playerView, foldersView, historyView, audioEditorView].forEach(v => {
+        if (v) v.classList.add('hidden');
+      });
       if (typeof updateFullscreenBackBtn === 'function') updateFullscreenBackBtn();
     }
 
     function switchToPlayerView() {
       resetNavTabButtons();
-      tabPlayerBtn.className = "h-full px-1 text-xs font-bold text-white border-b-2 border-[#ff0022] pb-1 transition flex items-center space-x-1";
+      tabPlayerBtn.className = "h-full px-1 text-xs font-bold text-white border-b-2 border-[#ff0022] pb-1 transition flex items-center space-x-1 shrink-0";
       playerView.classList.remove('hidden');
       if (typeof updateFullscreenBackBtn === 'function') updateFullscreenBackBtn();
     }
 
     function switchToFoldersView() {
       resetNavTabButtons();
-      tabFoldersBtn.className = "h-full px-1 text-xs font-bold text-white border-b-2 border-[#ff0022] pb-1 transition flex items-center space-x-1";
+      tabFoldersBtn.className = "h-full px-1 text-xs font-bold text-white border-b-2 border-[#ff0022] pb-1 transition flex items-center space-x-1 shrink-0";
       foldersView.classList.remove('hidden');
     }
 
     function switchToHistoryView() {
       resetNavTabButtons();
-      tabHistoryBtn.className = "h-full px-1 text-xs font-bold text-white border-b-2 border-[#ff0022] pb-1 transition flex items-center space-x-1";
+      tabHistoryBtn.className = "h-full px-1 text-xs font-bold text-white border-b-2 border-[#ff0022] pb-1 transition flex items-center space-x-1 shrink-0";
       historyView.classList.remove('hidden');
       updateHistoryUI();
+    }
+
+    function switchToAudioEditorView() {
+      resetNavTabButtons();
+      if (tabAudioEditorBtn) tabAudioEditorBtn.className = "h-full px-1 text-xs font-bold text-white border-b-2 border-[#ff0022] pb-1 transition flex items-center space-x-1 shrink-0";
+      if (audioEditorView) audioEditorView.classList.remove('hidden');
+      if (typeof checkAudioEditorQuickImportState === 'function') checkAudioEditorQuickImportState();
+      if (typeof drawWaveform === 'function') setTimeout(drawWaveform, 60);
     }
 
     tabPlayerBtn.addEventListener('click', switchToPlayerView);
     tabFoldersBtn.addEventListener('click', switchToFoldersView);
     tabHistoryBtn.addEventListener('click', switchToHistoryView);
+    if (tabAudioEditorBtn) tabAudioEditorBtn.addEventListener('click', switchToAudioEditorView);
 
     function getWatchDateGroupKey(item) {
       let date = null;
@@ -5684,6 +5849,354 @@ self.addEventListener('fetch', (e) => {
         }
       }
     });
+
+    // ==========================================
+    // AUDIO EDITING SUITE CONTROLLER
+    // ==========================================
+    let editorAudioCtx = null, editorAudioBuffer = null, editorOriginalBuffer = null, editorSourceNode = null;
+    let editorIsPlaying = false, editorPlayStartTime = 0, editorPlayOffset = 0, editorAnimFrame = null;
+    let trimStartSec = 0, trimEndSec = 0;
+
+    const audioEditorUploadCard = document.getElementById('audioEditorUploadCard');
+    const audioEditorFileInput = document.getElementById('audioEditorFileInput');
+    const loadTrackBtn = document.getElementById('loadTrackBtn');
+    const audioEditorQuickImportWrap = document.getElementById('audioEditorQuickImportWrap');
+    const audioEditorQuickImportBtn = document.getElementById('audioEditorQuickImportBtn');
+    const audioEditorResetBtn = document.getElementById('audioEditorResetBtn');
+    const audioEditorWorkspace = document.getElementById('audioEditorWorkspace');
+    const editorTrackName = document.getElementById('editorTrackName');
+    const editorTrackMeta = document.getElementById('editorTrackMeta');
+    const editorTrackTotalDuration = document.getElementById('editorTrackTotalDuration');
+    const waveformCanvas = document.getElementById('waveformCanvas');
+    const waveformLoading = document.getElementById('waveformLoading');
+    const trimDurationVal = document.getElementById('trimDurationVal');
+    const trimStartSlider = document.getElementById('trimStartSlider');
+    const trimEndSlider = document.getElementById('trimEndSlider');
+    const trimStartVal = document.getElementById('trimStartVal');
+    const trimEndVal = document.getElementById('trimEndVal');
+    const trimEndMaxLabel = document.getElementById('trimEndMaxLabel');
+    const trimSummaryLabel = document.getElementById('trimSummaryLabel');
+    const editorPreviewBtn = document.getElementById('editorPreviewBtn');
+    const editorPreviewIcon = document.getElementById('editorPreviewIcon');
+    const editorPreviewText = document.getElementById('editorPreviewText');
+    const editorPlayAllBtn = document.getElementById('editorPlayAllBtn');
+    const editorStopBtn = document.getElementById('editorStopBtn');
+    const trimKeepBtn = document.getElementById('trimKeepBtn');
+    const trimDeleteBtn = document.getElementById('trimDeleteBtn');
+    const appendAudioTriggerBtn = document.getElementById('appendAudioTriggerBtn');
+    const audioAppendFileInput = document.getElementById('audioAppendFileInput');
+    const exportFormatSelect = document.getElementById('exportFormatSelect');
+    const exportAudioBtn = document.getElementById('exportAudioBtn');
+
+    function getAudioContext() {
+      if (!editorAudioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) editorAudioCtx = new AC();
+      }
+      if (editorAudioCtx && editorAudioCtx.state === 'suspended') editorAudioCtx.resume();
+      return editorAudioCtx;
+    }
+
+    const formatTimeMs = (s) => {
+      if (isNaN(s) || s < 0) s = 0;
+      const m = Math.floor(s / 60), sec = Math.floor(s % 60), ms = Math.floor((s % 1) * 1000);
+      return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}.${String(ms).padStart(3,'0')}`;
+    };
+
+    function updateTrimDisplays() {
+      if (trimStartVal) trimStartVal.textContent = formatTimeMs(trimStartSec);
+      if (trimEndVal) trimEndVal.textContent = formatTimeMs(trimEndSec);
+      const selDur = Math.max(0, trimEndSec - trimStartSec);
+      if (trimDurationVal) trimDurationVal.textContent = formatTimeMs(selDur);
+      if (trimSummaryLabel) trimSummaryLabel.textContent = `${selDur.toFixed(3)}s`;
+    }
+
+    function drawWaveform() {
+      if (!waveformCanvas || !editorAudioBuffer) return;
+      const cvs = waveformCanvas, ctx = cvs.getContext('2d'), dpr = window.devicePixelRatio || 1;
+      const w = cvs.parentElement ? cvs.parentElement.clientWidth : 300, h = cvs.parentElement ? cvs.parentElement.clientHeight : 120;
+      if (w <= 0 || h <= 0) return;
+      cvs.width = w * dpr; cvs.height = h * dpr; ctx.scale(dpr, dpr);
+      ctx.fillStyle = '#090a0d'; ctx.fillRect(0, 0, w, h);
+      const chData = editorAudioBuffer.getChannelData(0), dur = editorAudioBuffer.duration, step = Math.ceil(chData.length / w), amp = h / 2;
+      const sX = (trimStartSec / dur) * w, eX = (trimEndSec / dur) * w;
+      ctx.fillStyle = 'rgba(6, 182, 212, 0.16)'; ctx.fillRect(sX, 0, Math.max(1, eX - sX), h);
+      for (let i = 0; i < w; i++) {
+        let mn = 1.0, mx = -1.0;
+        const b = i * step, lim = Math.min(b + step, chData.length);
+        for (let j = b; j < lim; j++) { const v = chData[j]; if (v < mn) mn = v; if (v > mx) mx = v; }
+        const sel = i >= sX && i <= eX;
+        ctx.fillStyle = sel ? '#06b6d4' : '#374151';
+        const bH = Math.max(2, (mx - mn) * amp * 0.9);
+        ctx.fillRect(i, amp - bH / 2, 1, bH);
+      }
+      ctx.fillStyle = '#22d3ee'; ctx.fillRect(sX - 1, 0, 2, h);
+      ctx.fillStyle = '#ff0022'; ctx.fillRect(eX - 1, 0, 2, h);
+      if (editorIsPlaying && editorAudioCtx) {
+        const curT = editorPlayOffset + (editorAudioCtx.currentTime - editorPlayStartTime);
+        const pX = (curT / dur) * w;
+        if (pX >= 0 && pX <= w) { ctx.fillStyle = '#ffffff'; ctx.fillRect(pX - 1, 0, 2, h); }
+      }
+    }
+
+    function stopEditorPreview() {
+      if (editorSourceNode) {
+        try { editorSourceNode.stop(); editorSourceNode.disconnect(); } catch (e) {}
+        editorSourceNode = null;
+      }
+      if (editorAnimFrame) cancelAnimationFrame(editorAnimFrame);
+      editorIsPlaying = false;
+      if (editorPreviewIcon) editorPreviewIcon.textContent = '▶';
+      if (editorPreviewText) editorPreviewText.textContent = 'Play Selection';
+      drawWaveform();
+    }
+
+    function playEditorBuffer(offsetSec = 0, durationSec = null) {
+      if (!editorAudioBuffer) return;
+      stopEditorPreview();
+      const ctx = getAudioContext();
+      if (!ctx) return showToast('AudioContext unavailable');
+      editorSourceNode = ctx.createBufferSource();
+      editorSourceNode.buffer = editorAudioBuffer;
+      editorSourceNode.connect(ctx.destination);
+      const dur = durationSec !== null ? durationSec : (editorAudioBuffer.duration - offsetSec);
+      editorPlayStartTime = ctx.currentTime;
+      editorPlayOffset = offsetSec;
+      editorIsPlaying = true;
+      if (editorPreviewIcon) editorPreviewIcon.textContent = '⏸';
+      if (editorPreviewText) editorPreviewText.textContent = 'Pause';
+      editorSourceNode.onended = () => { stopEditorPreview(); };
+      editorSourceNode.start(0, offsetSec, Math.max(0.01, dur));
+      const loop = () => { if (editorIsPlaying) { drawWaveform(); editorAnimFrame = requestAnimationFrame(loop); } };
+      editorAnimFrame = requestAnimationFrame(loop);
+    }
+
+    function loadAudioBufferIntoEditor(buf, name = 'track.wav') {
+      editorAudioBuffer = buf;
+      if (!editorOriginalBuffer) editorOriginalBuffer = buf;
+      trimStartSec = 0; trimEndSec = buf.duration;
+      if (trimStartSlider) { trimStartSlider.min = 0; trimStartSlider.max = buf.duration; trimStartSlider.value = 0; }
+      if (trimEndSlider) { trimEndSlider.min = 0; trimEndSlider.max = buf.duration; trimEndSlider.value = buf.duration; }
+      if (editorTrackName) editorTrackName.textContent = name;
+      if (editorTrackMeta) editorTrackMeta.textContent = `${(buf.sampleRate / 1000).toFixed(1)} kHz • ${buf.numberOfChannels}ch`;
+      if (editorTrackTotalDuration) editorTrackTotalDuration.textContent = formatTimeMs(buf.duration);
+      if (trimEndMaxLabel) trimEndMaxLabel.textContent = formatTimeMs(buf.duration);
+      updateTrimDisplays();
+      if (audioEditorWorkspace) audioEditorWorkspace.classList.remove('hidden');
+      if (audioEditorResetBtn) audioEditorResetBtn.classList.remove('hidden');
+      setTimeout(drawWaveform, 50);
+    }
+
+    async function loadMediaFileIntoEditor(file) {
+      if (!file) return;
+      const ctx = getAudioContext();
+      if (!ctx) return showToast('Web Audio API not supported');
+      if (waveformLoading) waveformLoading.classList.remove('hidden');
+      showToast('🎵 Decoding media audio...');
+      try {
+        const ab = await file.arrayBuffer();
+        const buf = await ctx.decodeAudioData(ab);
+        editorOriginalBuffer = buf;
+        loadAudioBufferIntoEditor(buf, file.name);
+        showToast(`Loaded: ${file.name}`);
+      } catch (err) {
+        console.error('Audio decode error:', err);
+        showToast('Failed to decode audio track');
+      } finally {
+        if (waveformLoading) waveformLoading.classList.add('hidden');
+      }
+    }
+
+    function checkAudioEditorQuickImportState() {
+      const hasVideo = (state.playlist && state.playlist[state.currentIndex]?.file) || (video.src && video.src.length > 5);
+      if (audioEditorQuickImportWrap) {
+        if (hasVideo) audioEditorQuickImportWrap.classList.remove('hidden');
+        else audioEditorQuickImportWrap.classList.add('hidden');
+      }
+    }
+
+    async function quickImportCurrentMediaAudio() {
+      const currentItem = state.playlist && state.playlist[state.currentIndex];
+      if (currentItem && currentItem.file) return loadMediaFileIntoEditor(currentItem.file);
+      if (video.src && !video.src.startsWith('blob:null')) {
+        try {
+          showToast('Extracting audio from active video...');
+          const resp = await fetch(video.src);
+          const ab = await resp.arrayBuffer();
+          const ctx = getAudioContext();
+          const buf = await ctx.decodeAudioData(ab);
+          editorOriginalBuffer = buf;
+          loadAudioBufferIntoEditor(buf, currentItem?.name || 'player_video_audio.wav');
+          showToast('Imported audio from player');
+        } catch (e) {
+          console.warn(e);
+          showToast('Could not extract active stream');
+        }
+      } else {
+        showToast('No active video loaded in player');
+      }
+    }
+
+    function trimKeepSelected() {
+      if (!editorAudioBuffer) return;
+      const ctx = getAudioContext();
+      const sS = Math.max(0, Math.floor(trimStartSec * editorAudioBuffer.sampleRate));
+      const eS = Math.min(editorAudioBuffer.length, Math.floor(trimEndSec * editorAudioBuffer.sampleRate));
+      const len = eS - sS;
+      if (len <= 0) return showToast('Selection too short');
+      const newBuf = ctx.createBuffer(editorAudioBuffer.numberOfChannels, len, editorAudioBuffer.sampleRate);
+      for (let c = 0; c < editorAudioBuffer.numberOfChannels; c++) {
+        newBuf.getChannelData(c).set(editorAudioBuffer.getChannelData(c).subarray(sS, eS));
+      }
+      stopEditorPreview();
+      const baseName = (editorTrackName?.textContent || 'track').replace(/\.[^/.]+$/, '');
+      loadAudioBufferIntoEditor(newBuf, `${baseName}_trimmed.wav`);
+      showToast('✂️ Trimmed to selection');
+    }
+
+    function trimDeleteSelected() {
+      if (!editorAudioBuffer) return;
+      const ctx = getAudioContext();
+      const sS = Math.max(0, Math.floor(trimStartSec * editorAudioBuffer.sampleRate));
+      const eS = Math.min(editorAudioBuffer.length, Math.floor(trimEndSec * editorAudioBuffer.sampleRate));
+      const delLen = eS - sS, len = editorAudioBuffer.length - delLen;
+      if (len <= 0) return showToast('Cannot delete entire track');
+      const newBuf = ctx.createBuffer(editorAudioBuffer.numberOfChannels, len, editorAudioBuffer.sampleRate);
+      for (let c = 0; c < editorAudioBuffer.numberOfChannels; c++) {
+        const src = editorAudioBuffer.getChannelData(c), dst = newBuf.getChannelData(c);
+        dst.set(src.subarray(0, sS), 0);
+        dst.set(src.subarray(eS), sS);
+      }
+      stopEditorPreview();
+      const baseName = (editorTrackName?.textContent || 'track').replace(/\.[^/.]+$/, '');
+      loadAudioBufferIntoEditor(newBuf, `${baseName}_cut.wav`);
+      showToast('🗑️ Deleted selected region');
+    }
+
+    async function appendAudioFile(file) {
+      if (!editorAudioBuffer || !file) return;
+      const ctx = getAudioContext();
+      try {
+        showToast('Decoding secondary track...');
+        const ab = await file.arrayBuffer();
+        const secondBuf = await ctx.decodeAudioData(ab);
+        const numCh = Math.max(editorAudioBuffer.numberOfChannels, secondBuf.numberOfChannels);
+        const newBuf = ctx.createBuffer(numCh, editorAudioBuffer.length + secondBuf.length, editorAudioBuffer.sampleRate);
+        for (let c = 0; c < numCh; c++) {
+          const dst = newBuf.getChannelData(c);
+          dst.set(editorAudioBuffer.getChannelData(Math.min(c, editorAudioBuffer.numberOfChannels - 1)), 0);
+          dst.set(secondBuf.getChannelData(Math.min(c, secondBuf.numberOfChannels - 1)), editorAudioBuffer.length);
+        }
+        stopEditorPreview();
+        const baseName = (editorTrackName?.textContent || 'track').replace(/\.[^/.]+$/, '');
+        loadAudioBufferIntoEditor(newBuf, `${baseName}+appended.wav`);
+        showToast('➕ Secondary audio merged');
+      } catch (err) {
+        console.error(err);
+        showToast('Failed to append audio');
+      }
+    }
+
+    function audioBufferToWavBlob(buf, format = 'wav') {
+      const numCh = buf.numberOfChannels, rate = buf.sampleRate, len = buf.length, bytesPerSample = 2, blockAlign = numCh * bytesPerSample;
+      const buffer = new ArrayBuffer(44 + len * blockAlign), view = new DataView(buffer);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, 'RIFF'); view.setUint32(4, 36 + len * blockAlign, true); writeStr(8, 'WAVE'); writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, numCh, true); view.setUint32(24, rate, true);
+      view.setUint32(28, rate * blockAlign, true); view.setUint16(32, blockAlign, true); view.setUint16(34, 16, true);
+      writeStr(36, 'data'); view.setUint32(40, len * blockAlign, true);
+      let off = 44;
+      for (let i = 0; i < len; i++) {
+        for (let ch = 0; ch < numCh; ch++) {
+          const s = Math.max(-1, Math.min(1, buf.getChannelData(ch)[i]));
+          view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+          off += 2;
+        }
+      }
+      const mime = format === 'mp3' ? 'audio/mpeg' : (format === 'm4a' ? 'audio/mp4' : 'audio/wav');
+      return new Blob([buffer], { type: mime });
+    }
+
+    function exportAudioTrack() {
+      if (!editorAudioBuffer) return showToast('No audio loaded to export');
+      const fmt = (exportFormatSelect ? exportFormatSelect.value : 'wav') || 'wav';
+      showToast(`Compiling ${fmt.toUpperCase()} audio...`);
+      try {
+        const blob = audioBufferToWavBlob(editorAudioBuffer, fmt);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const baseName = (editorTrackName?.textContent || 'BunnyAudio').replace(/\.[^/.]+$/, '');
+        a.download = `${baseName}_edited.${fmt}`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        showToast(`✅ Exported ${baseName}_edited.${fmt}`);
+      } catch (err) {
+        console.error(err);
+        showToast('Export failed');
+      }
+    }
+
+    // Audio Editor Event Listeners
+    if (audioEditorUploadCard) audioEditorUploadCard.addEventListener('click', (e) => { if (e.target !== audioEditorQuickImportBtn && !audioEditorQuickImportBtn?.contains(e.target)) audioEditorFileInput?.click(); });
+    if (loadTrackBtn) loadTrackBtn.addEventListener('click', (e) => { e.stopPropagation(); audioEditorFileInput?.click(); });
+    if (audioEditorFileInput) audioEditorFileInput.addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) loadMediaFileIntoEditor(e.target.files[0]); });
+    if (audioEditorQuickImportBtn) audioEditorQuickImportBtn.addEventListener('click', (e) => { e.stopPropagation(); quickImportCurrentMediaAudio(); });
+    if (trimStartSlider) {
+      trimStartSlider.addEventListener('input', () => {
+        trimStartSec = Math.min(parseFloat(trimStartSlider.value), Math.max(0, trimEndSec - 0.01));
+        trimStartSlider.value = trimStartSec;
+        updateTrimDisplays(); drawWaveform();
+      });
+    }
+    if (trimEndSlider) {
+      trimEndSlider.addEventListener('input', () => {
+        trimEndSec = Math.max(parseFloat(trimEndSlider.value), trimStartSec + 0.01);
+        trimEndSlider.value = trimEndSec;
+        updateTrimDisplays(); drawWaveform();
+      });
+    }
+    if (editorPreviewBtn) {
+      editorPreviewBtn.addEventListener('click', () => {
+        if (editorIsPlaying) stopEditorPreview();
+        else playEditorBuffer(trimStartSec, Math.max(0.01, trimEndSec - trimStartSec));
+      });
+    }
+    if (editorPlayAllBtn) editorPlayAllBtn.addEventListener('click', () => { playEditorBuffer(0, editorAudioBuffer?.duration); });
+    if (editorStopBtn) editorStopBtn.addEventListener('click', stopEditorPreview);
+    if (trimKeepBtn) trimKeepBtn.addEventListener('click', trimKeepSelected);
+    if (trimDeleteBtn) trimDeleteBtn.addEventListener('click', trimDeleteSelected);
+    if (appendAudioTriggerBtn) appendAudioTriggerBtn.addEventListener('click', () => audioAppendFileInput?.click());
+    if (audioAppendFileInput) audioAppendFileInput.addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) appendAudioFile(e.target.files[0]); });
+    if (exportAudioBtn) exportAudioBtn.addEventListener('click', exportAudioTrack);
+    if (audioEditorResetBtn) {
+      audioEditorResetBtn.addEventListener('click', () => {
+        if (editorOriginalBuffer) {
+          stopEditorPreview();
+          const origName = (editorTrackName?.textContent || 'track').replace(/_trimmed|_cut|\+appended/g, '');
+          loadAudioBufferIntoEditor(editorOriginalBuffer, origName);
+          showToast('↺ Restored original track');
+        }
+      });
+    }
+    if (waveformCanvas) {
+      waveformCanvas.addEventListener('click', (e) => {
+        if (!editorAudioBuffer) return;
+        const rect = waveformCanvas.getBoundingClientRect(), clickX = (e.clientX - rect.left) / rect.width, targetSec = clickX * editorAudioBuffer.duration;
+        const distStart = Math.abs(targetSec - trimStartSec), distEnd = Math.abs(targetSec - trimEndSec);
+        if (distStart < distEnd) {
+          trimStartSec = Math.min(targetSec, trimEndSec - 0.01);
+          if (trimStartSlider) trimStartSlider.value = trimStartSec;
+        } else {
+          trimEndSec = Math.max(targetSec, trimStartSec + 0.01);
+          if (trimEndSlider) trimEndSlider.value = trimEndSec;
+        }
+        updateTrimDisplays(); drawWaveform();
+      });
+    }
+    window.addEventListener('resize', () => { if (audioEditorView && !audioEditorView.classList.contains('hidden')) drawWaveform(); });
 
     // Boot
     updateHistoryUI();
