@@ -433,6 +433,62 @@
           <button id="closeAutoResumeBtn" title="Dismiss" class="text-gray-400 hover:text-white w-5 h-5 rounded-full hover:bg-white/10 flex items-center justify-center text-[10px] font-bold shrink-0 transition">✕</button>
         </div>
 
+        <!-- SUBTLE GESTURE DISCOVERY GUIDE (Auto-appears on first video launch) -->
+        <div id="gestureGuideOverlay" class="absolute inset-0 z-40 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 transition-all duration-500 opacity-0 hidden select-none">
+          <div class="relative max-w-xs sm:max-w-sm w-full bg-[#121212]/95 border border-white/20 rounded-3xl p-4 sm:p-5 shadow-2xl text-white space-y-3.5">
+            <!-- Header -->
+            <div class="flex items-center justify-between pb-2 border-b border-white/10">
+              <div class="flex items-center space-x-2">
+                <span class="w-2 h-2 rounded-full bg-[#ff0022] animate-ping"></span>
+                <span class="text-xs font-black uppercase tracking-wider text-gray-100" data-i18n="gestureGuideTitle">Gesture Controls</span>
+              </div>
+              <span class="text-[9px] text-gray-400 font-mono bg-white/10 border border-white/15 px-2 py-0.5 rounded-full">First Play</span>
+            </div>
+
+            <!-- Visual Gesture Cards -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <!-- Horizontal Scrub Card -->
+              <div class="bg-white/5 border border-white/10 rounded-2xl p-2.5 flex flex-col justify-between space-y-2 hover:border-[#ff0022]/40 transition">
+                <div class="flex items-center justify-between">
+                  <div class="w-7 h-7 rounded-lg bg-[#ff0022]/20 border border-[#ff0022]/40 text-[#ff0022] flex items-center justify-center text-xs font-black">
+                    ↔️
+                  </div>
+                  <span class="text-[9px] uppercase font-bold text-gray-400">Timeline</span>
+                </div>
+                <div>
+                  <h5 class="text-xs font-bold text-white leading-tight" data-i18n="gestureScrubHint">Swipe Across</h5>
+                  <p class="text-[10px] text-gray-400 mt-0.5 leading-snug" data-i18n="gestureScrubSub">Swipe horizontally to scrub</p>
+                </div>
+              </div>
+
+              <!-- Vertical Volume Card -->
+              <div class="bg-white/5 border border-white/10 rounded-2xl p-2.5 flex flex-col justify-between space-y-2 hover:border-[#ff0022]/40 transition">
+                <div class="flex items-center justify-between">
+                  <div class="w-7 h-7 rounded-lg bg-[#ff0022]/20 border border-[#ff0022]/40 text-[#ff0022] flex items-center justify-center text-xs font-black">
+                    ↕️
+                  </div>
+                  <span class="text-[9px] uppercase font-bold text-gray-400">Right Side</span>
+                </div>
+                <div>
+                  <h5 class="text-xs font-bold text-white leading-tight" data-i18n="gestureVolHint">Swipe Up / Down</h5>
+                  <p class="text-[10px] text-gray-400 mt-0.5 leading-snug" data-i18n="gestureVolSub">Right half vertical for sound</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Footer Hint & Dismiss Button -->
+            <div class="flex items-center justify-between pt-1">
+              <div class="flex items-center space-x-1.5 text-[10px] text-gray-400">
+                <span class="text-[#ff0022] font-black">⏪ ⏩</span>
+                <span data-i18n="gestureDoubleTapHint">Double-tap edges: ±5s</span>
+              </div>
+              <button id="dismissGestureGuideBtn" class="py-1 px-3 bg-[#ff0022] hover:bg-[#e0001e] text-white rounded-xl text-xs font-black active:scale-95 transition shadow-md shadow-[#ff0022]/30" data-i18n="gestureDismissBtn">
+                Got it
+              </button>
+            </div>
+          </div>
+        </div>
+
         <!-- ============================================================== -->
         <!-- LARGE MOBILE CONTROLS OVERLAY (≥44px HITBOXES, 2s SMOOTH FADE) -->
         <!-- ============================================================== -->
@@ -615,9 +671,6 @@
               </button>
               <button id="setTabRecycle" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2" data-i18n="tabRecycle">
                 Recycle Bin
-              </button>
-              <button id="setTabCast" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2" data-i18n="tabCast">
-                📡 Cast / Stream
               </button>
             </div>
 
@@ -886,6 +939,14 @@
                       <span>2.0x (Fast)</span>
                     </div>
                   </div>
+
+                  <!-- View Gesture Guide Tutorial Button -->
+                  <div class="pt-2 border-t border-[#222222]">
+                    <button id="reopenGestureGuideBtn" class="w-full py-2 px-3 bg-[#222222] hover:bg-[#2c2c2c] text-gray-200 hover:text-white border border-[#333333] rounded-xl text-xs font-bold active:scale-95 transition flex items-center justify-center space-x-2">
+                      <span class="text-[#ff0022]">💡</span>
+                      <span data-i18n="showGestureGuideBtn">View Gesture Guide Tutorial</span>
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -997,37 +1058,6 @@
                 </div>
               </div>
 
-              <!-- TAB 6: CAST / STREAM (PWA-to-PWA Local Offline Sync Engine) -->
-              <div id="settingsContentCast" class="settings-pane hidden space-y-3.5">
-                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-3">
-                  <div class="flex items-center justify-between">
-                    <div class="flex items-center space-x-2">
-                      <svg class="w-5 h-5 text-[#ff0022]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/></svg>
-                      <div>
-                        <span class="text-gray-200 font-bold block" data-i18n="castStreamTitle">PWA-to-PWA Offline Stream</span>
-                        <span class="text-[10px] text-gray-400" data-i18n="castStreamDesc">Zero-data low-latency casting across local Wi-Fi / Hotspot</span>
-                      </div>
-                    </div>
-                    <label class="relative inline-flex items-center cursor-pointer">
-                      <input type="checkbox" id="streamBroadcastToggle" class="sr-only peer">
-                      <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff0022]"></div>
-                    </label>
-                  </div>
-
-                  <div id="streamSenderPanel" class="hidden space-y-2.5 pt-2 border-t border-[#262626]">
-                    <div class="flex items-center justify-between text-[11px]">
-                      <span class="text-gray-300 font-bold">Local Sync Token:</span>
-                      <span id="streamStatusBadge" class="text-[9px] bg-[#ff0022]/15 text-[#ff0022] border border-[#ff0022]/30 px-2 py-0.5 rounded-full font-bold">Broadcasting</span>
-                    </div>
-                    <div class="relative">
-                      <textarea id="streamTokenOutput" readonly class="w-full h-16 bg-[#121212] border border-[#333333] rounded-xl p-2 text-[10px] text-emerald-400 font-mono resize-none outline-none select-all focus:border-emerald-500"></textarea>
-                      <button id="copyStreamTokenBtn" class="absolute top-1.5 right-1.5 px-2 py-0.5 bg-[#222222] hover:bg-[#2c2c2c] text-white border border-[#444444] rounded-md text-[10px] font-bold active:scale-95 transition">📋 Copy</button>
-                    </div>
-                    <p class="text-[10px] text-gray-400">💡 Open receiver Bunny Player on your local subnet, click <strong class="text-white">"📺 Receive App Stream"</strong> and paste this token.</p>
-                  </div>
-                </div>
-              </div>
-
             </div>
 
             <!-- Application Update & Cache Purge Layer -->
@@ -1055,30 +1085,6 @@
           <button id="loadSampleBtn" class="text-xs text-[#ff0022] hover:underline font-bold flex items-center space-x-1 shrink-0 ml-2">
             <span data-i18n="loadDemo">▶ Load Demo Video</span>
           </button>
-        </div>
-
-        <!-- PWA-to-PWA Stream Receiver Block -->
-        <div class="bg-[#141414] border border-[#242424] px-4 py-2.5 rounded-2xl shadow-md space-y-2">
-          <div class="flex items-center justify-between cursor-pointer select-none" id="toggleReceivePanelBtn">
-            <div class="flex items-center space-x-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span class="text-xs font-black text-white" data-i18n="receiveStreamTitle">📺 Receive App Stream</span>
-              <span class="text-[9px] bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold px-1.5 py-0.2 rounded-md">0 MB Data</span>
-            </div>
-            <span id="toggleReceivePanelLabel" class="text-xs font-bold text-[#ff0022] hover:underline">Paste Token</span>
-          </div>
-          <div id="receiveStreamPanel" class="hidden pt-1.5 border-t border-[#222222] space-y-2">
-            <div class="flex items-center space-x-2">
-              <input type="text" id="streamTokenInput" placeholder="Paste local IP token (e.g. BUNNY_STREAM:... or http://[ip]:8080)" class="flex-1 bg-[#1a1a1a] border border-[#333333] rounded-xl px-3 py-1.5 text-xs text-white placeholder-gray-500 focus:border-[#ff0022] outline-none font-mono">
-              <button id="connectStreamBtn" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-xl text-xs flex items-center space-x-1 shrink-0 active:scale-95 transition shadow-lg shadow-emerald-600/30">
-                <span>⚡ Connect</span>
-              </button>
-            </div>
-            <div id="streamReceiverStatus" class="hidden text-[10px] font-mono text-gray-400 flex items-center space-x-1.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              <span id="streamReceiverStatusText">Ready</span>
-            </div>
-          </div>
         </div>
 
         <!-- Quick Status -->
@@ -1908,10 +1914,14 @@
         groupLarge: "Medium (50 MB – 500 MB)",
         groupSmall: "Small (< 50 MB)",
         groupUnknownSize: "Unknown Size",
-        receiveStreamTitle: "📺 Receive App Stream",
-        tabCast: "📡 Cast / Stream",
-        castStreamTitle: "PWA-to-PWA Offline Stream",
-        castStreamDesc: "Zero-data low-latency casting across local Wi-Fi / Hotspot"
+        gestureGuideTitle: "Gesture Controls",
+        gestureScrubHint: "Swipe Across",
+        gestureScrubSub: "Swipe horizontally to scrub",
+        gestureVolHint: "Swipe Up / Down",
+        gestureVolSub: "Right half vertical for sound",
+        gestureDoubleTapHint: "Double-tap edges: ±5s",
+        gestureDismissBtn: "Got it",
+        showGestureGuideBtn: "View Gesture Guide Tutorial"
       },
       si: {
         engineSub: "ප්‍රෝ එන්ජිම",
@@ -2027,10 +2037,14 @@
         groupLarge: "මධ්‍යම (50 MB – 500 MB)",
         groupSmall: "කුඩා (< 50 MB)",
         groupUnknownSize: "ප්‍රමාණය නොදනී",
-        receiveStreamTitle: "📺 සජීවී විකාශය ලබාගන්න",
-        tabCast: "📡 විකාශනය (Cast)",
-        castStreamTitle: "PWA-to-PWA නොමිලේ විකාශනය",
-        castStreamDesc: "Hotspot / Wi-Fi හරහා 0MB ඩේටා වැය නොවන සජීවී විකාශය"
+        gestureGuideTitle: "ස්පර්ශ සංඥා මඟපෙන්වීම",
+        gestureScrubHint: "කාලරේඛාව ස්වයිප් කරන්න",
+        gestureScrubSub: "වීඩියෝව පෙරට/පසුපසට තිරස්ව ස්වයිප් කරන්න",
+        gestureVolHint: "ශබ්දය වැඩි/අඩු කරන්න",
+        gestureVolSub: "දකුණු පස සිරස්ව ස්වයිප් කරන්න",
+        gestureDoubleTapHint: "දෙවරක් තට්ටු කරන්න: ±තත්.5",
+        gestureDismissBtn: "තේරුණා",
+        showGestureGuideBtn: "ස්පර්ශ සංඥා මඟපෙන්වීම බලන්න"
       }
     };
 
@@ -2244,35 +2258,22 @@
     const setTabAudio = document.getElementById('setTabAudio');
     const setTabPrivacy = document.getElementById('setTabPrivacy');
     const setTabRecycle = document.getElementById('setTabRecycle');
-    const setTabCast = document.getElementById('setTabCast');
     const settingsContentSubtitles = document.getElementById('settingsContentSubtitles');
     const settingsContentGestures = document.getElementById('settingsContentGestures');
     const settingsContentAudio = document.getElementById('settingsContentAudio');
     const settingsContentPrivacy = document.getElementById('settingsContentPrivacy');
     const settingsContentRecycle = document.getElementById('settingsContentRecycle');
-    const settingsContentCast = document.getElementById('settingsContentCast');
     const settingsTabBtns = document.querySelectorAll('.settings-tab-btn');
     const settingsPanes = document.querySelectorAll('.settings-pane');
-
-    // PWA-to-PWA Stream Elements
-    const toggleReceivePanelBtn = document.getElementById('toggleReceivePanelBtn');
-    const toggleReceivePanelLabel = document.getElementById('toggleReceivePanelLabel');
-    const receiveStreamPanel = document.getElementById('receiveStreamPanel');
-    const streamTokenInput = document.getElementById('streamTokenInput');
-    const connectStreamBtn = document.getElementById('connectStreamBtn');
-    const streamReceiverStatus = document.getElementById('streamReceiverStatus');
-    const streamReceiverStatusText = document.getElementById('streamReceiverStatusText');
-    const streamBroadcastToggle = document.getElementById('streamBroadcastToggle');
-    const streamSenderPanel = document.getElementById('streamSenderPanel');
-    const streamStatusBadge = document.getElementById('streamStatusBadge');
-    const streamTokenOutput = document.getElementById('streamTokenOutput');
-    const copyStreamTokenBtn = document.getElementById('copyStreamTokenBtn');
 
     const gestureHScrubToggle = document.getElementById('gestureHScrubToggle');
     const gestureVVolToggle = document.getElementById('gestureVVolToggle');
     const gestureDoubleTapToggle = document.getElementById('gestureDoubleTapToggle');
     const gestureSensitivitySlider = document.getElementById('gestureSensitivitySlider');
     const gestureSensitivityVal = document.getElementById('gestureSensitivityVal');
+    const gestureGuideOverlay = document.getElementById('gestureGuideOverlay');
+    const dismissGestureGuideBtn = document.getElementById('dismissGestureGuideBtn');
+    const reopenGestureGuideBtn = document.getElementById('reopenGestureGuideBtn');
 
     // Smart Rotation & Quick Tools Drawer References
     const rotModePortraitBtn = document.getElementById('rotModePortraitBtn');
@@ -3073,8 +3074,6 @@
       }
 
       initWebAudio();
-      const prevSyncOverlay = document.getElementById('audioSyncOverlay'); if (prevSyncOverlay) prevSyncOverlay.remove();
-      if (window._streamTimelineHook) { clearInterval(window._streamTimelineHook); window._streamTimelineHook = null; }
 
       currentVideoTitle.textContent = item.name;
       if (state.playlist.length > 1) {
@@ -3164,6 +3163,9 @@
             state.isPlaying = true;
             updatePlayPauseUI();
             resetHideControlsTimer();
+            if (!state.isCurrentAudio) {
+              triggerGestureGuideIfNeeded();
+            }
             if (autoResumeBanner && !autoResumeBanner.classList.contains('hidden')) {
               clearTimeout(autoResumeTimer);
               autoResumeTimer = setTimeout(() => {
@@ -3177,6 +3179,9 @@
             video.play().then(() => {
               state.isPlaying = true;
               updatePlayPauseUI();
+              if (!state.isCurrentAudio) {
+                triggerGestureGuideIfNeeded();
+              }
               showToast('Playing (Muted - tap to unmute)');
               if (autoResumeBanner && !autoResumeBanner.classList.contains('hidden')) {
                 clearTimeout(autoResumeTimer);
@@ -3211,7 +3216,7 @@
             : 'Detecting...');
       const ext = state.currentVideo.name.split('.').pop().toUpperCase();
       metaValFormat.textContent = isAudio ? `${ext} (Audio Track)` : (state.currentVideo.type ? `${ext} (${state.currentVideo.type})` : ext);
-      metaValSize.textContent = state.currentVideo.size ? formatBytes(state.currentVideo.size) : 'Stream/Local';
+      metaValSize.textContent = state.currentVideo.size ? formatBytes(state.currentVideo.size) : 'Local / Device';
       metaValDuration.textContent = formatTime(video.duration || 0);
 
       metaViewerModal.classList.remove('hidden');
@@ -3617,6 +3622,10 @@
 
     videoContainer.addEventListener('touchstart', (e) => {
       if (state.isLocked) return;
+      if (gestureGuideOverlay && !gestureGuideOverlay.classList.contains('hidden')) {
+        dismissGestureGuide();
+        return;
+      }
       if (e.target.closest('#settingsSheet') || e.target.closest('button') || e.target.closest('input')) {
         return;
       }
@@ -3734,6 +3743,72 @@
         }, 250);
       }
     });
+
+    // ==============================================================
+    // SUBTLE GESTURE DISCOVERY GUIDE ENGINE (First Video Launch)
+    // ==============================================================
+    let gestureGuideDismissTimer = null;
+
+    function showGestureGuide(force = false) {
+      if (!force && localStorage.getItem('bunny_gesture_guide_shown')) return;
+      if (state.isCurrentAudio) return;
+
+      const overlay = document.getElementById('gestureGuideOverlay');
+      if (!overlay) return;
+
+      overlay.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        overlay.classList.remove('opacity-0');
+        overlay.classList.add('opacity-100');
+      });
+
+      localStorage.setItem('bunny_gesture_guide_shown', 'true');
+
+      clearTimeout(gestureGuideDismissTimer);
+      gestureGuideDismissTimer = setTimeout(() => {
+        dismissGestureGuide();
+      }, 4000);
+    }
+
+    function dismissGestureGuide() {
+      clearTimeout(gestureGuideDismissTimer);
+      const overlay = document.getElementById('gestureGuideOverlay');
+      if (!overlay || overlay.classList.contains('hidden')) return;
+      overlay.classList.remove('opacity-100');
+      overlay.classList.add('opacity-0');
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+      }, 450);
+    }
+
+    function triggerGestureGuideIfNeeded() {
+      showGestureGuide(false);
+    }
+
+    if (gestureGuideOverlay) {
+      gestureGuideOverlay.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dismissGestureGuide();
+      });
+    }
+
+    if (dismissGestureGuideBtn) {
+      dismissGestureGuideBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dismissGestureGuide();
+      });
+    }
+
+    if (reopenGestureGuideBtn) {
+      reopenGestureGuideBtn.addEventListener('click', () => {
+        showGestureGuide(true);
+        if (state.isCurrentAudio) {
+          showToast('Switch to video playback to use gestures');
+        } else {
+          showToast('Gesture Guide Displayed');
+        }
+      });
+    }
 
     // Subtitle Parser & Real-Time Sinhala Engine
     function parseSRTorVTT(content) {
@@ -4784,340 +4859,6 @@
       setSettingsTab(setTabRecycle, settingsContentRecycle);
       updateRecycleUI();
     });
-    setTabCast.addEventListener('click', () => setSettingsTab(setTabCast, settingsContentCast));
-
-    // ==============================================================
-    // PWA-TO-PWA ZERO-DATA MEDIA STREAM SYNC ENGINE
-    // ==============================================================
-    let senderPeerConn = null;
-    let receiverPeerConn = null;
-    const pwaSyncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('bunny_pwa_stream_sync') : null;
-
-    if (toggleReceivePanelBtn) {
-      toggleReceivePanelBtn.addEventListener('click', () => {
-        const isHidden = receiveStreamPanel.classList.toggle('hidden');
-        toggleReceivePanelLabel.textContent = isHidden ? 'Paste Token' : 'Hide';
-      });
-    }
-
-    if (copyStreamTokenBtn) {
-      copyStreamTokenBtn.addEventListener('click', () => {
-        if (!streamTokenOutput.value) return;
-        navigator.clipboard.writeText(streamTokenOutput.value).then(() => showToast('📋 Stream Token Copied!'));
-      });
-    }
-
-    async function getActiveMediaBlob() {
-      if (state.currentVideo?.file instanceof Blob) return state.currentVideo.file;
-      if (state.currentVideo?.url) {
-        try { const r = await fetch(state.currentVideo.url); return await r.blob(); } catch(e){}
-      }
-      if (video.src && (video.src.startsWith('blob:') || video.src.startsWith('http'))) {
-        try { const r = await fetch(video.src); return await r.blob(); } catch(e){}
-      }
-      return null;
-    }
-
-    if (streamBroadcastToggle) {
-      streamBroadcastToggle.addEventListener('change', async (e) => {
-        if (!e.target.checked) {
-          if (senderPeerConn) { senderPeerConn.close(); senderPeerConn = null; }
-          streamSenderPanel.classList.add('hidden');
-          showToast('Stream broadcast stopped');
-          return;
-        }
-
-        const mediaBlob = await getActiveMediaBlob();
-        if (!mediaBlob) {
-          showToast('Please load and play a video first to cast stream');
-          e.target.checked = false;
-          return;
-        }
-
-        try {
-          if (senderPeerConn) { senderPeerConn.close(); senderPeerConn = null; }
-          senderPeerConn = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
-          const senderDataChannel = senderPeerConn.createDataChannel('bunny_media_data', { ordered: true });
-          senderDataChannel.binaryType = 'arraybuffer';
-
-          const startDataStream = async () => {
-            try {
-              showToast('⚡ Streaming binary file across DataChannel...');
-              senderDataChannel.send(JSON.stringify({
-                type: 'meta',
-                name: state.currentVideo?.name || 'Local Video',
-                mime: mediaBlob.type || 'video/mp4',
-                size: mediaBlob.size,
-                duration: (isFinite(video.duration) && !isNaN(video.duration)) ? Math.floor(video.duration) : 0,
-                time: Math.floor(video.currentTime || 0)
-              }));
-
-              const CHUNK_SIZE = 64 * 1024;
-              let offset = 0;
-              senderDataChannel.bufferedAmountLowThreshold = 256 * 1024;
-
-              while (offset < mediaBlob.size && senderDataChannel.readyState === 'open') {
-                if (senderDataChannel.bufferedAmount > 512 * 1024) {
-                  await new Promise(r => {
-                    const onLow = () => { senderDataChannel.removeEventListener('bufferedamountlow', onLow); r(); };
-                    senderDataChannel.addEventListener('bufferedamountlow', onLow);
-                    setTimeout(r, 100);
-                  });
-                }
-                const end = Math.min(offset + CHUNK_SIZE, mediaBlob.size);
-                const chunk = await mediaBlob.slice(offset, end).arrayBuffer();
-                if (senderDataChannel.readyState !== 'open') break;
-                senderDataChannel.send(chunk);
-                offset = end;
-              }
-
-              if (offset >= mediaBlob.size && senderDataChannel.readyState === 'open') {
-                senderDataChannel.send(JSON.stringify({ type: 'complete', size: mediaBlob.size }));
-                showToast('✅ Stream fully transmitted over DataChannel!');
-              }
-            } catch (streamErr) { console.warn('DataChannel stream error:', streamErr); }
-          };
-
-          senderDataChannel.onopen = startDataStream;
-
-          const offer = await senderPeerConn.createOffer();
-          await senderPeerConn.setLocalDescription(offer);
-
-          await new Promise(res => {
-            if (senderPeerConn.iceGatheringState === 'complete') return res();
-            const onGather = () => {
-              if (senderPeerConn.iceGatheringState === 'complete') {
-                senderPeerConn.removeEventListener('icegatheringstatechange', onGather);
-                res();
-              }
-            };
-            senderPeerConn.addEventListener('icegatheringstatechange', onGather);
-            setTimeout(res, 850);
-          });
-
-          const syncToken = 'BUNNY_STREAM:' + btoa(encodeURIComponent(JSON.stringify({
-            t: 'offer',
-            sdp: senderPeerConn.localDescription.sdp,
-            name: state.currentVideo?.name || 'Local PWA Stream',
-            time: Math.floor(video.currentTime || 0),
-            duration: (isFinite(video.duration) && !isNaN(video.duration)) ? Math.floor(video.duration) : 0
-          })));
-
-          streamTokenOutput.value = syncToken;
-          streamSenderPanel.classList.remove('hidden');
-          if (pwaSyncChannel) pwaSyncChannel.postMessage({ type: 'bunny_stream_offer', token: syncToken });
-          showToast('📡 Streaming Live! Copy token for receiver');
-        } catch (err) {
-          console.warn('Sender stream err:', err);
-          showToast('Failed to start DataChannel binary stream');
-          e.target.checked = false;
-        }
-      });
-    }
-
-    if (pwaSyncChannel) {
-      pwaSyncChannel.onmessage = async (e) => {
-        if (!e.data) return;
-        if (e.data.type === 'bunny_stream_answer' && senderPeerConn) {
-          try {
-            const raw = e.data.token.replace('BUNNY_ANSWER:', '');
-            const parsed = JSON.parse(decodeURIComponent(atob(raw)));
-            if (parsed.sdp) {
-              await senderPeerConn.setRemoteDescription(new RTCSessionDescription({ type: 'answer', sdp: parsed.sdp }));
-              showToast('🎉 Receiver Connected! Streaming DataChannel');
-            }
-          } catch (err) { console.warn('Sync answer err:', err); }
-        } else if (e.data.type === 'bunny_stream_offer' && streamTokenInput && !streamTokenInput.value) {
-          streamTokenInput.value = e.data.token;
-          if (receiveStreamPanel) receiveStreamPanel.classList.remove('hidden');
-          if (toggleReceivePanelLabel) toggleReceivePanelLabel.textContent = 'Hide';
-          showToast('📡 Discovered local Bunny Stream on network!');
-        }
-      };
-    }
-
-    if (connectStreamBtn) {
-      connectStreamBtn.addEventListener('click', async () => {
-        const raw = (streamTokenInput.value || '').trim();
-        if (!raw) { showToast('Please paste a stream token or local IP URL'); return; }
-
-        if (raw.startsWith('http://') || raw.startsWith('https://')) {
-          video.srcObject = null;
-          video.src = raw;
-          video.load();
-          video.play().catch(e => console.warn(e));
-          initWebAudio();
-          currentVideoTitle.textContent = `📡 Stream: ${raw.split('/').pop() || raw}`;
-          state.isPlaying = true;
-          updatePlayPauseUI();
-          switchToPlayerView();
-          showToast('Connected to local network stream');
-          return;
-        }
-
-        if (!raw.startsWith('BUNNY_STREAM:')) {
-          showToast('Invalid token. Format must start with BUNNY_STREAM: or http://');
-          return;
-        }
-
-        try {
-          const payload = JSON.parse(decodeURIComponent(atob(raw.replace('BUNNY_STREAM:', ''))));
-          if (!payload.sdp) throw new Error('No SDP');
-
-          if (receiverPeerConn) { receiverPeerConn.close(); }
-          receiverPeerConn = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
-
-          receiverPeerConn.ondatachannel = (evt) => {
-            const dc = evt.channel;
-            dc.binaryType = 'arraybuffer';
-
-            let meta = null;
-            const receivedChunks = [];
-            let receivedBytes = 0;
-            let isMediaMapped = false;
-            let mediaSource = null;
-            let sourceBuffer = null;
-            const chunkQueue = [];
-
-            video.srcObject = null;
-            video.muted = true;
-            video.autoplay = true;
-            video.playsInline = true;
-            state.isMuted = true;
-            updateMuteUI();
-
-            const oldBanner = document.getElementById('audioSyncOverlay');
-            if (oldBanner) oldBanner.remove();
-            const syncBanner = document.createElement('button');
-            syncBanner.id = 'audioSyncOverlay';
-            syncBanner.className = 'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 px-5 py-3.5 bg-[#ff0022] hover:bg-[#e0001e] text-white text-xs sm:text-sm font-black rounded-2xl shadow-2xl flex items-center space-x-2 border-2 border-white/40 animate-pulse active:scale-95 transition-all cursor-pointer';
-            syncBanner.innerHTML = '<span>🔊 Synchronize Live Sound Track</span>';
-            syncBanner.onclick = (e) => {
-              e.stopPropagation();
-              video.muted = false;
-              state.isMuted = false;
-              updateMuteUI();
-              initWebAudio();
-              if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-              if (meta && isFinite(meta.time) && meta.time > 0 && Math.abs((video.currentTime || 0) - meta.time) > 2) {
-                try { video.currentTime = meta.time; } catch(err){}
-              }
-              video.play().catch(() => {});
-              syncBanner.remove();
-              showToast('🔊 Live Sound Track Synchronized!');
-            };
-            videoContainer.appendChild(syncBanner);
-
-            const initPlaybackWithBlob = () => {
-              if (isMediaMapped || receivedChunks.length === 0) return;
-              isMediaMapped = true;
-              const blob = new Blob(receivedChunks, { type: meta?.mime || 'video/mp4' });
-              video.src = URL.createObjectURL(blob);
-              video.load();
-              if (meta?.time && isFinite(meta.time)) { try { video.currentTime = meta.time; } catch(e){} }
-              video.play().catch(err => console.warn('Stream play err:', err));
-              initWebAudio();
-              currentVideoTitle.textContent = `📡 Stream: ${meta?.name || payload.name || 'Remote Video'}`;
-              state.isPlaying = true;
-              updatePlayPauseUI();
-              switchToPlayerView();
-              if (streamReceiverStatus && streamReceiverStatusText) {
-                streamReceiverStatus.classList.remove('hidden');
-                streamReceiverStatusText.textContent = `Streaming: ${meta?.name || payload.name || 'Remote Device'}`;
-              }
-              showToast(`⚡ Streaming "${meta?.name || payload.name || 'Video'}"`);
-            };
-
-            const pumpQueue = () => {
-              if (!sourceBuffer || sourceBuffer.updating || chunkQueue.length === 0) return;
-              try { sourceBuffer.appendBuffer(chunkQueue.shift()); } catch(e) { console.warn('MSE append err:', e); }
-            };
-
-            dc.onmessage = (msg) => {
-              if (typeof msg.data === 'string') {
-                try {
-                  const d = JSON.parse(msg.data);
-                  if (d.type === 'meta') {
-                    meta = d;
-                    currentVideoTitle.textContent = `📡 Stream: ${meta.name}`;
-                    if (window.MediaSource && MediaSource.isTypeSupported(meta.mime)) {
-                      try {
-                        mediaSource = new MediaSource();
-                        video.src = URL.createObjectURL(mediaSource);
-                        mediaSource.onsourceopen = () => {
-                          try {
-                            sourceBuffer = mediaSource.addSourceBuffer(meta.mime);
-                            sourceBuffer.onupdateend = pumpQueue;
-                            pumpQueue();
-                            if (meta.time && isFinite(meta.time)) { try { video.currentTime = meta.time; } catch(e){} }
-                            video.play().catch(() => {});
-                            isMediaMapped = true;
-                            state.isPlaying = true;
-                            updatePlayPauseUI();
-                            switchToPlayerView();
-                          } catch(err) { mediaSource = null; sourceBuffer = null; }
-                        };
-                      } catch(e) { mediaSource = null; }
-                    }
-                  } else if (d.type === 'complete') {
-                    if (!isMediaMapped) {
-                      initPlaybackWithBlob();
-                    } else if (!mediaSource && receivedChunks.length > 0) {
-                      const curT = video.currentTime;
-                      const fullBlob = new Blob(receivedChunks, { type: meta?.mime || 'video/mp4' });
-                      video.src = URL.createObjectURL(fullBlob);
-                      video.currentTime = curT || meta?.time || 0;
-                      video.play().catch(() => {});
-                    }
-                    if (mediaSource && mediaSource.readyState === 'open' && !sourceBuffer?.updating) {
-                      try { mediaSource.endOfStream(); } catch(e){}
-                    }
-                    showToast('✅ Stream fully received!');
-                  }
-                } catch(err) { console.warn('DC msg parse err:', err); }
-                return;
-              }
-
-              receivedChunks.push(msg.data);
-              receivedBytes += msg.data.byteLength;
-
-              if (sourceBuffer) {
-                chunkQueue.push(msg.data);
-                pumpQueue();
-              } else if (!isMediaMapped && (receivedBytes >= 1024 * 1024 || receivedChunks.length >= 20 || (meta?.size && receivedBytes >= meta.size * 0.2))) {
-                initPlaybackWithBlob();
-              }
-            };
-          };
-
-          await receiverPeerConn.setRemoteDescription(new RTCSessionDescription({ type: 'offer', sdp: payload.sdp }));
-          const answer = await receiverPeerConn.createAnswer();
-          await receiverPeerConn.setLocalDescription(answer);
-
-          await new Promise(res => {
-            if (receiverPeerConn.iceGatheringState === 'complete') return res();
-            const onGather = () => {
-              if (receiverPeerConn.iceGatheringState === 'complete') {
-                receiverPeerConn.removeEventListener('icegatheringstatechange', onGather);
-                res();
-              }
-            };
-            receiverPeerConn.addEventListener('icegatheringstatechange', onGather);
-            setTimeout(res, 850);
-          });
-
-          const answerToken = 'BUNNY_ANSWER:' + btoa(encodeURIComponent(JSON.stringify({
-            t: 'answer',
-            sdp: receiverPeerConn.localDescription.sdp
-          })));
-
-          if (pwaSyncChannel) pwaSyncChannel.postMessage({ type: 'bunny_stream_answer', token: answerToken });
-        } catch (err) {
-          console.warn('Receiver connect err:', err);
-          showToast('Failed to connect to stream token');
-        }
-      });
-    }
 
     const clearCacheUpdateBtn = document.getElementById('clearCacheUpdateBtn');
     if (clearCacheUpdateBtn) {
