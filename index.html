@@ -1407,6 +1407,24 @@
           </div>
         </div>
 
+        <!-- 1-Second Linear Fade Controls -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="fadeInBtn" class="bg-gradient-to-r from-amber-600/20 to-yellow-600/20 hover:from-amber-600/30 hover:to-yellow-600/30 border border-amber-500/40 p-2.5 rounded-2xl active:scale-95 transition flex items-center justify-center space-x-2 text-center group cursor-pointer shadow-sm">
+            <span class="text-base group-hover:scale-110 transition">📈</span>
+            <div class="text-left">
+              <div class="text-amber-300 font-bold text-xs sm:text-sm">Fade In (1s)</div>
+              <div class="text-[10px] text-amber-400/80">Linear at Trim Start</div>
+            </div>
+          </button>
+          <button id="fadeOutBtn" class="bg-gradient-to-r from-orange-600/20 to-rose-600/20 hover:from-orange-600/30 hover:to-rose-600/30 border border-orange-500/40 p-2.5 rounded-2xl active:scale-95 transition flex items-center justify-center space-x-2 text-center group cursor-pointer shadow-sm">
+            <span class="text-base group-hover:scale-110 transition">📉</span>
+            <div class="text-left">
+              <div class="text-orange-300 font-bold text-xs sm:text-sm">Fade Out (1s)</div>
+              <div class="text-[10px] text-orange-400/80">Linear at Trim End</div>
+            </div>
+          </button>
+        </div>
+
         <!-- Core Action Commands -->
         <div class="grid grid-cols-3 gap-2.5">
           <button id="trimKeepBtn" class="bg-gradient-to-r from-emerald-600/20 to-teal-600/20 hover:from-emerald-600/30 hover:to-teal-600/30 border border-emerald-500/40 p-3 rounded-2xl active:scale-95 transition flex flex-col items-center justify-center space-y-1 shadow-sm text-center">
@@ -5908,6 +5926,8 @@ self.addEventListener('fetch', (e) => {
     const trimDeleteBtn = document.getElementById('trimDeleteBtn');
     const appendAudioTriggerBtn = document.getElementById('appendAudioTriggerBtn');
     const audioAppendFileInput = document.getElementById('audioAppendFileInput');
+    const fadeInBtn = document.getElementById('fadeInBtn');
+    const fadeOutBtn = document.getElementById('fadeOutBtn');
     const exportFormatSelect = document.getElementById('exportFormatSelect');
     const exportAudioBtn = document.getElementById('exportAudioBtn');
 
@@ -6190,6 +6210,32 @@ self.addEventListener('fetch', (e) => {
       }
     }
 
+    function applyLinearFade(isFadeIn = true) {
+      if (!editorAudioBuffer) return showToast('No audio loaded to apply fade');
+      const selDur = Math.max(0, trimEndSec - trimStartSec);
+      if (selDur <= 0.02) return showToast('Selection too short for fade');
+      pushHistoryState({ start: trimStartSec, end: trimEndSec, buffer: editorAudioBuffer, name: editorTrackName?.textContent });
+      stopEditorPreview();
+      const ctx = getAudioContext(), sr = editorAudioBuffer.sampleRate, numCh = editorAudioBuffer.numberOfChannels, len = editorAudioBuffer.length;
+      const fadeDur = Math.min(1.0, selDur), fadeSamples = Math.max(1, Math.floor(fadeDur * sr));
+      const newBuf = ctx.createBuffer(numCh, len, sr);
+      for (let c = 0; c < numCh; c++) {
+        const src = editorAudioBuffer.getChannelData(c), dst = newBuf.getChannelData(c);
+        dst.set(src);
+        if (isFadeIn) {
+          const sIdx = Math.max(0, Math.floor(trimStartSec * sr)), actual = Math.min(len - sIdx, fadeSamples);
+          for (let i = 0; i < actual; i++) dst[sIdx + i] *= (i / actual);
+        } else {
+          const eIdx = Math.min(len, Math.floor(trimEndSec * sr)), sIdx = Math.max(0, eIdx - fadeSamples), actual = eIdx - sIdx;
+          for (let i = 0; i < actual; i++) dst[sIdx + i] *= (1.0 - (i / actual));
+        }
+      }
+      editorAudioBuffer = newBuf;
+      drawWaveform();
+      updateUndoRedoUI();
+      showToast(isFadeIn ? '📈 Applied 1s linear fade-in' : '📉 Applied 1s linear fade-out');
+    }
+
     // Original-Size Matching File Compression Encoder (Eliminates Low Memory Error)
     function encodeCompressedAudio(buf, format = 'mp3-128') {
       const is320 = format === 'mp3-320', isWav = format === 'wav', isM4a = format === 'm4a-128';
@@ -6336,6 +6382,8 @@ self.addEventListener('fetch', (e) => {
     if (editorStopBtn) editorStopBtn.addEventListener('click', stopEditorPreview);
     if (trimKeepBtn) trimKeepBtn.addEventListener('click', trimKeepSelected);
     if (trimDeleteBtn) trimDeleteBtn.addEventListener('click', trimDeleteSelected);
+    if (fadeInBtn) fadeInBtn.addEventListener('click', () => applyLinearFade(true));
+    if (fadeOutBtn) fadeOutBtn.addEventListener('click', () => applyLinearFade(false));
     if (appendAudioTriggerBtn) appendAudioTriggerBtn.addEventListener('click', () => audioAppendFileInput?.click());
     if (audioAppendFileInput) audioAppendFileInput.addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) appendAudioFile(e.target.files[0]); });
     if (exportAudioBtn) exportAudioBtn.addEventListener('click', exportAudioTrack);
