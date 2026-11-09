@@ -1345,6 +1345,15 @@
           </div>
         </div>
 
+        <!-- Voice Enhance & Noise Cancel Action Feature -->
+        <div class="bg-gradient-to-r from-emerald-950/40 via-teal-950/30 to-cyan-950/40 border border-emerald-500/30 rounded-2xl p-2.5 sm:p-3 flex items-center justify-between gap-3 shadow-md">
+          <div class="flex items-center space-x-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 text-sm shrink-0">🎙️</div>
+            <div class="min-w-0"><span class="text-xs sm:text-sm font-black text-white block truncate">🎙️ Voice Enhance & Noise Cancel</span><p class="text-[10px] text-emerald-400/80 truncate">Cut &lt;150Hz rumble &amp; 1-3kHz background chatter via Biquad DSP</p></div>
+          </div>
+          <button id="voiceFilterBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 hover:text-white border border-emerald-500/40 text-xs font-black active:scale-95 transition shrink-0 flex items-center space-x-1.5 cursor-pointer shadow-sm"><span>⚡</span><span>Apply Filter</span></button>
+        </div>
+
         <!-- Waveform Canvas & Infinite Undo / Redo Control Anchors -->
         <div class="relative bg-[#090b0e] border border-white/10 rounded-2xl p-3 shadow-inner overflow-hidden">
           <div class="flex items-center justify-between text-[11px] text-gray-400 font-mono mb-2 px-1">
@@ -1457,9 +1466,19 @@
             </div>
           </div>
           <div class="w-full sm:w-auto">
-            <button id="exportAudioBtn" class="w-full sm:w-auto bg-[#1a73e8] hover:bg-[#1557b0] text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-lg shadow-blue-500/30 active:scale-95 transition flex items-center justify-center space-x-2">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-              <span>Confirm & Export</span>
+            <button id="exportAudioBtn" class="relative w-full sm:w-auto bg-[#1a73e8] hover:bg-[#1557b0] text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-lg shadow-blue-500/30 active:scale-95 transition flex items-center justify-center space-x-2 overflow-hidden cursor-pointer disabled:opacity-85 disabled:cursor-wait">
+              <span id="exportBtnContent" class="flex items-center space-x-2 transition-opacity">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                <span>Confirm & Export</span>
+              </span>
+              <!-- Circular Indeterminate Progress Spinner Overlay -->
+              <div id="exportSpinnerOverlay" class="absolute inset-0 bg-[#1557b0] flex items-center justify-center space-x-2 hidden">
+                <svg class="animate-spin w-4 h-4 text-white" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span class="text-xs font-bold text-white tracking-wide">Rendering...</span>
+              </div>
             </button>
           </div>
         </div>
@@ -5696,7 +5715,7 @@
 
     // 1. Robust Embedded Service Worker Registration & Dynamic Generation Fallback
     const INLINE_SW_SOURCE = `
-const CACHE_NAME = 'bunny-player-v3';
+const CACHE_NAME = 'bunny-player-v5';
 const CORE_ASSETS = ['/', '/index.html', '/manifest.json', '/icon.svg'];
 
 self.addEventListener('install', (e) => {
@@ -5755,6 +5774,25 @@ self.addEventListener('fetch', (e) => {
     );
     return;
   }
+  const isHtml = e.request.mode === 'navigate' || e.request.destination === 'document' || (e.request.headers.get('accept') && e.request.headers.get('accept').includes('text/html'));
+  if (isHtml) {
+    e.respondWith(
+      caches.match(e.request).then((m) => {
+        if (m) return m;
+        return caches.match('/index.html').then((idx) => {
+          if (idx) return idx;
+          return fetch(e.request).then((res) => {
+            if (res && res.status === 200) {
+              const cl = res.clone();
+              caches.open(CACHE_NAME).then((c) => { c.put('/index.html', cl.clone()); c.put('/', cl); });
+            }
+            return res;
+          }).catch(async () => (await caches.match('/index.html')) || (await caches.match('/')));
+        });
+      })
+    );
+    return;
+  }
   e.respondWith(
     caches.match(e.request).then((res) => {
       if (res) return res;
@@ -5764,10 +5802,8 @@ self.addEventListener('fetch', (e) => {
           caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
         }
         return netRes;
-      }).catch(() => {
-        if (e.request.mode === 'navigate') {
-          return caches.match('/index.html') || caches.match('/');
-        }
+      }).catch(async () => {
+        if (isHtml) return (await caches.match('/index.html')) || (await caches.match('/'));
       });
     })
   );
@@ -5775,6 +5811,14 @@ self.addEventListener('fetch', (e) => {
 `;
 
     async function registerServiceWorker() {
+      if ('caches' in window) {
+        try {
+          const cache = await caches.open('bunny-player-v5');
+          const pageHtml = document.documentElement.outerHTML;
+          const resp = new Response('<!DOCTYPE html>\n' + pageHtml, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+          await Promise.allSettled([cache.put('/index.html', resp.clone()), cache.put('/', resp.clone()), cache.put(window.location.pathname, resp.clone()), cache.put(window.location.href, resp)]);
+        } catch (cErr) {}
+      }
       if (!('serviceWorker' in navigator)) return;
 
       const endpoints = ['/sw.js', '/public/sw.js'];
@@ -5928,8 +5972,11 @@ self.addEventListener('fetch', (e) => {
     const audioAppendFileInput = document.getElementById('audioAppendFileInput');
     const fadeInBtn = document.getElementById('fadeInBtn');
     const fadeOutBtn = document.getElementById('fadeOutBtn');
+    const voiceFilterBtn = document.getElementById('voiceFilterBtn');
     const exportFormatSelect = document.getElementById('exportFormatSelect');
     const exportAudioBtn = document.getElementById('exportAudioBtn');
+    const exportSpinnerOverlay = document.getElementById('exportSpinnerOverlay');
+    const exportBtnContent = document.getElementById('exportBtnContent');
 
     function getAudioContext() {
       if (!editorAudioCtx) {
@@ -6236,6 +6283,33 @@ self.addEventListener('fetch', (e) => {
       showToast(isFadeIn ? '📈 Applied 1s linear fade-in' : '📉 Applied 1s linear fade-out');
     }
 
+    async function applyVoiceEnhanceNoiseFilter() {
+      if (!editorAudioBuffer) return showToast('No audio loaded to filter');
+      stopEditorPreview();
+      pushHistoryState({ start: trimStartSec, end: trimEndSec, buffer: editorAudioBuffer, name: editorTrackName?.textContent });
+      showToast('🎙️ Filtering audio with Biquad DSP...');
+      try {
+        const sr = editorAudioBuffer.sampleRate, numCh = editorAudioBuffer.numberOfChannels, len = editorAudioBuffer.length;
+        const offlineCtx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(numCh, len, sr);
+        const src = offlineCtx.createBufferSource();
+        src.buffer = editorAudioBuffer;
+        const hp = offlineCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 150; hp.Q.value = 0.707;
+        const ls = offlineCtx.createBiquadFilter(); ls.type = 'lowshelf'; ls.frequency.value = 250; ls.gain.value = -7.0;
+        const chatter = offlineCtx.createBiquadFilter(); chatter.type = 'peaking'; chatter.frequency.value = 2000; chatter.Q.value = 0.9; chatter.gain.value = -9.0;
+        const vocal = offlineCtx.createBiquadFilter(); vocal.type = 'peaking'; vocal.frequency.value = 3500; vocal.Q.value = 1.2; vocal.gain.value = 4.0;
+        const hs = offlineCtx.createBiquadFilter(); hs.type = 'highshelf'; hs.frequency.value = 7500; hs.gain.value = -5.0;
+        src.connect(hp); hp.connect(ls); ls.connect(chatter); chatter.connect(vocal); vocal.connect(hs); hs.connect(offlineCtx.destination);
+        src.start(0);
+        editorAudioBuffer = await offlineCtx.startRendering();
+        drawWaveform();
+        updateUndoRedoUI();
+        showToast('🎙️ Voice enhanced & background noise cancelled');
+      } catch (err) {
+        console.error(err);
+        showToast('Filter processing failed');
+      }
+    }
+
     // Original-Size Matching File Compression Encoder (Eliminates Low Memory Error)
     function encodeCompressedAudio(buf, format = 'mp3-128') {
       const is320 = format === 'mp3-320', isWav = format === 'wav', isM4a = format === 'm4a-128';
@@ -6295,12 +6369,16 @@ self.addEventListener('fetch', (e) => {
       return new Blob(chunks, { type: isM4a ? 'audio/mp4' : 'audio/mpeg' });
     }
 
-    function exportAudioTrack() {
+    async function exportAudioTrack() {
       if (!editorAudioBuffer) return showToast('No audio loaded to export');
       const fmt = (exportFormatSelect ? exportFormatSelect.value : 'mp3-128') || 'mp3-128';
       const ext = fmt.startsWith('mp3') ? 'mp3' : (fmt.startsWith('m4a') ? 'm4a' : 'wav');
       const label = fmt === 'mp3-320' ? '320kbps MP3' : (fmt === 'mp3-128' ? '128kbps MP3' : fmt.toUpperCase());
       showToast(`Compiling ${label}...`);
+      if (exportSpinnerOverlay) exportSpinnerOverlay.classList.remove('hidden');
+      if (exportBtnContent) exportBtnContent.classList.add('opacity-0');
+      if (exportAudioBtn) exportAudioBtn.disabled = true;
+      await new Promise(r => setTimeout(r, 40));
       try {
         const blob = encodeCompressedAudio(editorAudioBuffer, fmt);
         const url = URL.createObjectURL(blob);
@@ -6316,6 +6394,10 @@ self.addEventListener('fetch', (e) => {
       } catch (err) {
         console.error(err);
         showToast('Export failed: ' + (err.message || 'Low memory'));
+      } finally {
+        if (exportSpinnerOverlay) exportSpinnerOverlay.classList.add('hidden');
+        if (exportBtnContent) exportBtnContent.classList.remove('opacity-0');
+        if (exportAudioBtn) exportAudioBtn.disabled = false;
       }
     }
 
@@ -6384,6 +6466,7 @@ self.addEventListener('fetch', (e) => {
     if (trimDeleteBtn) trimDeleteBtn.addEventListener('click', trimDeleteSelected);
     if (fadeInBtn) fadeInBtn.addEventListener('click', () => applyLinearFade(true));
     if (fadeOutBtn) fadeOutBtn.addEventListener('click', () => applyLinearFade(false));
+    if (voiceFilterBtn) voiceFilterBtn.addEventListener('click', applyVoiceEnhanceNoiseFilter);
     if (appendAudioTriggerBtn) appendAudioTriggerBtn.addEventListener('click', () => audioAppendFileInput?.click());
     if (audioAppendFileInput) audioAppendFileInput.addEventListener('change', (e) => { if (e.target.files && e.target.files[0]) appendAudioFile(e.target.files[0]); });
     if (exportAudioBtn) exportAudioBtn.addEventListener('click', exportAudioTrack);

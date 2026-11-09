@@ -1,106 +1,71 @@
-// Bunny Player Offline Service Worker
-const CACHE_NAME = 'bunny-player-v4';
-const ASSETS_TO_CACHE = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/public/manifest.json',
-  '/icon.svg',
-  '/public/icon.svg'
-];
+// Bunny Player Offline Service Worker v5 - 100% Offline PWA Engine
+const CACHE_NAME = 'bunny-player-v5';
+const ASSETS_TO_CACHE = ['/', '/index.html', '/manifest.json', '/public/manifest.json', '/icon.svg', '/public/icon.svg'];
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return Promise.allSettled(
-        ASSETS_TO_CACHE.map((url) => cache.add(url).catch(() => {}))
-      );
-    })
-  );
-  self.skipWaiting();
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE_NAME).then((c) => Promise.allSettled(ASSETS_TO_CACHE.map((u) => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME && key !== 'bunny-shared-media') {
-            return caches.delete(key);
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((k) => Promise.all(k.map((n) => (n !== CACHE_NAME && n !== 'bunny-shared-media' ? caches.delete(n) : null)))).then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', (e) => {
+  if (e.request.headers.get('range') || e.request.url.startsWith('blob:') || e.request.url.startsWith('data:')) return;
+
+  if (e.request.method === 'POST') {
+    e.respondWith((async () => {
+      try {
+        const fd = await e.request.formData();
+        let vf = fd.get('video') || fd.get('file') || fd.get('media');
+        if (!vf) {
+          for (const v of fd.values()) {
+            if (v instanceof File && (v.type.startsWith('video/') || /\.(mp4|mkv|webm|mov|m4v|ts|avi|3gp|flv|wmv)$/i.test(v.name))) { vf = v; break; }
           }
-        })
-      );
-    })
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', (event) => {
-  // Pass through media streams, blob URLs, data URLs, and range requests
-  if (event.request.headers.get('range') || event.request.url.startsWith('blob:') || event.request.url.startsWith('data:')) {
+        }
+        if (vf) {
+          const sc = await caches.open('bunny-shared-media'), hd = new Headers({ 'Content-Type': vf.type || 'video/mp4', 'X-File-Name': encodeURIComponent(vf.name || 'Shared Video'), 'X-Shared-Timestamp': Date.now().toString() });
+          await sc.put('/__inbound_shared_video__', new Response(vf, { headers: hd }));
+          const cls = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+          for (const cl of cls) cl.postMessage({ type: 'SHARED_VIDEO_FILE', file: vf });
+        }
+      } catch (err) {}
+      return Response.redirect(new URL('/?shared=true&t=' + Date.now(), self.location.origin).href, 303);
+    })());
     return;
   }
 
-  // Handle inbound native File Manager "Open with" / Web Share Target POST requests
-  if (event.request.method === 'POST') {
-    event.respondWith(
-      (async () => {
-        try {
-          const formData = await event.request.formData();
-          let videoFile = formData.get('video') || formData.get('file') || formData.get('media');
-          if (!videoFile) {
-            for (const value of formData.values()) {
-              if (value instanceof File && (value.type.startsWith('video/') || /\.(mp4|mkv|webm|mov|m4v|ts|avi|3gp|flv|wmv)$/i.test(value.name))) {
-                videoFile = value;
-                break;
-              }
+  const isHtml = e.request.mode === 'navigate' || e.request.destination === 'document' || (e.request.headers.get('accept') && e.request.headers.get('accept').includes('text/html'));
+  if (isHtml) {
+    e.respondWith(
+      caches.match(e.request).then((m) => {
+        if (m) return m;
+        return caches.match('/index.html').then((idx) => {
+          if (idx) return idx;
+          return fetch(e.request).then((res) => {
+            if (res && res.status === 200) {
+              const cl = res.clone();
+              caches.open(CACHE_NAME).then((c) => { c.put('/index.html', cl.clone()); c.put('/', cl); });
             }
-          }
-
-          if (videoFile) {
-            // Store the inbound shared file into Cache Storage for cold-boot retrieval
-            const sharedCache = await caches.open('bunny-shared-media');
-            const headers = new Headers();
-            headers.set('Content-Type', videoFile.type || 'video/mp4');
-            headers.set('X-File-Name', encodeURIComponent(videoFile.name || 'Shared Video'));
-            headers.set('X-Shared-Timestamp', Date.now().toString());
-
-            const responseToCache = new Response(videoFile, { headers });
-            await sharedCache.put('/__inbound_shared_video__', responseToCache);
-
-            // Also broadcast to any already open window clients
-            const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-            for (const client of clients) {
-              client.postMessage({ type: 'SHARED_VIDEO_FILE', file: videoFile });
-            }
-          }
-        } catch (err) {
-          console.warn('Share target POST handler error:', err);
-        }
-        const redirectUrl = new URL('/?shared=true&t=' + Date.now(), self.location.origin).href;
-        return Response.redirect(redirectUrl, 303);
-      })()
+            return res;
+          }).catch(async () => (await caches.match('/index.html')) || (await caches.match('/')));
+        });
+      })
     );
     return;
   }
 
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
-      return fetch(event.request).then((networkResponse) => {
-        // Cache same-origin successful GET requests dynamically
-        if (networkResponse && networkResponse.status === 200 && event.request.method === 'GET' && event.request.url.startsWith(self.location.origin)) {
-          const clone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+  e.respondWith(
+    caches.match(e.request).then((res) => {
+      if (res) return res;
+      return fetch(e.request).then((netRes) => {
+        if (netRes && netRes.status === 200 && e.request.method === 'GET' && e.request.url.startsWith(self.location.origin)) {
+          const cl = netRes.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(e.request, cl));
         }
-        return networkResponse;
-      }).catch(() => {
-        // Return offline cached index if HTML navigation
-        if (event.request.mode === 'navigate') {
-          return caches.match('/index.html') || caches.match('/');
-        }
+        return netRes;
+      }).catch(async () => {
+        if (isHtml) return (await caches.match('/index.html')) || (await caches.match('/'));
       });
     })
   );
