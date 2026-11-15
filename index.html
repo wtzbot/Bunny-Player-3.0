@@ -568,7 +568,7 @@
 
           <!-- BOTTOM BAR: Timeline Slider, Timestamps, Mute, PiP, Fullscreen -->
           <div class="space-y-1.5">
-            <div class="relative flex items-center py-1">
+            <div id="timeSliderWrap" class="relative flex items-center py-1 touch-none">
               <input 
                 type="range" 
                 id="timeSlider" 
@@ -576,7 +576,7 @@
                 max="100" 
                 value="0" 
                 step="0.1" 
-                class="w-full cursor-pointer accent-[#ff0022]">
+                class="w-full cursor-pointer accent-[#ff0022] touch-none">
             </div>
 
             <div class="flex items-center justify-between text-xs sm:text-sm font-mono text-gray-200">
@@ -3563,6 +3563,7 @@
     }
 
     // 2-Second Smooth Control Fade Out Logic
+    let isSliderDragging = false;
     function showControls() {
       if (state.isLocked) return;
       playerOverlay.style.opacity = '1';
@@ -3574,7 +3575,7 @@
     }
 
     function hideControls() {
-      if (video.paused || state.isLocked) return;
+      if (video.paused || state.isLocked || isSliderDragging) return;
       playerOverlay.style.opacity = '0';
       playerOverlay.style.pointerEvents = 'none';
       state.controlsVisible = false;
@@ -3584,7 +3585,7 @@
 
     function resetHideControlsTimer() {
       clearTimeout(state.hideControlsTimer);
-      if (!video.paused && !state.isLocked) {
+      if (!video.paused && !state.isLocked && !isSliderDragging) {
         state.hideControlsTimer = setTimeout(() => {
           hideControls();
         }, 2000);
@@ -4759,18 +4760,15 @@
       playTrackAtIndex(0);
     });
 
-    // Media Listeners
-    video.addEventListener('timeupdate', () => {
-      currentTimeDisplay.textContent = formatTime(video.currentTime);
-      if (isFinite(video.duration) && !isNaN(video.duration) && video.duration > 0) { timeSlider.value = video.currentTime; }
-      updateSubtitles();
-    });
-
-    timeSlider.addEventListener('input', () => {
-      video.currentTime = parseFloat(timeSlider.value);
-      currentTimeDisplay.textContent = formatTime(video.currentTime);
-      resetHideControlsTimer();
-    });
+    // Media Listeners & Low-Latency Timeline Touch Drag Scrubbing
+    const seekSliderFromTouch=(t)=>{const dur=video.duration;if(!isFinite(dur)||dur<=0||!t)return;const rc=timeSlider.getBoundingClientRect(),deg=state.rotationDeg||0;let r=deg===90?(t.clientY-rc.top)/Math.max(1,rc.height):deg===180?(rc.right-t.clientX)/Math.max(1,rc.width):deg===270?(rc.bottom-t.clientY)/Math.max(1,rc.height):(t.clientX-rc.left)/Math.max(1,rc.width);r=Math.max(0,Math.min(1,r));const tgt=r*dur;timeSlider.value=tgt;video.currentTime=tgt;currentTimeDisplay.textContent=formatTime(tgt);};
+    video.addEventListener('timeupdate',()=>{if(isSliderDragging)return;currentTimeDisplay.textContent=formatTime(video.currentTime);if(isFinite(video.duration)&&!isNaN(video.duration)&&video.duration>0)timeSlider.value=video.currentTime;updateSubtitles();});
+    timeSlider.addEventListener('input',()=>{const tgt=parseFloat(timeSlider.value);if(isFinite(tgt))video.currentTime=tgt;currentTimeDisplay.textContent=formatTime(video.currentTime);if(!isSliderDragging)resetHideControlsTimer();});
+    timeSlider.addEventListener('touchstart',(e)=>{e.preventDefault();e.stopPropagation();isSliderDragging=true;clearTimeout(state.hideControlsTimer);playerOverlay.style.opacity='1';playerOverlay.style.pointerEvents='auto';state.controlsVisible=true;seekSliderFromTouch(e.touches[0]);},{passive:false});
+    timeSlider.addEventListener('touchmove',(e)=>{if(!isSliderDragging)return;e.preventDefault();e.stopPropagation();clearTimeout(state.hideControlsTimer);seekSliderFromTouch(e.touches[0]);},{passive:false});
+    const endSliderTouch=(e)=>{if(!isSliderDragging)return;e.preventDefault();e.stopPropagation();if(e.changedTouches&&e.changedTouches[0])seekSliderFromTouch(e.changedTouches[0]);isSliderDragging=false;resetHideControlsTimer();};
+    timeSlider.addEventListener('touchend',endSliderTouch,{passive:false});
+    timeSlider.addEventListener('touchcancel',endSliderTouch,{passive:false});
 
     centerPlayPauseBtn.addEventListener('click', (e) => {
       e.stopPropagation();
