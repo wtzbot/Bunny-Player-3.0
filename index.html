@@ -569,6 +569,7 @@
           <!-- BOTTOM BAR: Timeline Slider, Timestamps, Mute, PiP, Fullscreen -->
           <div class="space-y-1.5">
             <div id="timeSliderWrap" class="relative flex items-center py-1 touch-none">
+              <div id="sliderHoverBadge" class="bg-black/80 text-white text-xs rounded px-2 py-1 absolute -top-8 left-0 backdrop-blur-sm transform -translate-x-1/2 font-mono pointer-events-none hidden opacity-0 transition-opacity duration-200 border border-white/15 shadow-lg whitespace-nowrap z-40">00:00</div>
               <input 
                 type="range" 
                 id="timeSlider" 
@@ -4760,13 +4761,16 @@
       playTrackAtIndex(0);
     });
 
-    // Media Listeners & Low-Latency Timeline Touch Drag Scrubbing
-    const seekSliderFromTouch=(t)=>{const dur=video.duration;if(!isFinite(dur)||dur<=0||!t)return;const rc=timeSlider.getBoundingClientRect(),deg=state.rotationDeg||0;let r=deg===90?(t.clientY-rc.top)/Math.max(1,rc.height):deg===180?(rc.right-t.clientX)/Math.max(1,rc.width):deg===270?(rc.bottom-t.clientY)/Math.max(1,rc.height):(t.clientX-rc.left)/Math.max(1,rc.width);r=Math.max(0,Math.min(1,r));const tgt=r*dur;timeSlider.value=tgt;video.currentTime=tgt;currentTimeDisplay.textContent=formatTime(tgt);};
+    // Media Listeners & Hardware-Accelerated rAF Timeline Touch Scrubbing + Floating Time Badge
+    const sliderHoverBadge=document.getElementById('sliderHoverBadge');let sliderRafId=null,pendingSliderTouch=null,lastSliderSeekTs=0,lastSliderSeekVal=-1,sliderBadgeFadeT=null,sliderBadgeHideT=null;
+    const calcSliderPos=(t)=>{const dur=video.duration;if(!isFinite(dur)||dur<=0||!t)return null;const rc=timeSlider.getBoundingClientRect(),deg=state.rotationDeg||0;let r=deg===90?(t.clientY-rc.top)/Math.max(1,rc.height):deg===180?(rc.right-t.clientX)/Math.max(1,rc.width):deg===270?(rc.bottom-t.clientY)/Math.max(1,rc.height):(t.clientX-rc.left)/Math.max(1,rc.width);r=Math.max(0,Math.min(1,r));return{r,tgt:r*dur};};
+    const showSliderBadge=(r,tgt)=>{if(!sliderHoverBadge)return;clearTimeout(sliderBadgeFadeT);clearTimeout(sliderBadgeHideT);sliderHoverBadge.textContent=formatTime(tgt);sliderHoverBadge.style.left=Math.max(4,Math.min(96,r*100))+'%';sliderHoverBadge.classList.remove('hidden','opacity-0');sliderHoverBadge.classList.add('opacity-100');};
+    const flushSliderScrub=(ts)=>{sliderRafId=null;if(!isSliderDragging||!pendingSliderTouch)return;const p=calcSliderPos(pendingSliderTouch);pendingSliderTouch=null;if(!p)return;timeSlider.value=p.tgt;currentTimeDisplay.textContent=formatTime(p.tgt);showSliderBadge(p.r,p.tgt);if(ts-lastSliderSeekTs>=32&&Math.abs(p.tgt-lastSliderSeekVal)>0.04){video.currentTime=p.tgt;lastSliderSeekTs=ts;lastSliderSeekVal=p.tgt;}};
     video.addEventListener('timeupdate',()=>{if(isSliderDragging)return;currentTimeDisplay.textContent=formatTime(video.currentTime);if(isFinite(video.duration)&&!isNaN(video.duration)&&video.duration>0)timeSlider.value=video.currentTime;updateSubtitles();});
     timeSlider.addEventListener('input',()=>{const tgt=parseFloat(timeSlider.value);if(isFinite(tgt))video.currentTime=tgt;currentTimeDisplay.textContent=formatTime(video.currentTime);if(!isSliderDragging)resetHideControlsTimer();});
-    timeSlider.addEventListener('touchstart',(e)=>{e.preventDefault();e.stopPropagation();isSliderDragging=true;clearTimeout(state.hideControlsTimer);playerOverlay.style.opacity='1';playerOverlay.style.pointerEvents='auto';state.controlsVisible=true;seekSliderFromTouch(e.touches[0]);},{passive:false});
-    timeSlider.addEventListener('touchmove',(e)=>{if(!isSliderDragging)return;e.preventDefault();e.stopPropagation();clearTimeout(state.hideControlsTimer);seekSliderFromTouch(e.touches[0]);},{passive:false});
-    const endSliderTouch=(e)=>{if(!isSliderDragging)return;e.preventDefault();e.stopPropagation();if(e.changedTouches&&e.changedTouches[0])seekSliderFromTouch(e.changedTouches[0]);isSliderDragging=false;resetHideControlsTimer();};
+    timeSlider.addEventListener('touchstart',(e)=>{e.preventDefault();e.stopPropagation();isSliderDragging=true;clearTimeout(state.hideControlsTimer);playerOverlay.style.opacity='1';playerOverlay.style.pointerEvents='auto';state.controlsVisible=true;const p=calcSliderPos(e.touches[0]);if(p){timeSlider.value=p.tgt;video.currentTime=p.tgt;lastSliderSeekTs=performance.now();lastSliderSeekVal=p.tgt;currentTimeDisplay.textContent=formatTime(p.tgt);showSliderBadge(p.r,p.tgt);}},{passive:false});
+    timeSlider.addEventListener('touchmove',(e)=>{if(!isSliderDragging)return;e.preventDefault();e.stopPropagation();clearTimeout(state.hideControlsTimer);pendingSliderTouch=e.touches[0];if(!sliderRafId)sliderRafId=requestAnimationFrame(flushSliderScrub);},{passive:false});
+    const endSliderTouch=(e)=>{if(!isSliderDragging)return;e.preventDefault();e.stopPropagation();if(sliderRafId){cancelAnimationFrame(sliderRafId);sliderRafId=null;}const t=(e.changedTouches&&e.changedTouches[0])||pendingSliderTouch;pendingSliderTouch=null;const p=calcSliderPos(t);if(p){timeSlider.value=p.tgt;video.currentTime=p.tgt;currentTimeDisplay.textContent=formatTime(p.tgt);showSliderBadge(p.r,p.tgt);}isSliderDragging=false;if(sliderHoverBadge){sliderBadgeFadeT=setTimeout(()=>{sliderHoverBadge.classList.remove('opacity-100');sliderHoverBadge.classList.add('opacity-0');sliderBadgeHideT=setTimeout(()=>sliderHoverBadge.classList.add('hidden'),220);},500);}resetHideControlsTimer();};
     timeSlider.addEventListener('touchend',endSliderTouch,{passive:false});
     timeSlider.addEventListener('touchcancel',endSliderTouch,{passive:false});
 
