@@ -1347,13 +1347,7 @@
         </div>
 
         <!-- Voice Enhance & Noise Cancel Action Feature -->
-        <div class="bg-gradient-to-r from-emerald-950/40 via-teal-950/30 to-cyan-950/40 border border-emerald-500/30 rounded-2xl p-2.5 sm:p-3 flex items-center justify-between gap-3 shadow-md">
-          <div class="flex items-center space-x-2.5 min-w-0">
-            <div class="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 text-sm shrink-0">🎙️</div>
-            <div class="min-w-0"><span class="text-xs sm:text-sm font-black text-white block truncate">🎙️ Voice Enhance & Noise Cancel</span><p class="text-[10px] text-emerald-400/80 truncate">Cut &lt;150Hz rumble &amp; 1-3kHz background chatter via Biquad DSP</p></div>
-          </div>
-          <button id="voiceFilterBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 hover:text-white border border-emerald-500/40 text-xs font-black active:scale-95 transition shrink-0 flex items-center space-x-1.5 cursor-pointer shadow-sm"><span>⚡</span><span>Apply Filter</span></button>
-        </div>
+        <div class="bg-gradient-to-r from-emerald-950/40 via-teal-950/30 to-cyan-950/40 border border-emerald-500/30 rounded-2xl p-2.5 sm:p-3 flex items-center justify-between gap-3 shadow-md"><div class="flex items-center space-x-2.5 min-w-0"><div class="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 text-sm shrink-0">🎙️</div><div class="min-w-0"><span class="text-xs sm:text-sm font-black text-white block truncate">🎙️ Voice Enhance &amp; Noise Cancel</span><p class="text-[10px] text-emerald-400/80 truncate">Offline Biquad (&lt;150Hz / 1–3kHz cut) + DynamicsCompressor DSP</p></div></div><button id="voiceFilterBtn" type="button" aria-pressed="false" class="px-3.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 hover:text-white border border-emerald-500/40 text-xs font-black active:scale-95 transition shrink-0 flex items-center space-x-1.5 cursor-pointer shadow-sm"><span>🎙️</span><span id="voiceFilterBtnLabel">Enhance: OFF</span></button></div>
 
         <!-- Waveform Canvas & Infinite Undo / Redo Control Anchors -->
         <div class="relative bg-[#090b0e] border border-white/10 rounded-2xl p-3 shadow-inner overflow-hidden">
@@ -5659,163 +5653,10 @@
       });
     }
 
-    // 1. Robust Embedded Service Worker Registration & Dynamic Generation Fallback
-    const INLINE_SW_SOURCE = `
-const CACHE_NAME = 'bunny-player-v5';
-const CORE_ASSETS = ['/', '/index.html', '/manifest.json', '/icon.svg'];
-
-self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return Promise.allSettled(CORE_ASSETS.map((u) => cache.add(u).catch(() => {})));
-    })
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(keys.map((k) => (k !== CACHE_NAME ? caches.delete(k) : null)));
-    })
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', (e) => {
-  if (e.request.headers.get('range') || e.request.url.startsWith('blob:') || e.request.url.startsWith('data:') || e.request.url.includes('/api/')) {
-    return;
-  }
-  if (e.request.method === 'POST') {
-    e.respondWith(
-      (async () => {
-        try {
-          const fd = await e.request.formData();
-          let vf = fd.get('video') || fd.get('file') || fd.get('media');
-          if (!vf) {
-            for (const val of fd.values()) {
-              if (val instanceof File && (val.type.startsWith('video/') || /\.(mp4|mkv|webm|mov|m4v|ts|avi|3gp|flv|wmv)$/i.test(val.name))) {
-                vf = val;
-                break;
-              }
-            }
-          }
-          if (vf) {
-            const sc = await caches.open('bunny-shared-media');
-            const hd = new Headers();
-            hd.set('Content-Type', vf.type || 'video/mp4');
-            hd.set('X-File-Name', encodeURIComponent(vf.name || 'Shared Video'));
-            hd.set('X-Shared-Timestamp', Date.now().toString());
-            await sc.put('/__inbound_shared_video__', new Response(vf, { headers: hd }));
-
-            const cls = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-            for (const cl of cls) {
-              cl.postMessage({ type: 'SHARED_VIDEO_FILE', file: vf });
-            }
-          }
-        } catch (err) {}
-        const rUrl = new URL('/?shared=true&t=' + Date.now(), self.location.origin).href;
-        return Response.redirect(rUrl, 303);
-      })()
-    );
-    return;
-  }
-  const isHtml = e.request.mode === 'navigate' || e.request.destination === 'document' || (e.request.headers.get('accept') && e.request.headers.get('accept').includes('text/html'));
-  if (isHtml) {
-    e.respondWith(
-      caches.match(e.request).then((m) => {
-        if (m) return m;
-        return caches.match('/index.html').then((idx) => {
-          if (idx) return idx;
-          return fetch(e.request).then((res) => {
-            if (res && res.status === 200) {
-              const cl = res.clone();
-              caches.open(CACHE_NAME).then((c) => { c.put('/index.html', cl.clone()); c.put('/', cl); });
-            }
-            return res;
-          }).catch(async () => (await caches.match('/index.html')) || (await caches.match('/')));
-        });
-      })
-    );
-    return;
-  }
-  e.respondWith(
-    caches.match(e.request).then((res) => {
-      if (res) return res;
-      return fetch(e.request).then((netRes) => {
-        if (netRes && netRes.status === 200 && e.request.method === 'GET' && e.request.url.startsWith(self.location.origin)) {
-          const clone = netRes.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
-        }
-        return netRes;
-      }).catch(async () => {
-        if (isHtml) return (await caches.match('/index.html')) || (await caches.match('/'));
-      });
-    })
-  );
-});
-`;
-
-    async function registerServiceWorker() {
-      if ('caches' in window) {
-        try {
-          const cache = await caches.open('bunny-player-v5');
-          const pageHtml = document.documentElement.outerHTML;
-          const resp = new Response('<!DOCTYPE html>\n' + pageHtml, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
-          await Promise.allSettled([cache.put('/index.html', resp.clone()), cache.put('/', resp.clone()), cache.put(window.location.pathname, resp.clone()), cache.put(window.location.href, resp)]);
-        } catch (cErr) {}
-      }
-      if (!('serviceWorker' in navigator)) return;
-
-      const endpoints = ['/sw.js', '/public/sw.js'];
-      let registered = false;
-
-      for (const endpoint of endpoints) {
-        try {
-          const reg = await navigator.serviceWorker.register(endpoint, { scope: '/' });
-          if (reg) {
-            console.log(`[PWA] Service Worker registered via ${endpoint} with scope:`, reg.scope);
-            registered = true;
-            break;
-          }
-        } catch (err) {
-          console.log(`[PWA] Service Worker endpoint ${endpoint} info:`, err.message);
-        }
-      }
-
-      // Dynamic Local Fallback via Blob if external static files encounter sandbox blocks
-      if (!registered) {
-        try {
-          const blob = new Blob([INLINE_SW_SOURCE], { type: 'application/javascript' });
-          const blobUrl = URL.createObjectURL(blob);
-          const reg = await navigator.serviceWorker.register(blobUrl, { scope: '/' });
-          if (reg) {
-            console.log('[PWA] Service Worker registered via programmatic inline fallback:', reg.scope);
-            registered = true;
-          }
-        } catch (blobErr) {
-          console.warn('[PWA] Programmatic SW fallback info:', blobErr.message);
-        }
-      }
-
-      // Listen for inbound shared files from service worker Web Share Target POST
-      navigator.serviceWorker.addEventListener('message', (event) => {
-        if (event.data && event.data.type === 'SHARED_VIDEO_FILE' && event.data.file) {
-          state.inboundVideoLoaded = true;
-          if (typeof handleLocalVideoSelection === 'function') {
-            handleLocalVideoSelection(event.data.file);
-          } else if (typeof loadVideo === 'function') {
-            loadVideo(event.data.file);
-          }
-        }
-      });
-    }
-
-    if (document.readyState === 'complete') {
-      registerServiceWorker();
-    } else {
-      window.addEventListener('load', registerServiceWorker);
-    }
+    // 1. Hardened 100% Offline Embedded Service Worker & Force Local Artifact Cache
+    const INLINE_SW_SOURCE = "const C='bunny-player-v5',A=['/','/index.html','/manifest.json','/icon.svg','https://cdn.tailwindcss.com'];self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.allSettled(A.map(u=>fetch(u,{mode:u.startsWith('http')?'no-cors':'same-origin'}).then(r=>(r&&(r.ok||r.type==='opaque'))?c.put(u,r):null).catch(()=>c.add(u).catch(()=>{}))))).then(()=>self.skipWaiting()))});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.map(k=>(k!==C&&k!=='bunny-shared-media')?caches.delete(k):null))).then(()=>self.clients.claim()))});self.addEventListener('fetch',e=>{const q=e.request,u=q.url;if(q.headers.get('range')||u.startsWith('blob:')||u.startsWith('data:')||u.includes('/api/'))return;if(q.method==='POST'){e.respondWith((async()=>{try{const fd=await q.formData();let vf=fd.get('video')||fd.get('file')||fd.get('media');if(!vf)for(const v of fd.values())if(v instanceof File&&(v.type.startsWith('video/')||/\\.(mp4|mkv|webm|mov|m4v|ts|avi|3gp|flv|wmv)$/i.test(v.name))){vf=v;break;}if(vf){const sc=await caches.open('bunny-shared-media'),hd=new Headers({'Content-Type':vf.type||'video/mp4','X-File-Name':encodeURIComponent(vf.name||'Shared Video'),'X-Shared-Timestamp':Date.now().toString()});await sc.put('/__inbound_shared_video__',new Response(vf,{headers:hd}));const cls=await self.clients.matchAll({type:'window',includeUncontrolled:true});for(const cl of cls)cl.postMessage({type:'SHARED_VIDEO_FILE',file:vf});}}catch(er){}return Response.redirect(new URL('/?shared=true&t='+Date.now(),self.location.origin).href,303)})());return;}const isDoc=q.mode==='navigate'||q.destination==='document'||(q.headers.get('accept')||'').includes('text/html');if(isDoc){e.respondWith(caches.open(C).then(async c=>{const hit=(await c.match(q,{ignoreSearch:true}))||(await c.match('/index.html'))||(await c.match('/'));const net=fetch(q).then(r=>{if(r&&r.status===200){c.put('/index.html',r.clone());c.put('/',r.clone());}return r;}).catch(()=>null);return hit||(await net)||new Response('Offline cache missing',{status:503});}));return;}e.respondWith(caches.open(C).then(async c=>{const hit=await c.match(q,{ignoreSearch:true});if(hit)return hit;try{const r=await fetch(q);if(r&&(r.status===200||r.type==='opaque')&&q.method==='GET'&&(u.startsWith(self.location.origin)||u.includes('cdn.tailwindcss.com')))c.put(q,r.clone());return r;}catch(_){return hit||Response.error();}}));});";
+    async function registerServiceWorker(){if('caches'in window){try{const c=await caches.open('bunny-player-v5'),h='<!DOCTYPE html>\n'+document.documentElement.outerHTML,r=new Response(h,{headers:{'Content-Type':'text/html; charset=utf-8'}});await Promise.allSettled([c.put('/index.html',r.clone()),c.put('/',r.clone()),c.put(window.location.pathname,r.clone()),c.put(window.location.href,r)]);fetch('/index.html',{cache:'no-store'}).then(nr=>nr.ok?Promise.all([c.put('/index.html',nr.clone()),c.put('/',nr)]):null).catch(()=>{});fetch('https://cdn.tailwindcss.com',{mode:'no-cors'}).then(tr=>tr?c.put('https://cdn.tailwindcss.com',tr):null).catch(()=>{});}catch(_){}}if(!('serviceWorker'in navigator))return;let reg=null;for(const ep of ['/sw.js','/public/sw.js']){try{reg=await navigator.serviceWorker.register(ep,{scope:'/',updateViaCache:'none'});if(reg)break;}catch(_){}}if(!reg){try{reg=await navigator.serviceWorker.register(URL.createObjectURL(new Blob([INLINE_SW_SOURCE],{type:'application/javascript'})),{scope:'/'});}catch(_){}}navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.type==='SHARED_VIDEO_FILE'&&ev.data.file){state.inboundVideoLoaded=true;if(typeof handleLocalVideoSelection==='function')handleLocalVideoSelection(ev.data.file);else if(typeof loadVideo==='function')loadVideo(ev.data.file);}});}
+    if(document.readyState==='complete')registerServiceWorker();else window.addEventListener('load',registerServiceWorker);
 
     // 2. App Lifecycle Share Handler: Web Share Target & Native File Handling API ("Open with")
     if ('launchQueue' in window) {
@@ -5881,7 +5722,7 @@ self.addEventListener('fetch', (e) => {
     // ==========================================
     // AUDIO EDITING SUITE CONTROLLER
     // ==========================================
-    let editorAudioCtx = null, editorAudioBuffer = null, editorOriginalBuffer = null, editorSourceNode = null;
+    let editorAudioCtx = null, editorAudioBuffer = null, editorOriginalBuffer = null, editorSourceNode = null, voiceEnhanceActive = false;
     let editorIsPlaying = false, editorPlayStartTime = 0, editorPlayOffset = 0, editorAnimFrame = null;
     let trimStartSec = 0, trimEndSec = 0;
     const historyStack = [], redoStack = [];
@@ -5919,6 +5760,7 @@ self.addEventListener('fetch', (e) => {
     const fadeInBtn = document.getElementById('fadeInBtn');
     const fadeOutBtn = document.getElementById('fadeOutBtn');
     const voiceFilterBtn = document.getElementById('voiceFilterBtn');
+    const voiceFilterBtnLabel = document.getElementById('voiceFilterBtnLabel');
     const exportFormatSelect = document.getElementById('exportFormatSelect');
     const exportAudioBtn = document.getElementById('exportAudioBtn');
     const exportSpinnerOverlay = document.getElementById('exportSpinnerOverlay');
@@ -5947,6 +5789,7 @@ self.addEventListener('fetch', (e) => {
       if (trimSummaryLabel) trimSummaryLabel.textContent = `${selDur.toFixed(3)}s`;
     }
 
+    function updateVoiceFilterBtnUI(){if(!voiceFilterBtn)return;voiceFilterBtn.setAttribute('aria-pressed',String(voiceEnhanceActive));voiceFilterBtn.className=voiceEnhanceActive?'px-3.5 py-1.5 rounded-xl bg-emerald-500 text-black border border-emerald-300 text-xs font-black active:scale-95 transition shrink-0 flex items-center space-x-1.5 cursor-pointer shadow-lg shadow-emerald-500/30':'px-3.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 hover:text-white border border-emerald-500/40 text-xs font-black active:scale-95 transition shrink-0 flex items-center space-x-1.5 cursor-pointer shadow-sm';if(voiceFilterBtnLabel)voiceFilterBtnLabel.textContent=voiceEnhanceActive?'Enhance: ON':'Enhance: OFF';}
     function updateUndoRedoUI() {
       if (editorUndoBtn) {
         if (historyStack.length > 0) {
@@ -5970,7 +5813,7 @@ self.addEventListener('fetch', (e) => {
 
     function pushHistoryState(st) {
       if (!st || !st.buffer) return;
-      historyStack.push({ start: st.start, end: st.end, buffer: st.buffer, name: st.name || (editorTrackName?.textContent || 'track.mp3') });
+      historyStack.push({ start: st.start, end: st.end, buffer: st.buffer, name: st.name || (editorTrackName?.textContent || 'track.mp3'), ve: st.ve !== undefined ? st.ve : voiceEnhanceActive });
       redoStack.length = 0;
       updateUndoRedoUI();
     }
@@ -5978,11 +5821,13 @@ self.addEventListener('fetch', (e) => {
     function applyEditorState(st) {
       if (!st || !st.buffer) return;
       editorAudioBuffer = st.buffer;
+      voiceEnhanceActive = !!st.ve;
+      updateVoiceFilterBtnUI();
       if (trimStartSlider) { trimStartSlider.max = st.buffer.duration; trimStartSlider.value = st.start; }
       if (trimEndSlider) { trimEndSlider.max = st.buffer.duration; trimEndSlider.value = st.end; }
       trimStartSec = Math.max(0, Math.min(st.start, st.buffer.duration));
       trimEndSec = Math.max(trimStartSec + 0.001, Math.min(st.end, st.buffer.duration));
-      preDragTrimState = { start: trimStartSec, end: trimEndSec, buffer: st.buffer, name: st.name };
+      preDragTrimState = { start: trimStartSec, end: trimEndSec, buffer: st.buffer, name: st.name, ve: voiceEnhanceActive };
       if (editorTrackName) editorTrackName.textContent = st.name || 'track.mp3';
       if (editorTrackMeta) editorTrackMeta.textContent = `${(st.buffer.sampleRate / 1000).toFixed(1)} kHz • ${st.buffer.numberOfChannels}ch`;
       if (editorTrackTotalDuration) editorTrackTotalDuration.textContent = formatTimeMs(st.buffer.duration);
@@ -5993,23 +5838,23 @@ self.addEventListener('fetch', (e) => {
     function undoTrimAction() {
       if (historyStack.length === 0 || !editorAudioBuffer) return;
       stopEditorPreview();
-      const cur = { start: trimStartSec, end: trimEndSec, buffer: editorAudioBuffer, name: editorTrackName?.textContent };
+      const cur = { start: trimStartSec, end: trimEndSec, buffer: editorAudioBuffer, name: editorTrackName?.textContent, ve: voiceEnhanceActive };
       redoStack.push(cur);
       const prev = historyStack.pop();
       applyEditorState(prev);
       updateUndoRedoUI();
-      showToast('↩ Undone trimming step');
+      showToast('↩ Undone step');
     }
 
     function redoTrimAction() {
       if (redoStack.length === 0 || !editorAudioBuffer) return;
       stopEditorPreview();
-      const cur = { start: trimStartSec, end: trimEndSec, buffer: editorAudioBuffer, name: editorTrackName?.textContent };
+      const cur = { start: trimStartSec, end: trimEndSec, buffer: editorAudioBuffer, name: editorTrackName?.textContent, ve: voiceEnhanceActive };
       historyStack.push(cur);
       const next = redoStack.pop();
       applyEditorState(next);
       updateUndoRedoUI();
-      showToast('↪ Redone trimming step');
+      showToast('↪ Redone step');
     }
 
     function drawWaveform() {
@@ -6077,8 +5922,9 @@ self.addEventListener('fetch', (e) => {
       if (isNewSession || !editorOriginalBuffer) editorOriginalBuffer = buf;
       trimStartSec = 0; trimEndSec = buf.duration;
       if (isNewSession) { historyStack.length = 0; redoStack.length = 0; }
+      if (isNewSession || buf === editorOriginalBuffer) { voiceEnhanceActive = false; updateVoiceFilterBtnUI(); }
       updateUndoRedoUI();
-      preDragTrimState = { start: 0, end: buf.duration, buffer: buf, name };
+      preDragTrimState = { start: 0, end: buf.duration, buffer: buf, name, ve: voiceEnhanceActive };
       if (trimStartSlider) { trimStartSlider.min = 0; trimStartSlider.max = buf.duration; trimStartSlider.value = 0; }
       if (trimEndSlider) { trimEndSlider.min = 0; trimEndSlider.max = buf.duration; trimEndSlider.value = buf.duration; }
       if (editorTrackName) editorTrackName.textContent = name;
@@ -6229,32 +6075,7 @@ self.addEventListener('fetch', (e) => {
       showToast(isFadeIn ? '📈 Applied 1s linear fade-in' : '📉 Applied 1s linear fade-out');
     }
 
-    async function applyVoiceEnhanceNoiseFilter() {
-      if (!editorAudioBuffer) return showToast('No audio loaded to filter');
-      stopEditorPreview();
-      pushHistoryState({ start: trimStartSec, end: trimEndSec, buffer: editorAudioBuffer, name: editorTrackName?.textContent });
-      showToast('🎙️ Filtering audio with Biquad DSP...');
-      try {
-        const sr = editorAudioBuffer.sampleRate, numCh = editorAudioBuffer.numberOfChannels, len = editorAudioBuffer.length;
-        const offlineCtx = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(numCh, len, sr);
-        const src = offlineCtx.createBufferSource();
-        src.buffer = editorAudioBuffer;
-        const hp = offlineCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 150; hp.Q.value = 0.707;
-        const ls = offlineCtx.createBiquadFilter(); ls.type = 'lowshelf'; ls.frequency.value = 250; ls.gain.value = -7.0;
-        const chatter = offlineCtx.createBiquadFilter(); chatter.type = 'peaking'; chatter.frequency.value = 2000; chatter.Q.value = 0.9; chatter.gain.value = -9.0;
-        const vocal = offlineCtx.createBiquadFilter(); vocal.type = 'peaking'; vocal.frequency.value = 3500; vocal.Q.value = 1.2; vocal.gain.value = 4.0;
-        const hs = offlineCtx.createBiquadFilter(); hs.type = 'highshelf'; hs.frequency.value = 7500; hs.gain.value = -5.0;
-        src.connect(hp); hp.connect(ls); ls.connect(chatter); chatter.connect(vocal); vocal.connect(hs); hs.connect(offlineCtx.destination);
-        src.start(0);
-        editorAudioBuffer = await offlineCtx.startRendering();
-        drawWaveform();
-        updateUndoRedoUI();
-        showToast('🎙️ Voice enhanced & background noise cancelled');
-      } catch (err) {
-        console.error(err);
-        showToast('Filter processing failed');
-      }
-    }
+    async function applyVoiceEnhanceNoiseFilter(){if(!editorAudioBuffer)return showToast('No audio loaded to filter');if(voiceEnhanceActive&&historyStack.length>0){undoTrimAction();return;}stopEditorPreview();pushHistoryState({start:trimStartSec,end:trimEndSec,buffer:editorAudioBuffer,name:editorTrackName?.textContent,ve:false});showToast('🎙️ Filtering audio with Biquad + Compressor DSP...');try{const sr=editorAudioBuffer.sampleRate,numCh=editorAudioBuffer.numberOfChannels,len=editorAudioBuffer.length,off=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(numCh,len,sr),src=off.createBufferSource();src.buffer=editorAudioBuffer;const bq=(t,f,q,g)=>{const n=off.createBiquadFilter();n.type=t;n.frequency.value=f;if(q)n.Q.value=q;if(g!==undefined)n.gain.value=g;return n;},hp=bq('highpass',150,0.707),ls=bq('lowshelf',150,null,-10),ch=bq('peaking',1800,0.75,-9.5),vo=bq('peaking',3400,1.2,4.0),hs=bq('highshelf',7500,null,-4.5),cmp=off.createDynamicsCompressor();cmp.threshold.value=-24;cmp.knee.value=18;cmp.ratio.value=4;cmp.attack.value=0.004;cmp.release.value=0.14;src.connect(hp);hp.connect(ls);ls.connect(ch);ch.connect(vo);vo.connect(hs);hs.connect(cmp);cmp.connect(off.destination);src.start(0);editorAudioBuffer=await off.startRendering();voiceEnhanceActive=true;updateVoiceFilterBtnUI();drawWaveform();updateUndoRedoUI();showToast('🎙️ Voice enhanced & background noise cancelled');}catch(err){console.error(err);showToast('Filter processing failed');}}
 
     // Robust Audio Content Ingestion & Float-to-Int Buffer Realignment Exporter
     async function encodeCompressedAudio(buf, format = 'mp3-128') {
