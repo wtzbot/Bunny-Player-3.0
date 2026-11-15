@@ -11,7 +11,7 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
-  if (e.request.headers.get('range') || e.request.url.startsWith('blob:') || e.request.url.startsWith('data:')) return;
+  if (e.request.headers.get('range') || e.request.url.startsWith('blob:') || e.request.url.startsWith('data:') || e.request.url.includes('/api/')) return;
 
   if (e.request.method === 'POST') {
     e.respondWith((async () => {

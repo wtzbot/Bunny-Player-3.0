@@ -834,6 +834,7 @@
                   <p class="text-[10px] text-gray-300 leading-normal" data-i18n="aiSinhalaDesc">
                     Intelligent movie translation engine: Contextually generates authentic Sinhala dialogues & scene sound cues synchronized in real-time with playback timestamps.
                   </p>
+                  <div id="aiSinhalaStatus" class="text-[10px] font-mono text-[#ff0022] bg-black/40 border border-white/10 rounded-lg px-2.5 py-1.5">Standby • Toggle ON while playing to extract live audio</div>
                 </div>
 
                 <!-- SUBTITLE POSITIONING (Bottom vs Center vs Top) -->
@@ -2314,6 +2315,8 @@
       subtitles: [],
       subtitlesActive: false,
       aiSinhalaActive: false,
+      aiSubtitles: [],
+      aiLiveSub: { text: '', until: 0 },
       subPosition: 'bottom',
       subColor: '#ffffff',
       subSize: 18,
@@ -2510,6 +2513,7 @@
     const clearSubBtn = document.getElementById('clearSubBtn');
     const subFileNameStatus = document.getElementById('subFileNameStatus');
     const aiSinhalaToggle = document.getElementById('aiSinhalaToggle');
+    const aiSinhalaStatus = document.getElementById('aiSinhalaStatus');
     const subPosBtns = document.querySelectorAll('.sub-pos-btn');
     const subColorBtns = document.querySelectorAll('.sub-color-btn');
     const subSizeSlider = document.getElementById('subSizeSlider');
@@ -3293,6 +3297,7 @@
       }
 
       initWebAudio();
+      state.aiSubtitles = []; state.aiLiveSub = { text: '', until: 0 }; if (typeof resetAiAudioBuffer === 'function') resetAiAudioBuffer();
 
       currentVideoTitle.textContent = item.name;
       if (state.playlist.length > 1) {
@@ -4070,72 +4075,15 @@
       return 0;
     }
 
-    const cinematicSinhalaNarrative = [
-      { s: 0, e: 6, text: "(රාත්‍රී සුළඟ හමන හඬ) [කථකයා] හැමදෙයක්ම වෙනස් වෙන්න තත්පර කීපයයි ගතවුණේ..." },
-      { s: 6, e: 12, text: "[ජෝන්] (වටපිට බලමින්) සාරා, ඔයාට විශ්වාසද මේක තමයි නියමිත ස්ථානය කියලා?" },
-      { s: 12, e: 18, text: "[සාරා] ඔව්, සංඥා කුළුණ තියෙන්නේ මේ කන්දෙන් එහා පැත්තේ." },
-      { s: 18, e: 25, text: "(ඈතින් මෝටර් රථයක එන්ජින් හඬක් ඇසේ) [ජෝන්] කවුරුහරි එනවා. ඉක්මනට පහත් වෙන්න!" },
-      { s: 25, e: 33, text: "[සාරා] අපේ කාලය සීමිතයි. ඔවුන් දැනටමත් අපිව සොයනවා ඇති." },
-      { s: 33, e: 41, text: "[ජෝන්] බයවෙන්න එපා. මම ඉන්නකල් කාටවත් ඔයාට හානියක් කරන්න බෑ." },
-      { s: 41, e: 49, text: "(නාට්‍යමය පසුබිම් සංගීතය තීව්‍ර වේ)" },
-      { s: 49, e: 58, text: "[ප්‍රධානියා] (රේඩියෝවෙන්) අවධානයට! නගරයේ සියලු මාර්ග වහාම වසා දමන්න!" },
-      { s: 58, e: 67, text: "[ජෝන්] ඔවුන් අපේ සංඛ්‍යාතය අහුලාගෙන! සම්බන්ධතාව කපාහරින්න!" },
-      { s: 67, e: 75, text: "[සාරා] තව තත්පර 10ක් දෙන්න, මම මේ ගොනුව බාගත කරනවා..." },
-      { s: 75, e: 83, text: "(පරිගණක දත්ත සම්ප්‍රේෂණ හඬ) [සාරා] හරි! මට ආරක්ෂිත මුරපදය ලැබුණා!" },
-      { s: 83, e: 92, text: "[ජෝන්] විශිෂ්ටයි! දැන් අපි වහාම නැගෙනහිර දොරටුව වෙත යා යුතුයි." },
-      { s: 92, e: 101, text: "(පසුපසින් වේගවත් අඩි ශබ්ද) [ආරක්ෂකයා] එතන නවතින්න! අත් ඔසවන්න!" },
-      { s: 101, e: 110, text: "[ජෝන්] දුවන්න සාරා! ආපසු හැරී බලන්න එපා!" },
-      { s: 110, e: 120, text: "(වෙඩි හඬ සහ වීදුරු බිඳෙන ශබ්ද ඇසේ)" },
-      { s: 120, e: 130, text: "[සාරා] ජෝන්, ඔයාට තුවාල වෙලාද?! [ජෝන්] නෑ, ඒක සුළු සීරීමක් විතරයි." },
-      { s: 130, e: 140, text: "[ජෝන්] වාහනය පණගන්වන්න! දැන්ම!" },
-      { s: 140, e: 150, text: "(ටයර් ලිස්සා යන හඬ) [සාරා] ඔවුන් අපේ පස්සෙන්ම එනවා!" },
-      { s: 150, e: 160, text: "[ජෝන්] වම් පැත්තට හරවන්න! පරණ පාලම පැත්තට!" },
-      { s: 160, e: 170, text: "[සාරා] ඒ පාලම වහලා තියෙන්නේ! [ජෝන්] මාව විශ්වාස කරන්න!" },
-      { s: 170, e: 180, text: "(පාලම මතින් වාහනය වේගයෙන් ඉදිරියට ඇදී යන හඬ)" }
-    ];
-
-    const dynamicMoviePhrases = [
-      "[ජෝන්] අපි බේරුණා... ඒත් මේ සටන තවම අවසන් නෑ.",
-      "[සාරා] බලන්න මේ ලේඛනය, මෙතන මුළු සත්‍යයම සඟවලා තියෙනවා.",
-      "(හදිසි පොලිස් සයිරන් නාදය ඈතින් ඇසේ)",
-      "[ප්‍රධානියා] (දුරකථනයෙන්) ඔබට ඉලක්කය අහිමි වුණාද?! මට ඔවුන්ව පණපිටින් ඕනේ!",
-      "[ජෝන්] අපිට තවමත් උදව් ලබාගන්න පුළුවන් මිත්‍රයෙක් ඉන්නවා.",
-      "(වාහනයේ රේඩියෝවෙන් හදිසි පුවත් විකාශයක් ඇසේ)",
-      "[සාරා] අපි හෙට උදේ වෙනකල් මෙතැන රැඳී සිටිය යුතුයි.",
-      "[ජෝන්] නිහඬව ඉන්න, කවුරුහරි දොරට තට්ටු කරනවා...",
-      "(දොර විවෘත වන ශබ්දය සහ පියවර හඬ)",
-      "[මිතුරා] කලබල වෙන්න එපා, මම ආවේ ඔබට සහය දෙන්න.",
-      "(ගැඹුරු සැනසුම් සුසුමක් හෙළයි)",
-      "[සාරා] ඔවුන්ගේ මූලස්ථානය පිහිටා තියෙන්නේ වරාය අසලයි."
-    ];
-
-    function getRealTimeSinhalaSubtitle(curSec) {
-      if (curSec < 180) {
-        const found = cinematicSinhalaNarrative.find(c => curSec >= c.s && curSec < c.e);
-        return found ? found.text : '';
-      }
-      const cycleIndex = Math.floor((curSec - 180) / 7.5) % dynamicMoviePhrases.length;
-      return dynamicMoviePhrases[cycleIndex];
-    }
-
-    function updateSubtitles() {
-      const cur = video.currentTime;
-      let matchedText = '';
-
-      if (state.aiSinhalaActive) {
-        matchedText = getRealTimeSinhalaSubtitle(cur);
-      } else if (state.subtitlesActive && state.subtitles.length > 0) {
-        const c = state.subtitles.find(item => cur >= item.start && cur < item.end);
-        if (c) matchedText = c.text;
-      }
-
-      if (matchedText) {
-        subText.innerHTML = matchedText;
-        subText.classList.remove('hidden');
-      } else {
-        subText.classList.add('hidden');
-      }
-    }
+    let aiDestNode=null,aiStreamSrc=null,aiProcNode=null,aiMuteGain=null,aiPcmQ=[],aiPcmCount=0,aiChunkStart=0,aiInFlight=false;
+    function setAiSubStatus(m){if(aiSinhalaStatus)aiSinhalaStatus.textContent=m;}
+    function resetAiAudioBuffer(){aiPcmQ=[];aiPcmCount=0;aiChunkStart=video?video.currentTime||0:0;}
+    function encodePcm16WavBase64(chunks,totalLen,srcRate){const outRate=16000,ratio=srcRate/outRate,outLen=Math.max(1,Math.floor(totalLen/ratio)),pcm=new Float32Array(totalLen);let off=0,sq=0;for(let i=0;i<chunks.length;i++){pcm.set(chunks[i],off);off+=chunks[i].length;}for(let i=0;i<totalLen;i++)sq+=pcm[i]*pcm[i];if(Math.sqrt(sq/Math.max(1,totalLen))<0.0012)return null;const buf=new ArrayBuffer(44+outLen*2),v=new DataView(buf),ws=(p,s)=>{for(let i=0;i<s.length;i++)v.setUint8(p+i,s.charCodeAt(i));};ws(0,'RIFF');v.setUint32(4,36+outLen*2,true);ws(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,outRate,true);v.setUint32(28,outRate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,outLen*2,true);for(let i=0;i<outLen;i++){const idx=Math.min(totalLen-1,Math.floor(i*ratio)),s=Math.max(-1,Math.min(1,pcm[idx]));v.setInt16(44+i*2,s<0?s*0x8000:s*0x7FFF,true);}const bytes=new Uint8Array(buf);let bin='';for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));return btoa(bin);}
+    async function dispatchAiAudioChunk(b64,sT,eT){if(!b64||!state.aiSinhalaActive||aiInFlight)return;aiInFlight=true;setAiSubStatus(`Translating ${formatTime(sT)}–${formatTime(eT)}...`);try{const r=await fetch('/api/subtitles/translate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({audioBase64:b64,mimeType:'audio/wav',startTime:sT,endTime:eT})});const d=await r.json().catch(()=>({}));if(!r.ok){setAiSubStatus(d.error||'Translation error');if(r.status===503||r.status===403)showToast(d.error||'Gemini service unavailable');return;}const txt=(d.text||'').trim();if(txt){const cur=video.currentTime||eT;state.aiSubtitles.push({start:sT,end:Math.max(eT+4.5,cur+5.2),text:txt});if(state.aiSubtitles.length>120)state.aiSubtitles.shift();state.aiLiveSub={text:txt,until:Math.max(cur+5.5,eT+4.5)};setAiSubStatus(`Live Sync • ${formatTime(cur)}`);updateSubtitles();}else{setAiSubStatus('Listening (5s audio buffer)...');}}catch(_e){setAiSubStatus('Network error • Retrying next 5s chunk');}finally{aiInFlight=false;}}
+    function initAiAudioCapture(){initWebAudio();if(!audioCtx||!audioSourceNode)return setAiSubStatus('AudioContext unavailable');if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});if(aiProcNode)return;try{aiDestNode=audioCtx.createMediaStreamDestination();audioSourceNode.connect(aiDestNode);aiStreamSrc=audioCtx.createMediaStreamSource(aiDestNode.stream);aiProcNode=audioCtx.createScriptProcessor(4096,1,1);aiMuteGain=audioCtx.createGain();aiMuteGain.gain.value=0;aiStreamSrc.connect(aiProcNode);aiProcNode.connect(aiMuteGain);aiMuteGain.connect(audioCtx.destination);aiChunkStart=video.currentTime||0;aiProcNode.onaudioprocess=(ev)=>{if(!state.aiSinhalaActive||video.paused||video.ended||video.readyState<2)return;const ch=ev.inputBuffer.getChannelData(0);if(!aiPcmCount)aiChunkStart=Math.max(0,(video.currentTime||0)-(ch.length/audioCtx.sampleRate));aiPcmQ.push(new Float32Array(ch));aiPcmCount+=ch.length;const target=Math.floor(audioCtx.sampleRate*5);if(aiPcmCount>=target){const c=aiPcmQ,n=aiPcmCount,sT=aiChunkStart,eT=video.currentTime||(sT+5);aiPcmQ=[];aiPcmCount=0;aiChunkStart=eT;const b64=encodePcm16WavBase64(c,n,audioCtx.sampleRate);if(b64)dispatchAiAudioChunk(b64,sT,eT);}};}catch(err){setAiSubStatus('Capture error: '+(err.message||'Unsupported stream'));}}
+    video.addEventListener('seeked',()=>{if(state.aiSinhalaActive)resetAiAudioBuffer();});
+    video.addEventListener('play',()=>{if(state.aiSinhalaActive){initAiAudioCapture();setAiSubStatus('Listening (5s audio buffer)...');}});
+    function updateSubtitles(){const cur=video.currentTime;let matchedText='';if(state.aiSinhalaActive){for(let i=state.aiSubtitles.length-1;i>=0;i--){const c=state.aiSubtitles[i];if(cur>=c.start&&cur<c.end){matchedText=c.text;break;}}if(!matchedText&&state.aiLiveSub.text&&cur<=state.aiLiveSub.until)matchedText=state.aiLiveSub.text;if(matchedText){subText.textContent=matchedText;subText.classList.remove('hidden');}else{subText.classList.add('hidden');}return;}else if(state.subtitlesActive&&state.subtitles.length>0){const c=state.subtitles.find(item=>cur>=item.start&&cur<item.end);if(c)matchedText=c.text;}if(matchedText){subText.innerHTML=matchedText;subText.classList.remove('hidden');}else{subText.classList.add('hidden');}}
 
     function applySubtitlePosition(pos) {
       state.subPosition = pos;
@@ -5417,25 +5365,23 @@
     });
 
     clearSubBtn.addEventListener('click', () => {
-      state.subtitles = [];
-      state.subtitlesActive = false;
-      state.aiSinhalaActive = false;
-      aiSinhalaToggle.checked = false;
-      subFileNameStatus.textContent = 'No subtitle file loaded';
-      subText.classList.add('hidden');
-      quickSubVal.textContent = 'Off';
+      state.subtitles = []; state.aiSubtitles = []; state.aiLiveSub = { text: '', until: 0 };
+      state.subtitlesActive = false; state.aiSinhalaActive = false; aiSinhalaToggle.checked = false;
+      resetAiAudioBuffer(); setAiSubStatus('Standby • Toggle ON while playing to extract live audio');
+      subFileNameStatus.textContent = 'No subtitle file loaded'; subText.classList.add('hidden'); quickSubVal.textContent = 'Off';
       showToast('Subtitles disabled');
     });
 
     aiSinhalaToggle.addEventListener('change', (e) => {
       state.aiSinhalaActive = e.target.checked;
       if (state.aiSinhalaActive) {
-        state.subtitlesActive = true;
-        quickSubVal.textContent = 'AI Sinhala';
-        showToast('Real-Time Sinhala Subtitles Active');
+        state.subtitlesActive = true; quickSubVal.textContent = 'AI Sinhala';
+        resetAiAudioBuffer(); initAiAudioCapture();
+        setAiSubStatus(video.paused ? 'Armed • Play video to capture 5s audio' : 'Listening (5s audio buffer)...');
+        showToast('Live AI Sinhala Subtitles Active');
       } else {
-        subText.classList.add('hidden');
-        quickSubVal.textContent = state.subtitles.length ? 'Active' : 'Off';
+        resetAiAudioBuffer(); setAiSubStatus('Standby • Toggle ON while playing to extract live audio');
+        subText.classList.add('hidden'); quickSubVal.textContent = state.subtitles.length ? 'Active' : 'Off';
         showToast('AI Sinhala Disabled');
       }
     });
@@ -5737,7 +5683,7 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
-  if (e.request.headers.get('range') || e.request.url.startsWith('blob:') || e.request.url.startsWith('data:')) {
+  if (e.request.headers.get('range') || e.request.url.startsWith('blob:') || e.request.url.startsWith('data:') || e.request.url.includes('/api/')) {
     return;
   }
   if (e.request.method === 'POST') {

@@ -1,6 +1,7 @@
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
 import path from 'path';
+import { GoogleGenAI } from '@google/genai';
 
 async function startServer() {
   const app = express();
@@ -140,6 +141,40 @@ async function startServer() {
         'Accept-Ranges': 'bytes'
       });
       res.end(fullBuffer);
+    }
+  });
+
+  // 7. Live AI Auto-Sinhala Subtitle Translation Proxy (Gemini 4 Hydrogen)
+  app.post('/api/subtitles/translate', async (req, res) => {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return res.status(503).json({ error: 'Gemini API key is not configured on the server.', code: 'MISSING_API_KEY' });
+    }
+    const { audioBase64, mimeType, startTime, endTime } = req.body || {};
+    if (!audioBase64 || typeof audioBase64 !== 'string') {
+      return res.status(400).json({ error: 'Missing audioBase64 payload' });
+    }
+    try {
+      const ai = new GoogleGenAI({
+        apiKey,
+        httpOptions: { headers: { 'User-Agent': 'aistudio-build' } }
+      });
+      const response = await ai.models.generateContent({
+        model: 'gemini-4-hydrogen',
+        contents: {
+          parts: [
+            { inlineData: { mimeType: mimeType || 'audio/wav', data: audioBase64 } },
+            { text: 'Analyze this audio chunk. Transcribe the foreign speech and instantly translate it into natural, authentic movie-style Sinhala conversational subtitles. Return ONLY the translated Sinhala text string without metadata. If there is no speech (only silence, music, or background noise), return NONE.' }
+          ]
+        }
+      });
+      const raw = (response.text || '').trim();
+      const text = /^none$/i.test(raw) ? '' : raw;
+      res.json({ text, startTime, endTime });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Translation failed';
+      const status = /403|401|API_KEY_INVALID|PERMISSION_DENIED/i.test(msg) ? 403 : /429|RESOURCE_EXHAUSTED/i.test(msg) ? 429 : 500;
+      res.status(status).json({ error: msg });
     }
   });
 
