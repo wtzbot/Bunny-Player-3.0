@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.bunny_player_30.twa",
+      "sha256_cert_fingerprints": [
+        "79:71:40:CD:1C:F6:DE:1F:5E:5C:B0:9F:5E:B9:19:89:75:7C:56:4E:D4:8B:8C:9E:22:DA:F0:A6:30:09:F2:18"
+      ]
+    }
+  }
+]
