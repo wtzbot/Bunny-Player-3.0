@@ -16,6 +16,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Bunny Player">
+  <link rel="canonical" href="https://bunny-player-30.vercel.app/">
+  <link rel="alternate" href="android-app://app.vercel.bunny_player_30.twa/https/bunny-player-30.vercel.app">
+  <meta name="twa-package" content="app.vercel.bunny_player_30.twa">
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png">
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
@@ -1103,24 +1106,23 @@
       </div>
 
       <!-- Videos Grid Container -->
-      <div id="foldersVideosList" class="flex-1 space-y-2 overflow-y-auto no-scroll">
-        <div id="emptyFolderNotice" class="text-center py-16 text-gray-500 text-xs space-y-3">
-          <div class="w-16 h-16 rounded-2xl bg-[#141414] border border-[#242424] flex items-center justify-center mx-auto text-gray-600">
-            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
-            </svg>
-          </div>
-          <div>
-            <p class="font-bold text-gray-300 text-sm" data-i18n="noFolderTitle">No Media Folder Loaded Yet</p>
-            <p class="text-gray-400 text-xs mt-1 max-w-xs mx-auto" data-i18n="noFolderDesc">
-              Tap "📂 Select Folder" to grant access to your device folder. Videos (.mp4, .mkv, .webm, .mov) will appear here for instant tap-to-play!
-            </p>
-          </div>
-          <button id="emptySelectFolderBtn" class="px-5 py-2.5 bg-[#ff0022] text-white font-black rounded-xl text-xs shadow-lg shadow-[#ff0022]/30 active:scale-95 transition inline-flex items-center space-x-1.5">
-            <span data-i18n="selectFolderBtn">📂 Open Media Folder</span>
-          </button>
+      <div id="emptyFolderNotice" class="text-center py-16 text-gray-500 text-xs space-y-3">
+        <div class="w-16 h-16 rounded-2xl bg-[#141414] border border-[#242424] flex items-center justify-center mx-auto text-gray-600">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+          </svg>
         </div>
+        <div>
+          <p class="font-bold text-gray-300 text-sm" data-i18n="noFolderTitle">No Media Folder Loaded Yet</p>
+          <p class="text-gray-400 text-xs mt-1 max-w-xs mx-auto" data-i18n="noFolderDesc">
+            Tap "📂 Select Folder" to grant access to your device folder. Videos (.mp4, .mkv, .webm, .mov) will appear here for instant tap-to-play!
+          </p>
+        </div>
+        <button id="emptySelectFolderBtn" class="px-5 py-2.5 bg-[#ff0022] text-white font-black rounded-xl text-xs shadow-lg shadow-[#ff0022]/30 active:scale-95 transition inline-flex items-center space-x-1.5">
+          <span data-i18n="selectFolderBtn">📂 Open Media Folder</span>
+        </button>
       </div>
+      <div id="foldersVideosList" class="flex-1 space-y-2 overflow-y-auto no-scroll hidden"></div>
     </section>
 
     <!-- ============================================================== -->
@@ -1166,11 +1168,10 @@
         </div>
       </div>
 
-      <div id="historyList" class="flex-1 space-y-2.5 overflow-y-auto no-scroll">
-        <div id="emptyHistoryNotice" class="text-center py-12 text-gray-500 text-xs" data-i18n="emptyHistory">
-          No watch history yet. Select or play a video to start tracking!
-        </div>
+      <div id="emptyHistoryNotice" class="text-center py-12 text-gray-500 text-xs" data-i18n="emptyHistory">
+        No watch history yet. Select or play a video to start tracking!
       </div>
+      <div id="historyList" class="flex-1 space-y-2.5 overflow-y-auto no-scroll hidden"></div>
     </section>
 
   </main>
@@ -2631,20 +2632,24 @@
     }
 
     function renderFolderVideosList(videos) {
+      if (!foldersVideosList) return;
       if (!videos || videos.length === 0) {
-        emptyFolderNotice.classList.remove('hidden');
+        if (emptyFolderNotice) emptyFolderNotice.classList.remove('hidden');
         foldersVideosList.innerHTML = '';
-        foldersVideosList.appendChild(emptyFolderNotice);
-        folderSearchBar.classList.add('hidden');
-        foldersCountBadge.classList.add('hidden');
+        foldersVideosList.classList.add('hidden');
+        if (folderSearchBar) folderSearchBar.classList.add('hidden');
+        if (foldersCountBadge) foldersCountBadge.classList.add('hidden');
         return;
       }
 
-      emptyFolderNotice.classList.add('hidden');
-      folderSearchBar.classList.remove('hidden');
-      folderVideosCountLabel.textContent = `${videos.length} media files`;
-      foldersCountBadge.textContent = videos.length;
-      foldersCountBadge.classList.remove('hidden');
+      if (emptyFolderNotice) emptyFolderNotice.classList.add('hidden');
+      foldersVideosList.classList.remove('hidden');
+      if (folderSearchBar) folderSearchBar.classList.remove('hidden');
+      if (folderVideosCountLabel) folderVideosCountLabel.textContent = `${videos.length} media files`;
+      if (foldersCountBadge) {
+        foldersCountBadge.textContent = videos.length;
+        foldersCountBadge.classList.remove('hidden');
+      }
       foldersVideosList.innerHTML = '';
 
       videos.forEach((item, idx) => {
@@ -4100,7 +4105,7 @@
 
     function updateHistoryUI() {
       const history = getWatchHistory();
-      historyBadge.textContent = history.length;
+      if (historyBadge) historyBadge.textContent = history.length;
 
       const dict = i18nData[currentLang] || i18nData.en;
       const countLabel = dict.historyItemsCount || 'items';
@@ -4109,14 +4114,25 @@
         historyItemCountBadge.textContent = `${history.length} ${countLabel}`;
       }
 
+      if (!historyList) return;
+
       if (history.length === 0) {
-        emptyHistoryNotice.classList.remove('hidden');
         historyList.innerHTML = '';
-        historyList.appendChild(emptyHistoryNotice);
+        if (emptyHistoryNotice) {
+          emptyHistoryNotice.classList.remove('hidden');
+          historyList.classList.add('hidden');
+        } else {
+          historyList.classList.remove('hidden');
+          const fallback = document.createElement('div');
+          fallback.className = 'text-center py-12 text-gray-500 text-xs';
+          fallback.textContent = dict.emptyHistory || 'No watch history yet. Select or play a video to start tracking!';
+          historyList.appendChild(fallback);
+        }
         return;
       }
 
-      emptyHistoryNotice.classList.add('hidden');
+      if (emptyHistoryNotice) emptyHistoryNotice.classList.add('hidden');
+      historyList.classList.remove('hidden');
       historyList.innerHTML = '';
 
       // Determine active sorting mode: 'recent', 'oldest', 'size', 'alphabetical'
@@ -5442,104 +5458,19 @@
       });
     }
 
-    // 1. Hardened 100% Offline Embedded Service Worker & Force Local Artifact Cache
-    const INLINE_SW_SOURCE = "const C='bunny-player-v6',A=['/','/index.html','/manifest.json','/icon.svg','/pwa-192x192.png','/pwa-512x512.png','/pwa-maskable-512x512.png','/apple-touch-icon.png','/peerjs.min.js','https://cdn.tailwindcss.com'];self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.allSettled(A.map(u=>fetch(u,{mode:u.startsWith('http')?'no-cors':'same-origin'}).then(r=>(r&&(r.ok||r.type==='opaque'))?c.put(u,r):null).catch(()=>c.add(u).catch(()=>{}))))).then(()=>self.skipWaiting()))});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.map(k=>(k!==C&&k!=='bunny-shared-media')?caches.delete(k):null))).then(()=>self.clients.claim()))});self.addEventListener('fetch',e=>{const q=e.request,u=q.url;if(q.headers.get('range')||u.startsWith('blob:')||u.startsWith('data:')||u.includes('/api/'))return;if(q.method==='POST'){e.respondWith((async()=>{const redir=new URL('/',self.location.origin);redir.searchParams.set('shared','true');redir.searchParams.set('t',Date.now().toString());try{const fd=await q.formData();for(const k of ['title','text','url']){const v=fd.get(k);if(typeof v==='string'&&v.trim())redir.searchParams.set(k,v.trim());}let vf=fd.get('video')||fd.get('file')||fd.get('media');if(!vf)for(const v of fd.values())if(v instanceof File&&(v.type.startsWith('video/')||/\\.(mp4|mkv|webm|mov|m4v|ts|avi|3gp|flv|wmv)$/i.test(v.name))){vf=v;break;}if(vf){const sc=await caches.open('bunny-shared-media'),hd=new Headers({'Content-Type':vf.type||'video/mp4','X-File-Name':encodeURIComponent(vf.name||'Shared Video'),'X-Shared-Timestamp':Date.now().toString()});await sc.put('/__inbound_shared_video__',new Response(vf,{headers:hd}));const cls=await self.clients.matchAll({type:'window',includeUncontrolled:true});for(const cl of cls)cl.postMessage({type:'SHARED_VIDEO_FILE',file:vf});}}catch(_){}return Response.redirect(redir.href,303)})());return;}const isDoc=q.mode==='navigate'||q.destination==='document'||(q.headers.get('accept')||'').includes('text/html');if(isDoc){e.respondWith(caches.open(C).then(async c=>{const hit=(await c.match(q,{ignoreSearch:true}))||(await c.match('/index.html'))||(await c.match('/'));const net=fetch(q).then(r=>{if(r&&r.status===200){c.put('/index.html',r.clone());c.put('/',r.clone());}return r;}).catch(()=>null);return hit||(await net)||new Response('Offline cache missing',{status:503});}));return;}e.respondWith(caches.open(C).then(async c=>{const hit=await c.match(q,{ignoreSearch:true});if(hit)return hit;try{const r=await fetch(q);if(r&&(r.status===200||r.type==='opaque')&&q.method==='GET'&&(u.startsWith(self.location.origin)||u.includes('cdn.tailwindcss.com')))c.put(q,r.clone());return r;}catch(_){return hit||Response.error();}}));});";
-    async function registerServiceWorker(){if('caches'in window){try{const c=await caches.open('bunny-player-v6'),h='<!DOCTYPE html>\n'+document.documentElement.outerHTML,r=new Response(h,{headers:{'Content-Type':'text/html; charset=utf-8'}});await Promise.allSettled([c.put('/index.html',r.clone()),c.put('/',r.clone()),c.put(window.location.pathname,r.clone()),c.put(window.location.href,r)]);fetch('/index.html',{cache:'no-store'}).then(nr=>nr.ok?Promise.all([c.put('/index.html',nr.clone()),c.put('/',nr)]):null).catch(()=>{});fetch('https://cdn.tailwindcss.com',{mode:'no-cors'}).then(tr=>tr?c.put('https://cdn.tailwindcss.com',tr):null).catch(()=>{});}catch(_){}}if(!('serviceWorker'in navigator))return;let reg=null;for(const ep of ['/sw.js','/public/sw.js']){try{reg=await navigator.serviceWorker.register(ep,{scope:'/',updateViaCache:'none'});if(reg)break;}catch(_){}}if(!reg){try{reg=await navigator.serviceWorker.register(URL.createObjectURL(new Blob([INLINE_SW_SOURCE],{type:'application/javascript'})),{scope:'/'});}catch(_){}}navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.type==='SHARED_VIDEO_FILE'&&ev.data.file){state.inboundVideoLoaded=true;if(typeof handleLocalVideoSelection==='function')handleLocalVideoSelection(ev.data.file);else if(typeof loadVideo==='function')loadVideo(ev.data.file);}});}
+    // 1. Hardened 100% Offline Embedded Service Worker & Pristine Network Artifact Cache
+    const INLINE_SW_SOURCE = "const C='bunny-player-v7',A=['/','/index.html','/manifest.json','/icon.svg','/pwa-192x192.png','/pwa-512x512.png','/pwa-maskable-512x512.png','/apple-touch-icon.png','/peerjs.min.js','https://cdn.tailwindcss.com'];self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.allSettled(A.map(u=>fetch(u,{mode:u.startsWith('http')?'no-cors':'same-origin'}).then(r=>(r&&(r.ok||r.type==='opaque'))?c.put(u,r):null).catch(()=>c.add(u).catch(()=>{}))))).then(()=>self.skipWaiting()))});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.map(k=>(k!==C&&k!=='bunny-shared-media')?caches.delete(k):null))).then(()=>self.clients.claim()))});self.addEventListener('fetch',e=>{const q=e.request,u=q.url;if(q.headers.get('range')||u.startsWith('blob:')||u.startsWith('data:')||u.includes('/api/'))return;if(q.method==='POST'){e.respondWith((async()=>{const redir=new URL('/',self.location.origin);redir.searchParams.set('shared','true');redir.searchParams.set('t',Date.now().toString());try{const fd=await q.formData();for(const k of ['title','text','url']){const v=fd.get(k);if(typeof v==='string'&&v.trim())redir.searchParams.set(k,v.trim());}let vf=fd.get('video')||fd.get('file')||fd.get('media');if(!vf)for(const v of fd.values())if(v instanceof File&&(v.type.startsWith('video/')||/\\.(mp4|mkv|webm|mov|m4v|ts|avi|3gp|flv|wmv)$/i.test(v.name))){vf=v;break;}if(vf){const sc=await caches.open('bunny-shared-media'),hd=new Headers({'Content-Type':vf.type||'video/mp4','X-File-Name':encodeURIComponent(vf.name||'Shared Video'),'X-Shared-Timestamp':Date.now().toString()});await sc.put('/__inbound_shared_video__',new Response(vf,{headers:hd}));const cls=await self.clients.matchAll({type:'window',includeUncontrolled:true});for(const cl of cls)cl.postMessage({type:'SHARED_VIDEO_FILE',file:vf});}}catch(_){}return Response.redirect(redir.href,303)})());return;}const isDoc=q.mode==='navigate'||q.destination==='document'||(q.headers.get('accept')||'').includes('text/html');if(isDoc){e.respondWith(caches.open(C).then(async c=>{const hit=(await c.match(q,{ignoreSearch:true}))||(await c.match('/index.html'))||(await c.match('/'));const net=fetch(q).then(r=>{if(r&&r.status===200){c.put('/index.html',r.clone());c.put('/',r.clone());}return r;}).catch(()=>null);return hit||(await net)||new Response('Offline cache missing',{status:503});}));return;}e.respondWith(caches.open(C).then(async c=>{const hit=await c.match(q,{ignoreSearch:true});if(hit)return hit;try{const r=await fetch(q);if(r&&(r.status===200||r.type==='opaque')&&q.method==='GET'&&(u.startsWith(self.location.origin)||u.includes('cdn.tailwindcss.com')))c.put(q,r.clone());return r;}catch(_){return hit||Response.error();}}));});";
+    async function registerServiceWorker(){if('caches'in window){try{const c=await caches.open('bunny-player-v7');fetch('/index.html',{cache:'no-store'}).then(nr=>nr.ok?Promise.all([c.put('/index.html',nr.clone()),c.put('/',nr.clone()),c.put(window.location.pathname,nr)]):null).catch(()=>{});fetch('https://cdn.tailwindcss.com',{mode:'no-cors'}).then(tr=>tr?c.put('https://cdn.tailwindcss.com',tr):null).catch(()=>{});}catch(_){}}if(!('serviceWorker'in navigator))return;let reg=null;for(const ep of ['/sw.js','/public/sw.js']){try{reg=await navigator.serviceWorker.register(ep,{scope:'/',updateViaCache:'none'});if(reg){reg.update().catch(()=>{});break;}}catch(_){}}if(!reg){try{reg=await navigator.serviceWorker.register(URL.createObjectURL(new Blob([INLINE_SW_SOURCE],{type:'application/javascript'})),{scope:'/'});}catch(_){}}navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.type==='SHARED_VIDEO_FILE'&&ev.data.file){state.inboundVideoLoaded=true;if(typeof handleLocalVideoSelection==='function')handleLocalVideoSelection(ev.data.file);else if(typeof loadVideo==='function')loadVideo(ev.data.file);}});}
     if(document.readyState==='complete')registerServiceWorker();else window.addEventListener('load',registerServiceWorker);
 
-    // 2. App Lifecycle Share Handler: Web Share Target & Native File Handling API ("Open with" / TWA)
-    if ('launchQueue' in window) {
-      window.launchQueue.setConsumer(async (launchParams) => {
-        if (!launchParams) return;
-        const handles = Array.isArray(launchParams.files) ? launchParams.files : [];
-        if (handles.length > 0) {
-          try {
-            state.inboundVideoLoaded = true;
-            if (handles.length === 1) {
-              const fileHandle = handles[0];
-              const file = await fileHandle.getFile();
-              if (typeof handleLocalVideoSelection === 'function') handleLocalVideoSelection(file, fileHandle);
-              else if (typeof loadVideo === 'function') loadVideo(file, fileHandle);
-              return;
-            }
-            const loaded = [];
-            for (const fileHandle of handles) {
-              const file = await fileHandle.getFile();
-              await saveFileHandleToDB(file.name, fileHandle);
-              loaded.push({
-                name: file.name,
-                size: file.size,
-                type: file.type || (isAudioFileName(file.name) ? 'audio/mpeg' : 'video/mp4'),
-                handle: fileHandle,
-                file,
-                url: URL.createObjectURL(file)
-              });
-            }
-            if (loaded.length > 0) {
-              state.playlist = loaded;
-              switchToPlayerView();
-              showToast(`⚡ Opened ${loaded.length} shared files`);
-              playTrackAtIndex(0);
-            }
-          } catch (err) {
-            console.warn('launchQueue file extraction error:', err);
-          }
-        }
-      });
-    }
-
-    async function handleInboundQueryIntent() {
-      if (state.inboundVideoLoaded) return;
-      if (await checkInboundSharedMediaFromCache()) return;
-
-      const urlParams = new URLSearchParams(window.location.search);
-      const rawUrls = [
-        ...urlParams.getAll('video'),
-        ...urlParams.getAll('url'),
-        ...urlParams.getAll('stream'),
-        ...urlParams.getAll('src'),
-        ...urlParams.getAll('blob'),
-        ...urlParams.getAll('file')
-      ].flatMap(v => String(v || '').split(',')).map(v => v.trim()).filter(Boolean);
-
-      if (rawUrls.length === 0) {
-        const txt = urlParams.get('text') || '';
-        const urlMatch = txt.match(/(https?:\/\/[^\s]+|blob:[^\s]+|content:\/\/[^\s]+)/i);
-        if (urlMatch) rawUrls.push(urlMatch[1]);
-      }
-
-      if (rawUrls.length > 0) {
-        state.inboundVideoLoaded = true;
-        const baseTitle = urlParams.get('title') || urlParams.get('name') || '';
-        state.playlist = rawUrls.map((mediaUrl, i) => ({
-          name: rawUrls.length === 1 ? (baseTitle || 'Shared Media') : `${baseTitle || 'Shared Media'} #${i + 1}`,
-          size: 0,
-          type: 'video/mp4',
-          handle: null,
-          file: null,
-          url: mediaUrl
-        }));
-        switchToPlayerView();
-        video.style.objectFit = state.aspectMode || 'contain';
-        showToast(rawUrls.length > 1 ? `⚡ Opened ${rawUrls.length} shared items` : '⚡ Opened shared media');
-        playTrackAtIndex(0);
-      } else if (urlParams.has('shared')) {
-        switchToPlayerView();
-        video.style.objectFit = state.aspectMode || 'contain';
-        let pollCount = 0;
-        const pollSharedCache = async () => {
-          const ok = await checkInboundSharedMediaFromCache();
-          if (!ok && pollCount < 15 && !state.inboundVideoLoaded) {
-            pollCount++;
-            setTimeout(pollSharedCache, 200);
-          }
-        };
-        pollSharedCache();
-      }
-    }
-
-    if (document.readyState === 'complete') handleInboundQueryIntent();
-    else window.addEventListener('load', handleInboundQueryIntent);
+    // 2. App Lifecycle Share Handler: Web Share Target, Native File Handling & TWA Deep Links
+    const TWA_PACKAGE='app.vercel.bunny_player_30.twa',TWA_ORIGIN='https://bunny-player-30.vercel.app';
+    const isTwaContext=()=>document.referrer.startsWith('android-app://'+TWA_PACKAGE)||window.matchMedia('(display-mode: standalone)').matches;
+    const resolveInboundTargetUrl=raw=>{try{return new URL(raw,window.location.origin==='null'?TWA_ORIGIN:window.location.origin).href;}catch(_){return raw;}};
+    function extractQueryMediaUrls(sp){const u=['video','url','stream','src','blob','file'].flatMap(k=>sp.getAll(k)).flatMap(v=>String(v||'').split(',')).map(v=>v.trim()).filter(Boolean).map(resolveInboundTargetUrl);if(!u.length){const m=(sp.get('text')||'').match(/(https?:\/\/[^\s]+|blob:[^\s]+|content:\/\/[^\s]+)/i);if(m)u.push(resolveInboundTargetUrl(m[1]));}return u;}
+    if('launchQueue'in window){window.launchQueue.setConsumer(async lp=>{if(!lp)return;const hs=Array.isArray(lp.files)?lp.files:[];if(hs.length>0){try{state.inboundVideoLoaded=true;if(hs.length===1){const f=await hs[0].getFile();if(typeof handleLocalVideoSelection==='function')handleLocalVideoSelection(f,hs[0]);else if(typeof loadVideo==='function')loadVideo(f,hs[0]);return;}const ld=[];for(const h of hs){const f=await h.getFile();await saveFileHandleToDB(f.name,h);ld.push({name:f.name,size:f.size,type:f.type||(isAudioFileName(f.name)?'audio/mpeg':'video/mp4'),handle:h,file:f,url:URL.createObjectURL(f)});}if(ld.length>0){state.playlist=ld;switchToPlayerView();showToast(`⚡ Opened ${ld.length} shared files`);playTrackAtIndex(0);}}catch(e){console.warn('launchQueue file extraction error:',e);}return;}if(lp.targetURL){try{const tu=new URL(lp.targetURL,TWA_ORIGIN),urls=extractQueryMediaUrls(tu.searchParams);if(urls.length){state.inboundVideoLoaded=true;state.playlist=urls.map((u,i)=>({name:urls.length===1?(tu.searchParams.get('title')||'Shared Media'):`Shared Media #${i+1}`,size:0,type:'video/mp4',handle:null,file:null,url:u}));switchToPlayerView();playTrackAtIndex(0);}}catch(_){}}});}
+    async function handleInboundQueryIntent(){if(state.inboundVideoLoaded||await checkInboundSharedMediaFromCache())return;const sp=new URLSearchParams(window.location.search),urls=extractQueryMediaUrls(sp);if(urls.length>0){state.inboundVideoLoaded=true;const t=sp.get('title')||sp.get('name')||'';state.playlist=urls.map((u,i)=>({name:urls.length===1?(t||'Shared Media'):`${t||'Shared Media'} #${i+1}`,size:0,type:'video/mp4',handle:null,file:null,url:u}));switchToPlayerView();video.style.objectFit=state.aspectMode||'contain';showToast(urls.length>1?`⚡ Opened ${urls.length} shared items`:'⚡ Opened shared media');playTrackAtIndex(0);}else if(sp.has('shared')||isTwaContext()&&sp.toString().includes('shared')){switchToPlayerView();video.style.objectFit=state.aspectMode||'contain';let n=0;const poll=async()=>{if(!(await checkInboundSharedMediaFromCache())&&n<15&&!state.inboundVideoLoaded){n++;setTimeout(poll,200);}};poll();}}
+    if(document.readyState==='complete')handleInboundQueryIntent();else window.addEventListener('load',handleInboundQueryIntent);
 
     // ==========================================
     // AUDIO EDITING SUITE CONTROLLER
