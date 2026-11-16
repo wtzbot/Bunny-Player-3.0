@@ -59,9 +59,9 @@
     input[type=range]::-moz-range-thumb{height:18px;width:18px;border-radius:50%;background:#ff0022;box-shadow:0 0 12px rgba(255,0,34,.9);cursor:pointer;border:2px solid #fff;transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s ease}
     input[type=range]:hover::-moz-range-thumb{transform:scale(1.18);box-shadow:0 0 16px rgba(255,0,34,1)}
     input[type=range]:active::-moz-range-thumb{transform:scale(1.38);box-shadow:0 0 24px rgba(255,0,34,1)}
-    .fs-portrait,.fs-rotated-180{position:fixed!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;z-index:9999!important;background:#000!important;transform-origin:center center!important;margin:0!important}
+    .fs-portrait,.fs-rotated-180{position:fixed!important;inset:0!important;width:100vw!important;width:100dvw!important;height:100vh!important;height:100dvh!important;z-index:9999!important;background:#000!important;transform-origin:center center!important;margin:0!important}
     .fs-portrait{transform:rotate(0deg)!important}.fs-rotated-180{transform:rotate(180deg)!important}
-    .fs-rotated-90,.fs-rotated-270{position:fixed!important;top:50%!important;left:50%!important;width:100vh!important;height:100vw!important;margin-top:-50vw!important;margin-left:-50vh!important;z-index:9999!important;background:#000!important;transform-origin:center center!important}
+    .fs-rotated-90,.fs-rotated-270{position:fixed!important;top:50%!important;left:50%!important;width:100vh!important;width:100dvh!important;height:100vw!important;height:100dvw!important;margin-top:-50vw!important;margin-top:-50dvw!important;margin-left:-50vh!important;margin-left:-50dvh!important;z-index:9999!important;background:#000!important;transform-origin:center center!important}
     .fs-rotated-90{transform:rotate(90deg)!important}.fs-rotated-270{transform:rotate(270deg)!important}
     @keyframes pulseRed{0%,100%{box-shadow:0 0 15px rgba(255,0,34,.35)}50%{box-shadow:0 0 28px rgba(255,0,34,.8)}}
     .pulse-brand{animation:pulseRed 2.2s infinite}
@@ -3065,49 +3065,12 @@
       input.click();
     }
 
-    // 1. Dynamic Video Aspect Ratio Detection & Intelligent Orientation Mapping
-    function applyDynamicVideoOrientation() {
-      if (state.isCurrentAudio) {
-        setRotationClass(0);
-        return;
-      }
-      if (!video.videoWidth || !video.videoHeight) return;
-
-      const isLandscape = video.videoWidth >= video.videoHeight;
-      state.isVideoVertical = !isLandscape;
-      state.videoOrientationType = isLandscape ? 'landscape' : 'portrait';
-
-      // Manual Smart Rotation Lock rules (overriding physical gyroscope state)
-      if (state.rotationLockMode === 'portrait') {
-        setRotationClass(0);
-        return;
-      }
-      if (state.rotationLockMode === 'landscape') {
-        if (window.innerHeight > window.innerWidth && !isFullscreen) {
-          enterFullscreenWithRotation(90);
-        } else if (window.innerHeight > window.innerWidth && isFullscreen && state.rotationDeg !== 90) {
-          setRotationClass(90);
-        } else {
-          setRotationClass(0);
-        }
-        return;
-      }
-
-      // Auto-Rotate Mode (dynamically adapt to video aspect ratio and viewport):
-      if (isLandscape) {
-        // Landscape Videos: Automatically apply 90-degree CSS transform orientation on mobile portrait viewports
-        if (window.innerHeight > window.innerWidth && !isFullscreen) {
-          enterFullscreenWithRotation(90);
-          showToast('Landscape: Auto-Rotated 90°');
-        } else if (!isFullscreen) {
-          setRotationClass(0);
-        }
-      } else {
-        // Vertical/Portrait Videos: Strictly BYPASS and DISABLE any 90-degree angle transforms.
-        // Container and overlay button arrays remain entirely upright at 0 degrees.
-        setRotationClass(0);
-      }
-    }
+    // 1. Dynamic Screen Orientation Sensor & Video Aspect Mapping
+    const orientMq=window.matchMedia?window.matchMedia('(orientation: landscape)'):null;
+    const getHwAngle=()=>{const a=screen.orientation?.angle??window.orientation??0;return((Number(a)||0)%360+360)%360;};
+    const isEnvLandscape=()=>orientMq?orientMq.matches:(window.innerWidth>window.innerHeight);
+    const syncScreenOrientationLock=async(m,fs)=>{try{const o=screen.orientation;if(!o)return;if(m==='portrait'&&o.lock)await o.lock('portrait');else if(m==='landscape'&&o.lock)await o.lock('landscape');else if(fs&&o.lock)await o.lock('any');else if(o.unlock)o.unlock();}catch(_){}};
+    function applyDynamicVideoOrientation(){if(state.isCurrentAudio){setRotationClass(0);return;}if(!video.videoWidth||!video.videoHeight)return;const isL=video.videoWidth>=video.videoHeight;state.isVideoVertical=!isL;state.videoOrientationType=isL?'landscape':'portrait';if(state.rotationLockMode==='portrait'){setRotationClass(0);return;}if(state.rotationLockMode==='landscape'){setRotationClass((!isEnvLandscape()&&(isFullscreen||!isFullscreen))?(enterFullscreenWithRotation(90),90):0);return;}setRotationClass(0);syncScreenOrientationLock('auto',isFullscreen);}
 
     // Playback Engine
     function playTrackAtIndex(index, customSeekTime = null) {
@@ -3272,116 +3235,15 @@
     closeMetaModalBtn.addEventListener('click', () => metaViewerModal.classList.add('hidden'));
     closeMetaConfirmBtn.addEventListener('click', () => metaViewerModal.classList.add('hidden'));
 
-    // Fullscreen and CSS Rotation
-    let isFullscreen = false;
-
-    function isCurrentVideoLandscape() {
-      if (state.isCurrentAudio) return false;
-      if (video.videoWidth && video.videoHeight) {
-        return video.videoWidth >= video.videoHeight;
-      }
-      return !state.isVideoVertical;
-    }
-
-    function updateFullscreenBackBtn() {
-      if (!floatingBackBtn) return;
-      const isLandscapeOrientation = (state.rotationDeg === 90 || state.rotationDeg === 270);
-      const isLandscapeWindow = window.innerWidth > window.innerHeight;
-      const isPlayerActive = playerView && !playerView.classList.contains('hidden');
-      const shouldShow = isFullscreen || isLandscapeOrientation || (isLandscapeWindow && isPlayerActive);
-      if (shouldShow) {
-        floatingBackBtn.classList.remove('hidden');
-      } else {
-        floatingBackBtn.classList.add('hidden');
-      }
-    }
-
-    function enterFullscreenWithRotation(deg) {
-      if (state.rotationLockMode === 'portrait') {
-        deg = 0;
-      } else if (state.rotationLockMode === 'landscape' && deg === 0 && window.innerHeight > window.innerWidth) {
-        deg = 90;
-      } else if (state.rotationLockMode === 'auto') {
-        const isLandscape = isCurrentVideoLandscape();
-        if (!isLandscape && (deg === 90 || deg === 270)) {
-          deg = 0;
-        }
-      }
-
-      isFullscreen = true;
-      fsExpandIcon.classList.add('hidden');
-      fsCompressIcon.classList.remove('hidden');
-      setRotationClass(deg);
-      updateFullscreenBackBtn();
-      
-      if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      }
-    }
-
-    function exitFullscreen() {
-      isFullscreen = false;
-      fsExpandIcon.classList.remove('hidden');
-      fsCompressIcon.classList.add('hidden');
-      setRotationClass(0);
-      updateFullscreenBackBtn();
-
-      if (document.exitFullscreen && document.fullscreenElement) {
-        document.exitFullscreen().catch(() => {});
-      }
-    }
-
-    function setRotationClass(deg) {
-      state.rotationDeg = deg;
-      rotateDegreeText.textContent = `${deg}°`;
-      const modeLabel = state.rotationLockMode === 'portrait' ? 'Portrait' : (state.rotationLockMode === 'landscape' ? 'Landscape' : 'Auto');
-      quickOrientVal.textContent = `${modeLabel} (${deg}°)`;
-
-      videoContainer.classList.remove('fs-portrait', 'fs-rotated-90', 'fs-rotated-180', 'fs-rotated-270');
-
-      if (!isFullscreen) {
-        videoContainer.style.transform = 'none';
-        videoContainer.style.width = '100%';
-        videoContainer.style.height = 'auto';
-        updateFullscreenBackBtn();
-        return;
-      }
-
-      if (deg === 0) {
-        videoContainer.classList.add('fs-portrait');
-      } else if (deg === 90) {
-        videoContainer.classList.add('fs-rotated-90');
-      } else if (deg === 180) {
-        videoContainer.classList.add('fs-rotated-180');
-      } else if (deg === 270) {
-        videoContainer.classList.add('fs-rotated-270');
-      }
-      updateFullscreenBackBtn();
-    }
-
-    function toggleFullscreen() {
-      if (isFullscreen) {
-        exitFullscreen();
-        showToast('Exited Fullscreen');
-      } else {
-        const isLandscape = isCurrentVideoLandscape();
-        const targetDeg = (isLandscape && window.innerHeight > window.innerWidth) ? 90 : 0;
-        enterFullscreenWithRotation(targetDeg);
-        showToast(targetDeg === 90 ? 'Fullscreen (90°)' : 'Fullscreen (Portrait)');
-      }
-    }
-
-    function cycleRotation() {
-      const angles = [0, 90, 180, 270];
-      const nextIdx = (angles.indexOf(state.rotationDeg) + 1) % angles.length;
-      const nextDeg = angles[nextIdx];
-      if (!isFullscreen && nextDeg !== 0) {
-        enterFullscreenWithRotation(nextDeg);
-      } else {
-        setRotationClass(nextDeg);
-      }
-      showToast(`Orientation: ${nextDeg}°`);
-    }
+    // Fullscreen & 360-Degree Orientation Sensor Controller
+    let isFullscreen=false,manualCssRot=null;
+    const isCurrentVideoLandscape=()=>state.isCurrentAudio?false:(video.videoWidth&&video.videoHeight?video.videoWidth>=video.videoHeight:!state.isVideoVertical);
+    const updateFullscreenBackBtn=()=>{if(!floatingBackBtn)return;const show=isFullscreen||state.rotationDeg===90||state.rotationDeg===270||(isEnvLandscape()&&playerView&&!playerView.classList.contains('hidden'));floatingBackBtn.classList.toggle('hidden',!show);};
+    async function enterFullscreenWithRotation(deg=0){manualCssRot=null;if(state.rotationLockMode==='portrait')deg=0;else if(state.rotationLockMode==='landscape'&&deg===0&&!isEnvLandscape())deg=90;else if(state.rotationLockMode==='auto'&&deg===90&&isEnvLandscape())deg=0;isFullscreen=true;fsExpandIcon.classList.add('hidden');fsCompressIcon.classList.remove('hidden');setRotationClass(deg);updateFullscreenBackBtn();if(document.documentElement.requestFullscreen&&!document.fullscreenElement)await document.documentElement.requestFullscreen().catch(()=>{});await syncScreenOrientationLock(state.rotationLockMode,true);}
+    function exitFullscreen(){isFullscreen=false;manualCssRot=null;fsExpandIcon.classList.remove('hidden');fsCompressIcon.classList.add('hidden');setRotationClass(0);updateFullscreenBackBtn();if(document.exitFullscreen&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});syncScreenOrientationLock(state.rotationLockMode,false);}
+    function setRotationClass(deg){state.rotationDeg=deg;const hw=getHwAngle(),lbl=state.rotationLockMode==='portrait'?'Portrait':(state.rotationLockMode==='landscape'?'Landscape':'Auto');rotateDegreeText.textContent=`${deg||hw}°`;quickOrientVal.textContent=`${lbl} (${deg||hw}°)`;videoContainer.classList.remove('fs-portrait','fs-rotated-90','fs-rotated-180','fs-rotated-270');if(!isFullscreen){videoContainer.style.transform='none';videoContainer.style.width='100%';videoContainer.style.height='auto';updateFullscreenBackBtn();return;}videoContainer.style.width='';videoContainer.style.height='';videoContainer.style.transform='';videoContainer.classList.add(deg===90?'fs-rotated-90':deg===180?'fs-rotated-180':deg===270?'fs-rotated-270':'fs-portrait');updateFullscreenBackBtn();}
+    function toggleFullscreen(){if(isFullscreen){exitFullscreen();showToast('Exited Fullscreen');}else{const tg=(state.rotationLockMode==='landscape'&&!isEnvLandscape())?90:0;enterFullscreenWithRotation(tg);showToast(state.rotationLockMode==='auto'?'Fullscreen (360° Auto)':(tg===90?'Fullscreen (90°)':'Fullscreen'));}}
+    function cycleRotation(){const a=[0,90,180,270],n=a[(a.indexOf(state.rotationDeg)+1)%4];manualCssRot=n||null;if(!isFullscreen&&n!==0)enterFullscreenWithRotation(n);else setRotationClass(n);showToast(`Orientation: ${n}°`);}
 
     function cycleAspectRatio() {
       const modes = ['FIT', '16:9', '4:3', 'STRETCH'];
@@ -4689,29 +4551,9 @@
       });
     }
 
-    function handleOrientationOrResize() {
-      updateFullscreenBackBtn();
-      if (state.rotationLockMode === 'portrait') {
-        if (state.rotationDeg !== 0) setRotationClass(0);
-      } else if (state.rotationLockMode === 'landscape') {
-        if (window.innerHeight > window.innerWidth) {
-          if (isFullscreen && state.rotationDeg !== 90) setRotationClass(90);
-        } else {
-          if (state.rotationDeg !== 0) setRotationClass(0);
-        }
-      }
-    }
-
-    window.addEventListener('resize', handleOrientationOrResize);
-    if (window.screen && window.screen.orientation) {
-      window.screen.orientation.addEventListener('change', handleOrientationOrResize);
-    }
-    document.addEventListener('fullscreenchange', () => {
-      if (!document.fullscreenElement && isFullscreen) {
-        exitFullscreen();
-      }
-      updateFullscreenBackBtn();
-    });
+    const handleOrientationOrResize=()=>{updateFullscreenBackBtn();const lnd=isEnvLandscape();if(state.rotationLockMode==='portrait'){if(state.rotationDeg!==0)setRotationClass(0);}else if(state.rotationLockMode==='landscape'){setRotationClass(!lnd&&isFullscreen?90:0);}else{if(manualCssRot===null)setRotationClass(0);else if(lnd&&manualCssRot!==0){manualCssRot=null;setRotationClass(0);}else setRotationClass(manualCssRot);if(isFullscreen)syncScreenOrientationLock('auto',true);}if(typeof updateSeekBarVisual==='function')updateSeekBarVisual();if(settingsBackdrop&&!settingsBackdrop.classList.contains('hidden')){const side=isSettingsSideDrawerMode();isSideDrawerOpen=side;const tgt=(isFullscreen&&(state.rotationDeg===90||state.rotationDeg===270))?videoContainer:document.body;if(settingsBackdrop.parentElement!==tgt)tgt.appendChild(settingsBackdrop);settingsBackdrop.className=side?"fixed inset-0 bg-black/75 backdrop-blur-md z-[10000] flex justify-end items-stretch pointer-events-auto transition-opacity duration-300 opacity-100":"fixed inset-0 bg-black/75 backdrop-blur-md z-[10000] flex flex-col justify-end items-stretch pointer-events-auto transition-opacity duration-300 opacity-100";settingsSheet.className=side?"w-full max-w-xs sm:max-w-sm md:max-w-md h-full min-h-[75vh] max-h-[100vh] bg-[#141414] border-l border-[#2a2a2a] rounded-none rounded-l-3xl flex flex-col transform translate-x-0 transition-transform duration-300 safe-pb shadow-2xl overflow-y-auto":"w-full bg-[#141414] border-t border-[#2a2a2a] rounded-t-3xl min-h-[75vh] max-h-[85vh] overflow-y-auto flex flex-col transform translate-y-0 transition-transform duration-300 safe-pb shadow-2xl";}};
+    window.addEventListener('resize',handleOrientationOrResize,{passive:true});window.addEventListener('orientationchange',handleOrientationOrResize,{passive:true});screen.orientation?.addEventListener?.('change',handleOrientationOrResize);orientMq?.addEventListener?.('change',handleOrientationOrResize);
+    document.addEventListener('fullscreenchange',()=>{if(document.fullscreenElement){if(state.rotationLockMode==='auto')syncScreenOrientationLock('auto',true);}else if(isFullscreen)exitFullscreen();updateFullscreenBackBtn();});
 
     // Settings Drawer: Full-Screen Accessible Side Drawer / Bottom Sheet Engine
     let wasPlayingBeforeSettings = false;
@@ -4848,66 +4690,7 @@
     // ==============================================================
     // SMART ROTATION LOCK ENGINE (PORTRAIT, LANDSCAPE, AUTO-ROTATE)
     // ==============================================================
-    function applyRotationLockMode(mode, silent = false) {
-      state.rotationLockMode = mode;
-      localStorage.setItem('bunny_rotation_mode', mode);
-
-      const buttons = [
-        { btn: rotModePortraitBtn, key: 'portrait' },
-        { btn: rotModeLandscapeBtn, key: 'landscape' },
-        { btn: rotModeAutoBtn, key: 'auto' }
-      ];
-
-      buttons.forEach(({ btn, key }) => {
-        if (!btn) return;
-        if (key === mode) {
-          btn.className = "rot-mode-btn py-2.5 px-1.5 bg-[#ff0022] text-white rounded-lg font-bold text-center border border-[#ff0022] active:scale-95 transition shadow-md shadow-[#ff0022]/30 flex flex-col items-center justify-center space-y-1";
-        } else {
-          btn.className = "rot-mode-btn py-2.5 px-1.5 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] active:scale-95 transition flex flex-col items-center justify-center space-y-1";
-        }
-      });
-
-      if (currentRotModeBadge) {
-        currentRotModeBadge.textContent = mode === 'portrait' ? 'Portrait' : (mode === 'landscape' ? 'Landscape' : 'Auto');
-      }
-      if (quickOrientVal) {
-        const modeLabel = mode === 'portrait' ? 'Portrait' : (mode === 'landscape' ? 'Landscape' : 'Auto');
-        quickOrientVal.textContent = `${modeLabel} (${state.rotationDeg}°)`;
-      }
-
-      if (mode === 'portrait') {
-        // Strictly lock to upright 0 degrees regardless of device physical gyroscope
-        setRotationClass(0);
-        try {
-          if (window.screen && window.screen.orientation && window.screen.orientation.lock) {
-            window.screen.orientation.lock('portrait').catch(() => {});
-          }
-        } catch (e) {}
-        if (!silent) showToast('Orientation Locked: 📱 Portrait');
-      } else if (mode === 'landscape') {
-        // Strictly lock to landscape orientation regardless of device physical gyroscope
-        if (window.innerHeight > window.innerWidth) {
-          enterFullscreenWithRotation(90);
-        } else {
-          enterFullscreenWithRotation(0);
-        }
-        try {
-          if (window.screen && window.screen.orientation && window.screen.orientation.lock) {
-            window.screen.orientation.lock('landscape').catch(() => {});
-          }
-        } catch (e) {}
-        if (!silent) showToast('Orientation Locked: 🖥️ Landscape');
-      } else {
-        // Auto-Rotate: release lock and adapt dynamically to video dimensions & device
-        try {
-          if (window.screen && window.screen.orientation && window.screen.orientation.unlock) {
-            window.screen.orientation.unlock();
-          }
-        } catch (e) {}
-        applyDynamicVideoOrientation();
-        if (!silent) showToast('Orientation: 🔄 Auto-Rotate');
-      }
-    }
+    function applyRotationLockMode(mode,silent=false){state.rotationLockMode=mode;localStorage.setItem('bunny_rotation_mode',mode);manualCssRot=null;[{btn:rotModePortraitBtn,key:'portrait'},{btn:rotModeLandscapeBtn,key:'landscape'},{btn:rotModeAutoBtn,key:'auto'}].forEach(({btn,key})=>{if(btn)btn.className=key===mode?"rot-mode-btn py-2.5 px-1.5 bg-[#ff0022] text-white rounded-lg font-bold text-center border border-[#ff0022] active:scale-95 transition shadow-md shadow-[#ff0022]/30 flex flex-col items-center justify-center space-y-1":"rot-mode-btn py-2.5 px-1.5 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] active:scale-95 transition flex flex-col items-center justify-center space-y-1";});const lbl=mode==='portrait'?'Portrait':(mode==='landscape'?'Landscape':'Auto');if(currentRotModeBadge)currentRotModeBadge.textContent=lbl;if(quickOrientVal)quickOrientVal.textContent=`${lbl} (${state.rotationDeg||getHwAngle()}°)`;if(mode==='portrait'){setRotationClass(0);syncScreenOrientationLock('portrait',isFullscreen);if(!silent)showToast('Orientation Locked: 📱 Portrait');}else if(mode==='landscape'){enterFullscreenWithRotation(isEnvLandscape()?0:90);syncScreenOrientationLock('landscape',isFullscreen);if(!silent)showToast('Orientation Locked: 🖥️ Landscape');}else{syncScreenOrientationLock('auto',isFullscreen);applyDynamicVideoOrientation();if(!silent)showToast('Orientation: 🔄 360° Auto-Rotate');}}
 
     if (rotModePortraitBtn) {
       rotModePortraitBtn.addEventListener('click', (e) => {
