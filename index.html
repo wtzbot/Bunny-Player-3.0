@@ -2936,8 +2936,8 @@
       const cachedHandled = await checkInboundSharedMediaFromCache();
       if (cachedHandled || state.inboundVideoLoaded) return;
 
-      // 1. Silent Background Permission Verification Loop
-      const verifyBootDirectoryAccess=async()=>{try{const h=await getSavedDirHandleFromDB();if(h){const p=await h.queryPermission({mode:'read'});if(p==='granted'){hideDirPermissionModal();loadDirectoryFiles(h,true);return;}showDirPermissionModal(h);return;}hideDirPermissionModal();}catch(e){console.warn('Silent dir check:',e);hideDirPermissionModal();}};
+      // 1. Silent Dynamic Permission Query Override
+      const verifyBootDirectoryAccess=async()=>{try{const h=await getSavedDirHandleFromDB();if(h){const s=await h.queryPermission({mode:'read'});if(s==='granted'||s==='prompt'){hideDirPermissionModal();loadDirectoryFiles(h,true);return;}}showDirPermissionModal(h||null);}catch(e){hideDirPermissionModal();}};
       await verifyBootDirectoryAccess();
 
       // 2. Instant Smart Auto-Resume on App Re-open (only if not an inbound intent)
