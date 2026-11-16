@@ -643,6 +643,9 @@
               <button id="setTabGestures" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2" data-i18n="tabGestures">
                 🕹️ Gestures
               </button>
+              <button id="setTabShortcuts" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2">
+                ⌨️ Shortcuts
+              </button>
               <button id="setTabAudio" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2" data-i18n="tabAudio">
                 Audio Booster
               </button>
@@ -929,6 +932,44 @@
                       <span class="text-[#ff0022]">💡</span>
                       <span data-i18n="showGestureGuideBtn">View Gesture Guide Tutorial</span>
                     </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 2B: KEYBOARD SHORTCUTS -->
+              <div id="settingsContentShortcuts" class="settings-pane hidden space-y-3.5">
+                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-3">
+                  <div class="flex items-center justify-between border-b border-[#262626] pb-2">
+                    <div class="flex items-center space-x-2">
+                      <span class="text-base">⌨️</span>
+                      <div>
+                        <h4 class="text-xs font-black text-white">Keyboard Shortcuts</h4>
+                        <p class="text-[10px] text-gray-400">Tap a key badge and press a new key to customize</p>
+                      </div>
+                    </div>
+                    <button id="resetShortcutsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#222222] hover:bg-[#2c2c2c] text-gray-300 hover:text-white border border-[#333333] text-[10px] font-bold active:scale-95 transition">Reset Defaults</button>
+                  </div>
+                  <div id="shortcutsListContainer" class="space-y-2">
+                    <div class="flex items-center justify-between py-1.5 border-b border-[#222222]">
+                      <div><span class="text-gray-200 font-bold block text-xs">Play / Pause</span><span class="text-[10px] text-gray-400">Toggle active video playback</span></div>
+                      <button type="button" data-shortcut-action="playPause" class="shortcut-bind-btn min-w-[84px] px-3 py-1.5 rounded-lg bg-[#222222] hover:bg-[#2c2c2c] border border-[#333333] text-white font-mono text-[11px] font-bold text-center active:scale-95 transition">Space</button>
+                    </div>
+                    <div class="flex items-center justify-between py-1.5 border-b border-[#222222]">
+                      <div><span class="text-gray-200 font-bold block text-xs">Seek Backward (-5s)</span><span class="text-[10px] text-gray-400">Rewind playback by 5 seconds</span></div>
+                      <button type="button" data-shortcut-action="seekBack" class="shortcut-bind-btn min-w-[84px] px-3 py-1.5 rounded-lg bg-[#222222] hover:bg-[#2c2c2c] border border-[#333333] text-white font-mono text-[11px] font-bold text-center active:scale-95 transition">ArrowLeft</button>
+                    </div>
+                    <div class="flex items-center justify-between py-1.5 border-b border-[#222222]">
+                      <div><span class="text-gray-200 font-bold block text-xs">Seek Forward (+5s)</span><span class="text-[10px] text-gray-400">Skip playback forward 5 seconds</span></div>
+                      <button type="button" data-shortcut-action="seekFwd" class="shortcut-bind-btn min-w-[84px] px-3 py-1.5 rounded-lg bg-[#222222] hover:bg-[#2c2c2c] border border-[#333333] text-white font-mono text-[11px] font-bold text-center active:scale-95 transition">ArrowRight</button>
+                    </div>
+                    <div class="flex items-center justify-between py-1.5 border-b border-[#222222]">
+                      <div><span class="text-gray-200 font-bold block text-xs">Mute / Unmute</span><span class="text-[10px] text-gray-400">Toggle audio mute state</span></div>
+                      <button type="button" data-shortcut-action="toggleMute" class="shortcut-bind-btn min-w-[84px] px-3 py-1.5 rounded-lg bg-[#222222] hover:bg-[#2c2c2c] border border-[#333333] text-white font-mono text-[11px] font-bold text-center active:scale-95 transition">M</button>
+                    </div>
+                    <div class="flex items-center justify-between py-1.5">
+                      <div><span class="text-gray-200 font-bold block text-xs">Toggle Fullscreen</span><span class="text-[10px] text-gray-400">Enter or exit fullscreen mode</span></div>
+                      <button type="button" data-shortcut-action="toggleFs" class="shortcut-bind-btn min-w-[84px] px-3 py-1.5 rounded-lg bg-[#222222] hover:bg-[#2c2c2c] border border-[#333333] text-white font-mono text-[11px] font-bold text-center active:scale-95 transition">F</button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -2301,6 +2342,10 @@
       gestureDoubleTap: localStorage.getItem('bunny_gesture_doubletap') !== 'false',
       seekInterval: parseInt(localStorage.getItem('bunny_seek_interval'), 10) || 5,
       gestureSensitivity: parseFloat(localStorage.getItem('bunny_gesture_sensitivity')) || 1.0,
+      shortcuts: (() => {
+        const defs = { playPause: 'Space', seekBack: 'ArrowLeft', seekFwd: 'ArrowRight', toggleMute: 'm', toggleFs: 'f' };
+        try { return { ...defs, ...JSON.parse(localStorage.getItem('bunny_keyboard_shortcuts') || '{}') }; } catch (_e) { return defs; }
+      })(),
       bgAudioEnabled: true,
       securityPin: '1234',
       isPrivateUnlocked: false,
@@ -2456,11 +2501,13 @@
 
     const setTabSubtitles = document.getElementById('setTabSubtitles');
     const setTabGestures = document.getElementById('setTabGestures');
+    const setTabShortcuts = document.getElementById('setTabShortcuts');
     const setTabAudio = document.getElementById('setTabAudio');
     const setTabPrivacy = document.getElementById('setTabPrivacy');
     const setTabRecycle = document.getElementById('setTabRecycle');
     const settingsContentSubtitles = document.getElementById('settingsContentSubtitles');
     const settingsContentGestures = document.getElementById('settingsContentGestures');
+    const settingsContentShortcuts = document.getElementById('settingsContentShortcuts');
     const settingsContentAudio = document.getElementById('settingsContentAudio');
     const settingsContentPrivacy = document.getElementById('settingsContentPrivacy');
     const settingsContentRecycle = document.getElementById('settingsContentRecycle');
@@ -2537,76 +2584,13 @@
     const globalToast = document.getElementById('globalToast');
     const globalToastMsg = document.getElementById('globalToastMsg');
 
-    // Premium Matte Black Directory Access Request Modal
-    const dirPermissionModal = document.getElementById('dirPermissionModal') || document.getElementById('access-modal');
-    const grantDirPermissionBtn = document.getElementById('grantDirPermissionBtn');
-    const dismissDirPermissionBtn = document.getElementById('dismissDirPermissionBtn');
-    let pendingDirHandleForPerm = null;
-
-    function showDirPermissionModal(dirHandle) {
-      pendingDirHandleForPerm = dirHandle;
-      const modalEl = dirPermissionModal || document.getElementById('dirPermissionModal') || document.getElementById('access-modal');
-      if (modalEl) {
-        modalEl.style.display = 'flex';
-        modalEl.classList.remove('hidden');
-      }
-    }
-
-    function hideDirPermissionModal() {
-      const modalEl = dirPermissionModal || document.getElementById('dirPermissionModal') || document.getElementById('access-modal');
-      if (modalEl) {
-        modalEl.classList.add('hidden');
-        modalEl.style.display = 'none';
-      }
-      pendingDirHandleForPerm = null;
-    }
-
-    if (grantDirPermissionBtn) {
-      grantDirPermissionBtn.addEventListener('click', async () => {
-        if (!pendingDirHandleForPerm) {
-          hideDirPermissionModal();
-          return;
-        }
-        const targetFolderHandle = pendingDirHandleForPerm;
-        try {
-          const status = await targetFolderHandle.requestPermission({ mode: 'read' });
-          if (status === 'granted') {
-            // 1. Immediate Modal Hiding on Permission Grant
-            hideDirPermissionModal();
-            const modalEl = dirPermissionModal || document.getElementById('dirPermissionModal') || document.getElementById('access-modal');
-            if (modalEl) {
-              modalEl.classList.add('hidden');
-              modalEl.style.display = 'none';
-            }
-            showToast('📂 Folder access granted!');
-            // 2. Dynamic View Refresh Trigger: scan folder and populate "📁 Folders" Grid View
-            await loadVideosFromDirHandle(targetFolderHandle);
-          } else {
-            hideDirPermissionModal();
-            const modalEl = dirPermissionModal || document.getElementById('dirPermissionModal') || document.getElementById('access-modal');
-            if (modalEl) {
-              modalEl.classList.add('hidden');
-              modalEl.style.display = 'none';
-            }
-            showToast('Folder access not granted');
-          }
-        } catch (err) {
-          console.warn('Directory permission request error:', err);
-          hideDirPermissionModal();
-          const modalEl = dirPermissionModal || document.getElementById('dirPermissionModal') || document.getElementById('access-modal');
-          if (modalEl) {
-            modalEl.classList.add('hidden');
-            modalEl.style.display = 'none';
-          }
-        }
-      });
-    }
-
-    if (dismissDirPermissionBtn) {
-      dismissDirPermissionBtn.addEventListener('click', () => {
-        hideDirPermissionModal();
-      });
-    }
+    // Premium Matte Black Directory Access Request Modal (Compact Single-Line Helpers)
+    const dirPermissionModal=document.getElementById('dirPermissionModal')||document.getElementById('access-modal'),grantDirPermissionBtn=document.getElementById('grantDirPermissionBtn'),dismissDirPermissionBtn=document.getElementById('dismissDirPermissionBtn');let pendingDirHandleForPerm=null;
+    const getAccessModalEl=()=>dirPermissionModal||document.getElementById('dirPermissionModal')||document.getElementById('access-modal');
+    const showDirPermissionModal=(h)=>{pendingDirHandleForPerm=h;const m=getAccessModalEl();if(m){m.style.display='flex';m.classList.remove('hidden');}};
+    const hideDirPermissionModal=()=>{const m=getAccessModalEl();if(m){m.classList.add('hidden');m.style.display='none';}pendingDirHandleForPerm=null;};
+    if(grantDirPermissionBtn)grantDirPermissionBtn.addEventListener('click',async()=>{const h=pendingDirHandleForPerm;if(!h){hideDirPermissionModal();if(typeof selectFolderBtn!=='undefined'&&selectFolderBtn)selectFolderBtn.click();return;}try{const st=await h.requestPermission({mode:'read'});hideDirPermissionModal();if(st==='granted'){showToast('📂 Folder access granted!');await loadVideosFromDirHandle(h);}else showToast('Folder access not granted');}catch(e){console.warn('Directory permission request error:',e);hideDirPermissionModal();}});
+    if(dismissDirPermissionBtn)dismissDirPermissionBtn.addEventListener('click',hideDirPermissionModal);
 
     // Web Audio Gain Node
     let audioCtx = null;
@@ -3081,22 +3065,9 @@
       const cachedHandled = await checkInboundSharedMediaFromCache();
       if (cachedHandled || state.inboundVideoLoaded) return;
 
-      // 1. Automated Entry Permission Verification
-      try {
-        const savedDir = await getSavedDirHandleFromDB();
-        if (savedDir) {
-          const perm = await savedDir.queryPermission({ mode: 'read' });
-          if (perm === 'granted') {
-            // Silently populate the "📁 Folders" Grid View without user friction
-            await loadVideosFromDirHandle(savedDir, true);
-          } else if (perm === 'prompt' || perm === 'denied') {
-            // Display Premium Matte Black Access Request Popup Modal
-            showDirPermissionModal(savedDir);
-          }
-        }
-      } catch (err) {
-        console.warn('Automated directory permission check error:', err);
-      }
+      // 1. Silent Background Permission Verification Loop
+      const verifyBootDirectoryAccess=async()=>{try{const h=await getSavedDirHandleFromDB();if(h){const p=await h.queryPermission({mode:'read'});if(p==='granted'){hideDirPermissionModal();loadDirectoryFiles(h,true);return;}showDirPermissionModal(h);return;}hideDirPermissionModal();}catch(e){console.warn('Silent dir check:',e);hideDirPermissionModal();}};
+      await verifyBootDirectoryAccess();
 
       // 2. Instant Smart Auto-Resume on App Re-open (only if not an inbound intent)
       await attemptInstantAutoResume();
@@ -4930,6 +4901,7 @@
       setTimeout(() => {
         settingsBackdrop.classList.add('hidden');
       }, 300);
+      if (typeof cancelShortcutCapture === 'function') cancelShortcutCapture();
 
       // 2. Playback State Synchronization on Settings Toggle (Auto-resume)
       if ((wasPlayingBeforeSettings || state.currentVideo) && video.src && !video.ended) {
@@ -4965,6 +4937,7 @@
 
     setTabSubtitles.addEventListener('click', () => setSettingsTab(setTabSubtitles, settingsContentSubtitles));
     setTabGestures.addEventListener('click', () => setSettingsTab(setTabGestures, settingsContentGestures));
+    if (setTabShortcuts && settingsContentShortcuts) setTabShortcuts.addEventListener('click', () => setSettingsTab(setTabShortcuts, settingsContentShortcuts));
     setTabAudio.addEventListener('click', () => setSettingsTab(setTabAudio, settingsContentAudio));
     setTabPrivacy.addEventListener('click', () => setSettingsTab(setTabPrivacy, settingsContentPrivacy));
     setTabRecycle.addEventListener('click', () => {
@@ -6113,8 +6086,120 @@
     }
     if (launchAudioEditorBtn) launchAudioEditorBtn.addEventListener('click', openAudioEditorModal);
     if (closeAudioEditorBtn) closeAudioEditorBtn.addEventListener('click', closeAudioEditorModal);
+    const DEFAULT_SHORTCUTS = { playPause: 'Space', seekBack: 'ArrowLeft', seekFwd: 'ArrowRight', toggleMute: 'm', toggleFs: 'f' };
+    const shortcutBindBtns = document.querySelectorAll('.shortcut-bind-btn');
+    const resetShortcutsBtn = document.getElementById('resetShortcutsBtn');
+    let listeningShortcutAction = null;
+
+    function normalizeKeyToken(e) {
+      if (e.code === 'Space' || e.key === ' ') return 'Space';
+      if (e.key && e.key.length === 1) return e.key.toLowerCase();
+      return e.key || e.code || '';
+    }
+    function formatShortcutLabel(tok) {
+      if (!tok) return 'Unbound';
+      if (tok === 'Space') return 'Space';
+      if (tok === 'ArrowLeft') return '← Left';
+      if (tok === 'ArrowRight') return '→ Right';
+      if (tok === 'ArrowUp') return '↑ Up';
+      if (tok === 'ArrowDown') return '↓ Down';
+      return tok.length === 1 ? tok.toUpperCase() : tok;
+    }
+    function renderShortcutsUI() {
+      shortcutBindBtns.forEach((btn) => {
+        const act = btn.dataset.shortcutAction;
+        const isListening = listeningShortcutAction === act;
+        btn.textContent = isListening ? 'Press key...' : formatShortcutLabel(state.shortcuts[act]);
+        btn.className = isListening
+          ? 'shortcut-bind-btn min-w-[84px] px-3 py-1.5 rounded-lg bg-[#ff0022]/20 border border-[#ff0022] text-[#ff0022] font-mono text-[11px] font-black text-center animate-pulse transition'
+          : 'shortcut-bind-btn min-w-[84px] px-3 py-1.5 rounded-lg bg-[#222222] hover:bg-[#2c2c2c] border border-[#333333] text-white font-mono text-[11px] font-bold text-center active:scale-95 transition';
+      });
+    }
+    function cancelShortcutCapture() {
+      if (!listeningShortcutAction) return;
+      listeningShortcutAction = null;
+      renderShortcutsUI();
+    }
+    function saveShortcuts() {
+      localStorage.setItem('bunny_keyboard_shortcuts', JSON.stringify(state.shortcuts));
+    }
+    shortcutBindBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const act = btn.dataset.shortcutAction;
+        listeningShortcutAction = (listeningShortcutAction === act) ? null : act;
+        renderShortcutsUI();
+      });
+    });
+    if (resetShortcutsBtn) {
+      resetShortcutsBtn.addEventListener('click', () => {
+        listeningShortcutAction = null;
+        state.shortcuts = { ...DEFAULT_SHORTCUTS };
+        saveShortcuts();
+        renderShortcutsUI();
+        showToast('Keyboard shortcuts reset to defaults');
+      });
+    }
+    renderShortcutsUI();
+
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && audioEditorModal && !audioEditorModal.classList.contains('hidden')) closeAudioEditorModal();
+      if (listeningShortcutAction) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.key === 'Escape') {
+          cancelShortcutCapture();
+          return;
+        }
+        if (['Shift', 'Control', 'Alt', 'Meta', 'CapsLock'].includes(e.key)) return;
+        const newTok = normalizeKeyToken(e);
+        if (!newTok) return;
+        const oldTok = state.shortcuts[listeningShortcutAction];
+        for (const [k, v] of Object.entries(state.shortcuts)) {
+          if (k !== listeningShortcutAction && v === newTok) state.shortcuts[k] = oldTok;
+        }
+        state.shortcuts[listeningShortcutAction] = newTok;
+        saveShortcuts();
+        listeningShortcutAction = null;
+        renderShortcutsUI();
+        showToast(`Shortcut updated: ${formatShortcutLabel(newTok)}`);
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        if (audioEditorModal && !audioEditorModal.classList.contains('hidden')) {
+          closeAudioEditorModal();
+          return;
+        }
+        if (settingsBackdrop && !settingsBackdrop.classList.contains('hidden')) {
+          closeSettings();
+          return;
+        }
+      }
+
+      const el = e.target;
+      if (el && (el.isContentEditable || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || (el.tagName === 'INPUT' && !['range', 'checkbox', 'button'].includes(el.type)))) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (audioEditorModal && !audioEditorModal.classList.contains('hidden')) return;
+      if (settingsBackdrop && !settingsBackdrop.classList.contains('hidden')) return;
+      if (playerView && playerView.classList.contains('hidden')) return;
+      if (state.isLocked || !video.src) return;
+
+      const pressed = normalizeKeyToken(e);
+      if (pressed === state.shortcuts.playPause) {
+        e.preventDefault();
+        togglePlay();
+      } else if (pressed === state.shortcuts.seekBack) {
+        e.preventDefault();
+        seekRelative(-5);
+      } else if (pressed === state.shortcuts.seekFwd) {
+        e.preventDefault();
+        seekRelative(5);
+      } else if (pressed === state.shortcuts.toggleMute) {
+        e.preventDefault();
+        toggleMute();
+      } else if (pressed === state.shortcuts.toggleFs) {
+        e.preventDefault();
+        toggleFullscreen();
+      }
     });
 
     if (editorUndoBtn) editorUndoBtn.addEventListener('click', undoTrimAction);
