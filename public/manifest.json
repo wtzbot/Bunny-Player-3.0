@@ -14,13 +14,13 @@
   "categories": ["multimedia", "video", "entertainment"],
   "icons": [
     {
-      "src": "https://flaticon.com",
+      "src": "https://imgur.com",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "https://flaticon.com",
+      "src": "https://imgur.com",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
