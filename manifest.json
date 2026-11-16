@@ -3,6 +3,8 @@
   "name": "Bunny Player Pro Engine",
   "short_name": "Bunny Player",
   "description": "Premium mobile-first PWA video player powered by Bunny Player Pro Engine, featuring responsive touch gestures, smart rotation, subtitle customization, and audio booster.",
+  "lang": "en",
+  "dir": "ltr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -12,21 +14,15 @@
   "categories": ["multimedia", "video", "entertainment"],
   "icons": [
     {
-      "src": "/icon.svg",
-      "sizes": "192x192 512x512",
-      "type": "image/svg+xml",
+      "src": "https://flaticon.com",
+      "sizes": "192x192",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/public/icon.svg",
-      "sizes": "192x192 512x512",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "/icon.svg",
+      "src": "https://flaticon.com",
       "sizes": "512x512",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "maskable"
     }
   ],
