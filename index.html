@@ -143,18 +143,29 @@
     <!-- ========================================== -->
     <section id="playerView" class="flex-1 flex flex-col">
 
-      <!-- VIDEO CONTAINER & TOUCH SCREEN -->
-      <div id="videoContainerWrapper" class="relative w-full bg-black flex items-center justify-center overflow-hidden transition-all duration-300 min-h-[220px] aspect-video touch-none">
-        
-        <!-- Video Element -->
-        <video 
-          id="mainVideo" 
-          playsinline 
-          webkit-playsinline 
-          crossorigin="anonymous" 
-          class="w-full h-full object-contain pointer-events-none transition-all duration-200"
-          preload="metadata">
-        </video>
+      <!-- VIDEO CONTAINER & AMBIENT GLOW STAGE -->
+      <div id="playerStageWrap" class="relative w-full">
+        <div id="ambientGlowBackdrop" class="pointer-events-none absolute -inset-3 z-0 rounded-3xl transition-all duration-500" style="filter: blur(20px) opacity(0.4); background: radial-gradient(circle at 50% 50%, rgba(255,0,34,0.45), rgba(10,10,10,0));"></div>
+        <div id="videoContainerWrapper" class="relative z-10 w-full bg-black flex items-center justify-center overflow-hidden transition-all duration-300 min-h-[220px] aspect-video touch-none">
+          
+          <!-- Video Element -->
+          <video 
+            id="mainVideo" 
+            playsinline 
+            webkit-playsinline 
+            crossorigin="anonymous" 
+            class="w-full h-full object-contain pointer-events-none transition-all duration-200"
+            preload="metadata">
+          </video>
+
+          <!-- Inline YouTube Iframe Player API Sandbox -->
+          <div id="ytPlayerSandbox" class="hidden absolute inset-0 z-20 bg-black">
+            <div id="ytPlayerMount" class="w-full h-full"></div>
+            <button id="ytCloseStreamBtn" type="button" title="Exit YouTube Stream" class="absolute top-14 left-3 z-30 px-2.5 py-1 bg-black/75 hover:bg-[#ff0022] text-white text-[10px] font-bold rounded-lg border border-white/20 backdrop-blur-md active:scale-95 transition">✕ Exit Stream</button>
+          </div>
+
+          <!-- Left-Swipe Screen Brightness Backdrop Filter Layer -->
+          <div id="brightnessBackdropOverlay" class="absolute inset-0 pointer-events-none z-20" style="backdrop-filter: brightness(1); -webkit-backdrop-filter: brightness(1);"></div>
 
         <!-- Dedicated Audio Music Visualizer Overlay Layer (Hidden for video, shown for audio files) -->
         <div id="audioVisualizerWrapper" class="absolute inset-0 bg-gradient-to-b from-[#180306] via-[#0d0d0d] to-[#050505] hidden flex-col items-center justify-center pointer-events-none z-10 p-6 overflow-hidden">
@@ -232,7 +243,7 @@
           </div>
         </div>
 
-        <!-- SLEEK MINIMALISTIC TOP VOLUME PILL HUD (Clean, Non-Intrusive, 1s Fade) -->
+        <!-- SLEEK MINIMALISTIC TOP VOLUME & BRIGHTNESS PILL HUDS (1s Fade) -->
         <div id="volumeMinimalHUD" class="absolute top-4 left-1/2 -translate-x-1/2 bg-black/85 border border-[#ff0022]/60 text-white px-4 py-1.5 rounded-full flex items-center space-x-2 z-30 pointer-events-none backdrop-blur-md shadow-2xl opacity-0 transition-opacity duration-300">
           <svg class="w-4 h-4 text-[#ff0022] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"/>
@@ -241,6 +252,11 @@
             <div id="volumeMinimalFill" class="h-full bg-[#ff0022] w-full"></div>
           </div>
           <span id="volumeMinimalText" class="text-xs font-bold font-mono text-gray-200 min-w-[32px]">100%</span>
+        </div>
+        <div id="brightnessMinimalHUD" class="absolute top-4 left-1/2 -translate-x-1/2 bg-black/85 border border-amber-400/60 text-white px-4 py-1.5 rounded-full flex items-center space-x-2 z-30 pointer-events-none backdrop-blur-md shadow-2xl opacity-0 transition-opacity duration-300">
+          <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <div class="w-24 h-1.5 bg-gray-700 rounded-full overflow-hidden"><div id="brightnessMinimalFill" class="h-full bg-amber-400 w-1/2"></div></div>
+          <span id="brightnessMinimalText" class="text-xs font-bold font-mono text-amber-300 min-w-[34px]">100%</span>
         </div>
 
         <!-- Dynamic Floating Full-Screen Back Arrow Button (Top-Left - Glassmorphic) -->
@@ -659,48 +675,34 @@
                   </div>
                 </div>
 
-                <!-- PLAYBACK SPEED CONTROL (0.5x, 1x, 1.5x, 2x) -->
+                <!-- PLAYBACK SPEED MULTIPLIER (0.5x, 1.0x Normal, 1.25x, 1.5x, 2.0x) -->
                 <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2.5">
                   <div class="flex items-center justify-between">
-                    <div class="flex items-center space-x-2">
-                      <svg class="w-4 h-4 text-[#ff0022]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                      </svg>
-                      <span class="text-gray-200 font-bold block" data-i18n="speedTitle">Playback Speed</span>
-                    </div>
+                    <span class="text-gray-200 font-bold block">🏃‍♂️ Playback Speed</span>
                     <span id="currentSpeedBadge" class="text-xs font-mono font-bold text-[#ff0022] bg-[#ff0022]/15 border border-[#ff0022]/40 px-2 py-0.5 rounded-md">1.0x</span>
                   </div>
-
-                  <!-- Common Speed Buttons: 0.5x, 1x (Normal), 1.5x, 2x -->
-                  <div class="grid grid-cols-4 gap-2">
-                    <button data-speed="0.5" class="speed-btn py-2 px-1 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] active:scale-95 transition">
-                      0.5x
-                    </button>
-                    <button data-speed="1" class="speed-btn py-2 px-1 bg-[#ff0022] text-white rounded-lg font-bold text-center border border-[#ff0022] active:scale-95 transition shadow-md shadow-[#ff0022]/30">
-                      1x
-                    </button>
-                    <button data-speed="1.5" class="speed-btn py-2 px-1 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] active:scale-95 transition">
-                      1.5x
-                    </button>
-                    <button data-speed="2" class="speed-btn py-2 px-1 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] active:scale-95 transition">
-                      2x
-                    </button>
+                  <div class="grid grid-cols-5 gap-1.5">
+                    <button data-speed="0.5" class="speed-btn py-2 px-1 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-[11px] text-center border border-[#333333] active:scale-95 transition">0.5x</button>
+                    <button data-speed="1" class="speed-btn py-2 px-1 bg-[#ff0022] text-white rounded-lg font-bold text-[10px] text-center border border-[#ff0022] active:scale-95 transition shadow-md shadow-[#ff0022]/30">1.0x (Normal)</button>
+                    <button data-speed="1.25" class="speed-btn py-2 px-1 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-[11px] text-center border border-[#333333] active:scale-95 transition">1.25x</button>
+                    <button data-speed="1.5" class="speed-btn py-2 px-1 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-[11px] text-center border border-[#333333] active:scale-95 transition">1.5x</button>
+                    <button data-speed="2" class="speed-btn py-2 px-1 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-[11px] text-center border border-[#333333] active:scale-95 transition">2.0x</button>
                   </div>
+                </div>
 
-                  <!-- Granular Speed Presets: 0.75x, 1.25x, 1.75x, 2.5x -->
-                  <div class="grid grid-cols-4 gap-1.5 pt-1">
-                    <button data-speed="0.75" class="speed-btn py-1.5 px-1 bg-[#1a1a1a] hover:bg-[#252525] text-gray-400 hover:text-gray-200 rounded-lg text-[11px] font-mono text-center border border-[#2e2e2e] active:scale-95 transition">
-                      0.75x
-                    </button>
-                    <button data-speed="1.25" class="speed-btn py-1.5 px-1 bg-[#1a1a1a] hover:bg-[#252525] text-gray-400 hover:text-gray-200 rounded-lg text-[11px] font-mono text-center border border-[#2e2e2e] active:scale-95 transition">
-                      1.25x
-                    </button>
-                    <button data-speed="1.75" class="speed-btn py-1.5 px-1 bg-[#1a1a1a] hover:bg-[#252525] text-gray-400 hover:text-gray-200 rounded-lg text-[11px] font-mono text-center border border-[#2e2e2e] active:scale-95 transition">
-                      1.75x
-                    </button>
-                    <button data-speed="2.5" class="speed-btn py-1.5 px-1 bg-[#1a1a1a] hover:bg-[#252525] text-gray-400 hover:text-gray-200 rounded-lg text-[11px] font-mono text-center border border-[#2e2e2e] active:scale-95 transition">
-                      2.5x
-                    </button>
+                <!-- AUTO-NEXT EPISODE, REPEAT & AMBIENT DYNAMIC GLOW -->
+                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2.5">
+                  <div class="flex items-center justify-between py-1 border-b border-[#242424]">
+                    <div><span class="text-gray-200 font-bold block text-xs">⏭️ Auto-Next Episode</span><span class="text-[10px] text-gray-400">Auto-play next folder/playlist item on finish</span></div>
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0"><input type="checkbox" id="autoNextToggle" class="sr-only peer" checked><div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff0022]"></div></label>
+                  </div>
+                  <div class="flex items-center justify-between py-1 border-b border-[#242424]">
+                    <div><span class="text-gray-200 font-bold block text-xs">🔁 Repeat Track / Loop</span><span class="text-[10px] text-gray-400">Hard-reset & loop current track at 0:00 on end</span></div>
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0"><input type="checkbox" id="repeatTrackToggle" class="sr-only peer"><div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff0022]"></div></label>
+                  </div>
+                  <div class="flex items-center justify-between pt-1">
+                    <div><span class="text-gray-200 font-bold block text-xs">🌌 Cinematic Ambient Glow</span><span class="text-[10px] text-gray-400">Real-time blurred color aura framing the player</span></div>
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0"><input type="checkbox" id="ambientGlowToggle" class="sr-only peer" checked><div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff0022]"></div></label>
                   </div>
                 </div>
 
@@ -1022,6 +1024,7 @@
         </div>
 
       </div>
+      </div>
 
       <!-- Action Panel Below Player -->
       <div class="px-4 py-3 flex flex-col space-y-3">
@@ -1228,6 +1231,17 @@
         No watch history yet. Select or play a video to start tracking!
       </div>
       <div id="historyList" class="flex-1 space-y-2.5 overflow-y-auto no-scroll hidden"></div>
+
+      <!-- Persistent YouTube Streaming Links Section -->
+      <div id="savedStreamsSection" class="pt-3 border-t border-[#222222] space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-black text-white">📜 Saved Streaming Links</h3>
+          <span id="ytHistoryCountBadge" class="text-[10px] text-gray-400 font-mono bg-[#1c1c1c] px-2 py-0.5 rounded-md border border-[#2a2a2a]">0 links</span>
+        </div>
+        <div id="ytHistoryList" class="space-y-2 max-h-56 overflow-y-auto no-scroll">
+          <p class="text-[11px] text-gray-500 py-2">No saved YouTube links yet.</p>
+        </div>
+      </div>
     </section>
 
   </main>
@@ -1538,7 +1552,22 @@
     </div>
   </div>
 
-  <!-- Premium Floating Action Button (FAB) for Media Uploads -->
+  <!-- Secondary Circular Ingest FAB (YouTube Stream Link) -->
+  <button id="ytLinkFabBtn" title="Play YouTube Stream" aria-label="Play YouTube Stream" class="fixed bottom-6 right-[5.25rem] sm:bottom-8 sm:right-24 bg-red-600 shadow-xl w-14 h-14 rounded-full flex items-center justify-center font-bold text-white z-40 hover:bg-[#ff0022] active:scale-90 transition-all duration-300 border border-white/20 hover:border-white/40 cursor-pointer focus:outline-none">
+    <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M21.58 7.19a2.75 2.75 0 00-1.94-1.94C17.93 4.8 12 4.8 12 4.8s-5.93 0-7.64.45A2.75 2.75 0 002.42 7.19 28.7 28.7 0 002 12a28.7 28.7 0 00.42 4.81 2.75 2.75 0 001.94 1.94c1.71.45 7.64.45 7.64.45s5.93 0 7.64-.45a2.75 2.75 0 001.94-1.94A28.7 28.7 0 0022 12a28.7 28.7 0 00-.42-4.81zM10 15.2V8.8l5.5 3.2-5.5 3.2z"/></svg>
+  </button>
+
+  <!-- Inline YouTube Stream Prompt Modal -->
+  <div id="ytStreamModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-[#121212] border border-white/15 text-white rounded-2xl p-5 max-w-sm w-full space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between"><span class="text-sm font-black">▶️ Inline YouTube Stream</span><button id="ytCloseModalBtn" type="button" class="text-gray-400 hover:text-white text-sm px-2 py-0.5">✕</button></div>
+      <label for="ytLinkInput" class="block text-xs font-bold text-gray-300">🔗 Paste YouTube Link...</label>
+      <input id="ytLinkInput" type="url" placeholder="https://youtu.be/... or youtube.com/watch?v=..." class="w-full bg-[#1b1b1b] border border-[#333] focus:border-[#ff0022] rounded-xl px-3 py-2.5 text-xs text-white placeholder-gray-500 outline-none">
+      <button id="ytPlayStreamBtn" type="button" class="w-full py-2.5 bg-[#ff0022] hover:bg-[#e0001e] text-white font-black rounded-xl text-xs active:scale-95 transition shadow-lg shadow-[#ff0022]/30">Play Stream</button>
+    </div>
+  </div>
+
+  <!-- Primary Circular Ingest FAB (Media Uploads) -->
   <button 
     id="chooseVideoBtn" 
     title="Upload Media Files" 
@@ -1578,21 +1607,19 @@
 
     // --- IndexedDB Persistent Storage ---
     const DB_NAME = 'BunnyPlayerDB';
-    const DB_VERSION = 1;
+    const DB_VERSION = 2;
     const STORE_HANDLES = 'file_handles';
     const STORE_DIR = 'dir_handles';
+    const STORE_YT = 'yt_links';
 
     function initIndexedDB() {
       return new Promise((resolve, reject) => {
         const req = indexedDB.open(DB_NAME, DB_VERSION);
         req.onupgradeneeded = (e) => {
           const db = e.target.result;
-          if (!db.objectStoreNames.contains(STORE_HANDLES)) {
-            db.createObjectStore(STORE_HANDLES, { keyPath: 'name' });
-          }
-          if (!db.objectStoreNames.contains(STORE_DIR)) {
-            db.createObjectStore(STORE_DIR, { keyPath: 'id' });
-          }
+          if (!db.objectStoreNames.contains(STORE_HANDLES)) db.createObjectStore(STORE_HANDLES, { keyPath: 'name' });
+          if (!db.objectStoreNames.contains(STORE_DIR)) db.createObjectStore(STORE_DIR, { keyPath: 'id' });
+          if (!db.objectStoreNames.contains(STORE_YT)) db.createObjectStore(STORE_YT, { keyPath: 'id' });
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
@@ -2290,7 +2317,13 @@
       isVideoVertical: false,
       videoOrientationType: 'landscape',
       isCurrentAudio: false,
-      rotationLockMode: localStorage.getItem('bunny_rotation_mode') || 'auto'
+      rotationLockMode: localStorage.getItem('bunny_rotation_mode') || 'auto',
+      autoNext: localStorage.getItem('bunny_auto_next') !== 'false',
+      repeatTrack: localStorage.getItem('bunny_repeat_track') === 'true',
+      ambientGlow: localStorage.getItem('bunny_ambient_glow') !== 'false',
+      swipeBrightness: 100,
+      brightnessHUDTimer: null,
+      ytActive: false
     };
 
     // Media Format Categories
@@ -3206,6 +3239,7 @@
     // Playback Engine
     function playTrackAtIndex(index, customSeekTime = null) {
       if (!state.playlist[index]) return;
+      if (state.ytActive && typeof closeYouTubeStream === 'function') closeYouTubeStream();
       state.currentIndex = index;
       const item = state.playlist[index];
       state.currentVideo = item;
@@ -3729,7 +3763,10 @@
     let gestureRafId = null;
     let pendingScrubDx = null;
     let pendingVolDy = null;
+    let pendingBrightDy = null;
     let lastGestureRenderTime = 0;
+    const brightLayer = document.getElementById('brightnessBackdropOverlay'), brightHud = document.getElementById('brightnessMinimalHUD'), brightFill = document.getElementById('brightnessMinimalFill'), brightText = document.getElementById('brightnessMinimalText');
+    const applySwipeBrightness = (pct) => { const c = Math.max(30, Math.min(200, Math.round(pct))); state.swipeBrightness = c; if (brightLayer) { const f = `brightness(${(c/100).toFixed(2)})`; brightLayer.style.backdropFilter = f; brightLayer.style.webkitBackdropFilter = f; } if (brightFill) brightFill.style.width = `${Math.round(((c-30)/170)*100)}%`; if (brightText) brightText.textContent = `${c}%`; if (brightHud) { brightHud.style.opacity = '1'; clearTimeout(state.brightnessHUDTimer); state.brightnessHUDTimer = setTimeout(() => { brightHud.style.opacity = '0'; }, 1000); } };
 
     function flushGestureUpdates() {
       gestureRafId = null;
@@ -3772,10 +3809,16 @@
         }, 1000);
         pendingVolDy = null;
       }
+
+      if (pendingBrightDy !== null) {
+        const bDelta = (-pendingBrightDy / touchStartHLocal) * 150 * (state.gestureSensitivity || 1.0);
+        applySwipeBrightness((state.swipeBrightness || 100) + bDelta);
+        pendingBrightDy = null;
+      }
     }
 
     videoContainer.addEventListener('touchstart', (e) => {
-      if (state.isLocked) return;
+      if (state.isLocked || state.ytActive) return;
       if (gestureGuideOverlay && !gestureGuideOverlay.classList.contains('hidden')) {
         dismissGestureGuide();
         return;
@@ -3789,6 +3832,7 @@
       }
       pendingScrubDx = null;
       pendingVolDy = null;
+      pendingBrightDy = null;
 
       const t = e.touches[0];
       const p = getRotatedTouchPoint(t.clientX, t.clientY);
@@ -3803,7 +3847,7 @@
     }, { passive: true });
 
     videoContainer.addEventListener('touchmove', (e) => {
-      if (state.isLocked || !video.duration) return;
+      if (state.isLocked || state.ytActive || !video.duration) return;
       if (e.target.closest('#settingsSheet') || e.target.closest('button') || e.target.closest('input')) {
         return;
       }
@@ -3820,10 +3864,12 @@
             swipeDirection = 'h-scrub';
           }
         } else {
-          // STRICTLY RIGHT SIDE ONLY FOR VOLUME relative to viewing perspective
           if (state.gestureVVol && touchStartIsRightSide) {
             isSwiping = true;
             swipeDirection = 'v-vol';
+          } else if (!touchStartIsRightSide) {
+            isSwiping = true;
+            swipeDirection = 'v-bright';
           }
         }
       }
@@ -3831,19 +3877,19 @@
       if (isSwiping) {
         if (swipeDirection === 'h-scrub' && state.gestureHScrub) {
           pendingScrubDx = dx;
-          if (!gestureRafId) {
-            gestureRafId = requestAnimationFrame(flushGestureUpdates);
-          }
+          if (!gestureRafId) gestureRafId = requestAnimationFrame(flushGestureUpdates);
         } else if (swipeDirection === 'v-vol' && state.gestureVVol) {
           pendingVolDy = dy;
-          if (!gestureRafId) {
-            gestureRafId = requestAnimationFrame(flushGestureUpdates);
-          }
+          if (!gestureRafId) gestureRafId = requestAnimationFrame(flushGestureUpdates);
+        } else if (swipeDirection === 'v-bright') {
+          pendingBrightDy = dy;
+          if (!gestureRafId) gestureRafId = requestAnimationFrame(flushGestureUpdates);
         }
       }
     }, { passive: true });
 
     videoContainer.addEventListener('touchend', (e) => {
+      if (state.ytActive) return;
       if (state.isLocked) {
         showToast('Screen locked');
         return;
@@ -3870,6 +3916,7 @@
         }
         pendingScrubDx = null;
         pendingVolDy = null;
+        pendingBrightDy = null;
         isSwiping = false;
         return;
       }
@@ -4020,37 +4067,24 @@
       btn.addEventListener('click', () => applySubtitlePosition(btn.dataset.pos));
     });
 
-    // Playback Speed Controller (0.5x, 1x, 1.5x, 2x, etc.)
+    // Playback Speed Controller (0.5x, 1.0x Normal, 1.25x, 1.5x, 2.0x)
     function applyPlaybackSpeed(speed, announceToast = true) {
       speed = parseFloat(speed);
       if (isNaN(speed) || speed <= 0) speed = 1.0;
       state.playbackSpeed = speed;
       video.playbackRate = speed;
+      if (window.__bunnyYtPlayer && typeof window.__bunnyYtPlayer.setPlaybackRate === 'function') { try { window.__bunnyYtPlayer.setPlaybackRate(speed); } catch(_){} }
       localStorage.setItem('bunny_playback_speed', speed.toString());
-
-      if (currentSpeedBadge) {
-        currentSpeedBadge.textContent = `${speed}x`;
-      }
-
+      if (currentSpeedBadge) currentSpeedBadge.textContent = `${speed}x`;
       speedBtns.forEach(b => {
-        const btnSpeed = parseFloat(b.dataset.speed);
-        if (Math.abs(btnSpeed - speed) < 0.01) {
-          b.className = "speed-btn py-2 px-1 bg-[#ff0022] text-white rounded-lg font-bold text-center border border-[#ff0022] active:scale-95 transition shadow-md shadow-[#ff0022]/30";
-        } else if (['0.5', '1', '1.5', '2'].includes(b.dataset.speed)) {
-          b.className = "speed-btn py-2 px-1 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] active:scale-95 transition";
-        } else {
-          b.className = "speed-btn py-1.5 px-1 bg-[#1a1a1a] hover:bg-[#252525] text-gray-400 hover:text-gray-200 rounded-lg text-[11px] font-mono text-center border border-[#2e2e2e] active:scale-95 transition";
-        }
+        const act = Math.abs(parseFloat(b.dataset.speed) - speed) < 0.01;
+        b.className = act
+          ? 'speed-btn py-2 px-1 bg-[#ff0022] text-white rounded-lg font-bold text-[10px] text-center border border-[#ff0022] active:scale-95 transition shadow-md shadow-[#ff0022]/30'
+          : 'speed-btn py-2 px-1 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-[11px] text-center border border-[#333333] active:scale-95 transition';
       });
-
-      if (announceToast) {
-        showToast(`Playback Speed: ${speed}x`);
-      }
+      if (announceToast) showToast(`Playback Speed: ${speed}x`);
     }
-
-    speedBtns.forEach(btn => {
-      btn.addEventListener('click', () => applyPlaybackSpeed(btn.dataset.speed, true));
-    });
+    speedBtns.forEach(btn => btn.addEventListener('click', () => applyPlaybackSpeed(btn.dataset.speed, true)));
 
     // Initialize saved speed on startup
     applyPlaybackSpeed(state.playbackSpeed, false);
@@ -4693,13 +4727,13 @@
     });
 
     video.addEventListener('ended', () => {
-      if (state.currentIndex < state.playlist.length - 1) {
-        playTrackAtIndex(state.currentIndex + 1);
-      } else {
-        state.isPlaying = false;
-        updatePlayPauseUI();
-        showControls();
+      if (state.repeatTrack) { video.currentTime = 0; video.play().catch(()=>{}); showToast('🔁 Repeating track'); return; }
+      if (state.autoNext && state.currentIndex < state.playlist.length - 1) { playTrackAtIndex(state.currentIndex + 1); return; }
+      if (state.autoNext && state.folderVideos.length > 1 && state.currentVideo) {
+        const fi = state.folderVideos.findIndex(v => v.name === state.currentVideo.name);
+        if (fi >= 0 && fi < state.folderVideos.length - 1) { const nx = state.folderVideos[fi + 1]; if (nx.file) { handleLocalVideoSelection(nx.file, nx.handle); return; } else if (nx.handle) { nx.handle.getFile().then(f => handleLocalVideoSelection(f, nx.handle)).catch(()=>{}); return; } }
       }
+      state.isPlaying = false; updatePlayPauseUI(); showControls();
     });
 
     function updatePlaylistDrawer() {
@@ -5714,14 +5748,40 @@
     async function registerServiceWorker(){if('caches'in window){try{const c=await caches.open('bunny-player-v8');fetch('/index.html',{cache:'no-store'}).then(nr=>nr.ok?Promise.all([c.put('/index.html',nr.clone()),c.put('/',nr.clone()),c.put(window.location.pathname,nr)]):null).catch(()=>{});fetch('https://cdn.tailwindcss.com',{mode:'no-cors'}).then(tr=>tr?c.put('https://cdn.tailwindcss.com',tr):null).catch(()=>{});}catch(_){}}if(!('serviceWorker'in navigator))return;let reg=null,reloadingForSw=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloadingForSw)return;reloadingForSw=true;window.location.reload();});for(const ep of ['/sw.js','/public/sw.js']){try{reg=await navigator.serviceWorker.register(ep,{scope:'/',updateViaCache:'none'});if(reg)break;}catch(_){}}if(!reg){try{reg=await navigator.serviceWorker.register(URL.createObjectURL(new Blob([INLINE_SW_SOURCE],{type:'application/javascript'})),{scope:'/'});}catch(_){}}if(reg){window.__bunnySwReg=reg;if(reg.waiting&&navigator.serviceWorker.controller)showOtaUpdatePrompt(reg.waiting);reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller)showOtaUpdatePrompt(nw);});});reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{});});}navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.type==='SHARED_VIDEO_FILE'&&ev.data.file){state.inboundVideoLoaded=true;if(typeof handleLocalVideoSelection==='function')handleLocalVideoSelection(ev.data.file);else if(typeof loadVideo==='function')loadVideo(ev.data.file);}});}
     if(document.readyState==='complete')registerServiceWorker();else window.addEventListener('load',registerServiceWorker);
 
-    // 2. App Lifecycle Share Handler: Web Share Target, Native File Handling & TWA Deep Links
+    // 2. App Lifecycle Share Handler, Inline YouTube Ecosystem, Auto-Next/Repeat & Ambient Glow
     const TWA_PACKAGE='app.vercel.bunny_player_30.twa',TWA_ORIGIN='https://bunny-player-30.vercel.app';
     const isTwaContext=()=>document.referrer.startsWith('android-app://'+TWA_PACKAGE)||window.matchMedia('(display-mode: standalone)').matches;
     const resolveInboundTargetUrl=raw=>{try{return new URL(raw,window.location.origin==='null'?TWA_ORIGIN:window.location.origin).href;}catch(_){return raw;}};
+    const extractYouTubeId=s=>{const m=String(s||'').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|v\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/i);return m?m[1]:null;};
+    const ytFab=document.getElementById('ytLinkFabBtn'),ytModal=document.getElementById('ytStreamModal'),ytInput=document.getElementById('ytLinkInput'),ytPlayBtn=document.getElementById('ytPlayStreamBtn'),ytCloseModalBtn=document.getElementById('ytCloseModalBtn'),ytBox=document.getElementById('ytPlayerSandbox'),ytMount=document.getElementById('ytPlayerMount'),ytCloseStreamBtn=document.getElementById('ytCloseStreamBtn'),ytHistList=document.getElementById('ytHistoryList'),ytHistBadge=document.getElementById('ytHistoryCountBadge');
+    const idbYtPut=async o=>{try{const db=await initIndexedDB();db.transaction(STORE_YT,'readwrite').objectStore(STORE_YT).put(o);}catch(_){}};
+    const idbYtAll=async()=>{try{const db=await initIndexedDB();return await new Promise(r=>{const q=db.transaction(STORE_YT,'readonly').objectStore(STORE_YT).getAll();q.onsuccess=()=>r((q.result||[]).sort((a,b)=>b.ts-a.ts));q.onerror=()=>r([]);});}catch(_){return[];}};
+    const idbYtDel=async id=>{try{const db=await initIndexedDB();db.transaction(STORE_YT,'readwrite').objectStore(STORE_YT).delete(id);}catch(_){}};
+    const renderYtHistory=async()=>{if(!ytHistList)return;const rows=await idbYtAll();if(ytHistBadge)ytHistBadge.textContent=`${rows.length} links`;if(!rows.length){ytHistList.innerHTML='<p class="text-[11px] text-gray-500 py-2">No saved YouTube links yet.</p>';return;}ytHistList.innerHTML='';rows.forEach(it=>{const d=document.createElement('div');d.className='flex items-center justify-between bg-[#141414] border border-[#242424] hover:border-[#ff0022]/50 rounded-xl px-3 py-2 gap-2';d.innerHTML=`<button type="button" class="yt-replay flex-1 text-left min-w-0"><p class="text-xs font-bold text-white truncate">${escapeHtml(it.title||it.url)}</p><p class="text-[10px] text-gray-400 font-mono truncate">${escapeHtml(it.url)} • ${new Date(it.ts).toLocaleDateString()}</p></button><button type="button" class="yt-del p-1.5 text-gray-400 hover:text-[#ff0022] rounded-lg" title="Delete">🗑️</button>`;d.querySelector('.yt-replay').onclick=()=>playYouTubeStream(it.url,it.title);d.querySelector('.yt-del').onclick=async()=>{await idbYtDel(it.id);renderYtHistory();showToast('Removed saved link');};ytHistList.appendChild(d);});};
+    function closeYouTubeStream(){state.ytActive=false;if(ytBox)ytBox.classList.add('hidden');if(playerOverlay){playerOverlay.style.pointerEvents='auto';}try{window.__bunnyYtPlayer?.destroy?.();window.__bunnyYtPlayer=null;}catch(_){}if(ytMount)ytMount.innerHTML='';}
+    function playYouTubeStream(rawUrl,customTitle){const vid=extractYouTubeId(rawUrl);if(!vid){showToast('Invalid YouTube URL');return false;}const cleanUrl=(String(rawUrl||'').match(/https?:\/\/[^\s]+/i)?.[0])||`https://youtu.be/${vid}`;state.inboundVideoLoaded=true;state.ytActive=true;video.pause();switchToPlayerView();if(ytBox)ytBox.classList.remove('hidden');if(ytModal)ytModal.classList.add('hidden');if(playerOverlay){playerOverlay.style.opacity='1';playerOverlay.style.pointerEvents='none';const topRail=playerOverlay.firstElementChild;if(topRail)topRail.style.pointerEvents='auto';}currentVideoTitle.textContent=customTitle||`YouTube Stream (${vid})`;idbYtPut({id:vid,url:cleanUrl,title:customTitle||`YouTube (${vid})`,ts:Date.now()}).then(renderYtHistory);const mountFn=()=>{if(!ytMount)return;ytMount.innerHTML='<div id="ytApiFrame" class="w-full h-full"></div>';if(window.YT&&window.YT.Player){window.__bunnyYtPlayer=new window.YT.Player('ytApiFrame',{videoId:vid,width:'100%',height:'100%',playerVars:{autoplay:1,playsinline:1,rel:0,modestbranding:1},events:{onReady:ev=>{try{ev.target.setPlaybackRate(state.playbackSpeed||1);ev.target.playVideo();}catch(_){}}}});}else{ytMount.innerHTML=`<iframe class="w-full h-full border-0" src="https://www.youtube.com/embed/${vid}?enablejsapi=1&autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;}};if(!window.YT&&!document.getElementById('ytIframeApiScript')){const s=document.createElement('script');s.id='ytIframeApiScript';s.src='https://www.youtube.com/iframe_api';window.onYouTubeIframeAPIReady=mountFn;document.head.appendChild(s);mountFn();}else{mountFn();}showToast('▶️ Playing YouTube Stream');return true;}
+    if(ytFab)ytFab.onclick=()=>{ytModal?.classList.remove('hidden');if(ytInput){ytInput.value='';ytInput.focus();}};
+    if(ytCloseModalBtn)ytCloseModalBtn.onclick=()=>ytModal?.classList.add('hidden');
+    if(ytModal)ytModal.onclick=e=>{if(e.target===ytModal)ytModal.classList.add('hidden');};
+    if(ytPlayBtn)ytPlayBtn.onclick=()=>playYouTubeStream(ytInput?.value||'');
+    if(ytInput)ytInput.onkeydown=e=>{if(e.key==='Enter')playYouTubeStream(ytInput.value||'');};
+    if(ytCloseStreamBtn)ytCloseStreamBtn.onclick=closeYouTubeStream;
+    renderYtHistory();
+
+    // Auto-Next, Repeat & Cinematic Ambient Dynamic Glow Loops
+    const autoNextEl=document.getElementById('autoNextToggle'),repeatEl=document.getElementById('repeatTrackToggle'),glowEl=document.getElementById('ambientGlowToggle'),glowBackdrop=document.getElementById('ambientGlowBackdrop');
+    if(autoNextEl){autoNextEl.checked=state.autoNext;autoNextEl.onchange=e=>{state.autoNext=e.target.checked;localStorage.setItem('bunny_auto_next',String(state.autoNext));showToast(state.autoNext?'Auto-Next ON':'Auto-Next OFF');};}
+    if(repeatEl){repeatEl.checked=state.repeatTrack;repeatEl.onchange=e=>{state.repeatTrack=e.target.checked;localStorage.setItem('bunny_repeat_track',String(state.repeatTrack));showToast(state.repeatTrack?'Repeat Track ON':'Repeat Track OFF');};}
+    const syncGlowStyle=()=>{if(!glowBackdrop)return;glowBackdrop.style.display=state.ambientGlow?'block':'none';glowBackdrop.style.filter='blur(20px) opacity(0.4)';};
+    if(glowEl){glowEl.checked=state.ambientGlow;glowEl.onchange=e=>{state.ambientGlow=e.target.checked;localStorage.setItem('bunny_ambient_glow',String(state.ambientGlow));syncGlowStyle();showToast(state.ambientGlow?'Ambient Glow ON':'Ambient Glow OFF');};}
+    syncGlowStyle();
+    const ambCanvas=document.createElement('canvas');ambCanvas.width=8;ambCanvas.height=8;const ambCtx=ambCanvas.getContext('2d',{willReadFrequently:true});
+    setInterval(()=>{if(!state.ambientGlow||!glowBackdrop||video.paused||video.ended||video.readyState<2||state.isCurrentAudio||state.ytActive)return;try{ambCtx.drawImage(video,0,0,8,8);const d=ambCtx.getImageData(0,0,8,8).data;let r=0,g=0,b=0,n=d.length/4;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];}glowBackdrop.style.background=`radial-gradient(circle at 50% 50%, rgba(${Math.round(r/n)},${Math.round(g/n)},${Math.round(b/n)},0.85), rgba(10,10,10,0))`;}catch(_){glowBackdrop.style.background='radial-gradient(circle at 50% 50%, rgba(255,0,34,0.45), rgba(10,10,10,0))';}},260);
+
     function extractQueryMediaUrls(sp){const u=['video','url','stream','src','blob','file'].flatMap(k=>sp.getAll(k)).flatMap(v=>String(v||'').split(',')).map(v=>v.trim()).filter(Boolean).map(resolveInboundTargetUrl);if(!u.length){const m=(sp.get('text')||'').match(/(https?:\/\/[^\s]+|blob:[^\s]+|content:\/\/[^\s]+)/i);if(m)u.push(resolveInboundTargetUrl(m[1]));}return u;}
-    if('launchQueue'in window){window.launchQueue.setConsumer(async lp=>{if(!lp)return;const hs=Array.isArray(lp.files)?lp.files:[];if(hs.length>0){try{state.inboundVideoLoaded=true;if(hs.length===1){const f=await hs[0].getFile();if(typeof handleLocalVideoSelection==='function')handleLocalVideoSelection(f,hs[0]);else if(typeof loadVideo==='function')loadVideo(f,hs[0]);return;}const ld=[];for(const h of hs){const f=await h.getFile();await saveFileHandleToDB(f.name,h);ld.push({name:f.name,size:f.size,type:f.type||(isAudioFileName(f.name)?'audio/mpeg':'video/mp4'),handle:h,file:f,url:URL.createObjectURL(f)});}if(ld.length>0){state.playlist=ld;switchToPlayerView();showToast(`⚡ Opened ${ld.length} shared files`);playTrackAtIndex(0);}}catch(e){console.warn('launchQueue file extraction error:',e);}return;}if(lp.targetURL){try{const tu=new URL(lp.targetURL,TWA_ORIGIN),urls=extractQueryMediaUrls(tu.searchParams);if(urls.length){state.inboundVideoLoaded=true;state.playlist=urls.map((u,i)=>({name:urls.length===1?(tu.searchParams.get('title')||'Shared Media'):`Shared Media #${i+1}`,size:0,type:'video/mp4',handle:null,file:null,url:u}));switchToPlayerView();playTrackAtIndex(0);}}catch(_){}}});}
-    async function handleInboundQueryIntent(){if(state.inboundVideoLoaded||await checkInboundSharedMediaFromCache())return;const sp=new URLSearchParams(window.location.search),urls=extractQueryMediaUrls(sp);if(urls.length>0){state.inboundVideoLoaded=true;const t=sp.get('title')||sp.get('name')||'';state.playlist=urls.map((u,i)=>({name:urls.length===1?(t||'Shared Media'):`${t||'Shared Media'} #${i+1}`,size:0,type:'video/mp4',handle:null,file:null,url:u}));switchToPlayerView();video.style.objectFit=state.aspectMode||'contain';showToast(urls.length>1?`⚡ Opened ${urls.length} shared items`:'⚡ Opened shared media');playTrackAtIndex(0);}else if(sp.has('shared')||isTwaContext()&&sp.toString().includes('shared')){switchToPlayerView();video.style.objectFit=state.aspectMode||'contain';let n=0;const poll=async()=>{if(!(await checkInboundSharedMediaFromCache())&&n<15&&!state.inboundVideoLoaded){n++;setTimeout(poll,200);}};poll();}}
-    if(document.readyState==='complete')handleInboundQueryIntent();else window.addEventListener('load',handleInboundQueryIntent);
+    if('launchQueue'in window){window.launchQueue.setConsumer(async lp=>{if(!lp)return;const hs=Array.isArray(lp.files)?lp.files:[];if(hs.length>0){try{state.inboundVideoLoaded=true;if(hs.length===1){const f=await hs[0].getFile();if(typeof handleLocalVideoSelection==='function')handleLocalVideoSelection(f,hs[0]);else if(typeof loadVideo==='function')loadVideo(f,hs[0]);return;}const ld=[];for(const h of hs){const f=await h.getFile();await saveFileHandleToDB(f.name,h);ld.push({name:f.name,size:f.size,type:f.type||(isAudioFileName(f.name)?'audio/mpeg':'video/mp4'),handle:h,file:f,url:URL.createObjectURL(f)});}if(ld.length>0){state.playlist=ld;switchToPlayerView();showToast(`⚡ Opened ${ld.length} shared files`);playTrackAtIndex(0);}}catch(e){console.warn('launchQueue file extraction error:',e);}return;}if(lp.targetURL){try{const tu=new URL(lp.targetURL,TWA_ORIGIN),urls=extractQueryMediaUrls(tu.searchParams),yt=urls.find(extractYouTubeId)||extractYouTubeId(tu.searchParams.get('text')||'');if(yt){playYouTubeStream(urls.find(extractYouTubeId)||tu.searchParams.get('text'),tu.searchParams.get('title'));return;}if(urls.length){state.inboundVideoLoaded=true;state.playlist=urls.map((u,i)=>({name:urls.length===1?(tu.searchParams.get('title')||'Shared Media'):`Shared Media #${i+1}`,size:0,type:'video/mp4',handle:null,file:null,url:u}));switchToPlayerView();playTrackAtIndex(0);}}catch(_){}}});}
+    async function handleInboundQueryIntent(){if(state.inboundVideoLoaded||await checkInboundSharedMediaFromCache())return;const sp=new URLSearchParams(window.location.search),urls=extractQueryMediaUrls(sp),ytCandidate=urls.find(extractYouTubeId)||[sp.get('url'),sp.get('text'),sp.get('video')].find(extractYouTubeId);if(ytCandidate){playYouTubeStream(ytCandidate,sp.get('title')||sp.get('name')||'');return;}if(urls.length>0){state.inboundVideoLoaded=true;const t=sp.get('title')||sp.get('name')||'';state.playlist=urls.map((u,i)=>({name:urls.length===1?(t||'Shared Media'):`${t||'Shared Media'} #${i+1}`,size:0,type:'video/mp4',handle:null,file:null,url:u}));switchToPlayerView();video.style.objectFit=state.aspectMode||'contain';showToast(urls.length>1?`⚡ Opened ${urls.length} shared items`:'⚡ Opened shared media');playTrackAtIndex(0);}else if(sp.has('shared')||isTwaContext()&&sp.toString().includes('shared')){switchToPlayerView();video.style.objectFit=state.aspectMode||'contain';let n=0;const poll=async()=>{if(!(await checkInboundSharedMediaFromCache())&&n<15&&!state.inboundVideoLoaded){n++;setTimeout(poll,200);}};poll();}}
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',handleInboundQueryIntent);else handleInboundQueryIntent();window.addEventListener('load',handleInboundQueryIntent);
 
     // ==========================================
     // AUDIO EDITING SUITE CONTROLLER
