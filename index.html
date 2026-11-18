@@ -353,6 +353,17 @@
 
             <!-- Right: Single consolidated horizontal control bar pinned cleanly -->
             <div class="flex items-center space-x-0.5 bg-black/30 backdrop-blur-md border border-white/10 rounded-full p-1 shrink-0 shadow-lg">
+              <!-- Live Battery Status Indicator -->
+              <div id="batteryStatusBadge" title="Battery Status" aria-label="Battery Status" class="hidden h-8 sm:h-9 px-1.5 rounded-full items-center space-x-1 text-[10px] font-mono font-bold text-emerald-400 select-none shrink-0">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+                  <rect x="2" y="7" width="17" height="10" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M21 10v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <rect id="batteryLevelRect" x="4" y="9" width="13" height="6" rx="1" fill="currentColor"/>
+                  <path id="batteryChargeBolt" class="hidden" d="M11 8.5L8.5 12h3l-1 3.5L13.5 12h-3l.5-3.5z" fill="#0a0a0a"/>
+                </svg>
+                <span id="batteryPercentText">--%</span>
+              </div>
+
               <!-- Video Snapshot Button (📸) -->
               <button id="snapshotBtn" title="Take Snapshot" class="w-8 h-8 sm:w-9 sm:h-9 min-w-[34px] sm:min-w-[42px] min-h-[34px] sm:min-h-[42px] rounded-full hover:bg-white/10 text-gray-300 hover:text-[#ff0022] active:scale-90 transition flex items-center justify-center">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -399,21 +410,28 @@
           </div>
 
           <!-- CENTER CONTROLS: Consolidated Matte Glass Playback Rail -->
-          <div class="flex items-center justify-center space-x-2 sm:space-x-5 bg-black/30 backdrop-blur-md border border-white/10 rounded-full px-3 py-1.5 self-center shadow-2xl">
-            <button id="prevVideoBtn" title="Previous Video" class="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center active:scale-90 transition disabled:opacity-20 disabled:pointer-events-none">
+          <div class="flex items-center justify-center space-x-1 sm:space-x-3 bg-black/30 backdrop-blur-md border border-white/10 rounded-full px-2.5 sm:px-3 py-1.5 self-center shadow-2xl">
+            <button id="prevVideoBtn" title="Previous Video" class="w-9 h-9 sm:w-10 sm:h-10 min-w-[38px] sm:min-w-[44px] min-h-[38px] sm:min-h-[44px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center active:scale-90 transition disabled:opacity-20 disabled:pointer-events-none">
               <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
                 <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
               </svg>
             </button>
 
-            <button id="skipBack10Btn" title="-10 Seconds" class="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center active:scale-90 transition">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+            <button id="skipBack10Btn" title="-10 Seconds" class="w-9 h-9 sm:w-10 sm:h-10 min-w-[38px] sm:min-w-[44px] min-h-[38px] sm:min-h-[44px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center active:scale-90 transition">
+              <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12.5 3C17.15 3 21 6.85 21 11.5C21 16.15 17.15 20 12.5 20C7.85 20 4 16.15 4 11.5H1L4.85 7.65L8.7 11.5H6C6 15.09 8.91 18 12.5 18C16.09 18 19 15.09 19 11.5C19 7.91 16.09 5 12.5 5C10.74 5 9.14 5.7 7.97 6.84L6.55 5.42C8.08 3.92 10.18 3 12.5 3ZM10 10V16H11.5V11.5H13V10H10ZM14.5 10C13.67 10 13 10.67 13 11.5V14.5C13 15.33 13.67 16 14.5 16H16C16.83 16 17.5 15.33 17.5 14.5V11.5C17.5 10.67 16.83 10 16 10H14.5ZM14.5 11.5H16V14.5H14.5V11.5Z"/>
               </svg>
             </button>
 
+            <button id="frameBackBtn" title="Previous Frame (-1 Frame)" aria-label="Previous Frame" class="w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] sm:min-w-[42px] min-h-[36px] sm:min-h-[42px] rounded-full hover:bg-white/10 text-gray-200 hover:text-[#ff0022] flex items-center justify-center active:scale-90 transition">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="6" width="2" height="12" rx="0.5"/>
+                <path d="M18 6l-8 6 8 6V6z"/>
+              </svg>
+            </button>
+
             <!-- Main Play/Pause (Iconic Electric Red Button) -->
-            <button id="centerPlayPauseBtn" title="Play / Pause" class="w-14 h-14 sm:w-16 sm:h-16 min-w-[56px] min-h-[56px] rounded-full bg-[#ff0022] text-white flex items-center justify-center shadow-lg shadow-[#ff0022]/40 hover:scale-105 active:scale-95 transition mx-1">
+            <button id="centerPlayPauseBtn" title="Play / Pause" class="w-14 h-14 sm:w-16 sm:h-16 min-w-[56px] min-h-[56px] rounded-full bg-[#ff0022] text-white flex items-center justify-center shadow-lg shadow-[#ff0022]/40 hover:scale-105 active:scale-95 transition mx-0.5 sm:mx-1">
               <svg id="centerPlayIcon" class="w-7 h-7 sm:w-8 sm:h-8 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M8 5v14l11-7z"/>
               </svg>
@@ -422,13 +440,20 @@
               </svg>
             </button>
 
-            <button id="skipFwd10Btn" title="+10 Seconds" class="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center active:scale-90 transition">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+            <button id="frameFwdBtn" title="Next Frame (+1 Frame)" aria-label="Next Frame" class="w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] sm:min-w-[42px] min-h-[36px] sm:min-h-[42px] rounded-full hover:bg-white/10 text-gray-200 hover:text-[#ff0022] flex items-center justify-center active:scale-90 transition">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6 6l8 6-8 6V6z"/>
+                <rect x="16" y="6" width="2" height="12" rx="0.5"/>
+              </svg>
+            </button>
+
+            <button id="skipFwd10Btn" title="+10 Seconds" class="w-9 h-9 sm:w-10 sm:h-10 min-w-[38px] sm:min-w-[44px] min-h-[38px] sm:min-h-[44px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center active:scale-90 transition">
+              <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M11.5 3C6.85 3 3 6.85 3 11.5C3 16.15 6.85 20 11.5 20C16.15 20 20 16.15 20 11.5H23L19.15 7.65L15.3 11.5H18C18 15.09 15.09 18 11.5 18C7.91 18 5 15.09 5 11.5C5 7.91 7.91 5 11.5 5C13.26 5 14.86 5.7 16.03 6.84L17.45 5.42C15.92 3.92 13.82 3 11.5 3ZM10 10V16H11.5V11.5H13V10H10ZM14.5 10C13.67 10 13 10.67 13 11.5V14.5C13 15.33 13.67 16 14.5 16H16C16.83 16 17.5 15.33 17.5 14.5V11.5C17.5 10.67 16.83 10 16 10H14.5ZM14.5 11.5H16V14.5H14.5V11.5Z"/>
               </svg>
             </button>
 
-            <button id="nextVideoBtn" title="Next Video" class="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center active:scale-90 transition disabled:opacity-20 disabled:pointer-events-none">
+            <button id="nextVideoBtn" title="Next Video" class="w-9 h-9 sm:w-10 sm:h-10 min-w-[38px] sm:min-w-[44px] min-h-[38px] sm:min-h-[44px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center active:scale-90 transition disabled:opacity-20 disabled:pointer-events-none">
               <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
                 <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
               </svg>
@@ -605,6 +630,30 @@
                       </svg>
                       <span data-i18n="quickShare">↗️ Quick Share</span>
                     </button>
+                  </div>
+                </div>
+
+                <!-- VIDEO BRIGHTNESS ADJUSTMENT -->
+                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                      <svg class="w-4 h-4 text-[#ff0022]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                      </svg>
+                      <div>
+                        <span class="text-gray-200 font-bold block">Video Brightness</span>
+                        <span class="text-[10px] text-gray-400">Adjust CSS brightness (30% – 200%) for dark or bright viewing</span>
+                      </div>
+                    </div>
+                    <div class="flex items-center space-x-1.5">
+                      <span id="videoBrightnessVal" class="text-xs font-mono font-bold text-[#ff0022] bg-[#ff0022]/15 border border-[#ff0022]/40 px-2 py-0.5 rounded-md">100%</span>
+                      <button id="resetBrightnessBtn" type="button" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#242424] hover:bg-[#303030] text-gray-300 hover:text-white border border-[#383838] active:scale-95 transition">Reset</button>
+                    </div>
+                  </div>
+                  <div class="flex items-center space-x-3 pt-1">
+                    <span class="text-[10px] text-gray-500 font-mono">30%</span>
+                    <input id="videoBrightnessSlider" type="range" min="30" max="200" step="5" value="100" aria-label="Video Brightness" class="w-full cursor-pointer">
+                    <span class="text-[10px] text-gray-500 font-mono">200%</span>
                   </div>
                 </div>
 
@@ -955,11 +1004,16 @@
 
             <!-- Application Update & Cache Purge Layer -->
             <div class="p-3 border-t border-[#222222] bg-[#101010] shrink-0">
-              <div class="bg-[#181818] p-2.5 rounded-xl border border-[#ff0022]/40 flex flex-col space-y-1.5">
-                <button id="clearCacheUpdateBtn" class="w-full py-2 px-3 bg-[#ff0022]/15 hover:bg-[#ff0022] text-[#ff0022] hover:text-white border border-[#ff0022]/40 rounded-lg text-xs font-black active:scale-95 transition flex items-center justify-center space-x-1.5 shadow-md shadow-[#ff0022]/10">
-                  <span>🔄 Clear Cache & Update App</span>
-                </button>
-                <p class="text-[10px] text-gray-400 text-center leading-tight">Force-delete stored browser cache and reload the application context to fetch the latest Vercel deployment updates instantly.</p>
+              <div class="bg-[#181818] p-2.5 rounded-xl border border-[#ff0022]/40 flex flex-col space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="checkUpdateBtn" class="py-2 px-2.5 bg-white/5 hover:bg-white/15 text-white border border-white/15 rounded-lg text-[11px] font-bold active:scale-95 transition flex items-center justify-center space-x-1">
+                    <span>🔍 Check Update</span>
+                  </button>
+                  <button id="clearCacheUpdateBtn" class="py-2 px-2.5 bg-[#ff0022]/15 hover:bg-[#ff0022] text-[#ff0022] hover:text-white border border-[#ff0022]/40 rounded-lg text-[11px] font-black active:scale-95 transition flex items-center justify-center space-x-1 shadow-md shadow-[#ff0022]/10">
+                    <span>🔄 Force Reload</span>
+                  </button>
+                </div>
+                <p id="otaUpdateStatusText" class="text-[10px] text-gray-400 text-center leading-tight">Web updates sync automatically over the air from Vercel on launch while staying 100% offline-ready.</p>
               </div>
             </div>
           </div>
@@ -1458,7 +1512,7 @@
   </div>
 
   <!-- Premium Matte Black Access Request Popup Modal -->
-  <div id="dirPermissionModal" data-modal="access-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+  <div id="dirPermissionModal" data-modal="access-modal" style="display: none;" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
     <div class="bg-neutral-900/90 border border-white/10 text-white rounded-2xl p-6 max-w-sm w-full space-y-4 shadow-2xl backdrop-blur-md text-center transform transition-all">
       <div class="w-12 h-12 rounded-full bg-[#ff0022]/20 border border-[#ff0022]/40 text-[#ff0022] flex items-center justify-center mx-auto text-xl shadow-lg shadow-[#ff0022]/20">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1492,6 +1546,18 @@
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
     </svg>
   </button>
+
+  <!-- Non-blocking OTA App Update Banner -->
+  <div id="otaUpdateBanner" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 w-[92%] max-w-sm bg-[#141414]/95 border border-[#ff0022]/60 rounded-xl px-3.5 py-2.5 shadow-2xl z-50 backdrop-blur-md flex items-center justify-between gap-2.5">
+    <div class="min-w-0">
+      <p class="text-xs font-black text-white truncate">🚀 New Bunny Player Update Ready</p>
+      <p class="text-[10px] text-gray-400 truncate">Tap Update to load the latest build</p>
+    </div>
+    <div class="flex items-center space-x-1.5 shrink-0">
+      <button id="otaUpdateApplyBtn" class="px-3 py-1.5 bg-[#ff0022] hover:bg-[#e0001e] text-white text-[11px] font-black rounded-lg active:scale-95 transition">Update</button>
+      <button id="otaUpdateDismissBtn" title="Dismiss" class="px-2 py-1.5 bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white text-[11px] font-bold rounded-lg transition">✕</button>
+    </div>
+  </div>
 
   <!-- Global Toast -->
   <div id="globalToast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-black/95 border border-[#ff0022]/60 text-white text-xs px-4 py-2 rounded-full shadow-2xl z-50 pointer-events-none opacity-0 transition-opacity duration-300 flex items-center space-x-2 backdrop-blur-md font-bold">
@@ -2194,6 +2260,7 @@
       rotationDeg: 0,
       aspectMode: 'FIT',
       playbackSpeed: parseFloat(localStorage.getItem('bunny_playback_speed')) || 1.0,
+      videoBrightness: parseInt(localStorage.getItem('bunny_video_brightness'), 10) || 100,
       audioBoost: 100,
       eqPreset: 'standard',
       subtitles: [],
@@ -2268,6 +2335,8 @@
     const nextVideoBtn = document.getElementById('nextVideoBtn');
     const skipBack10Btn = document.getElementById('skipBack10Btn');
     const skipFwd10Btn = document.getElementById('skipFwd10Btn');
+    const frameBackBtn = document.getElementById('frameBackBtn');
+    const frameFwdBtn = document.getElementById('frameFwdBtn');
     const muteToggleBtn = document.getElementById('muteToggleBtn');
     const volHighIcon = document.getElementById('volHighIcon');
     const volMuteIcon = document.getElementById('volMuteIcon');
@@ -2399,6 +2468,9 @@
     const currentRotModeBadge = document.getElementById('currentRotModeBadge');
     const drawerSnapshotBtn = document.getElementById('drawerSnapshotBtn');
     const drawerQuickShareBtn = document.getElementById('drawerQuickShareBtn');
+    const videoBrightnessSlider = document.getElementById('videoBrightnessSlider');
+    const videoBrightnessVal = document.getElementById('videoBrightnessVal');
+    const resetBrightnessBtn = document.getElementById('resetBrightnessBtn');
 
     // Playback Speed & Subtitle Controls
     const currentSpeedBadge = document.getElementById('currentSpeedBadge');
@@ -2454,8 +2526,8 @@
     // Premium Matte Black Directory Access Request Modal (Compact Single-Line Helpers)
     const dirPermissionModal=document.getElementById('dirPermissionModal')||document.getElementById('access-modal'),grantDirPermissionBtn=document.getElementById('grantDirPermissionBtn'),dismissDirPermissionBtn=document.getElementById('dismissDirPermissionBtn');let pendingDirHandleForPerm=null;
     const getAccessModalEl=()=>dirPermissionModal||document.getElementById('dirPermissionModal')||document.getElementById('access-modal');
-    const showDirPermissionModal=(h)=>{pendingDirHandleForPerm=h;const m=getAccessModalEl();if(m){m.style.display='flex';m.classList.remove('hidden');}};
-    const hideDirPermissionModal=()=>{const m=getAccessModalEl();if(m){m.classList.add('hidden');m.style.display='none';}pendingDirHandleForPerm=null;};
+    const showDirPermissionModal=(h)=>{pendingDirHandleForPerm=h;const m=getAccessModalEl();if(m){m.classList.remove('hidden');m.style.display='flex';}};
+    const hideDirPermissionModal=()=>{const m=getAccessModalEl();if(m){m.style.display='none';m.classList.add('hidden');}pendingDirHandleForPerm=null;};
     if(grantDirPermissionBtn)grantDirPermissionBtn.addEventListener('click',async()=>{const h=pendingDirHandleForPerm;if(!h){hideDirPermissionModal();if(typeof selectFolderBtn!=='undefined'&&selectFolderBtn)selectFolderBtn.click();return;}try{const st=await h.requestPermission({mode:'read'});hideDirPermissionModal();if(st==='granted'){showToast('📂 Folder access granted!');await loadVideosFromDirHandle(h);}else showToast('Folder access not granted');}catch(e){console.warn('Directory permission request error:',e);hideDirPermissionModal();}});
     if(dismissDirPermissionBtn)dismissDirPermissionBtn.addEventListener('click',hideDirPermissionModal);
 
@@ -2911,6 +2983,9 @@
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
+      const accessModalEl = getAccessModalEl();
+      if (accessModalEl) accessModalEl.style.display = 'none';
+
       setLanguage(currentLang);
       applyRotationLockMode(state.rotationLockMode, true);
 
@@ -2936,9 +3011,26 @@
       const cachedHandled = await checkInboundSharedMediaFromCache();
       if (cachedHandled || state.inboundVideoLoaded) return;
 
-      // 1. Silent Dynamic Permission Query Override
-      const verifyBootDirectoryAccess=async()=>{try{const h=await getSavedDirHandleFromDB();if(h){const s=await h.queryPermission({mode:'read'});if(s==='granted'||s==='prompt'){hideDirPermissionModal();loadDirectoryFiles(h,true);return;}}showDirPermissionModal(h||null);}catch(e){hideDirPermissionModal();}};
-      await verifyBootDirectoryAccess();
+      // 1. Robust Asynchronous IndexedDB FileSystemDirectoryHandle Verification (zero visual flicker)
+      try {
+        const storedFolderHandle = await getSavedDirHandleFromDB();
+        const isDirHandle = storedFolderHandle && typeof storedFolderHandle.queryPermission === 'function';
+        if (isDirHandle) {
+          const permStatus = await storedFolderHandle.queryPermission({ mode: 'read' });
+          if (permStatus === 'granted' || permStatus === 'prompt') {
+            if (accessModalEl) accessModalEl.style.display = 'none';
+            pendingDirHandleForPerm = null;
+            loadDirectoryFiles(storedFolderHandle, true).catch((err) => console.warn('Background directory scan skipped:', err));
+          } else {
+            showDirPermissionModal(storedFolderHandle);
+          }
+        } else {
+          showDirPermissionModal(null);
+        }
+      } catch (err) {
+        console.warn('IndexedDB FileSystemDirectoryHandle verification error:', err);
+        if (accessModalEl) accessModalEl.style.display = 'none';
+      }
 
       // 2. Instant Smart Auto-Resume on App Re-open (only if not an inbound intent)
       await attemptInstantAutoResume();
@@ -3541,8 +3633,39 @@
 
     // Seeking & Multi-Tap Accelerated Badge Engine
     let seekBadgeFadeT=null,seekBadgeHideT=null,seekBurstT=null,seekBurstActive=false,seekBurstSide=null,seekBurstAccum=0,lastTapSide=null;
-    function triggerSeekBadge(isFwd,amtSec){const v=Math.max(1,Math.round(amtSec||(state.seekInterval||5))),b=isFwd?seekRightBadge:seekLeftBadge,o=isFwd?seekLeftBadge:seekRightBadge,t=isFwd?seekRightText:seekLeftText;clearTimeout(seekBadgeFadeT);clearTimeout(seekBadgeHideT);o.classList.add('hidden');if(t)t.textContent=(isFwd?'+':'-')+v+'s';b.classList.remove('hidden','opacity-0');b.classList.add('opacity-100');b.firstElementChild.classList.remove('anim-seek');void b.offsetWidth;b.firstElementChild.classList.add('anim-seek');seekBadgeFadeT=setTimeout(()=>{b.classList.remove('opacity-100');b.classList.add('opacity-0');seekBadgeHideT=setTimeout(()=>b.classList.add('hidden'),300);},1000);}
+    function triggerSeekBadge(isFwd,amtSec,customText=null){const v=Math.max(1,Math.round(amtSec||(state.seekInterval||5))),b=isFwd?seekRightBadge:seekLeftBadge,o=isFwd?seekLeftBadge:seekRightBadge,t=isFwd?seekRightText:seekLeftText;clearTimeout(seekBadgeFadeT);clearTimeout(seekBadgeHideT);o.classList.add('hidden');if(t)t.textContent=customText||((isFwd?'+':'-')+v+'s');b.classList.remove('hidden','opacity-0');b.classList.add('opacity-100');b.firstElementChild.classList.remove('anim-seek');void b.offsetWidth;b.firstElementChild.classList.add('anim-seek');seekBadgeFadeT=setTimeout(()=>{b.classList.remove('opacity-100');b.classList.add('opacity-0');seekBadgeHideT=setTimeout(()=>b.classList.add('hidden'),300);},1000);}
     function seekRelative(seconds,dispTotal=null){if(!video.duration)return;video.currentTime=Math.max(0,Math.min(video.duration,video.currentTime+seconds));triggerSeekBadge(seconds>0,dispTotal||Math.abs(seconds));resetHideControlsTimer();}
+
+    // Single-Frame Step Engine (FPS-calibrated via requestVideoFrameCallback with 30fps fallback)
+    let measuredFrameDuration = 1 / 30, lastFrameMediaTime = null;
+    if (video && typeof video.requestVideoFrameCallback === 'function') {
+      const trackFps = (_now, meta) => {
+        if (!video.paused && meta && typeof meta.mediaTime === 'number') {
+          if (lastFrameMediaTime !== null) {
+            const delta = (meta.mediaTime - lastFrameMediaTime) / (video.playbackRate || 1);
+            if (delta > 0.006 && delta < 0.1) measuredFrameDuration = delta;
+          }
+          lastFrameMediaTime = meta.mediaTime;
+        } else {
+          lastFrameMediaTime = null;
+        }
+        video.requestVideoFrameCallback(trackFps);
+      };
+      video.requestVideoFrameCallback(trackFps);
+    }
+    if (video) {
+      video.addEventListener('loadedmetadata', () => { measuredFrameDuration = 1 / 30; lastFrameMediaTime = null; });
+    }
+    function stepFrame(direction) {
+      if (!video || !video.src || !video.duration) return;
+      if (!video.paused) video.pause();
+      const target = Math.max(0, Math.min(video.duration, video.currentTime + direction * measuredFrameDuration));
+      video.currentTime = target;
+      if (timeSlider) timeSlider.value = target;
+      if (currentTimeDisplay) currentTimeDisplay.textContent = formatTime(target);
+      triggerSeekBadge(direction > 0, 1, direction > 0 ? '+1 Frame' : '-1 Frame');
+      resetHideControlsTimer();
+    }
 
     // 5. Smart Gesture Re-Mapping on Full-Screen Rotation (0°, 90°, 180°, 270°)
     function getRotatedTouchPoint(clientX, clientY) {
@@ -4640,6 +4763,18 @@
       e.stopPropagation();
       seekRelative(10);
     });
+    if (frameBackBtn) {
+      frameBackBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        stepFrame(-1);
+      });
+    }
+    if (frameFwdBtn) {
+      frameFwdBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        stepFrame(1);
+      });
+    }
 
     muteToggleBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -4827,21 +4962,76 @@
       updateRecycleUI();
     });
 
+    const checkUpdateBtn = document.getElementById('checkUpdateBtn');
     const clearCacheUpdateBtn = document.getElementById('clearCacheUpdateBtn');
+    const otaUpdateStatusText = document.getElementById('otaUpdateStatusText');
+    let forceReloadArmed = false, forceReloadTimer = null;
+
+    if (checkUpdateBtn) {
+      checkUpdateBtn.addEventListener('click', async () => {
+        if (!navigator.onLine) {
+          showToast('Offline — connect to check updates');
+          if (otaUpdateStatusText) otaUpdateStatusText.textContent = 'Offline right now. Running from local cache.';
+          return;
+        }
+        checkUpdateBtn.disabled = true;
+        if (otaUpdateStatusText) otaUpdateStatusText.textContent = 'Checking Vercel for latest build...';
+        try {
+          if (window.__bunnySwReg) {
+            await window.__bunnySwReg.update();
+            const waiting = window.__bunnySwReg.waiting;
+            if (waiting) {
+              waiting.postMessage({ type: 'SKIP_WAITING' });
+              if (otaUpdateStatusText) otaUpdateStatusText.textContent = 'Applying update & reloading...';
+              showToast('🚀 Applying latest update...');
+              return;
+            }
+          }
+          const nr = await fetch('/index.html?t=' + Date.now(), { cache: 'no-store' });
+          if (nr && nr.ok && 'caches' in window) {
+            const c = await caches.open('bunny-player-v8');
+            await Promise.all([c.put('/index.html', nr.clone()), c.put('/', nr.clone())]);
+            if (otaUpdateStatusText) otaUpdateStatusText.textContent = 'Synced latest build! Reloading...';
+            showToast('✅ Updated to latest build');
+            setTimeout(() => window.location.reload(), 450);
+            return;
+          }
+          if (otaUpdateStatusText) otaUpdateStatusText.textContent = 'Bunny Player is already up to date.';
+          showToast('✅ Already on latest build');
+        } catch (_) {
+          if (otaUpdateStatusText) otaUpdateStatusText.textContent = 'Update check failed. Try Force Reload.';
+          showToast('Could not reach server');
+        } finally {
+          checkUpdateBtn.disabled = false;
+        }
+      });
+    }
+
     if (clearCacheUpdateBtn) {
       clearCacheUpdateBtn.addEventListener('click', async () => {
-        const confirmUpdate = confirm("Clear cached data and restart Bunny Player to apply the latest version updates?");
-        if (confirmUpdate) {
-          if ('serviceWorker' in navigator) {
-            const registrations = await navigator.serviceWorker.getRegistrations();
-            for (let registration of registrations) { await registration.unregister(); }
-          }
-          if ('caches' in window) {
-            const cacheNames = await caches.keys();
-            await Promise.all(cacheNames.map(name => caches.delete(name)));
-          }
-          window.location.reload(true);
+        if (!forceReloadArmed) {
+          forceReloadArmed = true;
+          clearCacheUpdateBtn.innerHTML = '<span>⚠️ Tap Again to Reload</span>';
+          clearTimeout(forceReloadTimer);
+          forceReloadTimer = setTimeout(() => {
+            forceReloadArmed = false;
+            clearCacheUpdateBtn.innerHTML = '<span>🔄 Force Reload</span>';
+          }, 3500);
+          return;
         }
+        clearTimeout(forceReloadTimer);
+        forceReloadArmed = false;
+        clearCacheUpdateBtn.innerHTML = '<span>⏳ Updating...</span>';
+        showToast('🔄 Clearing cache & reloading...');
+        if ('serviceWorker' in navigator) {
+          const registrations = await navigator.serviceWorker.getRegistrations();
+          for (let registration of registrations) { await registration.unregister(); }
+        }
+        if ('caches' in window) {
+          const cacheNames = await caches.keys();
+          await Promise.all(cacheNames.map(name => caches.delete(name)));
+        }
+        window.location.reload();
       });
     }
 
@@ -5145,6 +5335,63 @@
         showToast(`Gesture Sensitivity: ${val.toFixed(1)}x`);
       });
     }
+
+    // Video Brightness CSS Filter Controller
+    function applyVideoBrightness(rawVal, silent = true) {
+      const clamped = Math.max(30, Math.min(200, Math.round(Number(rawVal) || 100)));
+      state.videoBrightness = clamped;
+      localStorage.setItem('bunny_video_brightness', String(clamped));
+      if (video) video.style.filter = `brightness(${(clamped / 100).toFixed(2)})`;
+      if (videoBrightnessSlider) videoBrightnessSlider.value = String(clamped);
+      if (videoBrightnessVal) videoBrightnessVal.textContent = `${clamped}%`;
+      if (!silent) showToast(`Brightness: ${clamped}%`);
+    }
+    applyVideoBrightness(state.videoBrightness, true);
+    if (videoBrightnessSlider) {
+      videoBrightnessSlider.addEventListener('input', (e) => applyVideoBrightness(e.target.value, true));
+      videoBrightnessSlider.addEventListener('change', (e) => applyVideoBrightness(e.target.value, false));
+    }
+    if (resetBrightnessBtn) {
+      resetBrightnessBtn.addEventListener('click', () => applyVideoBrightness(100, false));
+    }
+
+    // Top Player Rail Battery Status Indicator (Battery Status API)
+    (function initBatteryIndicator() {
+      const badge = document.getElementById('batteryStatusBadge');
+      const levelRect = document.getElementById('batteryLevelRect');
+      const chargeBolt = document.getElementById('batteryChargeBolt');
+      const pctText = document.getElementById('batteryPercentText');
+      if (!badge || !('getBattery' in navigator)) return;
+
+      const updateBatteryUI = (bat) => {
+        const pct = Math.max(0, Math.min(100, Math.round((bat.level || 0) * 100)));
+        const charging = !!bat.charging;
+        badge.classList.remove('hidden', 'text-emerald-400', 'text-amber-400', 'text-[#ff0022]', 'animate-pulse');
+        badge.classList.add('flex');
+
+        if (charging) {
+          badge.classList.add('text-emerald-400');
+        } else if (pct <= 20) {
+          badge.classList.add('text-[#ff0022]');
+          if (pct <= 15) badge.classList.add('animate-pulse');
+        } else if (pct <= 50) {
+          badge.classList.add('text-amber-400');
+        } else {
+          badge.classList.add('text-emerald-400');
+        }
+
+        if (levelRect) levelRect.setAttribute('width', String(Math.max(1.5, (pct / 100) * 13).toFixed(1)));
+        if (chargeBolt) chargeBolt.classList.toggle('hidden', !charging);
+        if (pctText) pctText.textContent = `${pct}%`;
+        badge.title = `Battery: ${pct}%${charging ? ' (Charging)' : ''}`;
+      };
+
+      navigator.getBattery().then((bat) => {
+        updateBatteryUI(bat);
+        bat.addEventListener('levelchange', () => updateBatteryUI(bat));
+        bat.addEventListener('chargingchange', () => updateBatteryUI(bat));
+      }).catch(() => {});
+    })();
 
     // Subtitle Handlers
     loadSubFileBtn.addEventListener('click', () => subFileInput.click());
@@ -5458,9 +5705,10 @@
       });
     }
 
-    // 1. Hardened 100% Offline Embedded Service Worker & Pristine Network Artifact Cache
-    const INLINE_SW_SOURCE = "const C='bunny-player-v7',A=['/','/index.html','/manifest.json','/icon.svg','/pwa-192x192.png','/pwa-512x512.png','/pwa-maskable-512x512.png','/apple-touch-icon.png','/peerjs.min.js','https://cdn.tailwindcss.com'];self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.allSettled(A.map(u=>fetch(u,{mode:u.startsWith('http')?'no-cors':'same-origin'}).then(r=>(r&&(r.ok||r.type==='opaque'))?c.put(u,r):null).catch(()=>c.add(u).catch(()=>{}))))).then(()=>self.skipWaiting()))});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.map(k=>(k!==C&&k!=='bunny-shared-media')?caches.delete(k):null))).then(()=>self.clients.claim()))});self.addEventListener('fetch',e=>{const q=e.request,u=q.url;if(q.headers.get('range')||u.startsWith('blob:')||u.startsWith('data:')||u.includes('/api/'))return;if(q.method==='POST'){e.respondWith((async()=>{const redir=new URL('/',self.location.origin);redir.searchParams.set('shared','true');redir.searchParams.set('t',Date.now().toString());try{const fd=await q.formData();for(const k of ['title','text','url']){const v=fd.get(k);if(typeof v==='string'&&v.trim())redir.searchParams.set(k,v.trim());}let vf=fd.get('video')||fd.get('file')||fd.get('media');if(!vf)for(const v of fd.values())if(v instanceof File&&(v.type.startsWith('video/')||/\\.(mp4|mkv|webm|mov|m4v|ts|avi|3gp|flv|wmv)$/i.test(v.name))){vf=v;break;}if(vf){const sc=await caches.open('bunny-shared-media'),hd=new Headers({'Content-Type':vf.type||'video/mp4','X-File-Name':encodeURIComponent(vf.name||'Shared Video'),'X-Shared-Timestamp':Date.now().toString()});await sc.put('/__inbound_shared_video__',new Response(vf,{headers:hd}));const cls=await self.clients.matchAll({type:'window',includeUncontrolled:true});for(const cl of cls)cl.postMessage({type:'SHARED_VIDEO_FILE',file:vf});}}catch(_){}return Response.redirect(redir.href,303)})());return;}const isDoc=q.mode==='navigate'||q.destination==='document'||(q.headers.get('accept')||'').includes('text/html');if(isDoc){e.respondWith(caches.open(C).then(async c=>{const hit=(await c.match(q,{ignoreSearch:true}))||(await c.match('/index.html'))||(await c.match('/'));const net=fetch(q).then(r=>{if(r&&r.status===200){c.put('/index.html',r.clone());c.put('/',r.clone());}return r;}).catch(()=>null);return hit||(await net)||new Response('Offline cache missing',{status:503});}));return;}e.respondWith(caches.open(C).then(async c=>{const hit=await c.match(q,{ignoreSearch:true});if(hit)return hit;try{const r=await fetch(q);if(r&&(r.status===200||r.type==='opaque')&&q.method==='GET'&&(u.startsWith(self.location.origin)||u.includes('cdn.tailwindcss.com')))c.put(q,r.clone());return r;}catch(_){return hit||Response.error();}}));});";
-    async function registerServiceWorker(){if('caches'in window){try{const c=await caches.open('bunny-player-v7');fetch('/index.html',{cache:'no-store'}).then(nr=>nr.ok?Promise.all([c.put('/index.html',nr.clone()),c.put('/',nr.clone()),c.put(window.location.pathname,nr)]):null).catch(()=>{});fetch('https://cdn.tailwindcss.com',{mode:'no-cors'}).then(tr=>tr?c.put('https://cdn.tailwindcss.com',tr):null).catch(()=>{});}catch(_){}}if(!('serviceWorker'in navigator))return;let reg=null;for(const ep of ['/sw.js','/public/sw.js']){try{reg=await navigator.serviceWorker.register(ep,{scope:'/',updateViaCache:'none'});if(reg){reg.update().catch(()=>{});break;}}catch(_){}}if(!reg){try{reg=await navigator.serviceWorker.register(URL.createObjectURL(new Blob([INLINE_SW_SOURCE],{type:'application/javascript'})),{scope:'/'});}catch(_){}}navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.type==='SHARED_VIDEO_FILE'&&ev.data.file){state.inboundVideoLoaded=true;if(typeof handleLocalVideoSelection==='function')handleLocalVideoSelection(ev.data.file);else if(typeof loadVideo==='function')loadVideo(ev.data.file);}});}
+    // 1. Hardened 100% Offline + Instant OTA Embedded Service Worker
+    const INLINE_SW_SOURCE = "const C='bunny-player-v8',A=['/','/index.html','/manifest.json','/icon.svg','/pwa-192x192.png','/pwa-512x512.png','/pwa-maskable-512x512.png','/apple-touch-icon.png','/peerjs.min.js','https://cdn.tailwindcss.com'];self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING'||(e.data&&e.data.type==='SKIP_WAITING'))self.skipWaiting();});self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.allSettled(A.map(u=>fetch(u,{mode:u.startsWith('http')?'no-cors':'same-origin',cache:u.startsWith('http')?'default':'no-store'}).then(r=>(r&&(r.ok||r.type==='opaque'))?c.put(u,r):null).catch(()=>c.add(u).catch(()=>{}))))).then(()=>self.skipWaiting()))});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.map(k=>(k!==C&&k!=='bunny-shared-media')?caches.delete(k):null))).then(()=>self.clients.claim()))});self.addEventListener('fetch',e=>{const q=e.request,u=q.url;if(q.headers.get('range')||u.startsWith('blob:')||u.startsWith('data:')||u.includes('/api/'))return;if(q.method==='POST'){e.respondWith((async()=>{const redir=new URL('/',self.location.origin);redir.searchParams.set('shared','true');redir.searchParams.set('t',Date.now().toString());try{const fd=await q.formData();for(const k of ['title','text','url']){const v=fd.get(k);if(typeof v==='string'&&v.trim())redir.searchParams.set(k,v.trim());}let vf=fd.get('video')||fd.get('file')||fd.get('media');if(!vf)for(const v of fd.values())if(v instanceof File&&(v.type.startsWith('video/')||/\\.(mp4|mkv|webm|mov|m4v|ts|avi|3gp|ogv|flv|wmv)$/i.test(v.name))){vf=v;break;}if(vf){const sc=await caches.open('bunny-shared-media'),hd=new Headers({'Content-Type':vf.type||'video/mp4','X-File-Name':encodeURIComponent(vf.name||'Shared Video'),'X-Shared-Timestamp':Date.now().toString()});await sc.put('/__inbound_shared_video__',new Response(vf,{headers:hd}));const cls=await self.clients.matchAll({type:'window',includeUncontrolled:true});for(const cl of cls)cl.postMessage({type:'SHARED_VIDEO_FILE',file:vf});}}catch(_){}return Response.redirect(redir.href,303)})());return;}const isDoc=q.mode==='navigate'||q.destination==='document'||(q.headers.get('accept')||'').includes('text/html');if(isDoc){e.respondWith(caches.open(C).then(async c=>{const hit=(await c.match(q,{ignoreSearch:true}))||(await c.match('/index.html'))||(await c.match('/'));const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),2500);try{const net=await fetch(q,{cache:'no-store',signal:ac.signal});clearTimeout(tm);if(net&&net.status===200){c.put('/index.html',net.clone());c.put('/',net.clone());return net;}}catch(_){clearTimeout(tm);}return hit||fetch(q).then(r=>{if(r&&r.status===200){c.put('/index.html',r.clone());c.put('/',r.clone());}return r;}).catch(()=>new Response('Offline cache missing',{status:503}));}));return;}e.respondWith(caches.open(C).then(async c=>{const hit=await c.match(q,{ignoreSearch:true});if(hit)return hit;try{const r=await fetch(q);if(r&&(r.status===200||r.type==='opaque')&&q.method==='GET'&&(u.startsWith(self.location.origin)||u.includes('cdn.tailwindcss.com')))c.put(q,r.clone());return r;}catch(_){return hit||Response.error();}}));});";
+    function showOtaUpdatePrompt(waitingSw){const b=document.getElementById('otaUpdateBanner'),a=document.getElementById('otaUpdateApplyBtn'),d=document.getElementById('otaUpdateDismissBtn');if(!b||!waitingSw)return;b.classList.remove('hidden');if(a)a.onclick=()=>{a.textContent='Updating...';waitingSw.postMessage({type:'SKIP_WAITING'});};if(d)d.onclick=()=>b.classList.add('hidden');}
+    async function registerServiceWorker(){if('caches'in window){try{const c=await caches.open('bunny-player-v8');fetch('/index.html',{cache:'no-store'}).then(nr=>nr.ok?Promise.all([c.put('/index.html',nr.clone()),c.put('/',nr.clone()),c.put(window.location.pathname,nr)]):null).catch(()=>{});fetch('https://cdn.tailwindcss.com',{mode:'no-cors'}).then(tr=>tr?c.put('https://cdn.tailwindcss.com',tr):null).catch(()=>{});}catch(_){}}if(!('serviceWorker'in navigator))return;let reg=null,reloadingForSw=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloadingForSw)return;reloadingForSw=true;window.location.reload();});for(const ep of ['/sw.js','/public/sw.js']){try{reg=await navigator.serviceWorker.register(ep,{scope:'/',updateViaCache:'none'});if(reg)break;}catch(_){}}if(!reg){try{reg=await navigator.serviceWorker.register(URL.createObjectURL(new Blob([INLINE_SW_SOURCE],{type:'application/javascript'})),{scope:'/'});}catch(_){}}if(reg){window.__bunnySwReg=reg;if(reg.waiting&&navigator.serviceWorker.controller)showOtaUpdatePrompt(reg.waiting);reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller)showOtaUpdatePrompt(nw);});});reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{});});}navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.type==='SHARED_VIDEO_FILE'&&ev.data.file){state.inboundVideoLoaded=true;if(typeof handleLocalVideoSelection==='function')handleLocalVideoSelection(ev.data.file);else if(typeof loadVideo==='function')loadVideo(ev.data.file);}});}
     if(document.readyState==='complete')registerServiceWorker();else window.addEventListener('load',registerServiceWorker);
 
     // 2. App Lifecycle Share Handler: Web Share Target, Native File Handling & TWA Deep Links
