@@ -353,6 +353,8 @@
 
             <!-- Right: Single consolidated horizontal control bar pinned cleanly -->
             <div class="flex items-center space-x-0.5 bg-black/30 backdrop-blur-md border border-white/10 rounded-full p-1 shrink-0 shadow-lg">
+              <!-- Live Synchronized Current Time Clock -->
+              <span id="liveClockDisplay" class="text-white text-xs font-mono mr-3 pl-2 whitespace-nowrap select-none shrink-0">--:-- --</span>
               <!-- Live Battery Status Indicator -->
               <div id="batteryStatusBadge" title="Battery Status" aria-label="Battery Status" class="hidden h-8 sm:h-9 px-1.5 rounded-full items-center space-x-1 text-[10px] font-mono font-bold text-emerald-400 select-none shrink-0">
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
@@ -5355,7 +5357,8 @@
       resetBrightnessBtn.addEventListener('click', () => applyVideoBrightness(100, false));
     }
 
-    // Top Player Rail Battery Status Indicator (Battery Status API)
+    // Top Player Rail Live Clock Loop (1s Interval) & Battery Status Indicator
+    const liveClockEl=document.getElementById('liveClockDisplay'),updateClock=()=>{if(!liveClockEl)return;const d=new Date(),h=d.getHours();liveClockEl.textContent=`${String(h%12||12).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} ${h>=12?'PM':'AM'}`;};updateClock();setInterval(updateClock,1000);
     (function initBatteryIndicator() {
       const badge = document.getElementById('batteryStatusBadge');
       const levelRect = document.getElementById('batteryLevelRect');
