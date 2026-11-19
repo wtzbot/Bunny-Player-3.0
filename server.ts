@@ -178,6 +178,60 @@ async function startServer() {
     }
   });
 
+  // 8. Server-side YouTube stream & audio resolver (CORS-free mirror aggregator)
+  app.get('/api/yt/resolve', async (req, res) => {
+    const vid = String(req.query.v || '').trim();
+    if (!/^[A-Za-z0-9_-]{11}$/.test(vid)) return res.status(400).json({ error: 'Invalid video ID' });
+    const mirrors = [
+      'https://api.piped.private.coffee',
+      'https://pipedapi.ducks.party',
+      'https://pipedapi.kavin.rocks',
+      'https://pipedapi.leptons.xyz',
+      'https://pipedapi.reallyaweso.me'
+    ];
+    const invMirrors = ['https://inv.nadeko.net', 'https://yewtu.be', 'https://invidious.nerdvpn.de'];
+    const rank = (q: string) => { const m = String(q || '').match(/(\d{3,4})p/i); const n = m ? parseInt(m[1], 10) : 0; return n === 480 ? 5 : n === 360 ? 4 : n === 720 ? 3 : n === 1080 ? 2 : n > 0 ? 1 : 0; };
+    const fetchJson = async (u: string) => {
+      const ac = new AbortController();
+      const t = setTimeout(() => ac.abort(), 3800);
+      try {
+        const r = await fetch(u, { signal: ac.signal, headers: { 'User-Agent': 'Mozilla/5.0' } });
+        clearTimeout(t);
+        return r.ok ? await r.json() : null;
+      } catch { clearTimeout(t); return null; }
+    };
+    const metaP = fetchJson(`https://www.youtube.com/oembed?url=${encodeURIComponent('https://www.youtube.com/watch?v=' + vid)}&format=json`);
+    const urls: string[] = [];
+    const audioUrls: string[] = [];
+    let title = '';
+    let artist = '';
+    await Promise.allSettled([
+      ...mirrors.map(async h => {
+        const d: any = await fetchJson(`${h}/streams/${vid}`);
+        if (!d) return;
+        if (!title && d.title) title = d.title;
+        if (!artist && d.uploader) artist = d.uploader;
+        (d.videoStreams || []).filter((s: any) => !s.videoOnly && s.url && /mp4|webm/i.test(s.mimeType || '')).sort((a: any, b: any) => rank(b.quality) - rank(a.quality)).forEach((s: any) => urls.push(s.url));
+        (d.audioStreams || []).filter((s: any) => s.url && /audio/i.test(s.mimeType || '')).sort((a: any, b: any) => (b.bitrate || 0) - (a.bitrate || 0)).forEach((s: any) => audioUrls.push(s.url));
+      }),
+      ...invMirrors.map(async h => {
+        const d: any = await fetchJson(`${h}/api/v1/videos/${vid}`);
+        if (!d) return;
+        if (!title && d.title) title = d.title;
+        if (!artist && d.author) artist = d.author;
+        (d.formatStreams || []).filter((s: any) => s.url && /mp4|webm/i.test(s.type || '')).sort((a: any, b: any) => rank(b.qualityLabel) - rank(a.qualityLabel)).forEach((s: any) => urls.push(s.url));
+        (d.adaptiveFormats || []).filter((s: any) => s.url && /^audio\//i.test(s.type || '')).sort((a: any, b: any) => parseInt(b.bitrate || '0', 10) - parseInt(a.bitrate || '0', 10)).forEach((s: any) => audioUrls.push(s.url));
+      })
+    ]);
+    const meta: any = await metaP;
+    res.json({
+      title: title || meta?.title || `YouTube (${vid})`,
+      artist: artist || meta?.author_name || 'YouTube',
+      urls: [...new Set(urls)],
+      audioUrls: [...new Set(audioUrls)]
+    });
+  });
+
   // Mount Vite middleware in dev or static files in production
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
