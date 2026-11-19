@@ -5175,328 +5175,56 @@
       }
     }, 110);
 
-    // Background Audio (<audio> Handoff + Lock Screen MediaSession) & Recycle Handlers
-    const SILENT_WAV_1S = (() => {
-      const sr = 8000, n = 8000, buf = new Uint8Array(44 + n), dv = new DataView(buf.buffer);
-      const ws = (o, s) => { for (let i = 0; i < s.length; i++) buf[o + i] = s.charCodeAt(i); };
-      ws(0, 'RIFF'); dv.setUint32(4, 36 + n, true); ws(8, 'WAVE'); ws(12, 'fmt ');
-      dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
-      dv.setUint32(24, sr, true); dv.setUint32(28, sr, true); dv.setUint16(32, 1, true);
-      dv.setUint16(34, 8, true); ws(36, 'data'); dv.setUint32(40, n, true); buf.fill(128, 44);
-      let bin = ''; for (let i = 0; i < buf.length; i++) bin += String.fromCharCode(buf[i]);
-      return 'data:audio/wav;base64,' + btoa(bin);
-    })();
-    const bgMediaAudio = document.createElement('audio');
-    bgMediaAudio.id = 'bgMediaAudio';
-    bgMediaAudio.preload = 'auto';
-    bgMediaAudio.setAttribute('playsinline', '');
-    bgMediaAudio.setAttribute('webkit-playsinline', '');
-    let bgAudioUnlocked = false, bgHandoffMode = null, isInternalHandoffPause = false, bgLastPosSyncTs = 0, bgSessionMeta = {};
-
-    function primeBgAudio() {
-      if (bgAudioUnlocked) return;
-      try {
-        if (!bgMediaAudio.getAttribute('data-active-src')) {
-          bgMediaAudio.src = SILENT_WAV_1S;
-          bgMediaAudio.setAttribute('data-active-src', '__stub__');
-        }
-        bgMediaAudio.muted = true;
-        const p = bgMediaAudio.play();
-        if (p && p.then) p.then(() => {
-          if (bgMediaAudio.getAttribute('data-active-src') === '__stub__') bgMediaAudio.pause();
-          bgMediaAudio.muted = false;
-          bgAudioUnlocked = true;
-        }).catch(() => { bgMediaAudio.muted = false; });
-      } catch (_) {}
+    // Compact Background MediaSession & Visibility Override Lifecycle Engine
+    const SILENT_WAV_1S=(()=>{const sr=8000,n=8000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,s)=>{for(let i=0;i<s.length;i++)b[o+i]=s.charCodeAt(i);};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);let s='';for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return'data:audio/wav;base64,'+btoa(s);})();
+    const bgMediaAudio=document.createElement('audio');bgMediaAudio.id='bgMediaAudio';bgMediaAudio.preload='auto';bgMediaAudio.setAttribute('playsinline','');bgMediaAudio.setAttribute('webkit-playsinline','');
+    let bgAudioUnlocked=false,bgHandoffMode=null,isInternalHandoffPause=false,bgLastPosSyncTs=0,bgSessionMeta={},bgForcePlayTimer=null;
+    function primeBgAudio(){if(bgAudioUnlocked)return;try{if(!bgMediaAudio.getAttribute('data-active-src')){bgMediaAudio.src=SILENT_WAV_1S;bgMediaAudio.setAttribute('data-active-src','__stub__');}bgMediaAudio.muted=true;const p=bgMediaAudio.play();if(p?.then)p.then(()=>{if(bgMediaAudio.getAttribute('data-active-src')==='__stub__')bgMediaAudio.pause();bgMediaAudio.muted=false;bgAudioUnlocked=true;}).catch(()=>{bgMediaAudio.muted=false;});}catch(_){}}
+    const setMediaPositionStateSafe=(d,r,p)=>{if(!('mediaSession'in navigator)||typeof navigator.mediaSession.setPositionState!=='function'||!isFinite(d)||d<=0)return;try{navigator.mediaSession.setPositionState({duration:d,playbackRate:Math.max(0.25,Math.min(4,r||1)),position:Math.max(0,Math.min(d,isFinite(p)?p:0))});}catch(_){}};
+    function syncMediaSession({title,artist,artworkUrl,duration,position,playbackRate,playing}={}){
+      bgSessionMeta={title:title||bgSessionMeta.title||currentVideoTitle?.textContent||'Streaming Asset',artist:artist||bgSessionMeta.artist||'Bunny Player Pro Engine',artworkUrl:artworkUrl!==undefined?artworkUrl:bgSessionMeta.artworkUrl,duration:(isFinite(duration)&&duration>0)?duration:(bgSessionMeta.duration||0),playbackRate:playbackRate||bgSessionMeta.playbackRate||state.playbackSpeed||1};
+      if(!('mediaSession'in navigator))return;
+      try{
+        const art=[...(bgSessionMeta.artworkUrl?[{src:bgSessionMeta.artworkUrl,sizes:'480x360',type:'image/jpeg'}]:[]),{src:'/pwa-512x512.png',sizes:'512x512',type:'image/png'},{src:'/pwa-192x192.png',sizes:'192x192',type:'image/png'}];
+        navigator.mediaSession.metadata=new MediaMetadata({title:bgSessionMeta.title,artist:bgSessionMeta.artist,album:'Media Stream',artwork:art});
+        navigator.mediaSession.playbackState=playing?'playing':'paused';
+        setMediaPositionStateSafe(bgSessionMeta.duration,bgSessionMeta.playbackRate,position);
+        const doPlay=()=>{state.userPaused=false;if(window.__ytBridge?.active()&&bgHandoffMode!=='yt'&&!document.hidden){window.__ytBridge.play();return;}if(bgHandoffMode||(document.hidden&&bgMediaAudio.getAttribute('data-active-src')&&bgMediaAudio.getAttribute('data-active-src')!=='__stub__')){if(window.__ytBridge?.active())window.__ytBridge.setUserPaused(false);bgMediaAudio.play().then(()=>{state.isPlaying=true;navigator.mediaSession.playbackState='playing';setMediaPositionStateSafe(isFinite(bgMediaAudio.duration)?bgMediaAudio.duration:bgSessionMeta.duration,bgMediaAudio.playbackRate,bgMediaAudio.currentTime);}).catch(()=>{});return;}if(window.__ytBridge?.active()){window.__ytBridge.play();return;}if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});video.play().then(()=>{state.isPlaying=true;updatePlayPauseUI();navigator.mediaSession.playbackState='playing';}).catch(()=>{});};
+        const doPause=()=>{state.userPaused=true;if(bgHandoffMode||!bgMediaAudio.paused){if(window.__ytBridge?.active())window.__ytBridge.setUserPaused(true);bgMediaAudio.pause();state.isPlaying=false;navigator.mediaSession.playbackState='paused';setMediaPositionStateSafe(isFinite(bgMediaAudio.duration)?bgMediaAudio.duration:bgSessionMeta.duration,bgMediaAudio.playbackRate,bgMediaAudio.currentTime);return;}if(window.__ytBridge?.active()){window.__ytBridge.pause();return;}video.pause();state.isPlaying=false;updatePlayPauseUI();navigator.mediaSession.playbackState='paused';};
+        const doSeek=t=>{if(!isFinite(t))return;if(bgHandoffMode||(document.hidden&&bgMediaAudio.getAttribute('data-active-src')&&bgMediaAudio.getAttribute('data-active-src')!=='__stub__')){const d=isFinite(bgMediaAudio.duration)?bgMediaAudio.duration:(bgSessionMeta.duration||t+10);bgMediaAudio.currentTime=Math.max(0,Math.min(d,t));setMediaPositionStateSafe(d,bgMediaAudio.playbackRate,bgMediaAudio.currentTime);return;}if(window.__ytBridge?.active()){window.__ytBridge.seekTo(t);return;}if(isFinite(video.duration))video.currentTime=Math.max(0,Math.min(video.duration,t));setMediaPositionStateSafe(video.duration,video.playbackRate,video.currentTime);};
+        const curPos=()=>bgHandoffMode?(bgMediaAudio.currentTime||0):(window.__ytBridge?.active()?window.__ytBridge.cur():(video.currentTime||0));
+        [['play',doPlay],['pause',doPause],['seekbackward',d=>doSeek(curPos()-(d?.seekOffset||10))],['seekforward',d=>doSeek(curPos()+(d?.seekOffset||10))],['seekto',d=>{if(typeof d?.seekTime==='number')doSeek(d.seekTime);}],['previoustrack',()=>{if(state.currentIndex>0)playTrackAtIndex(state.currentIndex-1);}],['nexttrack',()=>{if(state.currentIndex<state.playlist.length-1)playTrackAtIndex(state.currentIndex+1);}]].forEach(([a,fn])=>{try{navigator.mediaSession.setActionHandler(a,fn);}catch(_){}});
+      }catch(_){}
     }
-
-    function setMediaPositionStateSafe(dur, rate, pos) {
-      if (!('mediaSession' in navigator) || typeof navigator.mediaSession.setPositionState !== 'function') return;
-      if (!isFinite(dur) || dur <= 0) return;
-      try {
-        const clampedPos = Math.max(0, Math.min(dur, isFinite(pos) ? pos : 0));
-        navigator.mediaSession.setPositionState({ duration: dur, playbackRate: Math.max(0.25, Math.min(4, rate || 1)), position: clampedPos });
-      } catch (_) {}
-    }
-
-    function syncMediaSession({ title, artist, artworkUrl, duration, position, playbackRate, playing } = {}) {
-      bgSessionMeta = {
-        title: title || bgSessionMeta.title || currentVideoTitle?.textContent || 'Bunny Player',
-        artist: artist || bgSessionMeta.artist || 'Bunny Player Pro Engine',
-        artworkUrl: artworkUrl !== undefined ? artworkUrl : bgSessionMeta.artworkUrl,
-        duration: (isFinite(duration) && duration > 0) ? duration : (bgSessionMeta.duration || 0),
-        playbackRate: playbackRate || bgSessionMeta.playbackRate || state.playbackSpeed || 1
-      };
-      if (!('mediaSession' in navigator)) return;
-      try {
-        const art = [];
-        if (bgSessionMeta.artworkUrl) {
-          art.push({ src: bgSessionMeta.artworkUrl, sizes: '480x360', type: 'image/jpeg' });
-        }
-        art.push({ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }, { src: '/pwa-512x512.png', sizes: '512x512', type: 'image/png' });
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: bgSessionMeta.title,
-          artist: bgSessionMeta.artist,
-          album: 'Bunny Player Pro Engine',
-          artwork: art
-        });
-        navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
-        setMediaPositionStateSafe(bgSessionMeta.duration, bgSessionMeta.playbackRate, position);
-
-        const doPlay = () => {
-          state.userPaused = false;
-          if (window.__ytBridge?.active() && bgHandoffMode !== 'yt' && !document.hidden) {
-            window.__ytBridge.play();
-            return;
-          }
-          if (bgHandoffMode || (document.hidden && bgMediaAudio.getAttribute('data-active-src') && bgMediaAudio.getAttribute('data-active-src') !== '__stub__')) {
-            if (window.__ytBridge?.active()) window.__ytBridge.setUserPaused(false);
-            bgMediaAudio.play().then(() => {
-              state.isPlaying = true;
-              navigator.mediaSession.playbackState = 'playing';
-              setMediaPositionStateSafe(isFinite(bgMediaAudio.duration) ? bgMediaAudio.duration : bgSessionMeta.duration, bgMediaAudio.playbackRate, bgMediaAudio.currentTime);
-            }).catch(() => {});
-            return;
-          }
-          if (window.__ytBridge?.active()) { window.__ytBridge.play(); return; }
-          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-          video.play().then(() => {
-            state.isPlaying = true;
-            updatePlayPauseUI();
-            navigator.mediaSession.playbackState = 'playing';
-          }).catch(() => {});
-        };
-
-        const doPause = () => {
-          state.userPaused = true;
-          if (bgHandoffMode || !bgMediaAudio.paused) {
-            if (window.__ytBridge?.active()) window.__ytBridge.setUserPaused(true);
-            bgMediaAudio.pause();
-            state.isPlaying = false;
-            navigator.mediaSession.playbackState = 'paused';
-            setMediaPositionStateSafe(isFinite(bgMediaAudio.duration) ? bgMediaAudio.duration : bgSessionMeta.duration, bgMediaAudio.playbackRate, bgMediaAudio.currentTime);
-            return;
-          }
-          if (window.__ytBridge?.active()) { window.__ytBridge.pause(); return; }
-          video.pause();
-          state.isPlaying = false;
-          updatePlayPauseUI();
-          navigator.mediaSession.playbackState = 'paused';
-        };
-
-        const doSeekTo = (tgt) => {
-          if (!isFinite(tgt)) return;
-          if (bgHandoffMode || (document.hidden && bgMediaAudio.getAttribute('data-active-src') && bgMediaAudio.getAttribute('data-active-src') !== '__stub__')) {
-            const d = isFinite(bgMediaAudio.duration) ? bgMediaAudio.duration : (bgSessionMeta.duration || tgt + 10);
-            bgMediaAudio.currentTime = Math.max(0, Math.min(d, tgt));
-            setMediaPositionStateSafe(d, bgMediaAudio.playbackRate, bgMediaAudio.currentTime);
-            return;
-          }
-          if (window.__ytBridge?.active()) { window.__ytBridge.seekTo(tgt); return; }
-          if (isFinite(video.duration)) video.currentTime = Math.max(0, Math.min(video.duration, tgt));
-          setMediaPositionStateSafe(video.duration, video.playbackRate, video.currentTime);
-        };
-
-        const getCurPos = () => bgHandoffMode ? (bgMediaAudio.currentTime || 0) : (window.__ytBridge?.active() ? window.__ytBridge.cur() : (video.currentTime || 0));
-
-        navigator.mediaSession.setActionHandler('play', doPlay);
-        navigator.mediaSession.setActionHandler('pause', doPause);
-        navigator.mediaSession.setActionHandler('seekbackward', d => doSeekTo(getCurPos() - (d?.seekOffset || 10)));
-        navigator.mediaSession.setActionHandler('seekforward', d => doSeekTo(getCurPos() + (d?.seekOffset || 10)));
-        navigator.mediaSession.setActionHandler('seekto', d => { if (typeof d?.seekTime === 'number') doSeekTo(d.seekTime); });
-        navigator.mediaSession.setActionHandler('previoustrack', () => { if (state.currentIndex > 0) playTrackAtIndex(state.currentIndex - 1); });
-        navigator.mediaSession.setActionHandler('nexttrack', () => { if (state.currentIndex < state.playlist.length - 1) playTrackAtIndex(state.currentIndex + 1); });
-      } catch (_) {}
-    }
-
-    function stopBgAudioHandoff(clearSrc = false) {
-      bgHandoffMode = null;
-      try { bgMediaAudio.pause(); } catch (_) {}
-      if (clearSrc) {
-        bgMediaAudio.removeAttribute('src');
-        bgMediaAudio.removeAttribute('data-active-src');
-        try { bgMediaAudio.load(); } catch (_) {}
-      }
-    }
-
-    function startBgAudioAt(src, pos, rate, vol, meta) {
-      if (!src) return false;
-      try {
-        bgMediaAudio.muted = (vol === 0);
-        bgMediaAudio.volume = Math.max(0, Math.min(1, vol > 0 ? vol : 1));
-        bgMediaAudio.playbackRate = rate || 1;
-        bgMediaAudio.loop = !!(state.repeatTrack && state.playlist.length <= 1);
-        const curAttr = bgMediaAudio.getAttribute('data-active-src');
-        if (curAttr !== src) {
-          bgMediaAudio.src = src;
-          bgMediaAudio.setAttribute('data-active-src', src);
-          bgMediaAudio.load();
-        }
-        const applyPos = () => {
-          if (isFinite(pos) && pos > 0) {
-            try {
-              const d = isFinite(bgMediaAudio.duration) ? bgMediaAudio.duration : pos + 1;
-              bgMediaAudio.currentTime = Math.max(0, Math.min(d - 0.2, pos));
-            } catch (_) {}
-          }
-          syncMediaSession({ ...meta, duration: isFinite(bgMediaAudio.duration) ? bgMediaAudio.duration : meta?.duration, position: bgMediaAudio.currentTime || pos, playbackRate: rate, playing: true });
-        };
-        if (bgMediaAudio.readyState >= 1) {
-          applyPos();
-        } else {
-          const onMeta = () => { bgMediaAudio.removeEventListener('loadedmetadata', onMeta); applyPos(); };
-          bgMediaAudio.addEventListener('loadedmetadata', onMeta);
-        }
-        bgMediaAudio.play().then(() => {
-          state.isPlaying = true;
-          syncMediaSession({ ...meta, duration: isFinite(bgMediaAudio.duration) ? bgMediaAudio.duration : meta?.duration, position: bgMediaAudio.currentTime || pos, playbackRate: rate, playing: true });
-        }).catch(() => {});
+    const stopBgAudioHandoff=(clr=false)=>{bgHandoffMode=null;try{bgMediaAudio.pause();}catch(_){}if(clr){bgMediaAudio.removeAttribute('src');bgMediaAudio.removeAttribute('data-active-src');try{bgMediaAudio.load();}catch(_){}}};
+    function startBgAudioAt(src,pos,rate,vol,meta){
+      if(!src)return false;
+      try{
+        bgMediaAudio.muted=(vol===0);bgMediaAudio.volume=Math.max(0,Math.min(1,vol>0?vol:1));bgMediaAudio.playbackRate=rate||1;bgMediaAudio.loop=!!(state.repeatTrack&&state.playlist.length<=1);
+        if(bgMediaAudio.getAttribute('data-active-src')!==src){bgMediaAudio.src=src;bgMediaAudio.setAttribute('data-active-src',src);bgMediaAudio.load();}
+        const applyPos=()=>{if(isFinite(pos)&&pos>0){try{const d=isFinite(bgMediaAudio.duration)?bgMediaAudio.duration:pos+1;bgMediaAudio.currentTime=Math.max(0,Math.min(d-0.2,pos));}catch(_){}}syncMediaSession({...meta,duration:isFinite(bgMediaAudio.duration)?bgMediaAudio.duration:meta?.duration,position:bgMediaAudio.currentTime||pos,playbackRate:rate,playing:true});};
+        if(bgMediaAudio.readyState>=1)applyPos();else{const onM=()=>{bgMediaAudio.removeEventListener('loadedmetadata',onM);applyPos();};bgMediaAudio.addEventListener('loadedmetadata',onM);}
+        bgMediaAudio.play().then(()=>{state.isPlaying=true;syncMediaSession({...meta,duration:isFinite(bgMediaAudio.duration)?bgMediaAudio.duration:meta?.duration,position:bgMediaAudio.currentTime||pos,playbackRate:rate,playing:true});}).catch(()=>{if(bgHandoffMode==='video'){bgHandoffMode=null;video.play().catch(()=>{});}});
         return true;
-      } catch (_) { return false; }
+      }catch(_){return false;}
     }
-
-    function triggerVideoBgHandoff() {
-      if (!state.bgAudioEnabled || state.userPaused || !state.currentVideo || bgHandoffMode === 'video') return false;
-      const item = state.currentVideo;
-      const bgSrc = item.ytAudioBlobUrl || item.ytAudioUrls?.[0] || item.ytRawUrls?.[0] || (!item.isMse ? item.url : null);
-      if (!bgSrc) return false;
-      const pos = video.currentTime || 0;
-      const rate = video.playbackRate || state.playbackSpeed || 1;
-      const vol = video.muted ? 0 : video.volume;
-      const dur = isFinite(video.duration) ? video.duration : 0;
-      const thumb = item.ytThumb || (item.ytVid ? `https://i.ytimg.com/vi/${item.ytVid}/hqdefault.jpg` : null);
-      bgHandoffMode = 'video';
-      isInternalHandoffPause = true;
-      try { video.pause(); } catch (_) {}
-      isInternalHandoffPause = false;
-      return startBgAudioAt(bgSrc, pos, rate, vol, { title: item.name, artist: item.artist, artworkUrl: thumb, duration: dur });
+    function triggerVideoBgHandoff(){
+      if(!state.bgAudioEnabled||state.userPaused||!state.currentVideo||bgHandoffMode==='video')return false;
+      const it=state.currentVideo,bgSrc=it.ytAudioBlobUrl||it.ytAudioUrls?.[0]||it.ytRawUrls?.[0]||(!it.isMse?it.url:null);
+      if(!bgSrc)return false;
+      const pos=video.currentTime||0,rate=video.playbackRate||state.playbackSpeed||1,vol=video.muted?0:video.volume,dur=isFinite(video.duration)?video.duration:0,thumb=it.ytThumb||(it.ytVid?`https://i.ytimg.com/vi/${it.ytVid}/hqdefault.jpg`:null);
+      bgHandoffMode='video';isInternalHandoffPause=true;try{video.pause();}catch(_){}isInternalHandoffPause=false;
+      return startBgAudioAt(bgSrc,pos,rate,vol,{title:it.name,artist:it.artist,artworkUrl:thumb,duration:dur});
     }
-
-    bgMediaAudio.addEventListener('timeupdate', () => {
-      if (!bgHandoffMode) return;
-      const t = bgMediaAudio.currentTime || 0;
-      const d = isFinite(bgMediaAudio.duration) ? bgMediaAudio.duration : (bgSessionMeta.duration || 0);
-      if (currentTimeDisplay) currentTimeDisplay.textContent = formatTime(t);
-      if (timeSlider && d > 0) { timeSlider.max = d; timeSlider.value = t; }
-      const now = Date.now();
-      if (now - bgLastPosSyncTs >= 1000) {
-        bgLastPosSyncTs = now;
-        setMediaPositionStateSafe(d, bgMediaAudio.playbackRate, t);
-      }
-    });
-    bgMediaAudio.addEventListener('play', () => {
-      if (!bgHandoffMode) return;
-      state.isPlaying = true; state.userPaused = false;
-      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
-      updatePlayPauseUI();
-    });
-    bgMediaAudio.addEventListener('pause', () => {
-      if (!bgHandoffMode) return;
-      state.isPlaying = false;
-      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
-      updatePlayPauseUI();
-    });
-    bgMediaAudio.addEventListener('ended', () => {
-      if (!bgHandoffMode) return;
-      if (state.repeatTrack) {
-        bgMediaAudio.currentTime = 0;
-        bgMediaAudio.play().catch(() => {});
-        return;
-      }
-      if (state.autoNext && state.currentIndex < state.playlist.length - 1) {
-        const nextIdx = state.currentIndex + 1;
-        const nextIt = state.playlist[nextIdx];
-        if (document.hidden && nextIt) {
-          state.currentIndex = nextIdx;
-          state.currentVideo = nextIt;
-          const nextSrc = nextIt.ytAudioBlobUrl || nextIt.ytAudioUrls?.[0] || nextIt.ytRawUrls?.[0] || (!nextIt.isMse ? nextIt.url : null);
-          if (nextSrc) {
-            if (currentVideoTitle) currentVideoTitle.textContent = nextIt.name;
-            startBgAudioAt(nextSrc, 0, state.playbackSpeed || 1, video.muted ? 0 : video.volume, { title: nextIt.name, artist: nextIt.artist, artworkUrl: nextIt.ytThumb, duration: 0 });
-            return;
-          }
-        }
-        playTrackAtIndex(nextIdx);
-        return;
-      }
-      state.isPlaying = false;
-      if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
-    });
-
-    video.addEventListener('play', () => {
-      if (bgHandoffMode) return;
-      state.userPaused = false;
-      state.isPlaying = true;
-      updatePlayPauseUI();
-      const item = state.currentVideo;
-      if (item) {
-        const thumb = item.ytThumb || (item.ytVid ? `https://i.ytimg.com/vi/${item.ytVid}/hqdefault.jpg` : null);
-        syncMediaSession({ title: item.name, artist: item.artist, artworkUrl: thumb, duration: isFinite(video.duration) ? video.duration : 0, position: video.currentTime || 0, playbackRate: video.playbackRate || 1, playing: true });
-      }
-    });
-    video.addEventListener('pause', () => {
-      if (isInternalHandoffPause) return;
-      if (document.hidden && state.bgAudioEnabled && !state.userPaused && !video.ended && state.currentVideo) {
-        if (triggerVideoBgHandoff()) return;
-        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-        video.play().catch(() => {});
-        return;
-      }
-      state.isPlaying = false;
-      updatePlayPauseUI();
-      if ('mediaSession' in navigator && !bgHandoffMode && !window.__ytBridge?.active()) {
-        navigator.mediaSession.playbackState = 'paused';
-        setMediaPositionStateSafe(video.duration, video.playbackRate, video.currentTime);
-      }
-    });
-
-    if (bgAudioToggle) {
-      bgAudioToggle.checked = state.bgAudioEnabled;
-      bgAudioToggle.addEventListener('change', (e) => {
-        state.bgAudioEnabled = e.target.checked;
-        localStorage.setItem('bunny_bg_audio', String(state.bgAudioEnabled));
-        showToast(`Background audio ${state.bgAudioEnabled ? 'enabled' : 'disabled'}`);
-      });
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        if (window.__ytBridge?.active()) {
-          window.__ytBridge.keepAlive();
-          return;
-        }
-        if (!state.bgAudioEnabled) {
-          if (!video.paused) video.pause();
-          return;
-        }
-        if ((state.isPlaying || !video.paused) && !state.userPaused && !video.ended) {
-          if (!triggerVideoBgHandoff()) {
-            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-            if (video.paused) video.play().catch(() => {});
-            setTimeout(() => { if (document.hidden && state.bgAudioEnabled && !state.userPaused && video.paused && !video.ended && !bgHandoffMode) { if (!triggerVideoBgHandoff()) video.play().catch(() => {}); } }, 180);
-          }
-        }
-      } else {
-        if (bgHandoffMode === 'yt' && window.__ytBridge?.active()) {
-          window.__ytBridge.restoreFromBg();
-          return;
-        }
-        if (bgHandoffMode === 'video') {
-          const pos = bgMediaAudio.currentTime;
-          const shouldPlay = !bgMediaAudio.paused && !state.userPaused;
-          stopBgAudioHandoff(false);
-          if (isFinite(pos) && pos >= 0) {
-            try { video.currentTime = pos; } catch (_) {}
-          }
-          if (shouldPlay) {
-            video.play().then(() => { state.isPlaying = true; updatePlayPauseUI(); }).catch(() => {});
-          } else {
-            state.isPlaying = false;
-            updatePlayPauseUI();
-          }
-        }
-      }
-    });
+    const forceBgPlayLoop=()=>{clearTimeout(bgForcePlayTimer);if(document.visibilityState!=='hidden'||!state.bgAudioEnabled||state.userPaused||bgHandoffMode||window.__ytBridge?.active()||video.ended)return;if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});if(video.paused)video.play().catch(()=>{});bgForcePlayTimer=setTimeout(forceBgPlayLoop,450);};
+    bgMediaAudio.addEventListener('timeupdate',()=>{if(!bgHandoffMode)return;const t=bgMediaAudio.currentTime||0,d=isFinite(bgMediaAudio.duration)?bgMediaAudio.duration:(bgSessionMeta.duration||0);if(currentTimeDisplay)currentTimeDisplay.textContent=formatTime(t);if(timeSlider&&d>0){timeSlider.max=d;timeSlider.value=t;}const n=Date.now();if(n-bgLastPosSyncTs>=1000){bgLastPosSyncTs=n;setMediaPositionStateSafe(d,bgMediaAudio.playbackRate,t);}});
+    bgMediaAudio.addEventListener('play',()=>{if(!bgHandoffMode)return;state.isPlaying=true;state.userPaused=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='playing';updatePlayPauseUI();});
+    bgMediaAudio.addEventListener('pause',()=>{if(!bgHandoffMode)return;state.isPlaying=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';updatePlayPauseUI();});
+    bgMediaAudio.addEventListener('ended',()=>{if(!bgHandoffMode)return;if(state.repeatTrack){bgMediaAudio.currentTime=0;bgMediaAudio.play().catch(()=>{});return;}if(state.autoNext&&state.currentIndex<state.playlist.length-1){const ni=state.currentIndex+1,nx=state.playlist[ni],ns=nx&&(nx.ytAudioBlobUrl||nx.ytAudioUrls?.[0]||nx.ytRawUrls?.[0]||(!nx.isMse?nx.url:null));if(document.hidden&&ns){state.currentIndex=ni;state.currentVideo=nx;if(currentVideoTitle)currentVideoTitle.textContent=nx.name;startBgAudioAt(ns,0,state.playbackSpeed||1,video.muted?0:video.volume,{title:nx.name,artist:nx.artist,artworkUrl:nx.ytThumb,duration:0});return;}playTrackAtIndex(ni);return;}state.isPlaying=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';});
+    video.addEventListener('play',()=>{if(bgHandoffMode)return;state.userPaused=false;state.isPlaying=true;updatePlayPauseUI();const it=state.currentVideo;if(it)syncMediaSession({title:it.name,artist:it.artist,artworkUrl:it.ytThumb||(it.ytVid?`https://i.ytimg.com/vi/${it.ytVid}/hqdefault.jpg`:null),duration:isFinite(video.duration)?video.duration:0,position:video.currentTime||0,playbackRate:video.playbackRate||1,playing:true});});
+    video.addEventListener('pause',()=>{if(isInternalHandoffPause)return;if(document.visibilityState==='hidden'&&state.bgAudioEnabled&&!state.userPaused&&!video.ended&&state.currentVideo){if(triggerVideoBgHandoff())return;forceBgPlayLoop();return;}state.isPlaying=false;updatePlayPauseUI();if('mediaSession'in navigator&&!bgHandoffMode&&!window.__ytBridge?.active()){navigator.mediaSession.playbackState='paused';setMediaPositionStateSafe(video.duration,video.playbackRate,video.currentTime);}});
+    if(bgAudioToggle){bgAudioToggle.checked=state.bgAudioEnabled;bgAudioToggle.addEventListener('change',e=>{state.bgAudioEnabled=e.target.checked;localStorage.setItem('bunny_bg_audio',String(state.bgAudioEnabled));showToast(`Background audio ${state.bgAudioEnabled?'enabled':'disabled'}`);});}
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(window.__ytBridge?.active()){window.__ytBridge.keepAlive();return;}if(!state.bgAudioEnabled){if(!video.paused)video.pause();return;}if((state.isPlaying||!video.paused)&&!state.userPaused&&!video.ended&&!triggerVideoBgHandoff())forceBgPlayLoop();}else{clearTimeout(bgForcePlayTimer);if(bgHandoffMode==='yt'&&window.__ytBridge?.active()){window.__ytBridge.restoreFromBg();return;}if(bgHandoffMode==='video'){const pos=bgMediaAudio.currentTime,sp=!bgMediaAudio.paused&&!state.userPaused;stopBgAudioHandoff(false);if(isFinite(pos)&&pos>=0)try{video.currentTime=pos;}catch(_){}if(sp)video.play().then(()=>{state.isPlaying=true;updatePlayPauseUI();}).catch(()=>{});else{state.isPlaying=false;updatePlayPauseUI();}}}});
 
     function getRecycleBin() {
       try {
