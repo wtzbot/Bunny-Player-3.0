@@ -299,62 +299,6 @@
           <button id="closeAutoResumeBtn" title="Dismiss" class="text-gray-400 hover:text-white w-5 h-5 rounded-full hover:bg-white/10 flex items-center justify-center text-[10px] font-bold shrink-0 transition">✕</button>
         </div>
 
-        <!-- SUBTLE GESTURE DISCOVERY GUIDE (Auto-appears on first video launch) -->
-        <div id="gestureGuideOverlay" class="absolute inset-0 z-40 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 transition-all duration-500 opacity-0 hidden select-none">
-          <div class="relative max-w-xs sm:max-w-sm w-full bg-[#121212]/95 border border-white/20 rounded-3xl p-4 sm:p-5 shadow-2xl text-white space-y-3.5">
-            <!-- Header -->
-            <div class="flex items-center justify-between pb-2 border-b border-white/10">
-              <div class="flex items-center space-x-2">
-                <span class="w-2 h-2 rounded-full bg-[#ff0022] animate-ping"></span>
-                <span class="text-xs font-black uppercase tracking-wider text-gray-100" data-i18n="gestureGuideTitle">Gesture Controls</span>
-              </div>
-              <span class="text-[9px] text-gray-400 font-mono bg-white/10 border border-white/15 px-2 py-0.5 rounded-full">First Play</span>
-            </div>
-
-            <!-- Visual Gesture Cards -->
-            <div class="grid grid-cols-2 gap-2.5">
-              <!-- Horizontal Scrub Card -->
-              <div class="bg-white/5 border border-white/10 rounded-2xl p-2.5 flex flex-col justify-between space-y-2 hover:border-[#ff0022]/40 transition">
-                <div class="flex items-center justify-between">
-                  <div class="w-7 h-7 rounded-lg bg-[#ff0022]/20 border border-[#ff0022]/40 text-[#ff0022] flex items-center justify-center text-xs font-black">
-                    ↔️
-                  </div>
-                  <span class="text-[9px] uppercase font-bold text-gray-400">Timeline</span>
-                </div>
-                <div>
-                  <h5 class="text-xs font-bold text-white leading-tight" data-i18n="gestureScrubHint">Swipe Across</h5>
-                  <p class="text-[10px] text-gray-400 mt-0.5 leading-snug" data-i18n="gestureScrubSub">Swipe horizontally to scrub</p>
-                </div>
-              </div>
-
-              <!-- Vertical Volume Card -->
-              <div class="bg-white/5 border border-white/10 rounded-2xl p-2.5 flex flex-col justify-between space-y-2 hover:border-[#ff0022]/40 transition">
-                <div class="flex items-center justify-between">
-                  <div class="w-7 h-7 rounded-lg bg-[#ff0022]/20 border border-[#ff0022]/40 text-[#ff0022] flex items-center justify-center text-xs font-black">
-                    ↕️
-                  </div>
-                  <span class="text-[9px] uppercase font-bold text-gray-400">Right Side</span>
-                </div>
-                <div>
-                  <h5 class="text-xs font-bold text-white leading-tight" data-i18n="gestureVolHint">Swipe Up / Down</h5>
-                  <p class="text-[10px] text-gray-400 mt-0.5 leading-snug" data-i18n="gestureVolSub">Right half vertical for sound</p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Footer Hint & Dismiss Button -->
-            <div class="flex items-center justify-between pt-1">
-              <div class="flex items-center space-x-1.5 text-[10px] text-gray-400">
-                <span class="text-[#ff0022] font-black">⏪ ⏩</span>
-                <span data-i18n="gestureDoubleTapHint">Double-tap edges: ±5s</span>
-              </div>
-              <button id="dismissGestureGuideBtn" class="py-1 px-3 bg-[#ff0022] hover:bg-[#e0001e] text-white rounded-xl text-xs font-black active:scale-95 transition shadow-md shadow-[#ff0022]/30" data-i18n="gestureDismissBtn">
-                Got it
-              </button>
-            </div>
-          </div>
-        </div>
-
         <!-- ============================================================== -->
         <!-- LARGE MOBILE CONTROLS OVERLAY (≥44px HITBOXES, 2s SMOOTH FADE) -->
         <!-- ============================================================== -->
@@ -563,9 +507,6 @@
               <button id="setTabAudio" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2" data-i18n="tabAudio">
                 Audio Booster
               </button>
-              <button id="setTabPrivacy" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2" data-i18n="tabPrivacy">
-                Privacy Lock
-              </button>
               <button id="setTabRecycle" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2" data-i18n="tabRecycle">
                 Recycle Bin
               </button>
@@ -726,24 +667,6 @@
                   <p id="subFileNameStatus" class="text-[11px] text-gray-400 truncate" data-i18n="noSubLoaded">No subtitle file loaded</p>
                 </div>
 
-                <!-- REAL-TIME AI AUTO-SINHALA SUBTITLES PREVIEW TOGGLE -->
-                <div class="bg-gradient-to-r from-[#200508] to-[#141414] p-3.5 rounded-xl border border-[#ff0022]/40 space-y-2">
-                  <div class="flex items-center justify-between">
-                    <div class="flex items-center space-x-2">
-                      <span class="w-2.5 h-2.5 rounded-full bg-[#ff0022] animate-pulse"></span>
-                      <span class="font-black text-white text-xs" data-i18n="aiSinhalaTitle">AI Auto-Sinhala Subtitles (AI උපසිරැසි)</span>
-                    </div>
-                    <label class="relative inline-flex items-center cursor-pointer">
-                      <input type="checkbox" id="aiSinhalaToggle" class="sr-only peer">
-                      <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff0022]"></div>
-                    </label>
-                  </div>
-                  <p class="text-[10px] text-gray-300 leading-normal" data-i18n="aiSinhalaDesc">
-                    Intelligent movie translation engine: Contextually generates authentic Sinhala dialogues & scene sound cues synchronized in real-time with playback timestamps.
-                  </p>
-                  <div id="aiSinhalaStatus" class="text-[10px] font-mono text-[#ff0022] bg-black/40 border border-white/10 rounded-lg px-2.5 py-1.5">Standby • Toggle ON while playing to extract live audio</div>
-                </div>
-
                 <!-- SUBTITLE POSITIONING (Bottom vs Center vs Top) -->
                 <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2.5">
                   <span class="text-gray-200 font-bold block" data-i18n="subPosTitle">Subtitle Position</span>
@@ -849,14 +772,6 @@
                       <span>2.0x (Fast)</span>
                     </div>
                   </div>
-
-                  <!-- View Gesture Guide Tutorial Button -->
-                  <div class="pt-2 border-t border-[#222222]">
-                    <button id="reopenGestureGuideBtn" class="w-full py-2 px-3 bg-[#222222] hover:bg-[#2c2c2c] text-gray-200 hover:text-white border border-[#333333] rounded-xl text-xs font-bold active:scale-95 transition flex items-center justify-center space-x-2">
-                      <span class="text-[#ff0022]">💡</span>
-                      <span data-i18n="showGestureGuideBtn">View Gesture Guide Tutorial</span>
-                    </button>
-                  </div>
                 </div>
               </div>
 
@@ -937,10 +852,8 @@
                     <div id="eqBar5" class="w-1 bg-[#ff0022] h-1.5 rounded-t transition-all duration-75"></div>
                   </div>
                 </div>
-              </div>
 
-              <!-- TAB 4: PRIVACY LOCK & BACKGROUND AUDIO -->
-              <div id="settingsContentPrivacy" class="settings-pane hidden space-y-3.5">
+                <!-- BACKGROUND AUDIO PLAYBACK -->
                 <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] flex items-center justify-between">
                   <div>
                     <span class="text-gray-200 font-bold block" data-i18n="bgAudioTitle">Background Audio Playback</span>
@@ -950,42 +863,6 @@
                     <input type="checkbox" id="bgAudioToggle" class="sr-only peer" checked>
                     <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff0022]"></div>
                   </label>
-                </div>
-
-                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2.5">
-                  <div class="flex items-center justify-between">
-                    <div>
-                      <span class="text-gray-200 font-bold block flex items-center space-x-1.5">
-                        <span data-i18n="vaultTitle">🔒 Private Vault</span>
-                        <span id="privateLockStatusBadge" class="text-[9px] bg-red-950/50 text-[#ff0022] px-2 py-0.5 rounded-full border border-red-900/40 font-bold">Locked</span>
-                      </span>
-                      <span class="text-gray-400 text-[10px]" data-i18n="vaultDesc">Protected with 4-Digit Security PIN</span>
-                    </div>
-                  </div>
-
-                  <div id="pinEntryBox" class="space-y-2 pt-1">
-                    <span class="text-[10px] text-gray-400" data-i18n="enterPin">Enter Security PIN (Default: 1234)</span>
-                    <div class="flex items-center space-x-2">
-                      <input type="password" id="pinInput" maxlength="4" placeholder="••••" class="bg-[#101010] border border-[#333333] rounded-lg px-2.5 py-2 text-center text-base tracking-widest text-white w-28 focus:border-[#ff0022] outline-none">
-                      <button id="unlockPrivateBtn" class="flex-1 py-2 bg-[#ff0022] text-white font-bold rounded-lg text-xs active:scale-95 transition" data-i18n="unlockVault">
-                        Unlock Vault
-                      </button>
-                    </div>
-                    <p id="pinErrorMsg" class="text-[10px] text-red-500 hidden" data-i18n="pinError">Incorrect PIN. Try again.</p>
-                  </div>
-
-                  <div id="privateFilesBox" class="hidden space-y-2 border-t border-[#2a2a2a] pt-2.5">
-                    <div class="flex items-center justify-between">
-                      <span class="text-emerald-400 font-bold text-xs" data-i18n="vaultUnlocked">Vault Unlocked</span>
-                      <button id="relockPrivateBtn" class="text-[11px] text-gray-400 hover:text-white underline" data-i18n="lockAgain">Lock Again</button>
-                    </div>
-                    <div id="privateFileList" class="space-y-1.5 max-h-28 overflow-y-auto no-scroll">
-                      <p class="text-gray-500 text-[10px]" data-i18n="noVaultFiles">No videos secured in Private Vault yet.</p>
-                    </div>
-                    <button id="addCurrentToPrivateBtn" class="w-full py-2 bg-[#262626] hover:bg-[#333333] text-gray-200 rounded-lg font-semibold text-xs flex items-center justify-center space-x-1">
-                      <span data-i18n="addToVault">➕ Move Current Video to Vault</span>
-                    </button>
-                  </div>
                 </div>
               </div>
 
@@ -1064,15 +941,6 @@
           </div>
         </div>
 
-        <!-- Single Stylized Electric Red Action Button -->
-        <div class="pt-1">
-          <button id="launchAudioEditorBtn" class="w-full py-3 px-4 bg-gradient-to-r from-[#ff0022] to-[#d6001c] hover:from-[#ff1a38] hover:to-[#ff0022] text-white font-black text-xs sm:text-sm rounded-2xl shadow-lg shadow-[#ff0022]/25 border border-white/10 active:scale-98 transition flex items-center justify-center space-x-2.5 group cursor-pointer">
-            <span class="text-base group-hover:rotate-12 transition transform">✂️</span>
-            <span class="tracking-wide">Launch Audio Editor</span>
-            <span class="text-[10px] bg-black/35 font-mono font-normal px-2.5 py-0.5 rounded-full text-white/90 border border-white/10">Trim & Compress</span>
-          </button>
-        </div>
-
         <!-- Active Playing Queue -->
         <div id="playlistContainer" class="hidden bg-[#141414] border border-[#242424] rounded-2xl p-3 text-xs space-y-2">
           <div class="flex items-center justify-between text-gray-300 font-bold border-b border-[#222222] pb-1.5">
@@ -1084,52 +952,6 @@
           </div>
           <div id="playlistItemsList" class="space-y-1.5 max-h-28 overflow-y-auto no-scroll"></div>
         </div>
-
-        <!-- Gesture Controls Guide Sheet -->
-        <div class="bg-[#141414] border border-[#242424] rounded-2xl p-3.5 text-xs space-y-2">
-          <div class="flex items-center justify-between text-gray-300 font-bold border-b border-[#222222] pb-1.5">
-            <span class="text-white flex items-center space-x-1.5">
-              <span class="w-2 h-2 rounded-full bg-[#ff0022]"></span>
-              <span data-i18n="gestureEngineTitle">Bunny Player Pro Engine</span>
-            </span>
-            <span class="text-[10px] text-emerald-400 font-semibold" data-i18n="statusActive">Active</span>
-          </div>
-          
-          <div class="grid grid-cols-2 gap-2 text-[11px] text-gray-300">
-            <div class="flex items-center space-x-2">
-              <span class="text-sm">👆</span>
-              <div>
-                <strong class="text-white" data-i18n="oneTap">One Tap:</strong>
-                <p class="text-gray-400 text-[10px]" data-i18n="oneTapDesc">Toggle controls (Auto-fade 2s)</p>
-              </div>
-            </div>
-
-            <div class="flex items-center space-x-2">
-              <span class="text-sm">⏩</span>
-              <div>
-                <strong class="text-white" data-i18n="doubleTap">Double Tap:</strong>
-                <p class="text-gray-400 text-[10px]" data-i18n="doubleTapDesc">±5s Seek (Left/Right)</p>
-              </div>
-            </div>
-
-            <div class="flex items-center space-x-2">
-              <span class="text-sm">↔️</span>
-              <div>
-                <strong class="text-white" data-i18n="swipeH">Swipe Horizontal:</strong>
-                <p class="text-gray-400 text-[10px]" data-i18n="swipeHDesc">Fluid timeline scrubbing</p>
-              </div>
-            </div>
-
-            <div class="flex items-center space-x-2">
-              <span class="text-sm">↕️</span>
-              <div>
-                <strong class="text-white" data-i18n="swipeV">Swipe Vertical:</strong>
-                <p class="text-gray-400 text-[10px]" data-i18n="swipeVDesc">Right side: Volume control</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
       </div>
     </section>
 
@@ -1554,11 +1376,6 @@
     </div>
   </div>
 
-  <!-- Secondary Circular Ingest FAB (YouTube Stream Link) -->
-  <button id="ytLinkFabBtn" title="Play YouTube Stream" aria-label="Play YouTube Stream" class="fixed bottom-6 right-[5.25rem] sm:bottom-8 sm:right-24 bg-red-600 shadow-xl w-14 h-14 rounded-full flex items-center justify-center font-bold text-white z-40 hover:bg-[#ff0022] active:scale-90 transition-all duration-300 border border-white/20 hover:border-white/40 cursor-pointer focus:outline-none">
-    <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M21.58 7.19a2.75 2.75 0 00-1.94-1.94C17.93 4.8 12 4.8 12 4.8s-5.93 0-7.64.45A2.75 2.75 0 002.42 7.19 28.7 28.7 0 002 12a28.7 28.7 0 00.42 4.81 2.75 2.75 0 001.94 1.94c1.71.45 7.64.45 7.64.45s5.93 0 7.64-.45a2.75 2.75 0 001.94-1.94A28.7 28.7 0 0022 12a28.7 28.7 0 00-.42-4.81zM10 15.2V8.8l5.5 3.2-5.5 3.2z"/></svg>
-  </button>
-
   <!-- Inline YouTube Stream Prompt Modal -->
   <div id="ytStreamModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
     <div class="bg-[#121212] border border-white/15 text-white rounded-2xl p-5 max-w-sm w-full space-y-3.5 shadow-2xl">
@@ -1569,16 +1386,18 @@
     </div>
   </div>
 
-  <!-- Primary Circular Ingest FAB (Media Uploads) -->
-  <button 
-    id="chooseVideoBtn" 
-    title="Upload Media Files" 
-    aria-label="Upload Media Files" 
-    class="fixed bottom-6 right-5 sm:bottom-8 sm:right-8 bg-red-600 hover:bg-[#ff0022] active:scale-90 shadow-lg shadow-red-600/50 w-14 h-14 rounded-full flex items-center justify-center font-bold text-white text-2xl z-40 transition-all duration-300 group border border-white/20 hover:border-white/40 cursor-pointer focus:outline-none">
-    <svg class="w-7 h-7 text-white group-hover:-translate-y-0.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
-    </svg>
-  </button>
+  <!-- Unified Bottom-Right 3-FAB Cluster (Audio Editor + YouTube + Media Upload) -->
+  <div class="fixed bottom-6 right-5 sm:bottom-8 sm:right-8 z-40 flex items-center gap-3">
+    <button id="launchAudioEditorBtn" title="Launch Audio Editor" aria-label="Launch Audio Editor" class="bg-red-600 shadow-xl w-14 h-14 rounded-full flex items-center justify-center text-white z-40 hover:bg-[#ff0022] active:scale-90 transition-all duration-300 border border-white/20 hover:border-white/40 cursor-pointer focus:outline-none">
+      <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+    </button>
+    <button id="ytLinkFabBtn" title="Play YouTube Stream" aria-label="Play YouTube Stream" class="bg-red-600 shadow-xl w-14 h-14 rounded-full flex items-center justify-center font-bold text-white z-40 hover:bg-[#ff0022] active:scale-90 transition-all duration-300 border border-white/20 hover:border-white/40 cursor-pointer focus:outline-none">
+      <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M21.58 7.19a2.75 2.75 0 00-1.94-1.94C17.93 4.8 12 4.8 12 4.8s-5.93 0-7.64.45A2.75 2.75 0 002.42 7.19 28.7 28.7 0 002 12a28.7 28.7 0 00.42 4.81 2.75 2.75 0 001.94 1.94c1.71.45 7.64.45 7.64.45s5.93 0 7.64-.45a2.75 2.75 0 001.94-1.94A28.7 28.7 0 0022 12a28.7 28.7 0 00-.42-4.81zM10 15.2V8.8l5.5 3.2-5.5 3.2z"/></svg>
+    </button>
+    <button id="chooseVideoBtn" title="Upload Media Files" aria-label="Upload Media Files" class="bg-red-600 hover:bg-[#ff0022] active:scale-90 shadow-lg shadow-red-600/50 w-14 h-14 rounded-full flex items-center justify-center font-bold text-white text-2xl z-40 transition-all duration-300 group border border-white/20 hover:border-white/40 cursor-pointer focus:outline-none">
+      <svg class="w-7 h-7 text-white group-hover:-translate-y-0.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+    </button>
+  </div>
 
   <!-- Non-blocking OTA App Update Banner -->
   <div id="otaUpdateBanner" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 w-[92%] max-w-sm bg-[#141414]/95 border border-[#ff0022]/60 rounded-xl px-3.5 py-2.5 shadow-2xl z-50 backdrop-blur-md flex items-center justify-between gap-2.5">
@@ -2009,16 +1828,6 @@
         subtitles: "Subtitles",
         orientation: "Orientation",
         queueTitle: "Playing Queue",
-        gestureEngineTitle: "Bunny Player Pro Engine",
-        statusActive: "Active",
-        oneTap: "One Tap:",
-        oneTapDesc: "Toggle controls (Auto-fade 2s)",
-        doubleTap: "Double Tap:",
-        doubleTapDesc: "±5s Seek (Left/Right)",
-        swipeH: "Swipe Horizontal:",
-        swipeHDesc: "Fluid timeline scrubbing",
-        swipeV: "Swipe Vertical:",
-        swipeVDesc: "Right side: Volume control",
         mediaFoldersTitle: "📁 Media Folders & Local Library",
         mediaFoldersSub: "Direct directory scan via File System Access API",
         selectFolderBtn: "📂 Select Folder",
@@ -2044,7 +1853,6 @@
         tabSubtitles: "Playback & Subtitles",
         tabGestures: "🕹️ Gestures",
         tabAudio: "Audio Booster",
-        tabPrivacy: "Privacy Lock",
         tabRecycle: "Recycle Bin",
         gesturesTitle: "Touch Gesture Controls",
         gestureScrubTitle: "Horizontal Timeline Scrubbing",
@@ -2061,8 +1869,6 @@
         loadSubTitle: "Load Local Subtitle (.srt / .vtt)",
         selectSubBtn: "Select .SRT or .VTT",
         noSubLoaded: "No subtitle file loaded",
-        aiSinhalaTitle: "AI Auto-Sinhala Subtitles (AI උපසිරැසි)",
-        aiSinhalaDesc: "Intelligent movie translation engine: Contextually generates authentic Sinhala dialogues & scene sound cues synchronized in real-time with playback timestamps.",
         subPosTitle: "Subtitle Position",
         subPosBottom: "Bottom",
         subPosCenter: "Center",
@@ -2077,15 +1883,6 @@
         audioSpectrum: "Audio Dynamic Spectrum",
         bgAudioTitle: "Background Audio Playback",
         bgAudioDesc: "Continue audio when app is minimized",
-        vaultTitle: "🔒 Private Vault",
-        vaultDesc: "Protected with 4-Digit Security PIN",
-        enterPin: "Enter Security PIN (Default: 1234)",
-        unlockVault: "Unlock Vault",
-        pinError: "Incorrect PIN. Try again.",
-        vaultUnlocked: "Vault Unlocked",
-        lockAgain: "Lock Again",
-        noVaultFiles: "No videos secured in Private Vault yet.",
-        addToVault: "➕ Move Current Video to Vault",
         recycleTitle: "Recycle Bin",
         recycleDesc: "Restore or permanently clear media references",
         emptyAll: "Empty All",
@@ -2108,15 +1905,7 @@
         groupHuge: "Huge (> 500 MB)",
         groupLarge: "Medium (50 MB – 500 MB)",
         groupSmall: "Small (< 50 MB)",
-        groupUnknownSize: "Unknown Size",
-        gestureGuideTitle: "Gesture Controls",
-        gestureScrubHint: "Swipe Across",
-        gestureScrubSub: "Swipe horizontally to scrub",
-        gestureVolHint: "Swipe Up / Down",
-        gestureVolSub: "Right half vertical for sound",
-        gestureDoubleTapHint: "Double-tap edges: ±5s",
-        gestureDismissBtn: "Got it",
-        showGestureGuideBtn: "View Gesture Guide Tutorial"
+        groupUnknownSize: "Unknown Size"
       },
       si: {
         engineSub: "ප්‍රෝ එන්ජිම",
@@ -2135,16 +1924,6 @@
         subtitles: "උපසිරැසි",
         orientation: "දිශානතිය",
         queueTitle: "වාදනය වන පෝලිම",
-        gestureEngineTitle: "බනී ප්ලේයර් ප්‍රෝ එන්ජිම",
-        statusActive: "සක්‍රියයි",
-        oneTap: "තනි ස්පර්ශය:",
-        oneTapDesc: "පාලක පෙන්වීම/සැඟවීම (තත්. 2 කින් මැකේ)",
-        doubleTap: "ද්විත්ව ස්පර්ශය:",
-        doubleTapDesc: "±තත්. 5 ක් පෙරට/පසුපසට",
-        swipeH: "තිරස් ස්වයිප්:",
-        swipeHDesc: "කාලරේඛාව හරහා පහසුවෙන් ගමන් කිරීම",
-        swipeV: "සිරස් ස්වයිප්:",
-        swipeVDesc: "දකුණු පස: ශබ්ද පාලනය",
         mediaFoldersTitle: "📁 මාධ්‍ය ෆෝල්ඩර සහ පුස්තකාලය",
         mediaFoldersSub: "File System Access මඟින් ඍජුවම ගොනු පරිලෝකනය",
         selectFolderBtn: "📂 ෆෝල්ඩරය තෝරන්න",
@@ -2170,7 +1949,6 @@
         tabSubtitles: "ධාවනය සහ උපසිරැසි",
         tabGestures: "🕹️ ස්පර්ශ පාලක",
         tabAudio: "ඕඩියෝ බූස්ටරය",
-        tabPrivacy: "පුද්ගලික සේප්පුව",
         tabRecycle: "කසළ බඳුන",
         gesturesTitle: "ස්පර්ශ සංඥා පාලක (Gestures)",
         gestureScrubTitle: "තිරස් කාලරේඛා ස්වයිප් පාලනය",
@@ -2187,8 +1965,6 @@
         loadSubTitle: "උපසිරැසි ගොනුවක් එක් කරන්න (.srt / .vtt)",
         selectSubBtn: ".SRT හෝ .VTT තෝරන්න",
         noSubLoaded: "උපසිරැසි ගොනුවක් පටවා නැත",
-        aiSinhalaTitle: "AI Auto-Sinhala Subtitles (AI උපසිරැසි)",
-        aiSinhalaDesc: "බුද්ධිමත් AI උපසිරැසි එන්ජිම: චිත්‍රපටයේ සංවාද සහ ශබ්ද සජීවීව සිංහලෙන් තිරයේ දිස්වේ.",
         subPosTitle: "උපසිරැසි පිහිටීම",
         subPosBottom: "යටින් (Bottom)",
         subPosCenter: "මැදින් (Center)",
@@ -2203,15 +1979,6 @@
         audioSpectrum: "ශබ්ද සංඛ්‍යාත චලනය",
         bgAudioTitle: "පසුබිමින් ශබ්දය ධාවනය",
         bgAudioDesc: "යෙදුම අවම කළ විටද ශබ්දය දිගටම ඇසෙයි",
-        vaultTitle: "🔒 පුද්ගලික සේප්පුව",
-        vaultDesc: "ඉලක්කම් 4 ක PIN අංකයකින් ආරක්ෂිතයි",
-        enterPin: "PIN අංකය ඇතුළත් කරන්න (පෙරනිමි: 1234)",
-        unlockVault: "සේප්පුව විවෘත කරන්න",
-        pinError: "වැරදි PIN අංකයක්. නැවත උත්සාහ කරන්න.",
-        vaultUnlocked: "සේප්පුව විවෘතයි",
-        lockAgain: "නැවත අගුළු දමන්න",
-        noVaultFiles: "සේප්පුවේ වීඩියෝ නොමැත.",
-        addToVault: "➕ වත්මන් වීඩියෝව සේප්පුවට දමන්න",
         recycleTitle: "කසළ බඳුන",
         recycleDesc: "ඉවත් කළ වීඩියෝ නැවත ලබාගන්න හෝ මුළුමනින්ම මකන්න",
         emptyAll: "සියල්ල හිස් කරන්න",
@@ -2234,15 +2001,7 @@
         groupHuge: "විශාල (> 500 MB)",
         groupLarge: "මධ්‍යම (50 MB – 500 MB)",
         groupSmall: "කුඩා (< 50 MB)",
-        groupUnknownSize: "ප්‍රමාණය නොදනී",
-        gestureGuideTitle: "ස්පර්ශ සංඥා මඟපෙන්වීම",
-        gestureScrubHint: "කාලරේඛාව ස්වයිප් කරන්න",
-        gestureScrubSub: "වීඩියෝව පෙරට/පසුපසට තිරස්ව ස්වයිප් කරන්න",
-        gestureVolHint: "ශබ්දය වැඩි/අඩු කරන්න",
-        gestureVolSub: "දකුණු පස සිරස්ව ස්වයිප් කරන්න",
-        gestureDoubleTapHint: "දෙවරක් තට්ටු කරන්න: ±තත්.5",
-        gestureDismissBtn: "තේරුණා",
-        showGestureGuideBtn: "ස්පර්ශ සංඥා මඟපෙන්වීම බලන්න"
+        groupUnknownSize: "ප්‍රමාණය නොදනී"
       }
     };
 
@@ -2296,9 +2055,6 @@
       eqPreset: 'standard',
       subtitles: [],
       subtitlesActive: false,
-      aiSinhalaActive: false,
-      aiSubtitles: [],
-      aiLiveSub: { text: '', until: 0 },
       subPosition: 'bottom',
       subColor: '#ffffff',
       subSize: 18,
@@ -2312,8 +2068,6 @@
         try { return { ...defs, ...JSON.parse(localStorage.getItem('bunny_keyboard_shortcuts') || '{}') }; } catch (_e) { return defs; }
       })(),
       bgAudioEnabled: true,
-      securityPin: '1234',
-      isPrivateUnlocked: false,
       deferredPrompt: null,
       inboundVideoLoaded: false,
       isVideoVertical: false,
@@ -2475,13 +2229,11 @@
     const setTabGestures = document.getElementById('setTabGestures');
     const setTabShortcuts = document.getElementById('setTabShortcuts');
     const setTabAudio = document.getElementById('setTabAudio');
-    const setTabPrivacy = document.getElementById('setTabPrivacy');
     const setTabRecycle = document.getElementById('setTabRecycle');
     const settingsContentSubtitles = document.getElementById('settingsContentSubtitles');
     const settingsContentGestures = document.getElementById('settingsContentGestures');
     const settingsContentShortcuts = document.getElementById('settingsContentShortcuts');
     const settingsContentAudio = document.getElementById('settingsContentAudio');
-    const settingsContentPrivacy = document.getElementById('settingsContentPrivacy');
     const settingsContentRecycle = document.getElementById('settingsContentRecycle');
     const settingsTabBtns = document.querySelectorAll('.settings-tab-btn');
     const settingsPanes = document.querySelectorAll('.settings-pane');
@@ -2493,9 +2245,6 @@
     const baseSeekIntervalBadge = document.getElementById('baseSeekIntervalBadge');
     const gestureSensitivitySlider = document.getElementById('gestureSensitivitySlider');
     const gestureSensitivityVal = document.getElementById('gestureSensitivityVal');
-    const gestureGuideOverlay = document.getElementById('gestureGuideOverlay');
-    const dismissGestureGuideBtn = document.getElementById('dismissGestureGuideBtn');
-    const reopenGestureGuideBtn = document.getElementById('reopenGestureGuideBtn');
 
     // Smart Rotation & Quick Tools Drawer References
     const rotModePortraitBtn = document.getElementById('rotModePortraitBtn');
@@ -2515,8 +2264,6 @@
     const loadSubFileBtn = document.getElementById('loadSubFileBtn');
     const clearSubBtn = document.getElementById('clearSubBtn');
     const subFileNameStatus = document.getElementById('subFileNameStatus');
-    const aiSinhalaToggle = document.getElementById('aiSinhalaToggle');
-    const aiSinhalaStatus = document.getElementById('aiSinhalaStatus');
     const subPosBtns = document.querySelectorAll('.sub-pos-btn');
     const subColorBtns = document.querySelectorAll('.sub-color-btn');
     const subSizeSlider = document.getElementById('subSizeSlider');
@@ -2537,17 +2284,8 @@
       document.getElementById('eqBar5')
     ];
 
-    // Privacy & Recycle
+    // Background Audio & Recycle
     const bgAudioToggle = document.getElementById('bgAudioToggle');
-    const pinEntryBox = document.getElementById('pinEntryBox');
-    const pinInput = document.getElementById('pinInput');
-    const unlockPrivateBtn = document.getElementById('unlockPrivateBtn');
-    const pinErrorMsg = document.getElementById('pinErrorMsg');
-    const privateFilesBox = document.getElementById('privateFilesBox');
-    const privateFileList = document.getElementById('privateFileList');
-    const relockPrivateBtn = document.getElementById('relockPrivateBtn');
-    const addCurrentToPrivateBtn = document.getElementById('addCurrentToPrivateBtn');
-    const privateLockStatusBadge = document.getElementById('privateLockStatusBadge');
     const recycleList = document.getElementById('recycleList');
     const emptyRecycleNotice = document.getElementById('emptyRecycleNotice');
     const emptyRecycleBtn = document.getElementById('emptyRecycleBtn');
@@ -3250,9 +2988,8 @@
 
       video.disablePictureInPicture = false;
       const isLocalCors = (!item.isRemoteStream || item.isLocalBlob) && /^(blob:|data:|\/)/i.test(item.url || '');
-      if (isLocalCors) { video.crossOrigin = 'anonymous'; if (state.audioBoost > 100 || state.eqPreset !== 'standard' || state.aiSinhalaActive) initWebAudio(); } else { video.removeAttribute('crossorigin'); }
+      if (isLocalCors) { video.crossOrigin = 'anonymous'; if (state.audioBoost > 100 || state.eqPreset !== 'standard') initWebAudio(); } else { video.removeAttribute('crossorigin'); }
       if ('mediaSession' in navigator) { try { navigator.mediaSession.metadata = new MediaMetadata({ title: item.name || 'Bunny Player', artist: item.artist || 'Bunny Player Pro Engine' }); navigator.mediaSession.setActionHandler('play', () => video.play().catch(()=>{})); navigator.mediaSession.setActionHandler('pause', () => video.pause()); navigator.mediaSession.setActionHandler('seekbackward', (d) => seekRelative(-(d?.seekOffset || 10))); navigator.mediaSession.setActionHandler('seekforward', (d) => seekRelative(d?.seekOffset || 10)); navigator.mediaSession.setActionHandler('previoustrack', () => { if (state.currentIndex > 0) playTrackAtIndex(state.currentIndex - 1); }); navigator.mediaSession.setActionHandler('nexttrack', () => { if (state.currentIndex < state.playlist.length - 1) playTrackAtIndex(state.currentIndex + 1); }); } catch(_){} }
-      state.aiSubtitles = []; state.aiLiveSub = { text: '', until: 0 }; if (typeof resetAiAudioBuffer === 'function') resetAiAudioBuffer();
 
       currentVideoTitle.textContent = item.name;
       if (state.playlist.length > 1) {
@@ -3342,9 +3079,6 @@
             state.isPlaying = true;
             updatePlayPauseUI();
             resetHideControlsTimer();
-            if (!state.isCurrentAudio) {
-              triggerGestureGuideIfNeeded();
-            }
             if (autoResumeBanner && !autoResumeBanner.classList.contains('hidden')) {
               clearTimeout(autoResumeTimer);
               autoResumeTimer = setTimeout(() => {
@@ -3359,9 +3093,6 @@
               state.isPlaying = true;
               updatePlayPauseUI();
               resetHideControlsTimer();
-              if (!state.isCurrentAudio) {
-                triggerGestureGuideIfNeeded();
-              }
               showToast('Playing (Muted - tap to unmute)');
               if (autoResumeBanner && !autoResumeBanner.classList.contains('hidden')) {
                 clearTimeout(autoResumeTimer);
@@ -3838,10 +3569,6 @@
 
     videoContainer.addEventListener('touchstart', (e) => {
       if (state.isLocked) return;
-      if (gestureGuideOverlay && !gestureGuideOverlay.classList.contains('hidden')) {
-        dismissGestureGuide();
-        return;
-      }
       if (e.target.closest('#settingsSheet') || e.target.closest('button') || e.target.closest('input')) {
         return;
       }
@@ -3942,122 +3669,10 @@
       const step=state.seekInterval||5,isR=p.isRightSide;if(state.gestureDoubleTap&&seekBurstActive&&isR===seekBurstSide&&now-lastTapTimestamp<750){clearTimeout(singleTapTimeout);clearTimeout(seekBurstT);seekBurstAccum+=step;seekRelative(isR?step:-step,seekBurstAccum);lastTapTimestamp=now;seekBurstT=setTimeout(()=>{seekBurstActive=false;seekBurstAccum=0;seekBurstSide=null;},750);}else if(now-lastTapTimestamp<280&&isR===lastTapSide){clearTimeout(singleTapTimeout);clearTimeout(seekBurstT);singleTapTimeout=null;if(state.gestureDoubleTap){seekBurstActive=true;seekBurstSide=isR;seekBurstAccum=step;seekRelative(isR?step:-step,seekBurstAccum);seekBurstT=setTimeout(()=>{seekBurstActive=false;seekBurstAccum=0;seekBurstSide=null;},750);}lastTapTimestamp=now;}else{seekBurstActive=false;seekBurstAccum=0;clearTimeout(seekBurstT);lastTapTimestamp=now;lastTapSide=isR;singleTapTimeout=setTimeout(()=>{if(state.controlsVisible)hideControls();else showControls();lastTapTimestamp=0;},250);}
     });
 
-    // ==============================================================
-    // SUBTLE GESTURE DISCOVERY GUIDE ENGINE (First Video Launch)
-    // ==============================================================
-    let gestureGuideDismissTimer = null;
-
-    function showGestureGuide(force = false) {
-      if (!force && localStorage.getItem('bunny_gesture_guide_shown')) return;
-      if (state.isCurrentAudio) return;
-
-      const overlay = document.getElementById('gestureGuideOverlay');
-      if (!overlay) return;
-
-      overlay.classList.remove('hidden');
-      requestAnimationFrame(() => {
-        overlay.classList.remove('opacity-0');
-        overlay.classList.add('opacity-100');
-      });
-
-      localStorage.setItem('bunny_gesture_guide_shown', 'true');
-
-      clearTimeout(gestureGuideDismissTimer);
-      gestureGuideDismissTimer = setTimeout(() => {
-        dismissGestureGuide();
-      }, 4000);
-    }
-
-    function dismissGestureGuide() {
-      clearTimeout(gestureGuideDismissTimer);
-      const overlay = document.getElementById('gestureGuideOverlay');
-      if (!overlay || overlay.classList.contains('hidden')) return;
-      overlay.classList.remove('opacity-100');
-      overlay.classList.add('opacity-0');
-      setTimeout(() => {
-        overlay.classList.add('hidden');
-      }, 450);
-    }
-
-    function triggerGestureGuideIfNeeded() {
-      showGestureGuide(false);
-    }
-
-    if (gestureGuideOverlay) {
-      gestureGuideOverlay.addEventListener('click', (e) => {
-        e.stopPropagation();
-        dismissGestureGuide();
-      });
-    }
-
-    if (dismissGestureGuideBtn) {
-      dismissGestureGuideBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        dismissGestureGuide();
-      });
-    }
-
-    if (reopenGestureGuideBtn) {
-      reopenGestureGuideBtn.addEventListener('click', () => {
-        showGestureGuide(true);
-        if (state.isCurrentAudio) {
-          showToast('Switch to video playback to use gestures');
-        } else {
-          showToast('Gesture Guide Displayed');
-        }
-      });
-    }
-
-    // Subtitle Parser & Real-Time Sinhala Engine
-    function parseSRTorVTT(content) {
-      const cues = [];
-      const blocks = content.trim().replace(/\r\n/g, '\n').split(/\n\s*\n/);
-
-      blocks.forEach(block => {
-        const lines = block.split('\n');
-        let timeStr = '';
-        let textParts = [];
-
-        lines.forEach(line => {
-          if (line.includes('-->')) {
-            timeStr = line;
-          } else if (timeStr && line.trim()) {
-            textParts.push(line.trim());
-          }
-        });
-
-        if (timeStr && textParts.length > 0) {
-          const parts = timeStr.split('-->');
-          const start = parseTimestamp(parts[0].trim());
-          const end = parseTimestamp(parts[1].trim());
-          if (!isNaN(start) && !isNaN(end)) {
-            cues.push({ start, end, text: textParts.join('<br>') });
-          }
-        }
-      });
-      return cues;
-    }
-
-    function parseTimestamp(str) {
-      const clean = str.replace(',', '.');
-      const parts = clean.split(':');
-      if (parts.length === 3) {
-        return parseFloat(parts[0]) * 3600 + parseFloat(parts[1]) * 60 + parseFloat(parts[2]);
-      } else if (parts.length === 2) {
-        return parseFloat(parts[0]) * 60 + parseFloat(parts[1]);
-      }
-      return 0;
-    }
-
-    let aiDestNode=null,aiStreamSrc=null,aiProcNode=null,aiMuteGain=null,aiPcmQ=[],aiPcmCount=0,aiChunkStart=0,aiInFlight=false;
-    function setAiSubStatus(m){if(aiSinhalaStatus)aiSinhalaStatus.textContent=m;}
-    function resetAiAudioBuffer(){aiPcmQ=[];aiPcmCount=0;aiChunkStart=video?video.currentTime||0:0;}
-    function encodePcm16WavBase64(chunks,totalLen,srcRate){const outRate=16000,ratio=srcRate/outRate,outLen=Math.max(1,Math.floor(totalLen/ratio)),pcm=new Float32Array(totalLen);let off=0,sq=0;for(let i=0;i<chunks.length;i++){pcm.set(chunks[i],off);off+=chunks[i].length;}for(let i=0;i<totalLen;i++)sq+=pcm[i]*pcm[i];if(Math.sqrt(sq/Math.max(1,totalLen))<0.0012)return null;const buf=new ArrayBuffer(44+outLen*2),v=new DataView(buf),ws=(p,s)=>{for(let i=0;i<s.length;i++)v.setUint8(p+i,s.charCodeAt(i));};ws(0,'RIFF');v.setUint32(4,36+outLen*2,true);ws(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,outRate,true);v.setUint32(28,outRate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,outLen*2,true);for(let i=0;i<outLen;i++){const idx=Math.min(totalLen-1,Math.floor(i*ratio)),s=Math.max(-1,Math.min(1,pcm[idx]));v.setInt16(44+i*2,s<0?s*0x8000:s*0x7FFF,true);}const bytes=new Uint8Array(buf);let bin='';for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));return btoa(bin);}
-    async function dispatchAiAudioChunk(b64,sT,eT){if(!b64||!state.aiSinhalaActive||aiInFlight)return;aiInFlight=true;setAiSubStatus(`Translating ${formatTime(sT)}–${formatTime(eT)}...`);try{const r=await fetch('/api/subtitles/translate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({audioBase64:b64,mimeType:'audio/wav',startTime:sT,endTime:eT})});const d=await r.json().catch(()=>({}));if(!r.ok){setAiSubStatus(d.error||'Translation error');if(r.status===503||r.status===403)showToast(d.error||'Gemini service unavailable');return;}const txt=(d.text||'').trim();if(txt){const cur=video.currentTime||eT;state.aiSubtitles.push({start:sT,end:Math.max(eT+4.5,cur+5.2),text:txt});if(state.aiSubtitles.length>120)state.aiSubtitles.shift();state.aiLiveSub={text:txt,until:Math.max(cur+5.5,eT+4.5)};setAiSubStatus(`Live Sync • ${formatTime(cur)}`);updateSubtitles();}else{setAiSubStatus('Listening (5s audio buffer)...');}}catch(_e){setAiSubStatus('Network error • Retrying next 5s chunk');}finally{aiInFlight=false;}}
-    function initAiAudioCapture(){initWebAudio();if(!audioCtx||!audioSourceNode)return setAiSubStatus('AudioContext unavailable');if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});if(aiProcNode)return;try{aiDestNode=audioCtx.createMediaStreamDestination();audioSourceNode.connect(aiDestNode);aiStreamSrc=audioCtx.createMediaStreamSource(aiDestNode.stream);aiProcNode=audioCtx.createScriptProcessor(4096,1,1);aiMuteGain=audioCtx.createGain();aiMuteGain.gain.value=0;aiStreamSrc.connect(aiProcNode);aiProcNode.connect(aiMuteGain);aiMuteGain.connect(audioCtx.destination);aiChunkStart=video.currentTime||0;aiProcNode.onaudioprocess=(ev)=>{if(!state.aiSinhalaActive||video.paused||video.ended||video.readyState<2)return;const ch=ev.inputBuffer.getChannelData(0);if(!aiPcmCount)aiChunkStart=Math.max(0,(video.currentTime||0)-(ch.length/audioCtx.sampleRate));aiPcmQ.push(new Float32Array(ch));aiPcmCount+=ch.length;const target=Math.floor(audioCtx.sampleRate*5);if(aiPcmCount>=target){const c=aiPcmQ,n=aiPcmCount,sT=aiChunkStart,eT=video.currentTime||(sT+5);aiPcmQ=[];aiPcmCount=0;aiChunkStart=eT;const b64=encodePcm16WavBase64(c,n,audioCtx.sampleRate);if(b64)dispatchAiAudioChunk(b64,sT,eT);}};}catch(err){setAiSubStatus('Capture error: '+(err.message||'Unsupported stream'));}}
-    video.addEventListener('seeked',()=>{if(state.aiSinhalaActive)resetAiAudioBuffer();});
-    video.addEventListener('play',()=>{if(state.aiSinhalaActive){initAiAudioCapture();setAiSubStatus('Listening (5s audio buffer)...');}});
-    function updateSubtitles(){const cur=video.currentTime;let matchedText='';if(state.aiSinhalaActive){for(let i=state.aiSubtitles.length-1;i>=0;i--){const c=state.aiSubtitles[i];if(cur>=c.start&&cur<c.end){matchedText=c.text;break;}}if(!matchedText&&state.aiLiveSub.text&&cur<=state.aiLiveSub.until)matchedText=state.aiLiveSub.text;if(matchedText){subText.textContent=matchedText;subText.classList.remove('hidden');}else{subText.classList.add('hidden');}return;}else if(state.subtitlesActive&&state.subtitles.length>0){const c=state.subtitles.find(item=>cur>=item.start&&cur<item.end);if(c)matchedText=c.text;}if(matchedText){subText.innerHTML=matchedText;subText.classList.remove('hidden');}else{subText.classList.add('hidden');}}
+    // Subtitle Parser (.srt / .vtt)
+    const parseTimestamp=s=>{const p=s.replace(',','.').split(':');return p.length===3?parseFloat(p[0])*3600+parseFloat(p[1])*60+parseFloat(p[2]):(p.length===2?parseFloat(p[0])*60+parseFloat(p[1]):0);};
+    const parseSRTorVTT=c=>{const out=[];c.trim().replace(/\r\n/g,'\n').split(/\n\s*\n/).forEach(b=>{let tm='',tx=[];b.split('\n').forEach(l=>{if(l.includes('-->'))tm=l;else if(tm&&l.trim())tx.push(l.trim());});if(tm&&tx.length){const[a,e]=tm.split('-->').map(x=>parseTimestamp(x.trim()));if(!isNaN(a)&&!isNaN(e))out.push({start:a,end:e,text:tx.join('<br>')});}});return out;};
+    const updateSubtitles=()=>{const cur=video.currentTime,c=(state.subtitlesActive&&state.subtitles.length)?state.subtitles.find(it=>cur>=it.start&&cur<it.end):null;if(c){subText.innerHTML=c.text;subText.classList.remove('hidden');}else{subText.classList.add('hidden');}};
 
     function applySubtitlePosition(pos) {
       state.subPosition = pos;
@@ -5016,7 +4631,6 @@
     setTabGestures.addEventListener('click', () => setSettingsTab(setTabGestures, settingsContentGestures));
     if (setTabShortcuts && settingsContentShortcuts) setTabShortcuts.addEventListener('click', () => setSettingsTab(setTabShortcuts, settingsContentShortcuts));
     setTabAudio.addEventListener('click', () => setSettingsTab(setTabAudio, settingsContentAudio));
-    setTabPrivacy.addEventListener('click', () => setSettingsTab(setTabPrivacy, settingsContentPrivacy));
     setTabRecycle.addEventListener('click', () => {
       setSettingsTab(setTabRecycle, settingsContentRecycle);
       updateRecycleUI();
@@ -5472,25 +5086,9 @@
     });
 
     clearSubBtn.addEventListener('click', () => {
-      state.subtitles = []; state.aiSubtitles = []; state.aiLiveSub = { text: '', until: 0 };
-      state.subtitlesActive = false; state.aiSinhalaActive = false; aiSinhalaToggle.checked = false;
-      resetAiAudioBuffer(); setAiSubStatus('Standby • Toggle ON while playing to extract live audio');
+      state.subtitles = []; state.subtitlesActive = false;
       subFileNameStatus.textContent = 'No subtitle file loaded'; subText.classList.add('hidden'); quickSubVal.textContent = 'Off';
       showToast('Subtitles disabled');
-    });
-
-    aiSinhalaToggle.addEventListener('change', (e) => {
-      state.aiSinhalaActive = e.target.checked;
-      if (state.aiSinhalaActive) {
-        state.subtitlesActive = true; quickSubVal.textContent = 'AI Sinhala';
-        resetAiAudioBuffer(); initAiAudioCapture();
-        setAiSubStatus(video.paused ? 'Armed • Play video to capture 5s audio' : 'Listening (5s audio buffer)...');
-        showToast('Live AI Sinhala Subtitles Active');
-      } else {
-        resetAiAudioBuffer(); setAiSubStatus('Standby • Toggle ON while playing to extract live audio');
-        subText.classList.add('hidden'); quickSubVal.textContent = state.subtitles.length ? 'Active' : 'Off';
-        showToast('AI Sinhala Disabled');
-      }
     });
 
     subColorBtns.forEach(btn => {
@@ -5565,91 +5163,9 @@
       }
     }, 110);
 
-    // Privacy & Recycle Handlers
-    bgAudioToggle.addEventListener('change', (e) => {
-      state.bgAudioEnabled = e.target.checked;
-      showToast(`Background audio ${state.bgAudioEnabled ? 'enabled' : 'disabled'}`);
-    });
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        if (window.__ytBridge?.active()) { window.__ytBridge.keepAlive(); return; }
-        if (!state.bgAudioEnabled && !video.paused) video.pause();
-        else if (state.bgAudioEnabled && state.isPlaying) { if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{}); if (video.paused && !video.ended) video.play().catch(()=>{}); }
-      }
-    });
-
-    unlockPrivateBtn.addEventListener('click', () => {
-      if (pinInput.value === state.securityPin) {
-        state.isPrivateUnlocked = true;
-        pinErrorMsg.classList.add('hidden');
-        pinEntryBox.classList.add('hidden');
-        privateFilesBox.classList.remove('hidden');
-        privateLockStatusBadge.textContent = 'Unlocked';
-        privateLockStatusBadge.className = 'text-[9px] bg-emerald-950/50 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-900/40 font-bold';
-        updatePrivateFilesUI();
-        showToast('Vault Unlocked');
-      } else {
-        pinErrorMsg.classList.remove('hidden');
-        pinInput.value = '';
-      }
-    });
-
-    relockPrivateBtn.addEventListener('click', () => {
-      state.isPrivateUnlocked = false;
-      pinEntryBox.classList.remove('hidden');
-      privateFilesBox.classList.add('hidden');
-      pinInput.value = '';
-      privateLockStatusBadge.textContent = 'Locked';
-      privateLockStatusBadge.className = 'text-[9px] bg-red-950/50 text-[#ff0022] px-2 py-0.5 rounded-full border border-red-900/40 font-bold';
-    });
-
-    function getPrivateFiles() {
-      try {
-        return JSON.parse(localStorage.getItem('bunny_private_files')) || [];
-      } catch {
-        return [];
-      }
-    }
-
-    function updatePrivateFilesUI() {
-      const files = getPrivateFiles();
-      privateFileList.innerHTML = '';
-      if (files.length === 0) {
-        privateFileList.innerHTML = '<p class="text-gray-500 text-[10px]">No videos secured in Private Vault yet.</p>';
-        return;
-      }
-      files.forEach((f, idx) => {
-        const item = document.createElement('div');
-        item.className = 'flex items-center justify-between bg-[#111111] p-2.5 rounded-lg text-xs';
-        item.innerHTML = `
-          <span class="truncate font-semibold text-gray-200">${f.name}</span>
-          <button class="text-red-400 hover:text-red-300 text-[10px] ml-2 shrink-0 font-bold" data-idx="${idx}">Remove</button>
-        `;
-        item.querySelector('button').addEventListener('click', () => {
-          files.splice(idx, 1);
-          localStorage.setItem('bunny_private_files', JSON.stringify(files));
-          updatePrivateFilesUI();
-        });
-        privateFileList.appendChild(item);
-      });
-    }
-
-    addCurrentToPrivateBtn.addEventListener('click', () => {
-      if (!state.currentVideo) {
-        showToast('No active video to protect');
-        return;
-      }
-      const files = getPrivateFiles();
-      if (!files.some(f => f.name === state.currentVideo.name)) {
-        files.push({ name: state.currentVideo.name, dateAdded: new Date().toLocaleDateString() });
-        localStorage.setItem('bunny_private_files', JSON.stringify(files));
-        updatePrivateFilesUI();
-        showToast('Current video added to Vault');
-      } else {
-        showToast('Video already in Vault');
-      }
-    });
+    // Background Audio & Recycle Handlers
+    if (bgAudioToggle) bgAudioToggle.addEventListener('change', (e) => { state.bgAudioEnabled = e.target.checked; showToast(`Background audio ${state.bgAudioEnabled ? 'enabled' : 'disabled'}`); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { if (window.__ytBridge?.active()) { window.__ytBridge.keepAlive(); return; } if (!state.bgAudioEnabled && !video.paused) video.pause(); else if (state.bgAudioEnabled && state.isPlaying) { if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{}); if (video.paused && !video.ended) video.play().catch(()=>{}); } } });
 
     function getRecycleBin() {
       try {
