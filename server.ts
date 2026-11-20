@@ -124,8 +124,13 @@ async function startServer() {
     const range = req.headers.range;
     if (range) {
       const parts = range.replace(/bytes=/, "").split("-");
-      const start = parseInt(parts[0], 10);
-      const end = parts[1] ? parseInt(parts[1], 10) : total - 1;
+      const rawStart = parts[0] ? parseInt(parts[0], 10) : NaN;
+      const rawEnd = parts[1] ? parseInt(parts[1], 10) : NaN;
+      let start = isNaN(rawStart) ? (isNaN(rawEnd) ? 0 : Math.max(0, total - rawEnd)) : rawStart;
+      let end = isNaN(rawStart) ? total - 1 : (isNaN(rawEnd) ? total - 1 : Math.min(total - 1, rawEnd));
+      if (isNaN(start) || isNaN(end) || start < 0 || start >= total || start > end) {
+        return res.status(416).set('Content-Range', `bytes */${total}`).end();
+      }
       const chunksize = (end - start) + 1;
       res.writeHead(206, {
         'Content-Range': `bytes ${start}-${end}/${total}`,

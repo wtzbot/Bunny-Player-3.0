@@ -26,6 +26,8 @@
 
   <!-- Tailwind CSS via CDN (zero node_modules peer dependency friction for Vercel) -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- HLS.js Live Stream Engine -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -1386,8 +1388,34 @@
     </div>
   </div>
 
-  <!-- Unified Bottom-Right 3-FAB Cluster (Audio Editor + YouTube + Media Upload) -->
-  <div class="fixed bottom-6 right-5 sm:bottom-8 sm:right-8 z-40 flex items-center gap-3">
+  <!-- Built-in Live TV Channel Browser Modal -->
+  <div id="liveTvModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-[#121212] border border-white/15 text-white rounded-t-2xl sm:rounded-2xl p-4 sm:p-5 max-w-lg w-full max-h-[85vh] flex flex-col gap-3 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-sm font-black truncate">📺 Live TV</span>
+          <span id="liveTvCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#ff0022]/20 text-[#ff0022] border border-[#ff0022]/40">LK</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="liveTvUrlToggleBtn" type="button" class="text-[10px] font-bold text-gray-400 hover:text-white bg-white/5 hover:bg-white/10 px-2 py-1 rounded-lg border border-white/10 transition">Change M3U URL</button>
+          <button id="liveTvCloseBtn" type="button" class="text-gray-400 hover:text-white text-sm px-2 py-0.5">✕</button>
+        </div>
+      </div>
+      <div id="liveTvUrlBar" class="hidden flex items-center gap-1.5 bg-[#0a0a0a] border border-white/10 rounded-xl p-1.5">
+        <input id="liveTvM3uInput" type="url" placeholder="https://.../playlist.m3u" class="flex-1 min-w-0 bg-transparent px-2 py-1 text-[11px] text-white placeholder-gray-500 outline-none">
+        <button id="liveTvLoadUrlBtn" type="button" class="px-2.5 py-1 bg-[#ff0022] hover:bg-[#e0001e] text-white text-[10px] font-black rounded-lg transition shrink-0">Load</button>
+        <button id="liveTvResetUrlBtn" type="button" class="px-2 py-1 bg-white/5 hover:bg-white/10 text-gray-300 text-[10px] font-bold rounded-lg transition shrink-0">Reset</button>
+      </div>
+      <input id="liveTvSearchInput" type="search" placeholder="Search channels..." class="w-full bg-[#1a1a1a] border border-white/10 focus:border-[#ff0022] rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 outline-none">
+      <div id="liveTvList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 overflow-y-auto pr-1 flex-1 min-h-[180px]"></div>
+    </div>
+  </div>
+
+  <!-- Unified Bottom-Right FAB Cluster (Live TV + Audio Editor + YouTube + Media Upload) -->
+  <div class="fixed bottom-6 right-3 sm:bottom-8 sm:right-8 z-40 flex items-center gap-2 sm:gap-3">
+    <button id="liveTvBtn" title="Live TV Channels" aria-label="Live TV Channels" class="bg-[#121212]/95 border border-[#ff0022]/75 hover:bg-[#ff0022] shadow-xl shadow-[#ff0022]/25 h-14 px-3.5 rounded-full flex items-center gap-1.5 font-black text-white text-xs whitespace-nowrap z-40 active:scale-90 transition-all duration-300 cursor-pointer focus:outline-none">
+      <span>📺</span><span>Live TV</span>
+    </button>
     <button id="launchAudioEditorBtn" title="Launch Audio Editor" aria-label="Launch Audio Editor" class="bg-red-600 shadow-xl w-14 h-14 rounded-full flex items-center justify-center text-white z-40 hover:bg-[#ff0022] active:scale-90 transition-all duration-300 border border-white/20 hover:border-white/40 cursor-pointer focus:outline-none">
       <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
     </button>
@@ -2976,9 +3004,12 @@
       }
     }
 
-    // Playback Engine
+    // Playback Engine (+ HLS.js Live Stream Driver)
+    let activeHls = null;
+    const destroyHls = () => { if (activeHls) { try { activeHls.destroy(); } catch (_) {} activeHls = null; } };
     function playTrackAtIndex(index, customSeekTime = null) {
       if (!state.playlist[index]) return;
+      destroyHls();
       if (typeof closeYtFallback === 'function') closeYtFallback();
       if (typeof stopBgAudioHandoff === 'function') stopBgAudioHandoff(true);
       if (typeof primeBgAudio === 'function') primeBgAudio();
@@ -3059,22 +3090,33 @@
         if (subOverlay) subOverlay.classList.remove('hidden');
       }
 
-      video.src = item.url;
-      video.load();
+      const isHlsStream = Boolean(item.isHls || /\.m3u8(\?|$)/i.test(item.url || '') || /mpegurl/i.test(item.type || ''));
+      if (isHlsStream) {
+        video.removeAttribute('src');
+        if (window.Hls && Hls.isSupported()) {
+          activeHls = new Hls({ enableWorker: true, lowLatencyMode: true, backBufferLength: 30 });
+          activeHls.loadSource(item.url);
+          activeHls.attachMedia(video);
+          activeHls.on(Hls.Events.MANIFEST_PARSED, () => { video.play().catch(() => { video.muted = true; state.isMuted = true; updateMuteUI(); video.play().catch(() => {}); }); });
+          activeHls.on(Hls.Events.ERROR, (_, d) => { if (!d?.fatal || !activeHls) return; if (d.type === Hls.ErrorTypes.NETWORK_ERROR) activeHls.startLoad(); else if (d.type === Hls.ErrorTypes.MEDIA_ERROR) activeHls.recoverMediaError(); else { destroyHls(); showToast('Stream unavailable — try another channel'); } });
+        } else { video.src = item.url; video.load(); }
+      } else { video.src = item.url; video.load(); }
 
       video.oncanplay = applyDynamicVideoOrientation;
 
       video.onloadedmetadata = () => {
-        durationDisplay.textContent = formatTime(video.duration);
-        timeSlider.max = video.duration;
+        const dur = video.duration, isFiniteDur = isFinite(dur) && dur > 0;
+        durationDisplay.textContent = (item.isLive || !isFiniteDur) ? 'LIVE' : formatTime(dur);
+        timeSlider.max = isFiniteDur ? dur : 0;
+        if (!isFiniteDur) timeSlider.value = 0;
         video.playbackRate = state.playbackSpeed;
 
         applyDynamicVideoOrientation();
 
-        if (customSeekTime !== null && customSeekTime > 0) {
-          video.currentTime = Math.min(video.duration - 1, customSeekTime);
+        if (customSeekTime !== null && customSeekTime > 0 && isFiniteDur) {
+          video.currentTime = Math.min(dur - 1, customSeekTime);
           showToast(`Resumed at ${formatTime(customSeekTime)}`);
-        } else {
+        } else if (isFiniteDur) {
           checkSmartResume(item);
         }
 
@@ -3740,6 +3782,7 @@
     }
 
     function checkSmartResume(item) {
+      if (!isFinite(video.duration) || video.duration <= 0) return;
       const key = getFileKey(item);
       const saved = localStorage.getItem(key);
       if (saved) {
@@ -3754,7 +3797,7 @@
     }
 
     function saveWatchProgress() {
-      if (!state.currentVideo || !video.duration || video.currentTime <= 1) return;
+      if (!state.currentVideo || !isFinite(video.duration) || video.duration <= 0 || video.currentTime <= 1) return;
       const item = {
         name: state.currentVideo.name,
         size: state.currentVideo.size || 0,
@@ -4675,7 +4718,7 @@
           }
           const nr = await fetch('/index.html?t=' + Date.now(), { cache: 'no-store' });
           if (nr && nr.ok && 'caches' in window) {
-            const c = await caches.open('bunny-player-v8');
+            const c = await caches.open('bunny-player-v9');
             await Promise.all([c.put('/index.html', nr.clone()), c.put('/', nr.clone())]);
             if (otaUpdateStatusText) otaUpdateStatusText.textContent = 'Synced latest build! Reloading...';
             showToast('✅ Updated to latest build');
@@ -5212,7 +5255,7 @@
     }
     function triggerVideoBgHandoff(){
       if(!state.bgAudioEnabled||state.userPaused||!state.currentVideo||bgHandoffMode==='video')return false;
-      const it=state.currentVideo,bgSrc=it.ytAudioBlobUrl||it.ytAudioUrls?.[0]||it.ytRawUrls?.[0]||(!it.isMse?it.url:null);
+      const it=state.currentVideo,bgSrc=it.ytAudioBlobUrl||it.ytAudioUrls?.[0]||it.ytRawUrls?.[0]||(!it.isMse&&!it.isHls&&!/\.m3u8(\?|$)/i.test(it.url||'')?it.url:null);
       if(!bgSrc)return false;
       const pos=video.currentTime||0,rate=video.playbackRate||state.playbackSpeed||1,vol=video.muted?0:video.volume,dur=isFinite(video.duration)?video.duration:0,thumb=it.ytThumb||(it.ytVid?`https://i.ytimg.com/vi/${it.ytVid}/hqdefault.jpg`:null);
       bgHandoffMode='video';isInternalHandoffPause=true;try{video.pause();}catch(_){}isInternalHandoffPause=false;
@@ -5421,7 +5464,7 @@
     };
     function closeYtFallback(){clearInterval(ytSyncT);clearInterval(ytKeepT);stopBgAudioHandoff(true);if(bgAnchorEl){bgAnchorEl.pause();bgAnchorEl.removeAttribute('src');}ytFallbackMeta={vid:null,title:'',artist:'YouTube',rawUrls:[],audioUrls:[],audioBlobUrl:null};if(ytPlayer){try{ytPlayer.destroy();}catch(_){}ytPlayer=null;}ytPaused=true;ytUserPaused=false;ytDur=0;ytCur=0;if(ytFbWrap)ytFbWrap.classList.add('hidden');if(ytFbMount){ytFbMount.innerHTML='';ytFbMount.style.pointerEvents='none';}if(ytTapBtn)ytTapBtn.classList.add('hidden');if(screenLockBtn)screenLockBtn.classList.remove('hidden');if(playerOverlay){playerOverlay.style.pointerEvents='auto';playerOverlay.style.background='';}}
     async function mountYtFallback(vid,title,extraMeta={}){
-      video.pause();state.isCurrentAudio=false;switchToPlayerView();
+      destroyHls();video.pause();state.isCurrentAudio=false;switchToPlayerView();
       ytFallbackMeta={vid,title:title||`YouTube (${vid})`,artist:extraMeta.artist||'YouTube',rawUrls:[...(extraMeta.rawUrls||[])],audioUrls:[...(extraMeta.audioUrls||[])],audioBlobUrl:extraMeta.audioBlobUrl||null};
       if(!ytFallbackMeta.audioUrls.length&&!ytFallbackMeta.rawUrls.length){
         resolveYtDirectStreams(vid).then(r=>{
@@ -5496,6 +5539,24 @@
     if(ytCloseFbBtn)ytCloseFbBtn.onclick=closeYtFallback;
     renderYtHistory();
 
+    // Built-in Live TV M3U Channel Browser (Sri Lanka Default + Custom M3U)
+    const DEFAULT_LK_M3U='https://iptv-org.github.io/iptv/countries/lk.m3u';
+    const liveTvBtn=document.getElementById('liveTvBtn'),liveTvModal=document.getElementById('liveTvModal'),liveTvCloseBtn=document.getElementById('liveTvCloseBtn'),liveTvList=document.getElementById('liveTvList'),liveTvSearch=document.getElementById('liveTvSearchInput'),liveTvCount=document.getElementById('liveTvCountBadge'),liveTvUrlToggle=document.getElementById('liveTvUrlToggleBtn'),liveTvUrlBar=document.getElementById('liveTvUrlBar'),liveTvUrlInput=document.getElementById('liveTvM3uInput'),liveTvLoadUrlBtn=document.getElementById('liveTvLoadUrlBtn'),liveTvResetUrlBtn=document.getElementById('liveTvResetUrlBtn');
+    let liveTvUrl=localStorage.getItem('bunny_livetv_m3u')||DEFAULT_LK_M3U,liveTvChannels=[],liveTvLoadedUrl='';
+    const escTv=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const parseM3U=txt=>{const out=[];let meta=null;for(const r of String(txt||'').split(/\r?\n/)){const l=r.trim();if(!l)continue;if(l.startsWith('#EXTINF'))meta={name:(l.match(/,(.+)$/)?.[1]||'Live Channel').trim(),logo:(l.match(/tvg-logo="([^"]*)"/i)?.[1]||'').trim(),group:(l.match(/group-title="([^"]*)"/i)?.[1]||'Live TV').trim()};else if(!l.startsWith('#')&&/^https?:\/\//i.test(l)){out.push({name:meta?.name||`Channel ${out.length+1}`,logo:meta?.logo||'',group:meta?.group||'Live TV',url:l});meta=null;}}return out;};
+    function renderLiveTvList(q=''){if(!liveTvList)return;const f=q.trim().toLowerCase(),items=f?liveTvChannels.filter(c=>c.name.toLowerCase().includes(f)||c.group.toLowerCase().includes(f)):liveTvChannels;if(liveTvCount)liveTvCount.textContent=liveTvChannels.length?`${items.length} CH`:'LK';if(!items.length){liveTvList.innerHTML=`<p class="col-span-full text-center text-xs text-gray-500 py-8">${liveTvChannels.length?'No matching channels':'Loading channels...'}</p>`;return;}liveTvList.innerHTML=items.map(c=>{const idx=liveTvChannels.indexOf(c),ini=escTv((c.name||'TV').slice(0,2).toUpperCase());return `<button type="button" data-tv-idx="${idx}" class="flex items-center gap-2.5 p-2.5 rounded-xl bg-[#1a1a1a] hover:bg-[#ff0022]/15 border border-white/10 hover:border-[#ff0022]/60 text-left transition active:scale-[0.98] min-w-0">${c.logo?`<img src="${escTv(c.logo)}" alt="" loading="lazy" class="w-10 h-10 rounded-lg object-contain bg-black/60 p-1 shrink-0" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`:''}<span class="w-10 h-10 rounded-lg bg-[#ff0022]/20 text-[#ff0022] font-black text-xs items-center justify-center shrink-0" style="display:${c.logo?'none':'flex'}">${ini}</span><span class="min-w-0 flex-1"><span class="block text-xs font-bold text-white truncate">${escTv(c.name)}</span><span class="block text-[10px] text-gray-400 truncate">${escTv(c.group)} • LIVE</span></span><span class="text-[#ff0022] text-xs font-black shrink-0">▶</span></button>`;}).join('');}
+    async function loadLiveTvPlaylist(url=liveTvUrl,force=false){const tgt=(url||DEFAULT_LK_M3U).trim();if(!force&&liveTvLoadedUrl===tgt&&liveTvChannels.length){renderLiveTvList(liveTvSearch?.value||'');return;}if(liveTvList)liveTvList.innerHTML='<p class="col-span-full text-center text-xs text-gray-400 py-8 animate-pulse">📺 Fetching Live TV channels...</p>';try{const r=await fetch(tgt);if(!r.ok)throw new Error('HTTP '+r.status);liveTvChannels=parseM3U(await r.text());liveTvLoadedUrl=tgt;liveTvUrl=tgt;localStorage.setItem('bunny_livetv_m3u',tgt);if(liveTvUrlInput)liveTvUrlInput.value=tgt;renderLiveTvList(liveTvSearch?.value||'');if(!liveTvChannels.length&&liveTvList)liveTvList.innerHTML='<p class="col-span-full text-center text-xs text-gray-500 py-8">No streams found in playlist</p>';}catch(_){if(liveTvList)liveTvList.innerHTML='<p class="col-span-full text-center text-xs text-red-400 py-8">Failed to load M3U playlist — check URL or network</p>';}}
+    if(liveTvList)liveTvList.onclick=e=>{const b=e.target.closest('[data-tv-idx]');if(!b)return;const ch=liveTvChannels[Number(b.dataset.tvIdx)];if(!ch)return;primeBgAudio();liveTvModal?.classList.add('hidden');state.inboundVideoLoaded=true;state.playlist=[{name:ch.name,artist:ch.group||'Live TV',size:0,type:'application/x-mpegURL',url:ch.url,isHls:true,isLive:true,isRemoteStream:true,ytThumb:ch.logo||null}];switchToPlayerView();playTrackAtIndex(0);showToast(`📺 ${ch.name}`);};
+    if(liveTvBtn)liveTvBtn.onclick=()=>{primeBgAudio();if(liveTvUrlInput)liveTvUrlInput.value=liveTvUrl;liveTvModal?.classList.remove('hidden');loadLiveTvPlaylist(liveTvUrl);};
+    if(liveTvCloseBtn)liveTvCloseBtn.onclick=()=>liveTvModal?.classList.add('hidden');
+    if(liveTvModal)liveTvModal.onclick=e=>{if(e.target===liveTvModal)liveTvModal.classList.add('hidden');};
+    if(liveTvSearch)liveTvSearch.oninput=()=>renderLiveTvList(liveTvSearch.value);
+    if(liveTvUrlToggle)liveTvUrlToggle.onclick=()=>liveTvUrlBar?.classList.toggle('hidden');
+    if(liveTvLoadUrlBtn)liveTvLoadUrlBtn.onclick=()=>{const u=(liveTvUrlInput?.value||'').trim();if(u)loadLiveTvPlaylist(u,true);};
+    if(liveTvResetUrlBtn)liveTvResetUrlBtn.onclick=()=>{if(liveTvUrlInput)liveTvUrlInput.value=DEFAULT_LK_M3U;loadLiveTvPlaylist(DEFAULT_LK_M3U,true);};
+    if(liveTvUrlInput)liveTvUrlInput.onkeydown=e=>{if(e.key==='Enter'){const u=liveTvUrlInput.value.trim();if(u)loadLiveTvPlaylist(u,true);}};
+
     // Auto-Next, Repeat & Cinematic Ambient Dynamic Glow Loops
     const autoNextEl=document.getElementById('autoNextToggle'),repeatEl=document.getElementById('repeatTrackToggle'),glowEl=document.getElementById('ambientGlowToggle'),glowBackdrop=document.getElementById('ambientGlowBackdrop');
     if(autoNextEl){autoNextEl.checked=state.autoNext;autoNextEl.onchange=e=>{state.autoNext=e.target.checked;localStorage.setItem('bunny_auto_next',String(state.autoNext));showToast(state.autoNext?'Auto-Next ON':'Auto-Next OFF');};}
@@ -5508,7 +5569,7 @@
 
     function extractQueryMediaUrls(sp){const u=['video','url','stream','src','blob','file'].flatMap(k=>sp.getAll(k)).flatMap(v=>String(v||'').split(',')).map(v=>v.trim()).filter(Boolean).map(resolveInboundTargetUrl);if(!u.length){const m=(sp.get('text')||'').match(/(https?:\/\/[^\s]+|blob:[^\s]+|content:\/\/[^\s]+)/i);if(m)u.push(resolveInboundTargetUrl(m[1]));}return u;}
     if('launchQueue'in window){window.launchQueue.setConsumer(async lp=>{if(!lp)return;const hs=Array.isArray(lp.files)?lp.files:[];if(hs.length>0){try{state.inboundVideoLoaded=true;if(hs.length===1){const f=await hs[0].getFile();if(typeof handleLocalVideoSelection==='function')handleLocalVideoSelection(f,hs[0]);else if(typeof loadVideo==='function')loadVideo(f,hs[0]);return;}const ld=[];for(const h of hs){const f=await h.getFile();await saveFileHandleToDB(f.name,h);ld.push({name:f.name,size:f.size,type:f.type||(isAudioFileName(f.name)?'audio/mpeg':'video/mp4'),handle:h,file:f,url:URL.createObjectURL(f)});}if(ld.length>0){state.playlist=ld;switchToPlayerView();showToast(`⚡ Opened ${ld.length} shared files`);playTrackAtIndex(0);}}catch(e){console.warn('launchQueue file extraction error:',e);}return;}if(lp.targetURL){try{const tu=new URL(lp.targetURL,TWA_ORIGIN),urls=extractQueryMediaUrls(tu.searchParams),yt=urls.find(extractYouTubeId)||extractYouTubeId(tu.searchParams.get('text')||'');if(yt){playYouTubeStream(urls.find(extractYouTubeId)||tu.searchParams.get('text'),tu.searchParams.get('title'));return;}if(urls.length){state.inboundVideoLoaded=true;state.playlist=urls.map((u,i)=>({name:urls.length===1?(tu.searchParams.get('title')||'Shared Media'):`Shared Media #${i+1}`,size:0,type:'video/mp4',handle:null,file:null,url:u}));switchToPlayerView();playTrackAtIndex(0);}}catch(_){}}});}
-    async function handleInboundQueryIntent(){if(state.inboundVideoLoaded||await checkInboundSharedMediaFromCache())return;const sp=new URLSearchParams(window.location.search),urls=extractQueryMediaUrls(sp),ytCandidate=urls.find(extractYouTubeId)||[sp.get('url'),sp.get('text'),sp.get('video')].find(extractYouTubeId);if(ytCandidate){playYouTubeStream(ytCandidate,sp.get('title')||sp.get('name')||'');return;}if(urls.length>0){state.inboundVideoLoaded=true;const t=sp.get('title')||sp.get('name')||'';state.playlist=urls.map((u,i)=>({name:urls.length===1?(t||'Shared Media'):`${t||'Shared Media'} #${i+1}`,size:0,type:'video/mp4',handle:null,file:null,url:u}));switchToPlayerView();video.style.objectFit=state.aspectMode||'contain';showToast(urls.length>1?`⚡ Opened ${urls.length} shared items`:'⚡ Opened shared media');playTrackAtIndex(0);}else if(sp.has('shared')||isTwaContext()&&sp.toString().includes('shared')){switchToPlayerView();video.style.objectFit=state.aspectMode||'contain';let n=0;const poll=async()=>{if(!(await checkInboundSharedMediaFromCache())&&n<15&&!state.inboundVideoLoaded){n++;setTimeout(poll,200);}};poll();}}
+    async function handleInboundQueryIntent(){if(state.inboundVideoLoaded||await checkInboundSharedMediaFromCache())return;const sp=new URLSearchParams(window.location.search),urls=extractQueryMediaUrls(sp),ytCandidate=urls.find(extractYouTubeId)||[sp.get('url'),sp.get('text'),sp.get('video')].find(extractYouTubeId);if(ytCandidate){playYouTubeStream(ytCandidate,sp.get('title')||sp.get('name')||'');return;}if(urls.length>0){state.inboundVideoLoaded=true;const t=sp.get('title')||sp.get('name')||'';state.playlist=urls.map((u,i)=>({name:urls.length===1?(t||'Shared Media'):`${t||'Shared Media'} #${i+1}`,size:0,type:'video/mp4',handle:null,file:null,url:u}));switchToPlayerView();video.style.objectFit=state.aspectMode||'contain';showToast(urls.length>1?`⚡ Opened ${urls.length} shared items`:'⚡ Opened shared media');playTrackAtIndex(0);}else if(sp.has('shared')||(isTwaContext()&&sp.toString().includes('shared'))){switchToPlayerView();video.style.objectFit=state.aspectMode||'contain';let n=0;const poll=async()=>{if(!(await checkInboundSharedMediaFromCache())&&n<15&&!state.inboundVideoLoaded){n++;setTimeout(poll,200);}};poll();}}
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',handleInboundQueryIntent);else handleInboundQueryIntent();window.addEventListener('load',handleInboundQueryIntent);
 
     // ==========================================
@@ -6050,7 +6111,7 @@
       if (audioEditorModal && !audioEditorModal.classList.contains('hidden')) return;
       if (settingsBackdrop && !settingsBackdrop.classList.contains('hidden')) return;
       if (playerView && playerView.classList.contains('hidden')) return;
-      if (state.isLocked || !video.src) return;
+      if (state.isLocked || (!video.src && !window.__ytBridge?.active())) return;
 
       const pressed = normalizeKeyToken(e);
       if (pressed === state.shortcuts.playPause) {
