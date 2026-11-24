@@ -49,7 +49,7 @@
 
   <style>
     :root{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-    html,body{background:#0a0a0a;color:#fff;overflow-x:hidden;width:100%;height:100%;margin:0;padding:0;touch-action:pan-y;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+    html,body{background:#0a0a0a!important;color:#fff;overflow-x:hidden;width:100%;height:100%;min-height:100dvh;margin:0;padding:0;touch-action:pan-y;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
     .safe-pt{padding-top:env(safe-area-inset-top,0px)}.safe-pb{padding-bottom:env(safe-area-inset-bottom,0px)}
     input[type=range]{-webkit-appearance:none;background:#2e2e2e;height:6px;border-radius:9999px;outline:none;transition:height .2s cubic-bezier(.4,0,.2,1)}
     input[type=range]:hover{height:8px}
@@ -68,7 +68,11 @@
     @keyframes popBadge{0%{opacity:.7;transform:scale(.84)}60%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
     .anim-seek{animation:popBadge .22s cubic-bezier(.16,1,.3,1) forwards}
     #subText{text-shadow:0 2px 4px rgba(0,0,0,.95),0 0 4px rgba(0,0,0,.9);transition:all .15s ease-out}
-    .controls-fade{transition:opacity .35s cubic-bezier(.4,0,.2,1)}
+    .controls-fade.controls-fade{transition:opacity .45s cubic-bezier(.22,1,.36,1),visibility .45s cubic-bezier(.22,1,.36,1),transform .28s cubic-bezier(.22,1,.36,1);will-change:opacity}
+    .controls-fade.controls-fade *{transition-property:opacity,transform,color,background-color,border-color,box-shadow;transition-duration:.45s,.28s,.2s,.2s,.2s,.2s;transition-timing-function:cubic-bezier(.22,1,.36,1)}
+    .controls-fade.controls-fade.controls-hidden{opacity:0;pointer-events:none}
+    .controls-fade.controls-fade.controls-hidden>*{opacity:0}
+    .controls-fade.controls-fade.controls-hidden *{pointer-events:none}
     @keyframes vinyl-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
     .vinyl-spinning{animation:vinyl-spin 5s linear infinite}
     .vinyl-paused{animation-play-state:paused!important}
@@ -77,7 +81,7 @@
     .fab-bounce-cluster>button:nth-child(1){animation-delay:.06s}
     .fab-bounce-cluster>button:nth-child(2){animation-delay:.14s}
     .fab-bounce-cluster>button:nth-child(3){animation-delay:.22s}
-    @media (prefers-reduced-motion:reduce){.fab-bounce-cluster>button{animation:none}}
+    @media (prefers-reduced-motion:reduce){.fab-bounce-cluster>button{animation:none}.controls-fade.controls-fade,.controls-fade.controls-fade *{transition-duration:.01ms!important}}
     .no-scroll::-webkit-scrollbar{display:none}.no-scroll{-ms-overflow-style:none;scrollbar-width:none}
   </style>
 </head>
@@ -128,30 +132,22 @@
         <span data-i18n="tabHistory">History</span>
         <span id="historyBadge" class="bg-[#ff0022] text-[9px] text-white font-black px-1.5 py-0.2 rounded-full min-w-[14px] text-center">0</span>
       </button>
-
-      <!-- Global Settings Gear Icon -->
-      <button id="headerSettingsBtn" title="Player Settings" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-gray-300 hover:text-white active:scale-90 transition shrink-0 ml-1 mb-1">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-        </svg>
-      </button>
     </div>
   </header>
 
   <!-- ========================================== -->
   <!-- 2. MAIN VIEW CONTAINER                     -->
   <!-- ========================================== -->
-  <main class="flex-1 relative overflow-y-auto overflow-x-hidden no-scroll flex flex-col">
+  <main class="flex-1 relative overflow-y-auto overflow-x-hidden no-scroll flex flex-col bg-[#0a0a0a] safe-pb">
     
     <!-- ========================================== -->
     <!-- TAB A: PLAYER VIEW                         -->
     <!-- ========================================== -->
-    <section id="playerView" class="flex-1 flex flex-col">
+    <section id="playerView" class="flex-1 flex flex-col bg-[#0a0a0a]">
 
       <!-- VIDEO CONTAINER & AMBIENT GLOW STAGE -->
-      <div id="playerStageWrap" class="relative w-full">
-        <div id="ambientGlowBackdrop" class="pointer-events-none absolute -inset-3 z-0 rounded-3xl transition-all duration-500" style="filter: blur(20px) opacity(0.4); background: radial-gradient(circle at 50% 50%, rgba(255,0,34,0.45), rgba(10,10,10,0));"></div>
+      <div id="playerStageWrap" class="relative w-full overflow-hidden bg-[#0a0a0a]">
+        <div id="ambientGlowBackdrop" class="pointer-events-none absolute inset-0 z-0 rounded-3xl transition-all duration-500" style="filter: blur(20px) opacity(0.4); background: radial-gradient(circle at 50% 50%, rgba(255,0,34,0.45), rgba(10,10,10,0));"></div>
         <div id="videoContainerWrapper" class="relative z-10 w-full bg-black flex items-center justify-center overflow-hidden transition-all duration-300 min-h-[220px] aspect-video touch-none">
           
           <!-- Video Element -->
@@ -169,7 +165,7 @@
           <div id="ytFallbackWrap" class="hidden absolute inset-0 z-10 bg-black">
             <div id="ytFallbackMount" class="w-full h-full pointer-events-none"></div>
             <div id="ytClickShield" class="absolute inset-0 z-20 cursor-pointer flex items-center justify-center"><button id="ytTapWatchBtn" type="button" class="hidden px-5 py-2.5 rounded-full bg-[#ff0022] hover:bg-red-600 text-white text-xs font-black tracking-wide shadow-2xl border border-white/25 active:scale-95 transition">▶ Tap to Watch Stream</button></div>
-            <button id="ytCloseFallbackBtn" type="button" class="absolute top-14 left-3 z-30 px-2.5 py-1 bg-black/80 hover:bg-[#ff0022] text-white text-[10px] font-bold rounded-lg border border-white/20 backdrop-blur-md active:scale-95 transition-opacity duration-300">✕ Exit Stream</button>
+            <button id="ytCloseFallbackBtn" type="button" class="controls-fade absolute top-14 left-3 z-30 px-2.5 py-1 bg-black/80 hover:bg-[#ff0022] text-white text-[10px] font-bold rounded-lg border border-white/20 backdrop-blur-md active:scale-95 transition-opacity duration-300">✕ Exit Stream</button>
           </div>
 
           <!-- Left-Swipe Screen Brightness Backdrop Filter Layer -->
@@ -272,14 +268,14 @@
           id="floatingBackBtn" 
           title="Exit Fullscreen" 
           aria-label="Exit Fullscreen" 
-          class="absolute top-3.5 left-3.5 z-40 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-black/40 hover:bg-black/60 active:scale-90 backdrop-blur-md border border-white/20 hover:border-white/40 text-white flex items-center justify-center shadow-xl transition-all duration-300 hidden">
+          class="controls-fade absolute top-3.5 left-3.5 z-40 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-black/40 hover:bg-black/60 active:scale-90 backdrop-blur-md border border-white/20 hover:border-white/40 text-white flex items-center justify-center shadow-xl transition-all duration-300 hidden">
           <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
           </svg>
         </button>
 
         <!-- Floating Screen Lock Padlock (Left Margin - Ultra-Transparent Glassmorphism) -->
-        <button id="screenLockBtn" title="Lock Screen" class="absolute left-3 top-1/2 -translate-y-1/2 z-40 w-12 h-12 min-w-[46px] min-h-[46px] rounded-full bg-black/20 backdrop-blur-sm border border-white/10 hover:border-white/30 text-white/80 hover:text-white flex items-center justify-center shadow-lg active:scale-90 transition-all duration-300">
+        <button id="screenLockBtn" title="Lock Screen" class="controls-fade absolute left-3 top-1/2 -translate-y-1/2 z-40 w-12 h-12 min-w-[46px] min-h-[46px] rounded-full bg-black/20 backdrop-blur-sm border border-white/10 hover:border-white/30 text-white/80 hover:text-white flex items-center justify-center shadow-lg active:scale-90 transition-all duration-300">
           <svg id="lockIconOpen" class="w-5 h-5 text-white/80 drop-shadow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/>
           </svg>
@@ -291,6 +287,10 @@
         <div id="lockToast" class="absolute top-4 left-1/2 -translate-x-1/2 bg-black/60 text-[#ff0022] border border-[#ff0022]/40 text-xs px-4 py-1.5 rounded-full z-40 pointer-events-none backdrop-blur-md hidden shadow-xl font-bold">
           🔒 Screen Locked. Tap padlock icon to unlock.
         </div>
+
+        <!-- Pinch-Zoom Reset Pill + In-Player Sleep Timer Menu -->
+        <button id="resetZoomBtn" type="button" class="hidden absolute top-14 right-3 z-40 px-3 py-1.5 rounded-full bg-black/80 hover:bg-[#ff0022] border border-white/25 text-white text-[11px] font-black shadow-xl backdrop-blur-md active:scale-95 transition">🔍 <span id="zoomLevelBadge">100%</span> • Reset Zoom</button>
+        <div id="sleepTimerModal" class="hidden absolute inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4"><div class="bg-[#141414] border border-white/15 rounded-2xl p-4 w-full max-w-xs space-y-3 shadow-2xl"><div class="flex items-center justify-between"><span class="text-xs font-black text-white">⏳ Sleep Timer</span><button id="closeSleepModalBtn" type="button" class="w-6 h-6 rounded-full bg-[#222] text-gray-400 hover:text-white text-xs">✕</button></div><div class="grid grid-cols-5 gap-1.5"><button type="button" data-sleep-min="0" class="sleep-opt-btn py-2 rounded-lg text-[11px] font-bold bg-[#ff0022] text-white border border-[#ff0022]">Off</button><button type="button" data-sleep-min="15" class="sleep-opt-btn py-2 rounded-lg text-[11px] font-bold bg-[#222] text-gray-300 border border-[#333] hover:text-white">15m</button><button type="button" data-sleep-min="30" class="sleep-opt-btn py-2 rounded-lg text-[11px] font-bold bg-[#222] text-gray-300 border border-[#333] hover:text-white">30m</button><button type="button" data-sleep-min="45" class="sleep-opt-btn py-2 rounded-lg text-[11px] font-bold bg-[#222] text-gray-300 border border-[#333] hover:text-white">45m</button><button type="button" data-sleep-min="60" class="sleep-opt-btn py-2 rounded-lg text-[11px] font-bold bg-[#222] text-gray-300 border border-[#333] hover:text-white">60m</button></div></div></div>
 
         <!-- Simplified Modern Floating Auto-Resume Toast Card (Minimal, Non-obtrusive) -->
         <div id="autoResumeBanner" class="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 bg-black/50 backdrop-blur-md border border-white/15 text-white pl-2.5 pr-3 py-1.5 rounded-full shadow-2xl flex items-center space-x-2.5 max-w-[92%] sm:max-w-md hidden cursor-pointer hover:border-[#ff0022]/60 active:scale-95 transition-all duration-300">
@@ -321,8 +321,8 @@
 
             <!-- Right: Single consolidated horizontal control bar pinned cleanly -->
             <div class="flex items-center space-x-0.5 bg-black/30 backdrop-blur-md border border-white/10 rounded-full p-1 shrink-0 shadow-lg">
-              <!-- Live Synchronized Current Time Clock -->
-              <span id="liveClockDisplay" class="text-white text-xs font-mono mr-3 pl-2 whitespace-nowrap select-none shrink-0">--:-- --</span>
+              <!-- Live Synchronized Current Time Clock + Sleep Timer Trigger -->
+              <button id="sleepTimerBtn" type="button" title="Sleep Timer" class="h-8 sm:h-9 px-2 rounded-full hover:bg-white/10 flex items-center space-x-1 text-white text-xs font-mono whitespace-nowrap select-none shrink-0 active:scale-95 transition"><span id="liveClockDisplay">--:-- --</span><span class="text-[11px]">⏳</span><span id="sleepTimerBadge" class="hidden text-[9px] font-black px-1.5 py-0.5 rounded-full bg-[#ff0022] text-white">00:00</span></button>
               <!-- Live Battery Status Indicator -->
               <div id="batteryStatusBadge" title="Battery Status" aria-label="Battery Status" class="hidden h-8 sm:h-9 px-1.5 rounded-full items-center space-x-1 text-[10px] font-mono font-bold text-emerald-400 select-none shrink-0">
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
@@ -451,9 +451,11 @@
                 <span id="durationDisplay" class="text-gray-400 font-medium text-xs">00:00</span>
               </div>
 
-              <!-- Bottom Right Control Rail (Mute, PiP, Fullscreen) -->
+              <!-- Bottom Right Control Rail (A-B Loop, Audio Only, Mute, PiP, Fullscreen) -->
               <div class="flex items-center space-x-0.5 bg-black/30 backdrop-blur-md border border-white/10 rounded-full p-1 shrink-0 shadow-lg">
-                <button id="muteToggleBtn" title="Mute / Unmute" class="w-9 h-9 min-w-[44px] min-h-[44px] rounded-full hover:bg-white/10 flex items-center justify-center text-gray-200 hover:text-[#ff0022] active:scale-90 transition">
+                <button id="abLoopBtn" type="button" title="A-B Loop Repeater" class="h-8 sm:h-9 px-2 min-w-[36px] rounded-full hover:bg-white/10 flex items-center justify-center text-[10px] font-black text-gray-200 hover:text-white active:scale-90 transition">A-B</button>
+                <button id="audioOnlyBtn" type="button" title="Audio-Only Saver Mode" class="w-8 h-8 sm:w-9 sm:h-9 min-w-[34px] rounded-full hover:bg-white/10 flex items-center justify-center text-xs text-gray-200 hover:text-[#ff0022] active:scale-90 transition">🎵</button>
+                <button id="muteToggleBtn" title="Mute / Unmute" class="w-8 h-8 sm:w-9 sm:h-9 min-w-[36px] min-h-[36px] rounded-full hover:bg-white/10 flex items-center justify-center text-gray-200 hover:text-[#ff0022] active:scale-90 transition">
                   <svg id="volHighIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"/>
                   </svg>
@@ -462,13 +464,13 @@
                   </svg>
                 </button>
 
-                <button id="pipBtn" title="Picture in Picture" class="w-9 h-9 min-w-[44px] min-h-[44px] rounded-full hover:bg-white/10 flex items-center justify-center text-gray-200 hover:text-[#ff0022] active:scale-90 transition">
+                <button id="pipBtn" title="Picture in Picture" class="w-8 h-8 sm:w-9 sm:h-9 min-w-[36px] min-h-[36px] rounded-full hover:bg-white/10 flex items-center justify-center text-gray-200 hover:text-[#ff0022] active:scale-90 transition">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                   </svg>
                 </button>
 
-                <button id="fullscreenToggleBtn" title="Toggle Fullscreen" class="w-9 h-9 min-w-[44px] min-h-[44px] rounded-full hover:bg-white/10 flex items-center justify-center text-gray-200 hover:text-[#ff0022] active:scale-90 transition">
+                <button id="fullscreenToggleBtn" title="Toggle Fullscreen" class="w-8 h-8 sm:w-9 sm:h-9 min-w-[36px] min-h-[36px] rounded-full hover:bg-white/10 flex items-center justify-center text-gray-200 hover:text-[#ff0022] active:scale-90 transition">
                   <svg id="fsExpandIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0 0l-5-5m-7 11l-5 5m0 0h4m-4 0v-4m16 4l-5-5m5 5v-4m0 4h-4"/>
                   </svg>
@@ -652,6 +654,22 @@
                   <div class="flex items-center justify-between pt-1">
                     <div><span class="text-gray-200 font-bold block text-xs">🌌 Cinematic Ambient Glow</span><span class="text-[10px] text-gray-400">Real-time blurred color aura framing the player</span></div>
                     <label class="relative inline-flex items-center cursor-pointer shrink-0"><input type="checkbox" id="ambientGlowToggle" class="sr-only peer" checked><div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff0022]"></div></label>
+                  </div>
+                </div>
+
+                <!-- PRO PLAYBACK SUITE: SLEEP TIMER, A-B LOOP & AUDIO-ONLY SAVER -->
+                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-3">
+                  <div class="space-y-2 pb-2 border-b border-[#242424]">
+                    <div class="flex items-center justify-between"><span class="text-gray-200 font-bold text-xs">⏳ Sleep Timer</span><span id="settingsSleepBadge" class="text-[11px] font-mono font-bold text-[#ff0022] bg-[#ff0022]/15 border border-[#ff0022]/40 px-2 py-0.5 rounded-md">Off</span></div>
+                    <div class="grid grid-cols-5 gap-1.5"><button type="button" data-sleep-min="0" class="sleep-opt-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#ff0022] text-white border border-[#ff0022]">Off</button><button type="button" data-sleep-min="15" class="sleep-opt-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#222] text-gray-300 border border-[#333] hover:text-white">15 min</button><button type="button" data-sleep-min="30" class="sleep-opt-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#222] text-gray-300 border border-[#333] hover:text-white">30 min</button><button type="button" data-sleep-min="45" class="sleep-opt-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#222] text-gray-300 border border-[#333] hover:text-white">45 min</button><button type="button" data-sleep-min="60" class="sleep-opt-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#222] text-gray-300 border border-[#333] hover:text-white">60 min</button></div>
+                  </div>
+                  <div class="flex items-center justify-between py-1 border-b border-[#242424]">
+                    <div><span class="text-gray-200 font-bold block text-xs">🔁 A-B Loop Repeater</span><span id="settingsAbStatus" class="text-[10px] text-gray-400">Off • Tap to mark Point A → Point B → Clear</span></div>
+                    <button id="settingsAbLoopBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[#222] hover:bg-[#2c2c2c] border border-[#333] text-white font-mono text-[11px] font-bold active:scale-95 transition">A-B</button>
+                  </div>
+                  <div class="flex items-center justify-between pt-1">
+                    <div><span class="text-gray-200 font-bold block text-xs">🎵 Audio-Only Mode</span><span class="text-[10px] text-gray-400">Hide video frame for data &amp; battery savings</span></div>
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0"><input type="checkbox" id="audioOnlyToggle" class="sr-only peer"><div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff0022]"></div></label>
                   </div>
                 </div>
 
@@ -912,17 +930,21 @@
       </div>
 
       <!-- Action Panel Below Player -->
-      <div class="px-4 py-3 flex flex-col space-y-3">
-        <div class="flex items-center justify-between bg-[#141414] border border-[#242424] px-4 py-3 rounded-2xl shadow-md">
-          <input type="file" id="videoFileInput" accept="video/*,audio/*,.mp4,.mkv,.webm,.mov,.m4v,.ts,.mp3,.wav,.m4a,.flac" class="hidden" multiple>
-          <div class="flex items-center space-x-2 truncate">
-            <span class="w-2 h-2 rounded-full bg-[#ff0022] shrink-0"></span>
-            <span class="text-[11px] text-gray-300 font-semibold truncate" data-i18n="supports">Supports MP4, MKV, MP3, WAV, FLAC, M4A</span>
+      <div class="px-4 py-3 flex flex-col space-y-3 bg-[#0a0a0a]">
+        <input type="file" id="videoFileInput" accept="video/*,audio/*,.mp4,.mkv,.webm,.mov,.m4v,.ts,.mp3,.wav,.m4a,.flac" class="hidden" multiple>
+        <button id="continueWatchingCard" type="button" class="hidden w-full text-left flex items-center justify-between bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/60 px-3.5 py-2.5 rounded-2xl shadow-md active:scale-[0.99] transition group">
+          <div class="flex items-center space-x-3 min-w-0 flex-1">
+            <div class="w-9 h-9 rounded-full bg-[#ff0022] flex items-center justify-center text-white shrink-0 shadow-md shadow-[#ff0022]/30 group-hover:scale-105 transition">
+              <svg class="w-4 h-4 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <span class="text-[10px] font-black uppercase tracking-wider text-[#ff0022] block">▶ Continue Watching</span>
+              <p id="cwTitle" class="text-xs font-bold text-white truncate">Last Played Media</p>
+              <p id="cwMeta" class="text-[10px] text-gray-400 font-mono truncate">00:00</p>
+            </div>
           </div>
-          <button id="loadSampleBtn" class="text-xs text-[#ff0022] hover:underline font-bold flex items-center space-x-1 shrink-0 ml-2">
-            <span data-i18n="loadDemo">▶ Load Demo Video</span>
-          </button>
-        </div>
+          <span class="text-[11px] font-black text-white bg-white/5 group-hover:bg-[#ff0022] border border-white/10 group-hover:border-[#ff0022] px-2.5 py-1 rounded-xl shrink-0 ml-2 transition">Resume</span>
+        </button>
 
         <!-- Quick Status -->
         <div class="grid grid-cols-4 gap-2 text-center">
@@ -964,7 +986,7 @@
     <!-- ============================================================== -->
     <!-- TAB B: FOLDERS TAB (File System Access & Media Browser)        -->
     <!-- ============================================================== -->
-    <section id="foldersView" class="hidden flex-1 p-4 flex flex-col space-y-3.5">
+    <section id="foldersView" class="hidden flex-1 p-4 flex flex-col space-y-3.5 bg-[#0a0a0a]">
       <input type="file" id="folderFileInput" webkitdirectory directory multiple class="hidden">
 
       <div class="flex items-center justify-between border-b border-[#222222] pb-3">
@@ -1017,7 +1039,7 @@
     <!-- ============================================================== -->
     <!-- TAB C: WATCH HISTORY VIEW (With True Smart Resume)             -->
     <!-- ============================================================== -->
-    <section id="historyView" class="hidden flex-1 p-4 flex flex-col space-y-3">
+    <section id="historyView" class="hidden flex-1 p-4 flex flex-col space-y-3 bg-[#0a0a0a]">
       <div class="flex items-center justify-between border-b border-[#222222] pb-3">
         <div>
           <h2 class="text-sm font-black text-white flex items-center space-x-2">
@@ -2086,7 +2108,12 @@
       repeatTrack: localStorage.getItem('bunny_repeat_track') === 'true',
       ambientGlow: localStorage.getItem('bunny_ambient_glow') !== 'false',
       swipeBrightness: 100,
-      brightnessHUDTimer: null
+      brightnessHUDTimer: null,
+      videoZoom: 1,
+      panX: 0,
+      panY: 0,
+      abLoop: { a: null, b: null },
+      audioOnlyMode: false
     };
 
     // Capture OS / Browser "Open with" File Handling LaunchParams immediately before DOMContentLoaded
@@ -2244,7 +2271,7 @@
     const quickOrientVal = document.getElementById('quickOrientVal');
 
     // Settings
-    const headerSettingsBtn = document.getElementById('headerSettingsBtn');
+    const headerSettingsBtn = null;
     const playerSettingsBtn = document.getElementById('playerSettingsBtn');
     const settingsBackdrop = document.getElementById('settingsBackdrop');
     const settingsSheet = document.getElementById('settingsSheet');
@@ -3049,6 +3076,8 @@
     // Playback Engine
     function playTrackAtIndex(index, customSeekTime = null) {
       if (!state.playlist[index]) return;
+      if (typeof resetVideoZoom === 'function') resetVideoZoom(true);
+      if (typeof clearAbLoop === 'function') clearAbLoop(true);
       if (typeof closeYtFallback === 'function') closeYtFallback();
       if (typeof stopBgAudioHandoff === 'function') stopBgAudioHandoff(true);
       if (typeof primeBgAudio === 'function') primeBgAudio();
@@ -3114,14 +3143,19 @@
         setRotationClass(0);
       } else {
         // When a clicked item file extension is a Video formatting:
-        // Dynamically HIDE the audio viewer layer and ensure standard camera viewports function smoothly with auto-rotation
-        video.classList.remove('hidden');
-        if (audioVisualizerWrapper) {
-          audioVisualizerWrapper.classList.add('hidden');
-          audioVisualizerWrapper.classList.remove('flex');
-        }
-        if (audioVinylDisc) {
-          audioVinylDisc.classList.remove('vinyl-spinning');
+        // Respect Audio-Only Saver Mode if active; otherwise show video canvas cleanly
+        if (state.audioOnlyMode && typeof applyAudioOnlyVisuals === 'function') {
+          applyAudioOnlyVisuals();
+        } else {
+          video.classList.remove('hidden');
+          video.style.opacity = '';
+          if (audioVisualizerWrapper) {
+            audioVisualizerWrapper.classList.add('hidden');
+            audioVisualizerWrapper.classList.remove('flex');
+          }
+          if (audioVinylDisc) {
+            audioVinylDisc.classList.remove('vinyl-spinning');
+          }
         }
         if (aspectBtn) aspectBtn.classList.remove('hidden');
         if (rotateAngleBtn) rotateAngleBtn.classList.remove('hidden');
@@ -3353,6 +3387,7 @@
     let isSliderDragging = false;
     function showControls() {
       if (state.isLocked) return;
+      playerOverlay.classList.remove('controls-hidden');
       playerOverlay.style.opacity = '1';
       playerOverlay.style.pointerEvents = 'auto';
       state.controlsVisible = true;
@@ -3366,6 +3401,7 @@
     function hideControls() {
       const pausedNow = window.__ytBridge?.active() ? window.__ytBridge.paused() : video.paused;
       if (pausedNow || state.isLocked || isSliderDragging) return;
+      playerOverlay.classList.add('controls-hidden');
       playerOverlay.style.opacity = '0';
       playerOverlay.style.pointerEvents = 'none';
       state.controlsVisible = false;
@@ -3383,6 +3419,24 @@
           hideControls();
         }, 2000);
       }
+    }
+
+    if (playerOverlay) {
+      playerOverlay.addEventListener('pointerdown', () => {
+        if (state.isLocked) return;
+        if (!state.controlsVisible) showControls();
+        else resetHideControlsTimer();
+      }, { passive: true });
+    }
+    if (videoContainer) {
+      videoContainer.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'touch' && !state.isLocked) showControls();
+      }, { passive: true });
+      videoContainer.addEventListener('mouseleave', () => {
+        if (state.isLocked || isSliderDragging) return;
+        clearTimeout(state.hideControlsTimer);
+        state.hideControlsTimer = setTimeout(() => hideControls(), 350);
+      });
     }
 
     function togglePlay() {
@@ -3424,7 +3478,7 @@
       } else {
         centerPlayIcon.classList.add('hidden');
         centerPauseIcon.classList.remove('hidden');
-        if (audioVinylDisc && state.isCurrentAudio) {
+        if (audioVinylDisc && (state.isCurrentAudio || state.audioOnlyMode)) {
           audioVinylDisc.classList.remove('vinyl-paused');
           audioVinylDisc.classList.add('vinyl-spinning');
         }
@@ -3433,7 +3487,9 @@
 
     // Fluidly Dancing Neon Electric Red Linear Visualizer Bars Loop
     function updateVisualizerBars() {
-      if (state.isCurrentAudio && !video.paused) {
+      const visActive = state.isCurrentAudio || state.audioOnlyMode;
+      const isPlayingNow = window.__ytBridge?.active() ? !window.__ytBridge.paused() : (bgHandoffMode ? !bgMediaAudio.paused : !video.paused);
+      if (visActive && isPlayingNow) {
         const bars = document.querySelectorAll('#audioVisualizerBars .aud-bar');
         bars.forEach((bar, i) => {
           const wave = Math.sin((Date.now() / 150) + i * 0.55);
@@ -3441,7 +3497,7 @@
           const h = Math.max(5, Math.min(48, Math.round((wave + 1.25 + rand) * 15)));
           bar.style.height = `${h}px`;
         });
-      } else if (state.isCurrentAudio && video.paused) {
+      } else if (visActive && !isPlayingNow) {
         const bars = document.querySelectorAll('#audioVisualizerBars .aud-bar');
         bars.forEach((bar) => {
           bar.style.height = '6px';
@@ -3474,12 +3530,13 @@
       if (state.isLocked) {
         lockIconOpen.classList.add('hidden');
         lockIconClosed.classList.remove('hidden');
-        screenLockBtn.className = "absolute left-3 top-1/2 -translate-y-1/2 z-40 w-12 h-12 min-w-[46px] min-h-[46px] rounded-full bg-black/25 backdrop-blur-sm border border-[#ff0022]/40 text-[#ff0022] flex items-center justify-center shadow-lg active:scale-90 transition-all duration-300";
+        screenLockBtn.className = "controls-fade absolute left-3 top-1/2 -translate-y-1/2 z-40 w-12 h-12 min-w-[46px] min-h-[46px] rounded-full bg-black/25 backdrop-blur-sm border border-[#ff0022]/40 text-[#ff0022] flex items-center justify-center shadow-lg active:scale-90 transition-all duration-300";
         screenLockBtn.style.opacity = '0.7';
         if (floatingBackBtn) {
           floatingBackBtn.style.opacity = '0';
           floatingBackBtn.style.pointerEvents = 'none';
         }
+        playerOverlay.classList.add('controls-hidden');
         playerOverlay.style.opacity = '0';
         playerOverlay.style.pointerEvents = 'none';
         lockToast.classList.remove('hidden');
@@ -3487,7 +3544,7 @@
       } else {
         lockIconOpen.classList.remove('hidden');
         lockIconClosed.classList.add('hidden');
-        screenLockBtn.className = "absolute left-3 top-1/2 -translate-y-1/2 z-40 w-12 h-12 min-w-[46px] min-h-[46px] rounded-full bg-black/20 backdrop-blur-sm border border-white/10 hover:border-white/30 text-white/80 hover:text-white flex items-center justify-center shadow-lg active:scale-90 transition-all duration-300";
+        screenLockBtn.className = "controls-fade absolute left-3 top-1/2 -translate-y-1/2 z-40 w-12 h-12 min-w-[46px] min-h-[46px] rounded-full bg-black/20 backdrop-blur-sm border border-white/10 hover:border-white/30 text-white/80 hover:text-white flex items-center justify-center shadow-lg active:scale-90 transition-all duration-300";
         screenLockBtn.style.opacity = '1';
         if (floatingBackBtn) {
           floatingBackBtn.style.opacity = '1';
@@ -3649,36 +3706,67 @@
       }
     }
 
+    let isPinching = false, isZoomPanning = false, pinchStartDist = 0, pinchStartScale = 1, pinchLastMid = null, panLastPt = null;
+    const resetZoomBtn = document.getElementById('resetZoomBtn'), zoomLevelBadge = document.getElementById('zoomLevelBadge');
+    const applyVideoZoomTransform = (animate = false) => {
+      const z = Math.max(1, Math.min(3, state.videoZoom || 1)); state.videoZoom = z;
+      const rc = videoContainer.getBoundingClientRect(), w = (state.rotationDeg === 90 || state.rotationDeg === 270) ? rc.height : rc.width, h = (state.rotationDeg === 90 || state.rotationDeg === 270) ? rc.width : rc.height;
+      const maxX = Math.max(0, ((z - 1) * w) / 2), maxY = Math.max(0, ((z - 1) * h) / 2);
+      state.panX = z <= 1.01 ? 0 : Math.max(-maxX, Math.min(maxX, state.panX || 0));
+      state.panY = z <= 1.01 ? 0 : Math.max(-maxY, Math.min(maxY, state.panY || 0));
+      const tx = z <= 1.01 ? '' : `translate3d(${state.panX.toFixed(1)}px, ${state.panY.toFixed(1)}px, 0) scale(${z.toFixed(3)})`;
+      const tr = animate ? 'transform .22s cubic-bezier(.22,1,.36,1)' : 'none';
+      if (video) { video.style.transition = tr; video.style.transform = tx; }
+      const ym = document.getElementById('ytFallbackMount'); if (ym) { ym.style.transition = tr; ym.style.transform = tx; }
+      if (resetZoomBtn) resetZoomBtn.classList.toggle('hidden', z <= 1.02);
+      if (zoomLevelBadge) zoomLevelBadge.textContent = `${Math.round(z * 100)}%`;
+    };
+    function resetVideoZoom(silent = false) { state.videoZoom = 1; state.panX = 0; state.panY = 0; applyVideoZoomTransform(true); if (!silent) showToast('🔍 Zoom Reset (100%)'); }
+    if (resetZoomBtn) resetZoomBtn.addEventListener('click', (e) => { e.stopPropagation(); resetVideoZoom(false); });
+
     videoContainer.addEventListener('touchstart', (e) => {
       if (state.isLocked) return;
-      if (e.target.closest('#settingsSheet') || e.target.closest('button') || e.target.closest('input')) {
+      if (e.target.closest('#settingsSheet') || e.target.closest('button') || e.target.closest('input') || e.target.closest('#sleepTimerModal')) return;
+      if (gestureRafId) { cancelAnimationFrame(gestureRafId); gestureRafId = null; }
+      pendingScrubDx = null; pendingVolDy = null; pendingBrightDy = null;
+
+      if (e.touches.length === 2 && !state.isCurrentAudio && !state.audioOnlyMode) {
+        clearTimeout(singleTapTimeout); isSwiping = false; isZoomPanning = false; isPinching = true;
+        const [a, b] = [e.touches[0], e.touches[1]];
+        pinchStartDist = Math.max(10, Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY));
+        pinchStartScale = state.videoZoom || 1;
+        pinchLastMid = getRotatedTouchPoint((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2);
         return;
       }
-      if (gestureRafId) {
-        cancelAnimationFrame(gestureRafId);
-        gestureRafId = null;
-      }
-      pendingScrubDx = null;
-      pendingVolDy = null;
-      pendingBrightDy = null;
 
       const t = e.touches[0];
       const p = getRotatedTouchPoint(t.clientX, t.clientY);
-      touchStartLocalX = p.localX;
-      touchStartLocalY = p.localY;
-      touchStartIsRightSide = p.isRightSide;
-      touchStartWLocal = p.wLocal;
-      touchStartHLocal = p.hLocal;
-      isSwiping = false;
-      swipeDirection = null;
+      touchStartLocalX = p.localX; touchStartLocalY = p.localY;
+      touchStartIsRightSide = p.isRightSide; touchStartWLocal = p.wLocal; touchStartHLocal = p.hLocal;
+      isSwiping = false; isPinching = false; isZoomPanning = false; swipeDirection = null;
+      panLastPt = p;
       scrubInitialTime = window.__ytBridge?.active() ? window.__ytBridge.cur() : video.currentTime;
     }, { passive: true });
 
     videoContainer.addEventListener('touchmove', (e) => {
-      if (state.isLocked || (!getActiveDur() && !window.__ytBridge?.active())) return;
-      if (e.target.closest('#settingsSheet') || e.target.closest('button') || e.target.closest('input')) {
+      if (state.isLocked) return;
+      if (e.target.closest('#settingsSheet') || e.target.closest('button') || e.target.closest('input') || e.target.closest('#sleepTimerModal')) return;
+      if (e.touches.length === 2 && isPinching) {
+        e.preventDefault();
+        const [a, b] = [e.touches[0], e.touches[1]], dist = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY), mid = getRotatedTouchPoint((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2);
+        state.videoZoom = Math.max(1, Math.min(3, pinchStartScale * (dist / pinchStartDist)));
+        if (pinchLastMid) { state.panX += (mid.localX - pinchLastMid.localX); state.panY += (mid.localY - pinchLastMid.localY); }
+        pinchLastMid = mid;
+        applyVideoZoomTransform(false);
         return;
       }
+      if ((state.videoZoom || 1) > 1.02 && e.touches.length === 1) {
+        const t = e.touches[0], p = getRotatedTouchPoint(t.clientX, t.clientY);
+        if (!isZoomPanning && (Math.abs(p.localX - touchStartLocalX) > 6 || Math.abs(p.localY - touchStartLocalY) > 6)) { isZoomPanning = true; clearTimeout(singleTapTimeout); }
+        if (isZoomPanning && panLastPt) { e.preventDefault(); state.panX += (p.localX - panLastPt.localX); state.panY += (p.localY - panLastPt.localY); panLastPt = p; applyVideoZoomTransform(false); }
+        return;
+      }
+      if (!getActiveDur() && !window.__ytBridge?.active()) return;
       const t = e.touches[0];
       const p = getRotatedTouchPoint(t.clientX, t.clientY);
       const dx = p.localX - touchStartLocalX;
@@ -3687,18 +3775,10 @@
       if (!isSwiping && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) {
         clearTimeout(singleTapTimeout);
         if (Math.abs(dx) > Math.abs(dy)) {
-          if (state.gestureHScrub) {
-            isSwiping = true;
-            swipeDirection = 'h-scrub';
-          }
+          if (state.gestureHScrub) { isSwiping = true; swipeDirection = 'h-scrub'; }
         } else {
-          if (state.gestureVVol && touchStartIsRightSide) {
-            isSwiping = true;
-            swipeDirection = 'v-vol';
-          } else if (!touchStartIsRightSide) {
-            isSwiping = true;
-            swipeDirection = 'v-bright';
-          }
+          if (state.gestureVVol && touchStartIsRightSide) { isSwiping = true; swipeDirection = 'v-vol'; }
+          else if (!touchStartIsRightSide) { isSwiping = true; swipeDirection = 'v-bright'; }
         }
       }
 
@@ -3714,14 +3794,19 @@
           if (!gestureRafId) gestureRafId = requestAnimationFrame(flushGestureUpdates);
         }
       }
-    }, { passive: true });
+    }, { passive: false });
 
     videoContainer.addEventListener('touchend', (e) => {
       if (state.isLocked) {
         showToast('Screen locked');
         return;
       }
-      if (e.target.closest('#settingsSheet') || e.target.closest('button') || e.target.closest('input')) {
+      if (e.target.closest('#settingsSheet') || e.target.closest('button') || e.target.closest('input') || e.target.closest('#sleepTimerModal')) {
+        return;
+      }
+      if (isPinching || isZoomPanning) {
+        if (e.touches.length < 2) { isPinching = false; pinchLastMid = null; }
+        if (e.touches.length === 0) { isZoomPanning = false; panLastPt = null; applyVideoZoomTransform(true); }
         return;
       }
       const now = Date.now();
@@ -3881,6 +3966,11 @@
       }
     }
 
+    const cwCard=document.getElementById('continueWatchingCard'),cwTitleEl=document.getElementById('cwTitle'),cwMetaEl=document.getElementById('cwMeta');
+    let cwLatestAction=null;
+    async function refreshContinueWatchingCard(){if(!cwCard)return;const loc=getWatchHistory()[0]||null,ytRows=(typeof idbYtAll==='function'?await idbYtAll():[]),yt=ytRows[0]||null;const lt=loc?getItemTimestamp(loc):0,ytt=yt?Number(yt.ts||0):0;if(!loc&&!yt){cwCard.classList.add('hidden');cwLatestAction=null;return;}cwCard.classList.remove('hidden');if(yt&&(!loc||ytt>lt)){if(cwTitleEl)cwTitleEl.textContent=yt.title||yt.url;if(cwMetaEl)cwMetaEl.textContent='YouTube Stream • Saved link';cwLatestAction=()=>playYouTubeStream(yt.url,yt.title);}else{if(cwTitleEl)cwTitleEl.textContent=loc.name||'Video';if(cwMetaEl)cwMetaEl.textContent=`${formatTime(loc.currentTime)} / ${formatTime(loc.duration)} • ${loc.progress||0}%`;cwLatestAction=()=>resumeHistoryItemDirectly(loc);}}
+    if(cwCard)cwCard.addEventListener('click',()=>{if(cwLatestAction)cwLatestAction();});
+
     setInterval(() => {
       if (!video.paused && video.duration) {
         saveWatchProgress();
@@ -3981,6 +4071,7 @@
     function updateHistoryUI() {
       const history = getWatchHistory();
       if (historyBadge) historyBadge.textContent = history.length;
+      if (typeof refreshContinueWatchingCard === 'function') refreshContinueWatchingCard();
 
       const dict = i18nData[currentLang] || i18nData.en;
       const countLabel = dict.historyItemsCount || 'items';
@@ -4479,17 +4570,19 @@
       });
     }
 
-    loadSampleBtn.addEventListener('click', () => {
-      showToast('Loading Demo Video...');
-      state.playlist = [{
-        name: 'Big Buck Bunny (Sample HD)',
-        size: 158008374,
-        type: 'video/mp4',
-        url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
-      }];
-      switchToPlayerView();
-      playTrackAtIndex(0);
-    });
+    if (loadSampleBtn) {
+      loadSampleBtn.addEventListener('click', () => {
+        showToast('Loading Demo Video...');
+        state.playlist = [{
+          name: 'Big Buck Bunny (Sample HD)',
+          size: 158008374,
+          type: 'video/mp4',
+          url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
+        }];
+        switchToPlayerView();
+        playTrackAtIndex(0);
+      });
+    }
 
     // Media Listeners & Hardware-Accelerated rAF Timeline Touch Scrubbing + Floating Time Badge
     const sliderHoverBadge=document.getElementById('sliderHoverBadge');let sliderRafId=null,pendingSliderTouch=null,lastSliderSeekTs=0,lastSliderSeekVal=-1,sliderBadgeFadeT=null,sliderBadgeHideT=null;
@@ -4500,7 +4593,7 @@
     const flushSliderScrub=(ts)=>{sliderRafId=null;if(!isSliderDragging||!pendingSliderTouch)return;const p=calcSliderPos(pendingSliderTouch);pendingSliderTouch=null;if(!p)return;timeSlider.value=p.tgt;currentTimeDisplay.textContent=formatTime(p.tgt);showSliderBadge(p.r,p.tgt);if(ts-lastSliderSeekTs>=32&&Math.abs(p.tgt-lastSliderSeekVal)>0.04){setActiveTime(p.tgt);lastSliderSeekTs=ts;lastSliderSeekVal=p.tgt;}};
     video.addEventListener('timeupdate',()=>{if(isSliderDragging||window.__ytBridge?.active())return;currentTimeDisplay.textContent=formatTime(video.currentTime);if(isFinite(video.duration)&&!isNaN(video.duration)&&video.duration>0)timeSlider.value=video.currentTime;updateSubtitles();});
     timeSlider.addEventListener('input',()=>{const tgt=parseFloat(timeSlider.value);if(isFinite(tgt))setActiveTime(tgt);currentTimeDisplay.textContent=formatTime(tgt||0);if(!isSliderDragging)resetHideControlsTimer();});
-    timeSlider.addEventListener('touchstart',(e)=>{e.preventDefault();e.stopPropagation();isSliderDragging=true;clearTimeout(state.hideControlsTimer);playerOverlay.style.opacity='1';playerOverlay.style.pointerEvents='auto';state.controlsVisible=true;const p=calcSliderPos(e.touches[0]);if(p){timeSlider.value=p.tgt;setActiveTime(p.tgt);lastSliderSeekTs=performance.now();lastSliderSeekVal=p.tgt;currentTimeDisplay.textContent=formatTime(p.tgt);showSliderBadge(p.r,p.tgt);}},{passive:false});
+    timeSlider.addEventListener('touchstart',(e)=>{e.preventDefault();e.stopPropagation();isSliderDragging=true;clearTimeout(state.hideControlsTimer);playerOverlay.classList.remove('controls-hidden');playerOverlay.style.opacity='1';playerOverlay.style.pointerEvents='auto';state.controlsVisible=true;const p=calcSliderPos(e.touches[0]);if(p){timeSlider.value=p.tgt;setActiveTime(p.tgt);lastSliderSeekTs=performance.now();lastSliderSeekVal=p.tgt;currentTimeDisplay.textContent=formatTime(p.tgt);showSliderBadge(p.r,p.tgt);}},{passive:false});
     timeSlider.addEventListener('touchmove',(e)=>{if(!isSliderDragging)return;e.preventDefault();e.stopPropagation();clearTimeout(state.hideControlsTimer);pendingSliderTouch=e.touches[0];if(!sliderRafId)sliderRafId=requestAnimationFrame(flushSliderScrub);},{passive:false});
     const endSliderTouch=(e)=>{if(!isSliderDragging)return;e.preventDefault();e.stopPropagation();if(sliderRafId){cancelAnimationFrame(sliderRafId);sliderRafId=null;}const t=(e.changedTouches&&e.changedTouches[0])||pendingSliderTouch;pendingSliderTouch=null;const p=calcSliderPos(t);if(p){timeSlider.value=p.tgt;setActiveTime(p.tgt);currentTimeDisplay.textContent=formatTime(p.tgt);showSliderBadge(p.r,p.tgt);}isSliderDragging=false;if(sliderHoverBadge){sliderBadgeFadeT=setTimeout(()=>{sliderHoverBadge.classList.remove('opacity-100');sliderHoverBadge.classList.add('opacity-0');sliderBadgeHideT=setTimeout(()=>sliderHoverBadge.classList.add('hidden'),220);},500);}resetHideControlsTimer();};
     timeSlider.addEventListener('touchend',endSliderTouch,{passive:false});
@@ -4693,7 +4786,7 @@
       }
     }
 
-    headerSettingsBtn.addEventListener('click', openSettings);
+    if (headerSettingsBtn) headerSettingsBtn.addEventListener('click', openSettings);
     playerSettingsBtn.addEventListener('click', openSettings);
     closeSettingsBtn.addEventListener('click', closeSettings);
     settingsBackdrop.addEventListener('click', (e) => {
@@ -5433,7 +5526,7 @@
     const idbYtPut=async o=>{try{const db=await initIndexedDB();db.transaction(STORE_YT,'readwrite').objectStore(STORE_YT).put(o);}catch(_){}};
     const idbYtAll=async()=>{try{const db=await initIndexedDB();return await new Promise(r=>{const q=db.transaction(STORE_YT,'readonly').objectStore(STORE_YT).getAll();q.onsuccess=()=>r((q.result||[]).sort((a,b)=>b.ts-a.ts));q.onerror=()=>r([]);});}catch(_){return[];}};
     const idbYtDel=async id=>{try{const db=await initIndexedDB();db.transaction(STORE_YT,'readwrite').objectStore(STORE_YT).delete(id);}catch(_){}};
-    const renderYtHistory=async()=>{if(!ytHistList)return;const rows=await idbYtAll();if(ytHistBadge)ytHistBadge.textContent=`${rows.length} links`;if(!rows.length){ytHistList.innerHTML='<p class="text-[11px] text-gray-500 py-2">No saved YouTube links yet.</p>';return;}ytHistList.innerHTML='';rows.forEach(it=>{const d=document.createElement('div');d.className='flex items-center justify-between bg-[#141414] border border-[#242424] hover:border-[#ff0022]/50 rounded-xl px-3 py-2 gap-2';d.innerHTML=`<button type="button" class="yt-replay flex-1 text-left min-w-0"><p class="text-xs font-bold text-white truncate">${escapeHtml(it.title||it.url)}</p><p class="text-[10px] text-gray-400 font-mono truncate">${escapeHtml(it.url)} • ${new Date(it.ts).toLocaleDateString()}</p></button><button type="button" class="yt-del p-1.5 text-gray-400 hover:text-[#ff0022] rounded-lg" title="Delete">🗑️</button>`;d.querySelector('.yt-replay').onclick=()=>playYouTubeStream(it.url,it.title);d.querySelector('.yt-del').onclick=async()=>{await idbYtDel(it.id);renderYtHistory();showToast('Removed saved link');};ytHistList.appendChild(d);});};
+    const renderYtHistory=async()=>{if(!ytHistList)return;const rows=await idbYtAll();if(typeof refreshContinueWatchingCard==='function')refreshContinueWatchingCard();if(ytHistBadge)ytHistBadge.textContent=`${rows.length} links`;if(!rows.length){ytHistList.innerHTML='<p class="text-[11px] text-gray-500 py-2">No saved YouTube links yet.</p>';return;}ytHistList.innerHTML='';rows.forEach(it=>{const d=document.createElement('div');d.className='flex items-center justify-between bg-[#141414] border border-[#242424] hover:border-[#ff0022]/50 rounded-xl px-3 py-2 gap-2';d.innerHTML=`<button type="button" class="yt-replay flex-1 text-left min-w-0"><p class="text-xs font-bold text-white truncate">${escapeHtml(it.title||it.url)}</p><p class="text-[10px] text-gray-400 font-mono truncate">${escapeHtml(it.url)} • ${new Date(it.ts).toLocaleDateString()}</p></button><button type="button" class="yt-del p-1.5 text-gray-400 hover:text-[#ff0022] rounded-lg" title="Delete">🗑️</button>`;d.querySelector('.yt-replay').onclick=()=>playYouTubeStream(it.url,it.title);d.querySelector('.yt-del').onclick=async()=>{await idbYtDel(it.id);renderYtHistory();showToast('Removed saved link');};ytHistList.appendChild(d);});};
     let ytPlayer=null,ytPaused=true,ytUserPaused=false,ytDur=0,ytCur=0,ytSyncT=null,ytKeepT=null,bgAnchorEl=null,ytApiP=null,ytFallbackMeta={vid:null,title:'',artist:'YouTube',rawUrls:[],audioUrls:[],audioBlobUrl:null};
     const setBgAnchor=(on,title,vid)=>{
       if(!state.bgAudioEnabled){if(bgAnchorEl)bgAnchorEl.pause();if('mediaSession'in navigator)try{navigator.mediaSession.playbackState='paused';}catch(_){}return;}
@@ -5444,7 +5537,7 @@
       syncMediaSession({title:title||ytFallbackMeta.title||'YouTube Stream',artist:ytFallbackMeta.artist||'YouTube',artworkUrl:thumb,duration:ytDur,position:ytCur,playbackRate:state.playbackSpeed||1,playing:!!on});
     };
     const loadYtApi=()=>ytApiP||(ytApiP=new Promise(res=>{if(window.YT?.Player)return res(true);const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{if(prev)try{prev();}catch(_){}res(true);};const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>res(false);document.head.appendChild(s);setTimeout(()=>res(!!window.YT?.Player),4500);}));
-    const syncYtPlayUI=()=>{if(ytPaused){centerPlayIcon.classList.remove('hidden');centerPauseIcon.classList.add('hidden');}else{centerPlayIcon.classList.add('hidden');centerPauseIcon.classList.remove('hidden');}};
+    const syncYtPlayUI=()=>{if(ytPaused){centerPlayIcon.classList.remove('hidden');centerPauseIcon.classList.add('hidden');}else{centerPlayIcon.classList.add('hidden');centerPauseIcon.classList.remove('hidden');}if(audioVinylDisc&&state.audioOnlyMode){audioVinylDisc.classList.add('vinyl-spinning');audioVinylDisc.classList.toggle('vinyl-paused',ytPaused);}};
     window.__ytBridge={
       active:()=>!!(ytFbWrap&&!ytFbWrap.classList.contains('hidden')),
       paused:()=>ytPaused,dur:()=>ytDur,cur:()=>ytCur,setVol:p=>{try{ytPlayer?.unMute?.();ytPlayer?.setVolume?.(Math.round(p*100));if(bgHandoffMode==='yt')bgMediaAudio.volume=p;}catch(_){}},
@@ -5492,10 +5585,13 @@
         syncYtPlayUI();
       }
     };
-    function closeYtFallback(){clearInterval(ytSyncT);clearInterval(ytKeepT);stopBgAudioHandoff(true);if(bgAnchorEl){bgAnchorEl.pause();bgAnchorEl.removeAttribute('src');}ytFallbackMeta={vid:null,title:'',artist:'YouTube',rawUrls:[],audioUrls:[],audioBlobUrl:null};if(ytPlayer){try{ytPlayer.destroy();}catch(_){}ytPlayer=null;}ytPaused=true;ytUserPaused=false;ytDur=0;ytCur=0;if(ytFbWrap)ytFbWrap.classList.add('hidden');if(ytFbMount){ytFbMount.innerHTML='';ytFbMount.style.pointerEvents='none';}if(ytTapBtn)ytTapBtn.classList.add('hidden');if(screenLockBtn)screenLockBtn.classList.remove('hidden');if(playerOverlay){playerOverlay.style.pointerEvents='auto';playerOverlay.style.background='';}}
+    function closeYtFallback(){clearInterval(ytSyncT);clearInterval(ytKeepT);stopBgAudioHandoff(true);if(bgAnchorEl){bgAnchorEl.pause();bgAnchorEl.removeAttribute('src');}ytFallbackMeta={vid:null,title:'',artist:'YouTube',rawUrls:[],audioUrls:[],audioBlobUrl:null};if(ytPlayer){try{ytPlayer.destroy();}catch(_){}ytPlayer=null;}ytPaused=true;ytUserPaused=false;ytDur=0;ytCur=0;if(ytFbWrap)ytFbWrap.classList.add('hidden');if(ytFbMount){ytFbMount.innerHTML='';ytFbMount.style.pointerEvents='none';ytFbMount.style.opacity='';}if(ytTapBtn)ytTapBtn.classList.add('hidden');if(screenLockBtn)screenLockBtn.classList.remove('hidden');if(playerOverlay){playerOverlay.style.pointerEvents='auto';playerOverlay.style.background='';}}
     async function mountYtFallback(vid,title,extraMeta={}){
+      if(typeof resetVideoZoom==='function')resetVideoZoom(true);
+      if(typeof clearAbLoop==='function')clearAbLoop(true);
       video.pause();state.isCurrentAudio=false;switchToPlayerView();
       ytFallbackMeta={vid,title:title||`YouTube (${vid})`,artist:extraMeta.artist||'YouTube',rawUrls:[...(extraMeta.rawUrls||[])],audioUrls:[...(extraMeta.audioUrls||[])],audioBlobUrl:extraMeta.audioBlobUrl||null};
+      if(state.audioOnlyMode&&typeof applyAudioOnlyVisuals==='function')applyAudioOnlyVisuals();
       if(!ytFallbackMeta.audioUrls.length&&!ytFallbackMeta.rawUrls.length){
         resolveYtDirectStreams(vid).then(r=>{
           if(ytFallbackMeta.vid===vid){
@@ -5577,7 +5673,34 @@
     if(glowEl){glowEl.checked=state.ambientGlow;glowEl.onchange=e=>{state.ambientGlow=e.target.checked;localStorage.setItem('bunny_ambient_glow',String(state.ambientGlow));syncGlowStyle();showToast(state.ambientGlow?'Ambient Glow ON':'Ambient Glow OFF');};}
     syncGlowStyle();
     const ambCanvas=document.createElement('canvas');ambCanvas.width=8;ambCanvas.height=8;const ambCtx=ambCanvas.getContext('2d',{willReadFrequently:true});
-    setInterval(()=>{if(!state.ambientGlow||!glowBackdrop||video.paused||video.ended||video.readyState<2||state.isCurrentAudio)return;try{ambCtx.drawImage(video,0,0,8,8);const d=ambCtx.getImageData(0,0,8,8).data;let r=0,g=0,b=0,n=d.length/4;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];}glowBackdrop.style.background=`radial-gradient(circle at 50% 50%, rgba(${Math.round(r/n)},${Math.round(g/n)},${Math.round(b/n)},0.85), rgba(10,10,10,0))`;}catch(_){glowBackdrop.style.background='radial-gradient(circle at 50% 50%, rgba(255,0,34,0.45), rgba(10,10,10,0))';}},260);
+    setInterval(()=>{if(!state.ambientGlow||!glowBackdrop||video.paused||video.ended||video.readyState<2||state.isCurrentAudio||state.audioOnlyMode)return;try{ambCtx.drawImage(video,0,0,8,8);const d=ambCtx.getImageData(0,0,8,8).data;let r=0,g=0,b=0,n=d.length/4;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];}glowBackdrop.style.background=`radial-gradient(circle at 50% 50%, rgba(${Math.round(r/n)},${Math.round(g/n)},${Math.round(b/n)},0.85), rgba(10,10,10,0))`;}catch(_){glowBackdrop.style.background='radial-gradient(circle at 50% 50%, rgba(255,0,34,0.45), rgba(10,10,10,0))';}},260);
+
+    // Pro Features: Sleep Timer, A-B Loop Repeater & Audio-Only Mode
+    const sleepBtn=document.getElementById('sleepTimerBtn'),sleepModal=document.getElementById('sleepTimerModal'),closeSleepBtn=document.getElementById('closeSleepModalBtn'),sleepBadge=document.getElementById('sleepTimerBadge'),setSleepBadge=document.getElementById('settingsSleepBadge'),sleepOptBtns=document.querySelectorAll('.sleep-opt-btn');
+    let sleepEndTs=0,sleepIv=null,sleepMinSel=0;
+    const renderSleepUI=()=>{const rem=sleepEndTs>0?Math.max(0,Math.ceil((sleepEndTs-Date.now())/1000)):0,txt=rem>0?`${String(Math.floor(rem/60)).padStart(2,'0')}:${String(rem%60).padStart(2,'0')}`:'Off';if(sleepBadge){sleepBadge.textContent=txt;sleepBadge.classList.toggle('hidden',rem<=0);}if(setSleepBadge)setSleepBadge.textContent=txt;sleepOptBtns.forEach(b=>{const act=parseInt(b.dataset.sleepMin,10)===sleepMinSel;b.className=act?'sleep-opt-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#ff0022] text-white border border-[#ff0022]':'sleep-opt-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#222] text-gray-300 border border-[#333] hover:text-white';});};
+    const setSleepTimer=m=>{clearInterval(sleepIv);sleepMinSel=m;if(!m||m<=0){sleepEndTs=0;renderSleepUI();showToast('⏳ Sleep Timer: Off');return;}sleepEndTs=Date.now()+m*60000;renderSleepUI();showToast(`⏳ Sleep Timer set: ${m} min`);sleepIv=setInterval(()=>{const rem=sleepEndTs-Date.now();if(rem<=0){clearInterval(sleepIv);sleepEndTs=0;sleepMinSel=0;renderSleepUI();state.userPaused=true;state.isPlaying=false;if(window.__ytBridge?.active())window.__ytBridge.pause();try{video.pause();}catch(_){}try{bgMediaAudio.pause();}catch(_){}updatePlayPauseUI();showToast('⏳ Sleep Timer ended — Playback paused');}else renderSleepUI();},1000);};
+    if(sleepBtn)sleepBtn.addEventListener('click',e=>{e.stopPropagation();sleepModal?.classList.remove('hidden');});
+    if(closeSleepBtn)closeSleepBtn.addEventListener('click',e=>{e.stopPropagation();sleepModal?.classList.add('hidden');});
+    if(sleepModal)sleepModal.addEventListener('click',e=>{if(e.target===sleepModal)sleepModal.classList.add('hidden');});
+    sleepOptBtns.forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();setSleepTimer(parseInt(b.dataset.sleepMin,10)||0);sleepModal?.classList.add('hidden');}));
+
+    const abBtn=document.getElementById('abLoopBtn'),setAbBtn=document.getElementById('settingsAbLoopBtn'),setAbSt=document.getElementById('settingsAbStatus');
+    const renderAbUI=()=>{const{a,b}=state.abLoop,lbl=a===null?'A-B':(b===null?'A•':'A↔B');[abBtn,setAbBtn].forEach(el=>{if(!el)return;el.textContent=lbl;el.classList.toggle('bg-[#ff0022]',a!==null);el.classList.toggle('text-white',a!==null);});if(setAbSt)setAbSt.textContent=a===null?'Off • Tap to mark Point A → Point B → Clear':(b===null?`Point A set at ${formatTime(a)} • Tap again for B`:`Looping ${formatTime(a)} ↔ ${formatTime(b)}`);};
+    function clearAbLoop(silent=false){state.abLoop={a:null,b:null};renderAbUI();if(!silent)showToast('🔁 A-B Loop cleared');}
+    function toggleAbLoop(){const cur=window.__ytBridge?.active()?(bgHandoffMode==='yt'?bgMediaAudio.currentTime:window.__ytBridge.cur()):video.currentTime;if(!isFinite(cur))return;if(state.abLoop.a===null){state.abLoop.a=cur;showToast(`🔁 Point A set: ${formatTime(cur)}`);}else if(state.abLoop.b===null){if(Math.abs(cur-state.abLoop.a)<0.4){showToast('Move playhead slightly for Point B');return;}const s=Math.min(state.abLoop.a,cur),e=Math.max(state.abLoop.a,cur);state.abLoop={a:s,b:e};setActiveTime(s);showToast(`🔁 Looping ${formatTime(s)} → ${formatTime(e)}`);}else{state.abLoop={a:null,b:null};showToast('🔁 A-B Loop cleared');}renderAbUI();}
+    if(abBtn)abBtn.addEventListener('click',e=>{e.stopPropagation();toggleAbLoop();});
+    if(setAbBtn)setAbBtn.addEventListener('click',e=>{e.stopPropagation();toggleAbLoop();});
+    const enforceAbLoop=()=>{const{a,b}=state.abLoop;if(a===null||b===null)return;const isYt=window.__ytBridge?.active(),cur=isYt?(bgHandoffMode==='yt'?bgMediaAudio.currentTime:window.__ytBridge.cur()):(bgHandoffMode==='video'?bgMediaAudio.currentTime:video.currentTime);if(isFinite(cur)&&cur>=b){if(isYt&&bgHandoffMode!=='yt')window.__ytBridge.seekTo(a);else if(bgHandoffMode)bgMediaAudio.currentTime=a;else video.currentTime=a;}};
+    video.addEventListener('timeupdate',enforceAbLoop);
+    setInterval(enforceAbLoop,120);
+
+    const aoBtn=document.getElementById('audioOnlyBtn'),aoTog=document.getElementById('audioOnlyToggle');
+    function applyAudioOnlyVisuals(){const on=!!state.audioOnlyMode,isYt=window.__ytBridge?.active();if(on){if(video)video.style.opacity='0';if(ytFbMount)ytFbMount.style.opacity='0';if(audioVisualizerWrapper){audioVisualizerWrapper.classList.remove('hidden');audioVisualizerWrapper.classList.add('flex');}if(audioTrackTitle)audioTrackTitle.textContent=currentVideoTitle?.textContent||state.currentVideo?.name||'Audio-Only Stream';if(audioTrackFormatBadge)audioTrackFormatBadge.textContent='AUDIO ONLY • SAVER';if(audioVinylDisc){audioVinylDisc.classList.add('vinyl-spinning');audioVinylDisc.classList.toggle('vinyl-paused',window.__ytBridge?.active()?window.__ytBridge.paused():video.paused);}}else{if(!state.isCurrentAudio){if(video){video.classList.remove('hidden');video.style.opacity='';}if(ytFbMount)ytFbMount.style.opacity='';if(audioVisualizerWrapper){audioVisualizerWrapper.classList.add('hidden');audioVisualizerWrapper.classList.remove('flex');}if(audioVinylDisc)audioVinylDisc.classList.remove('vinyl-spinning');}}if(aoBtn){aoBtn.classList.toggle('bg-[#ff0022]',on);aoBtn.classList.toggle('text-white',on);}if(aoTog)aoTog.checked=on;if(isYt&&on&&bgHandoffMode!=='yt'){const src=ytFallbackMeta.audioBlobUrl||ytFallbackMeta.audioUrls?.[0];if(src){const pos=window.__ytBridge.cur()||0,muted=window.__ytBridge.muted(),playing=!window.__ytBridge.paused();bgHandoffMode='yt';try{ytPlayer?.pauseVideo?.();}catch(_){}startBgAudioAt(src,pos,state.playbackSpeed||1,muted?0:video.volume,{title:ytFallbackMeta.title,artist:ytFallbackMeta.artist,artworkUrl:ytFallbackMeta.vid?`https://i.ytimg.com/vi/${ytFallbackMeta.vid}/hqdefault.jpg`:null,duration:ytDur});if(!playing)bgMediaAudio.pause();}}else if(isYt&&!on&&bgHandoffMode==='yt'&&!document.hidden){window.__ytBridge.restoreFromBg();}}
+    function setAudioOnlyMode(on){state.audioOnlyMode=!!on;applyAudioOnlyVisuals();showToast(state.audioOnlyMode?'🎵 Audio-Only Saver ON (Video hidden)':'🎬 Video Frame Restored');}
+    if(aoBtn)aoBtn.addEventListener('click',e=>{e.stopPropagation();setAudioOnlyMode(!state.audioOnlyMode);});
+    if(aoTog)aoTog.addEventListener('change',e=>setAudioOnlyMode(e.target.checked));
+    refreshContinueWatchingCard();
 
     function extractQueryMediaUrls(sp){const u=['video','url','stream','src','blob','file'].flatMap(k=>sp.getAll(k)).flatMap(v=>String(v||'').split(',')).map(v=>v.trim()).filter(Boolean).map(resolveInboundTargetUrl);if(!u.length){const m=(sp.get('text')||'').match(/(https?:\/\/[^\s]+|blob:[^\s]+|content:\/\/[^\s]+)/i);if(m)u.push(resolveInboundTargetUrl(m[1]));}return u;}
     const getCombinedInboundParams=()=>{const sp=new URLSearchParams(window.location.search);if(window.location.hash&&window.location.hash.includes('=')){try{const hp=new URLSearchParams(window.location.hash.replace(/^#[!?]?/,''));for(const [k,v] of hp.entries())if(!sp.has(k))sp.append(k,v);}catch(_){}}return sp;};
