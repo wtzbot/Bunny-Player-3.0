@@ -2077,6 +2077,7 @@
       userPaused: false,
       deferredPrompt: null,
       inboundVideoLoaded: false,
+      launchQueuePending: false,
       isVideoVertical: false,
       videoOrientationType: 'landscape',
       isCurrentAudio: false,
@@ -2088,9 +2089,26 @@
       brightnessHUDTimer: null
     };
 
+    // Capture OS / Browser "Open with" File Handling LaunchParams immediately before DOMContentLoaded
+    let __pendingLaunchParams = null;
+    if ('launchQueue' in window) {
+      window.launchQueue.setConsumer((lp) => {
+        if (!lp) return;
+        const hasFiles = Array.isArray(lp.files) && lp.files.length > 0;
+        if (hasFiles || lp.targetURL) {
+          state.launchQueuePending = true;
+          if (typeof window.__handleLaunchParams === 'function') {
+            window.__handleLaunchParams(lp);
+          } else {
+            __pendingLaunchParams = lp;
+          }
+        }
+      });
+    }
+
     // Media Format Categories
-    const VIDEO_EXTENSIONS = ['mp4', 'mkv', 'webm', 'mov', 'm4v', 'ts'];
-    const AUDIO_EXTENSIONS = ['mp3', 'wav', 'm4a', 'flac'];
+    const VIDEO_EXTENSIONS = ['mp4', 'mkv', 'webm', 'mov', 'm4v', 'ts', 'm2ts', 'avi', '3gp', 'ogv', 'flv', 'wmv', 'mpeg', 'mpg'];
+    const AUDIO_EXTENSIONS = ['mp3', 'wav', 'm4a', 'flac', 'ogg', 'aac', 'opus', 'weba'];
     const ALL_MEDIA_EXTENSIONS = [...VIDEO_EXTENSIONS, ...AUDIO_EXTENSIONS];
 
     function getFileExtension(name = '') {
@@ -2659,6 +2677,8 @@
         return false;
       }
 
+      if (state.inboundVideoLoaded || state.launchQueuePending) return false;
+
       // Check if session has a remote URL (like sample video or network link)
       if (lastSession.url || lastSession.name.includes('Big Buck Bunny') || lastSession.name.includes('Sample')) {
         const url = lastSession.url || 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4';
@@ -2677,6 +2697,7 @@
 
       // Query IndexedDB for persistent FileHandle
       const fileHandle = await getFileHandleFromDB(lastSession.name);
+      if (state.inboundVideoLoaded || state.launchQueuePending) return false;
       if (fileHandle) {
         try {
           let perm = await fileHandle.queryPermission({ mode: 'read' });
@@ -2730,37 +2751,75 @@
       return false;
     }
 
+    let __inboundCachePromise = null;
     async function checkInboundSharedMediaFromCache() {
-      try {
-        if (!('caches' in window)) return false;
-        const cache = await caches.open('bunny-shared-media');
-        const cachedResponse = await cache.match('/__inbound_shared_video__');
-        if (!cachedResponse) return false;
+      if (state.inboundVideoLoaded) return true;
+      if (__inboundCachePromise) return __inboundCachePromise;
+      __inboundCachePromise = (async () => {
+        try {
+          if (!('caches' in window)) return false;
+          const cache = await caches.open('bunny-shared-media');
+          const cachedResponse = await cache.match('/__inbound_shared_video__');
+          if (!cachedResponse) return false;
 
-        const timestamp = parseInt(cachedResponse.headers.get('X-Shared-Timestamp') || '0', 10);
-        if (Date.now() - timestamp > 120000) {
+          const timestamp = parseInt(cachedResponse.headers.get('X-Shared-Timestamp') || '0', 10);
+          const count = Math.max(1, parseInt(cachedResponse.headers.get('X-Shared-Count') || '1', 10));
+          const safeDecode = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
+
+          if (Date.now() - timestamp > 120000) {
+            await cache.delete('/__inbound_shared_video__');
+            for (let i = 0; i < count; i++) await cache.delete(`/__inbound_shared_video_${i}__`);
+            return false;
+          }
+
+          const readCachedFile = async (res, fallbackIdx) => {
+            const rawName = res.headers.get('X-File-Name') || `Shared Media ${fallbackIdx + 1}`;
+            const fileName = safeDecode(rawName);
+            const mimeType = res.headers.get('Content-Type') || 'video/mp4';
+            const blob = await res.blob();
+            return new File([blob], fileName, { type: mimeType });
+          };
+
+          const files = [];
+          if (count > 1) {
+            for (let i = 0; i < count; i++) {
+              const r = await cache.match(`/__inbound_shared_video_${i}__`);
+              if (r) files.push(await readCachedFile(r, i));
+              await cache.delete(`/__inbound_shared_video_${i}__`);
+            }
+          }
+          if (!files.length) {
+            files.push(await readCachedFile(cachedResponse, 0));
+          }
           await cache.delete('/__inbound_shared_video__');
+          await cache.delete('/__inbound_shared_video_0__');
+
+          state.inboundVideoLoaded = true;
+          hideDirPermissionModal();
+          if (files.length === 1) {
+            handleLocalVideoSelection(files[0]);
+          } else {
+            state.playlist = files.map(f => ({
+              name: f.name,
+              size: f.size,
+              type: f.type || (isAudioFileName(f.name) ? 'audio/mpeg' : 'video/mp4'),
+              handle: null,
+              file: f,
+              url: URL.createObjectURL(f)
+            }));
+            switchToPlayerView();
+            showToast(`⚡ Opened ${files.length} shared files`);
+            playTrackAtIndex(0);
+          }
+          return true;
+        } catch (err) {
+          console.warn('Check inbound shared media error:', err);
           return false;
+        } finally {
+          __inboundCachePromise = null;
         }
-
-        const rawName = cachedResponse.headers.get('X-File-Name') || 'Shared Video';
-        const fileName = decodeURIComponent(rawName);
-        const mimeType = cachedResponse.headers.get('Content-Type') || 'video/mp4';
-        const blob = await cachedResponse.blob();
-        const file = new File([blob], fileName, { type: mimeType });
-
-        await cache.delete('/__inbound_shared_video__');
-        state.inboundVideoLoaded = true;
-        if (typeof handleLocalVideoSelection === 'function') {
-          handleLocalVideoSelection(file);
-        } else if (typeof loadVideo === 'function') {
-          loadVideo(file);
-        }
-        return true;
-      } catch (err) {
-        console.warn('Check inbound shared media error:', err);
-        return false;
-      }
+      })();
+      return __inboundCachePromise;
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
@@ -2770,16 +2829,17 @@
       setLanguage(currentLang);
       applyRotationLockMode(state.rotationLockMode, true);
 
-      // Check for incoming video intent from File Manager, Android TWA, or Share Target
+      // Check for incoming video intent from File Manager, Android TWA, File Handling API, or Share Target
       const urlParams = new URLSearchParams(window.location.search);
-      const isSharedIntent = urlParams.has('shared') || urlParams.has('video') || urlParams.has('url') || urlParams.has('stream') || urlParams.has('src') || urlParams.has('blob') || urlParams.has('file');
+      const isSharedIntent = urlParams.has('shared') || urlParams.has('video') || urlParams.has('url') || urlParams.has('stream') || urlParams.has('src') || urlParams.has('blob') || urlParams.has('file') || urlParams.has('text') || state.launchQueuePending;
 
       if (isSharedIntent) {
         switchToPlayerView();
         let pollCount = 0;
         const pollSharedCache = async () => {
+          if (state.inboundVideoLoaded) return;
           const ok = await checkInboundSharedMediaFromCache();
-          if (!ok && pollCount < 15 && !state.inboundVideoLoaded) {
+          if (!ok && pollCount < 15 && !state.inboundVideoLoaded && !state.launchQueuePending) {
             pollCount++;
             setTimeout(pollSharedCache, 200);
           }
@@ -2790,18 +2850,20 @@
 
       // Check cache in case redirect had no query params
       const cachedHandled = await checkInboundSharedMediaFromCache();
-      if (cachedHandled || state.inboundVideoLoaded) return;
+      if (cachedHandled || state.inboundVideoLoaded || state.launchQueuePending) return;
 
       // 1. Robust Asynchronous IndexedDB FileSystemDirectoryHandle Verification (zero visual flicker)
       try {
         const storedFolderHandle = await getSavedDirHandleFromDB();
+        if (state.inboundVideoLoaded || state.launchQueuePending) return;
         const isDirHandle = storedFolderHandle && typeof storedFolderHandle.queryPermission === 'function';
         if (isDirHandle) {
           const permStatus = await storedFolderHandle.queryPermission({ mode: 'read' });
+          if (state.inboundVideoLoaded || state.launchQueuePending) return;
           if (permStatus === 'granted' || permStatus === 'prompt') {
             if (accessModalEl) accessModalEl.style.display = 'none';
             pendingDirHandleForPerm = null;
-            loadDirectoryFiles(storedFolderHandle, true).catch((err) => console.warn('Background directory scan skipped:', err));
+            loadVideosFromDirHandle(storedFolderHandle, true).catch((err) => console.warn('Background directory scan skipped:', err));
           } else {
             showDirPermissionModal(storedFolderHandle);
           }
@@ -2812,6 +2874,8 @@
         console.warn('IndexedDB FileSystemDirectoryHandle verification error:', err);
         if (accessModalEl) accessModalEl.style.display = 'none';
       }
+
+      if (state.inboundVideoLoaded || state.launchQueuePending) return;
 
       // 2. Instant Smart Auto-Resume on App Re-open (only if not an inbound intent)
       await attemptInstantAutoResume();
@@ -4264,6 +4328,8 @@
     // Dedicated Native File & Share Loader Handler
     function handleLocalVideoSelection(file, fileHandle = null) {
       if (!file) return;
+      state.inboundVideoLoaded = true;
+      hideDirPermissionModal();
       const isAudio = isAudioFileName(file.name) || (file.type && file.type.startsWith('audio/'));
       const playableItem = {
         name: file.name,
@@ -4682,7 +4748,7 @@
           }
           const nr = await fetch('/index.html?t=' + Date.now(), { cache: 'no-store' });
           if (nr && nr.ok && 'caches' in window) {
-            const c = await caches.open('bunny-player-v9');
+            const c = await caches.open('bunny-player-v10');
             await Promise.all([c.put('/index.html', nr.clone()), c.put('/', nr.clone())]);
             if (otaUpdateStatusText) otaUpdateStatusText.textContent = 'Synced latest build! Reloading...';
             showToast('✅ Updated to latest build');
@@ -5353,9 +5419,9 @@
     }
 
     // 1. Hardened 100% Offline + Instant OTA Embedded Service Worker
-    const INLINE_SW_SOURCE = "const C='bunny-player-v9',A=['/','/index.html','/manifest.json','/icon.svg','/pwa-192x192.png','/pwa-512x512.png','/pwa-maskable-512x512.png','/apple-touch-icon.png','/peerjs.min.js','https://cdn.tailwindcss.com'];self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING'||(e.data&&e.data.type==='SKIP_WAITING'))self.skipWaiting();});self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.allSettled(A.map(u=>fetch(u,{mode:u.startsWith('http')?'no-cors':'same-origin',cache:u.startsWith('http')?'default':'no-store'}).then(r=>(r&&(r.ok||r.type==='opaque'))?c.put(u,r):null).catch(()=>c.add(u).catch(()=>{}))))).then(()=>self.skipWaiting()))});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.map(k=>(k!==C&&k!=='bunny-shared-media')?caches.delete(k):null))).then(()=>self.clients.claim()))});self.addEventListener('fetch',e=>{const q=e.request,u=q.url;if(q.headers.get('range')||u.startsWith('blob:')||u.startsWith('data:')||u.includes('/api/'))return;if(q.method==='POST'){e.respondWith((async()=>{const redir=new URL('/',self.location.origin);redir.searchParams.set('shared','true');redir.searchParams.set('t',Date.now().toString());try{const fd=await q.formData();for(const k of ['title','text','url']){const v=fd.get(k);if(typeof v==='string'&&v.trim())redir.searchParams.set(k,v.trim());}let vf=fd.get('video')||fd.get('file')||fd.get('media');if(!vf)for(const v of fd.values())if(v instanceof File&&(v.type.startsWith('video/')||/\\.(mp4|mkv|webm|mov|m4v|ts|avi|3gp|ogv|flv|wmv)$/i.test(v.name))){vf=v;break;}if(vf){const sc=await caches.open('bunny-shared-media'),hd=new Headers({'Content-Type':vf.type||'video/mp4','X-File-Name':encodeURIComponent(vf.name||'Shared Video'),'X-Shared-Timestamp':Date.now().toString()});await sc.put('/__inbound_shared_video__',new Response(vf,{headers:hd}));const cls=await self.clients.matchAll({type:'window',includeUncontrolled:true});for(const cl of cls)cl.postMessage({type:'SHARED_VIDEO_FILE',file:vf});}}catch(_){}return Response.redirect(redir.href,303)})());return;}if(!u.startsWith(self.location.origin)&&!u.includes('cdn.tailwindcss.com'))return;const isDoc=q.mode==='navigate'||q.destination==='document'||(q.headers.get('accept')||'').includes('text/html');if(isDoc){e.respondWith(caches.open(C).then(async c=>{const hit=(await c.match(q,{ignoreSearch:true}))||(await c.match('/index.html'))||(await c.match('/'));const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),2500);try{const net=await fetch(q,{cache:'no-store',signal:ac.signal});clearTimeout(tm);if(net&&net.status===200){c.put('/index.html',net.clone());c.put('/',net.clone());return net;}}catch(_){clearTimeout(tm);}return hit||fetch(q).then(r=>{if(r&&r.status===200){c.put('/index.html',r.clone());c.put('/',r.clone());}return r;}).catch(()=>new Response('Offline cache missing',{status:503}));}));return;}e.respondWith(caches.open(C).then(async c=>{const hit=await c.match(q,{ignoreSearch:true});if(hit)return hit;try{const r=await fetch(q);if(r&&(r.status===200||r.type==='opaque')&&q.method==='GET')c.put(q,r.clone());return r;}catch(_){return hit||Response.error();}}));});";
+    const INLINE_SW_SOURCE = "const C='bunny-player-v10',A=['/','/index.html','/manifest.json','/icon.svg','/pwa-192x192.png','/pwa-512x512.png','/pwa-maskable-512x512.png','/apple-touch-icon.png','/peerjs.min.js','https://cdn.tailwindcss.com'];self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING'||(e.data&&e.data.type==='SKIP_WAITING'))self.skipWaiting();});self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.allSettled(A.map(u=>fetch(u,{mode:u.startsWith('http')?'no-cors':'same-origin',cache:u.startsWith('http')?'default':'no-store'}).then(r=>(r&&(r.ok||r.type==='opaque'))?c.put(u,r):null).catch(()=>c.add(u).catch(()=>{}))))).then(()=>self.skipWaiting()))});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.map(k=>(k!==C&&k!=='bunny-shared-media')?caches.delete(k):null))).then(()=>self.clients.claim()))});self.addEventListener('fetch',e=>{const q=e.request,u=q.url;if(q.headers.get('range')||u.startsWith('blob:')||u.startsWith('data:')||u.includes('/api/'))return;if(q.method==='POST'){e.respondWith((async()=>{const redir=new URL('/',self.location.origin);redir.searchParams.set('shared','true');redir.searchParams.set('t',Date.now().toString());try{const fd=await q.formData();for(const k of ['title','text','url']){const v=fd.get(k);if(typeof v==='string'&&v.trim())redir.searchParams.set(k,v.trim());}const all=[],fb=[];for(const v of fd.values()){if(v instanceof File&&v.size>0){if(/^(video|audio)\\//i.test(v.type)||/\\.(mp4|mkv|webm|mov|m4v|ts|m2ts|avi|3gp|ogv|flv|wmv|mpeg|mpg|mp3|wav|m4a|flac|ogg|aac|opus|weba)$/i.test(v.name))all.push(v);else fb.push(v);}}const files=all.length?all:fb;if(files.length){const sc=await caches.open('bunny-shared-media'),ts=Date.now().toString(),mkH=(f,cnt)=>new Headers({'Content-Type':f.type||'video/mp4','X-File-Name':encodeURIComponent(f.name||'Shared Media'),'X-Shared-Timestamp':ts,'X-Shared-Count':String(cnt)});await sc.put('/__inbound_shared_video__',new Response(files[0],{headers:mkH(files[0],files.length)}));await Promise.all(files.map((f,i)=>sc.put(`/__inbound_shared_video_${i}__`,new Response(f,{headers:mkH(f,files.length)}))));const cls=await self.clients.matchAll({type:'window',includeUncontrolled:true});for(const cl of cls)cl.postMessage({type:'SHARED_VIDEO_FILE',file:files[0],files});}}catch(_){}return Response.redirect(redir.href,303)})());return;}if(!u.startsWith(self.location.origin)&&!u.includes('cdn.tailwindcss.com'))return;const isDoc=q.mode==='navigate'||q.destination==='document'||(q.headers.get('accept')||'').includes('text/html');if(isDoc){e.respondWith(caches.open(C).then(async c=>{const hit=(await c.match(q,{ignoreSearch:true}))||(await c.match('/index.html'))||(await c.match('/'));const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),2500);try{const net=await fetch(q,{cache:'no-store',signal:ac.signal});clearTimeout(tm);if(net&&net.status===200){c.put('/index.html',net.clone());c.put('/',net.clone());return net;}}catch(_){clearTimeout(tm);}return hit||fetch(q).then(r=>{if(r&&r.status===200){c.put('/index.html',r.clone());c.put('/',r.clone());}return r;}).catch(()=>new Response('Offline cache missing',{status:503}));}));return;}e.respondWith(caches.open(C).then(async c=>{const hit=await c.match(q,{ignoreSearch:true});if(hit)return hit;try{const r=await fetch(q);if(r&&(r.status===200||r.type==='opaque')&&q.method==='GET')c.put(q,r.clone());return r;}catch(_){return hit||Response.error();}}));});";
     function showOtaUpdatePrompt(waitingSw){const b=document.getElementById('otaUpdateBanner'),a=document.getElementById('otaUpdateApplyBtn'),d=document.getElementById('otaUpdateDismissBtn');if(!b||!waitingSw)return;b.classList.remove('hidden');if(a)a.onclick=()=>{a.textContent='Updating...';waitingSw.postMessage({type:'SKIP_WAITING'});};if(d)d.onclick=()=>b.classList.add('hidden');}
-    async function registerServiceWorker(){if('caches'in window){try{const c=await caches.open('bunny-player-v9');fetch('/index.html',{cache:'no-store'}).then(nr=>nr.ok?Promise.all([c.put('/index.html',nr.clone()),c.put('/',nr.clone()),c.put(window.location.pathname,nr)]):null).catch(()=>{});fetch('https://cdn.tailwindcss.com',{mode:'no-cors'}).then(tr=>tr?c.put('https://cdn.tailwindcss.com',tr):null).catch(()=>{});}catch(_){}}if(!('serviceWorker'in navigator))return;let reg=null,reloadingForSw=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloadingForSw)return;reloadingForSw=true;window.location.reload();});for(const ep of ['/sw.js','/public/sw.js']){try{reg=await navigator.serviceWorker.register(ep,{scope:'/',updateViaCache:'none'});if(reg)break;}catch(_){}}if(!reg){try{reg=await navigator.serviceWorker.register(URL.createObjectURL(new Blob([INLINE_SW_SOURCE],{type:'application/javascript'})),{scope:'/'});}catch(_){}}if(reg){window.__bunnySwReg=reg;if(reg.waiting&&navigator.serviceWorker.controller)showOtaUpdatePrompt(reg.waiting);reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller)showOtaUpdatePrompt(nw);});});reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{});});}navigator.serviceWorker.addEventListener('message',ev=>{if(ev.data&&ev.data.type==='SHARED_VIDEO_FILE'&&ev.data.file){state.inboundVideoLoaded=true;if(typeof handleLocalVideoSelection==='function')handleLocalVideoSelection(ev.data.file);else if(typeof loadVideo==='function')loadVideo(ev.data.file);}});}
+    async function registerServiceWorker(){if('caches'in window){try{const c=await caches.open('bunny-player-v10');fetch('/index.html',{cache:'no-store'}).then(nr=>nr.ok?Promise.all([c.put('/index.html',nr.clone()),c.put('/',nr.clone()),c.put(window.location.pathname,nr)]):null).catch(()=>{});fetch('https://cdn.tailwindcss.com',{mode:'no-cors'}).then(tr=>tr?c.put('https://cdn.tailwindcss.com',tr):null).catch(()=>{});}catch(_){}}if(!('serviceWorker'in navigator))return;let reg=null,reloadingForSw=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloadingForSw)return;reloadingForSw=true;window.location.reload();});for(const ep of ['/sw.js','/public/sw.js']){try{reg=await navigator.serviceWorker.register(ep,{scope:'/',updateViaCache:'none'});if(reg)break;}catch(_){}}if(!reg){try{reg=await navigator.serviceWorker.register(URL.createObjectURL(new Blob([INLINE_SW_SOURCE],{type:'application/javascript'})),{scope:'/'});}catch(_){}}if(reg){window.__bunnySwReg=reg;if(reg.waiting&&navigator.serviceWorker.controller)showOtaUpdatePrompt(reg.waiting);reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller)showOtaUpdatePrompt(nw);});});reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{});});}navigator.serviceWorker.addEventListener('message',ev=>{if(!ev.data||ev.data.type!=='SHARED_VIDEO_FILE')return;const fs=Array.isArray(ev.data.files)&&ev.data.files.length?ev.data.files:(ev.data.file?[ev.data.file]:[]);if(!fs.length)return;state.inboundVideoLoaded=true;hideDirPermissionModal();if(fs.length===1){handleLocalVideoSelection(fs[0]);return;}state.playlist=fs.map(f=>({name:f.name,size:f.size,type:f.type||(isAudioFileName(f.name)?'audio/mpeg':'video/mp4'),handle:null,file:f,url:URL.createObjectURL(f)}));switchToPlayerView();showToast(`⚡ Opened ${fs.length} shared files`);playTrackAtIndex(0);});}
     if(document.readyState==='complete')registerServiceWorker();else window.addEventListener('load',registerServiceWorker);
 
     // 2. App Lifecycle Share Handler, Parallel Raw Stream Extractor + Fallback Player, Auto-Next/Repeat & Ambient Glow
@@ -5451,7 +5517,7 @@
         if(ytFbMount)ytFbMount.innerHTML=`<iframe class="w-full h-full border-0" src="https://www.youtube-nocookie.com/embed/${vid}?autoplay=1&controls=0&fs=0&disablekb=1&iv_load_policy=3&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture"></iframe>`;
         ytPaused=false;state.isPlaying=true;syncYtPlayUI();setBgAnchor(true,ytFallbackMeta.title,vid);showControls();return;
       }
-      ytPlayer=new YT.Player('ytPlayerNode',{
+      ytPlayer=new window.YT.Player('ytPlayerNode',{
         width:'100%',height:'100%',host:'https://www.youtube-nocookie.com',videoId:vid,
         playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,modestbranding:1,playsinline:1,rel:0,origin:location.origin},
         events:{
@@ -5514,8 +5580,34 @@
     setInterval(()=>{if(!state.ambientGlow||!glowBackdrop||video.paused||video.ended||video.readyState<2||state.isCurrentAudio)return;try{ambCtx.drawImage(video,0,0,8,8);const d=ambCtx.getImageData(0,0,8,8).data;let r=0,g=0,b=0,n=d.length/4;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];}glowBackdrop.style.background=`radial-gradient(circle at 50% 50%, rgba(${Math.round(r/n)},${Math.round(g/n)},${Math.round(b/n)},0.85), rgba(10,10,10,0))`;}catch(_){glowBackdrop.style.background='radial-gradient(circle at 50% 50%, rgba(255,0,34,0.45), rgba(10,10,10,0))';}},260);
 
     function extractQueryMediaUrls(sp){const u=['video','url','stream','src','blob','file'].flatMap(k=>sp.getAll(k)).flatMap(v=>String(v||'').split(',')).map(v=>v.trim()).filter(Boolean).map(resolveInboundTargetUrl);if(!u.length){const m=(sp.get('text')||'').match(/(https?:\/\/[^\s]+|blob:[^\s]+|content:\/\/[^\s]+)/i);if(m)u.push(resolveInboundTargetUrl(m[1]));}return u;}
-    if('launchQueue'in window){window.launchQueue.setConsumer(async lp=>{if(!lp)return;const hs=Array.isArray(lp.files)?lp.files:[];if(hs.length>0){try{state.inboundVideoLoaded=true;if(hs.length===1){const f=await hs[0].getFile();if(typeof handleLocalVideoSelection==='function')handleLocalVideoSelection(f,hs[0]);else if(typeof loadVideo==='function')loadVideo(f,hs[0]);return;}const ld=[];for(const h of hs){const f=await h.getFile();await saveFileHandleToDB(f.name,h);ld.push({name:f.name,size:f.size,type:f.type||(isAudioFileName(f.name)?'audio/mpeg':'video/mp4'),handle:h,file:f,url:URL.createObjectURL(f)});}if(ld.length>0){state.playlist=ld;switchToPlayerView();showToast(`⚡ Opened ${ld.length} shared files`);playTrackAtIndex(0);}}catch(e){console.warn('launchQueue file extraction error:',e);}return;}if(lp.targetURL){try{const tu=new URL(lp.targetURL,TWA_ORIGIN),urls=extractQueryMediaUrls(tu.searchParams),yt=urls.find(extractYouTubeId)||extractYouTubeId(tu.searchParams.get('text')||'');if(yt){playYouTubeStream(urls.find(extractYouTubeId)||tu.searchParams.get('text'),tu.searchParams.get('title'));return;}if(urls.length){state.inboundVideoLoaded=true;state.playlist=urls.map((u,i)=>({name:urls.length===1?(tu.searchParams.get('title')||'Shared Media'):`Shared Media #${i+1}`,size:0,type:'video/mp4',handle:null,file:null,url:u}));switchToPlayerView();playTrackAtIndex(0);}}catch(_){}}});}
-    async function handleInboundQueryIntent(){if(state.inboundVideoLoaded||await checkInboundSharedMediaFromCache())return;const sp=new URLSearchParams(window.location.search),urls=extractQueryMediaUrls(sp),ytCandidate=urls.find(extractYouTubeId)||[sp.get('url'),sp.get('text'),sp.get('video')].find(extractYouTubeId);if(ytCandidate){playYouTubeStream(ytCandidate,sp.get('title')||sp.get('name')||'');return;}if(urls.length>0){state.inboundVideoLoaded=true;const t=sp.get('title')||sp.get('name')||'';state.playlist=urls.map((u,i)=>({name:urls.length===1?(t||'Shared Media'):`${t||'Shared Media'} #${i+1}`,size:0,type:'video/mp4',handle:null,file:null,url:u}));switchToPlayerView();video.style.objectFit=state.aspectMode||'contain';showToast(urls.length>1?`⚡ Opened ${urls.length} shared items`:'⚡ Opened shared media');playTrackAtIndex(0);}else if(sp.has('shared')||(isTwaContext()&&sp.toString().includes('shared'))){switchToPlayerView();video.style.objectFit=state.aspectMode||'contain';let n=0;const poll=async()=>{if(!(await checkInboundSharedMediaFromCache())&&n<15&&!state.inboundVideoLoaded){n++;setTimeout(poll,200);}};poll();}}
+    const getCombinedInboundParams=()=>{const sp=new URLSearchParams(window.location.search);if(window.location.hash&&window.location.hash.includes('=')){try{const hp=new URLSearchParams(window.location.hash.replace(/^#[!?]?/,''));for(const [k,v] of hp.entries())if(!sp.has(k))sp.append(k,v);}catch(_){}}return sp;};
+    async function processLaunchParams(lp){
+      if(!lp)return;
+      const hs=Array.isArray(lp.files)?lp.files:[];
+      if(hs.length>0){
+        state.launchQueuePending=true;state.inboundVideoLoaded=true;hideDirPermissionModal();
+        try{
+          const openHandle=async h=>{if(typeof h.queryPermission==='function'){const p=await h.queryPermission({mode:'read'}).catch(()=>'granted');if(p==='prompt'&&typeof h.requestPermission==='function')await h.requestPermission({mode:'read'}).catch(()=>{});}return h.getFile();};
+          if(hs.length===1){const f=await openHandle(hs[0]);handleLocalVideoSelection(f,hs[0]);return;}
+          const ld=[];
+          for(const h of hs){const f=await openHandle(h);await saveFileHandleToDB(f.name,h);ld.push({name:f.name,size:f.size,type:f.type||(isAudioFileName(f.name)?'audio/mpeg':'video/mp4'),handle:h,file:f,url:URL.createObjectURL(f)});}
+          if(ld.length>0){state.playlist=ld;switchToPlayerView();showToast(`⚡ Opened ${ld.length} shared files`);playTrackAtIndex(0);}
+        }catch(e){state.launchQueuePending=false;console.warn('launchQueue file extraction error:',e);showToast('Could not open file: '+(e?.message||'Permission denied'));}
+        return;
+      }
+      if(lp.targetURL){
+        try{
+          const baseOrigin=(window.location.origin&&window.location.origin!=='null')?window.location.origin:TWA_ORIGIN;
+          const tu=new URL(lp.targetURL,baseOrigin),urls=extractQueryMediaUrls(tu.searchParams),yt=urls.find(extractYouTubeId)||extractYouTubeId(tu.searchParams.get('text')||'');
+          if(yt){state.inboundVideoLoaded=true;hideDirPermissionModal();playYouTubeStream(urls.find(extractYouTubeId)||tu.searchParams.get('text'),tu.searchParams.get('title'));return;}
+          if(urls.length){state.inboundVideoLoaded=true;hideDirPermissionModal();state.playlist=urls.map((u,i)=>({name:urls.length===1?(tu.searchParams.get('title')||'Shared Media'):`Shared Media #${i+1}`,size:0,type:'video/mp4',handle:null,file:null,url:u}));switchToPlayerView();playTrackAtIndex(0);return;}
+          if(tu.searchParams.has('shared')){await checkInboundSharedMediaFromCache();}
+        }catch(_){}
+      }
+    }
+    window.__handleLaunchParams=processLaunchParams;
+    if(__pendingLaunchParams){const p=__pendingLaunchParams;__pendingLaunchParams=null;processLaunchParams(p);}
+    async function handleInboundQueryIntent(){if(state.inboundVideoLoaded||state.launchQueuePending||await checkInboundSharedMediaFromCache())return;const sp=getCombinedInboundParams(),urls=extractQueryMediaUrls(sp),ytCandidate=urls.find(extractYouTubeId)||[sp.get('url'),sp.get('text'),sp.get('video')].find(extractYouTubeId);if(ytCandidate){state.inboundVideoLoaded=true;hideDirPermissionModal();playYouTubeStream(ytCandidate,sp.get('title')||sp.get('name')||'');return;}if(urls.length>0){state.inboundVideoLoaded=true;hideDirPermissionModal();const t=sp.get('title')||sp.get('name')||'';state.playlist=urls.map((u,i)=>({name:urls.length===1?(t||'Shared Media'):`${t||'Shared Media'} #${i+1}`,size:0,type:'video/mp4',handle:null,file:null,url:u}));switchToPlayerView();video.style.objectFit=state.aspectMode||'contain';showToast(urls.length>1?`⚡ Opened ${urls.length} shared items`:'⚡ Opened shared media');playTrackAtIndex(0);}else if(sp.has('shared')||(isTwaContext()&&sp.toString().includes('shared'))){switchToPlayerView();video.style.objectFit=state.aspectMode||'contain';let n=0;const poll=async()=>{if(!(await checkInboundSharedMediaFromCache())&&n<15&&!state.inboundVideoLoaded){n++;setTimeout(poll,200);}};poll();}}
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',handleInboundQueryIntent);else handleInboundQueryIntent();window.addEventListener('load',handleInboundQueryIntent);
 
     // ==========================================

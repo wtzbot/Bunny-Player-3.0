@@ -55,6 +55,8 @@
           "name": "video",
           "accept": [
             "video/*",
+            "audio/*",
+            "application/octet-stream",
             "video/mp4",
             "video/webm",
             "video/x-matroska",
@@ -71,11 +73,19 @@
             ".mov",
             ".m4v",
             ".ts",
+            ".m2ts",
             ".avi",
             ".3gp",
             ".ogv",
             ".flv",
-            ".wmv"
+            ".wmv",
+            ".mp3",
+            ".m4a",
+            ".wav",
+            ".ogg",
+            ".flac",
+            ".aac",
+            ".opus"
           ]
         }
       ]
@@ -92,23 +102,34 @@
           "type": "image/png"
         },
         {
-          "src": "/icon.svg",
-          "sizes": "192x192 512x512",
-          "type": "image/svg+xml"
+          "src": "/pwa-512x512.png",
+          "sizes": "512x512",
+          "type": "image/png"
         }
       ],
       "accept": {
-        "video/*": [".mp4", ".mkv", ".webm", ".mov", ".m4v", ".ts", ".avi", ".3gp", ".ogv", ".flv", ".wmv"],
-        "video/mp4": [".mp4", ".m4v"],
+        "video/mp4": [".mp4", ".m4v", ".mp4v"],
         "video/webm": [".webm"],
         "video/x-matroska": [".mkv"],
+        "video/matroska": [".mkv"],
         "video/quicktime": [".mov"],
         "video/x-msvideo": [".avi"],
-        "video/3gpp": [".3gp"],
-        "video/mp2t": [".ts"],
+        "video/avi": [".avi"],
+        "video/3gpp": [".3gp", ".3gpp"],
+        "video/3gpp2": [".3g2"],
+        "video/mp2t": [".ts", ".m2ts", ".mts"],
         "video/ogg": [".ogv"],
         "video/x-flv": [".flv"],
-        "video/x-ms-wmv": [".wmv"]
+        "video/x-ms-wmv": [".wmv"],
+        "video/mpeg": [".mpeg", ".mpg"],
+        "audio/mpeg": [".mp3"],
+        "audio/mp4": [".m4a"],
+        "audio/wav": [".wav"],
+        "audio/x-wav": [".wav"],
+        "audio/ogg": [".ogg", ".opus"],
+        "audio/flac": [".flac"],
+        "audio/aac": [".aac"],
+        "audio/webm": [".weba"]
       },
       "launch_type": "single-client"
     }

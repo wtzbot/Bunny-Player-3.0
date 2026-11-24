@@ -237,6 +237,17 @@ async function startServer() {
     });
   });
 
+  // 9. Share Target / Open With POST fallback (when Service Worker has not claimed client yet)
+  app.post('/', express.urlencoded({ extended: false }), (req, res) => {
+    const redir = new URL('/', 'http://localhost');
+    redir.searchParams.set('shared', 'true');
+    for (const k of ['title', 'text', 'url']) {
+      const v = req.body?.[k] ?? req.query?.[k];
+      if (typeof v === 'string' && v.trim()) redir.searchParams.set(k, v.trim());
+    }
+    res.redirect(303, redir.pathname + redir.search);
+  });
+
   // Mount Vite middleware in dev or static files in production
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
