@@ -32,11 +32,14 @@ jobs:
         run: npm run build
 
       - name: Initialize and sync Capacitor Android platform
+        env:
+          NODE_OPTIONS: ""
         run: |
+          test -f capacitor.config.json
           if [ ! -d "android" ]; then
-            npx cap add android
+            NODE_OPTIONS="" npx cap add android
           fi
-          npx cap sync android
+          NODE_OPTIONS="" npx cap sync android
 
       - name: Inject Android storage permissions into AndroidManifest.xml
         run: |

@@ -1,0 +1,6 @@
+{
+  "appId": "com.bunnyplayer.pro",
+  "appName": "Bunny Player",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
