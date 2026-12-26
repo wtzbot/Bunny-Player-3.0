@@ -1,0 +1,1626 @@
+#!/usr/bin/env node
+/**
+ * Configures the generated Capacitor Android project:
+ * - AndroidManifest.xml (storage permissions, PiP, MediaPlaybackService, FileProvider, singleTask, VIEW/SEND intent-filters)
+ * - android/app/src/main/res/xml/file_paths.xml
+ * - MediaPlaybackService.java & MainActivity.java
+ * - android/app/src/main/res/values/styles.xml
+ * - Optional (--gradle): android/app/build.gradle versioning, signingConfigs.bunnyFixed, and androidx.media:media
+ */
+
+import fs from "fs";
+import path from "path";
+
+function ensureDir(dirPath) {
+  fs.mkdirSync(dirPath, { recursive: true });
+}
+
+function configureManifest(rootDir) {
+  const manifestPath = path.join(rootDir, "android/app/src/main/AndroidManifest.xml");
+  if (!fs.existsSync(manifestPath)) {
+    throw new Error(`AndroidManifest.xml not found at ${manifestPath}`);
+  }
+
+  let xml = fs.readFileSync(manifestPath, "utf8");
+
+  const perms = [
+    "android.permission.READ_MEDIA_VIDEO",
+    "android.permission.READ_MEDIA_AUDIO",
+    "android.permission.READ_EXTERNAL_STORAGE",
+    "android.permission.WRITE_EXTERNAL_STORAGE",
+    "android.permission.MANAGE_EXTERNAL_STORAGE",
+    "android.permission.FOREGROUND_SERVICE",
+    "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+    "android.permission.POST_NOTIFICATIONS",
+    "android.permission.REQUEST_INSTALL_PACKAGES"
+  ];
+
+  for (const perm of perms) {
+    if (!xml.includes(perm)) {
+      const tag = `    <uses-permission android:name="${perm}" />`;
+      if (xml.includes("</manifest>")) {
+        xml = xml.replace("</manifest>", `${tag}\n</manifest>`);
+      }
+    }
+  }
+
+  if (!xml.includes("android:requestLegacyExternalStorage")) {
+    xml = xml.replace(
+      "<application",
+      '<application\n        android:requestLegacyExternalStorage="true"'
+    );
+  }
+  if (!xml.includes("android:hardwareAccelerated")) {
+    xml = xml.replace(
+      "<application",
+      '<application\n        android:hardwareAccelerated="true"'
+    );
+  }
+
+  // Enable Picture-in-Picture & required configChanges on MainActivity
+  const actRegex = /<activity\b([^>]*?android:name="[^"]*MainActivity"[^>]*?)>/s;
+  xml = xml.replace(actRegex, (_match, attrs) => {
+    let updated = attrs;
+    if (!updated.includes("android:supportsPictureInPicture")) {
+      updated += `\n            android:supportsPictureInPicture="true"`;
+    } else {
+      updated = updated.replace(
+        /android:supportsPictureInPicture="[^"]*"/,
+        'android:supportsPictureInPicture="true"'
+      );
+    }
+
+    const requiredCfg = ["screenSize", "smallestScreenSize", "screenLayout", "orientation"];
+    if (/android:configChanges="([^"]*)"/.test(updated)) {
+      updated = updated.replace(/android:configChanges="([^"]*)"/, (_m, val) => {
+        const parts = val.split("|").map((s) => s.trim()).filter(Boolean);
+        for (const req of requiredCfg) {
+          if (!parts.includes(req)) parts.push(req);
+        }
+        return `android:configChanges="${parts.join("|")}"`;
+      });
+    } else {
+      updated += `\n            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|locale|uiMode"`;
+    }
+    return `<activity${updated}>`;
+  });
+
+  // Register MediaPlaybackService for Lock Screen & Notification Shade controls
+  if (!xml.includes("com.bunnyplayer.pro.MediaPlaybackService") && !xml.includes(".MediaPlaybackService")) {
+    const serviceTag =
+      '        <service\n' +
+      '            android:name=".MediaPlaybackService"\n' +
+      '            android:enabled="true"\n' +
+      '            android:exported="false"\n' +
+      '            android:foregroundServiceType="mediaPlayback" />\n' +
+      '    </application>';
+    xml = xml.replace("</application>", serviceTag);
+  }
+
+  // Ensure FileProvider is registered for OTA APK installation
+  if (!xml.includes("androidx.core.content.FileProvider")) {
+    const providerTag =
+      '        <provider\n' +
+      '            android:name="androidx.core.content.FileProvider"\n' +
+      '            android:authorities="${applicationId}.fileprovider"\n' +
+      '            android:exported="false"\n' +
+      '            android:grantUriPermissions="true">\n' +
+      '            <meta-data\n' +
+      '                android:name="android.support.FILE_PROVIDER_PATHS"\n' +
+      '                android:resource="@xml/file_paths" />\n' +
+      '        </provider>\n' +
+      '    </application>';
+    xml = xml.replace("</application>", providerTag);
+  }
+
+  // Ensure MainActivity uses singleTask and registers VIEW/SEND intent-filters for video/* and audio/*
+  const actBlockRegex = /<activity\b([^>]*?android:name="[^"]*MainActivity"[^>]*?)>([\s\S]*?)<\/activity>/;
+  xml = xml.replace(actBlockRegex, (_match, attrs, body) => {
+    let updatedAttrs = attrs;
+    if (!/android:launchMode=/.test(updatedAttrs)) {
+      updatedAttrs += `\n            android:launchMode="singleTask"`;
+    }
+    let updatedBody = body;
+    if (!updatedBody.includes("android.intent.action.SEND")) {
+      const intentFilters = [
+        "",
+        "        <intent-filter>",
+        '            <action android:name="android.intent.action.VIEW" />',
+        '            <category android:name="android.intent.category.DEFAULT" />',
+        '            <category android:name="android.intent.category.BROWSABLE" />',
+        '            <data android:scheme="file" />',
+        '            <data android:scheme="content" />',
+        '            <data android:mimeType="video/*" />',
+        '            <data android:mimeType="audio/*" />',
+        "        </intent-filter>",
+        "        <intent-filter>",
+        '            <action android:name="android.intent.action.SEND" />',
+        '            <category android:name="android.intent.category.DEFAULT" />',
+        '            <data android:mimeType="video/*" />',
+        '            <data android:mimeType="audio/*" />',
+        "        </intent-filter>",
+        ""
+      ].join("\n");
+      updatedBody += intentFilters;
+    }
+    return `<activity${updatedAttrs}>${updatedBody}</activity>`;
+  });
+
+  fs.writeFileSync(manifestPath, xml, "utf8");
+  console.log("Updated AndroidManifest.xml successfully.");
+}
+
+function writeFilePathsXml(rootDir) {
+  const xmlDir = path.join(rootDir, "android/app/src/main/res/xml");
+  ensureDir(xmlDir);
+  const content = [
+    '<?xml version="1.0" encoding="utf-8"?>',
+    '<paths xmlns:android="http://schemas.android.com/apk/res/android">',
+    '    <cache-path name="apk_cache" path="." />',
+    '    <external-cache-path name="external_apk_cache" path="." />',
+    '    <external-path name="external_files" path="." />',
+    "</paths>",
+    ""
+  ].join("\n");
+  fs.writeFileSync(path.join(xmlDir, "file_paths.xml"), content, "utf8");
+}
+
+function writeJavaSources(rootDir) {
+  const javaDir = path.join(rootDir, "android/app/src/main/java/com/bunnyplayer/pro");
+  ensureDir(javaDir);
+
+  const mediaPlaybackServiceJava = `package com.bunnyplayer.pro;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ServiceInfo;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.os.Build;
+import android.os.IBinder;
+import android.support.v4.media.MediaMetadataCompat;
+import android.support.v4.media.session.MediaSessionCompat;
+import android.support.v4.media.session.PlaybackStateCompat;
+import androidx.annotation.Nullable;
+import androidx.core.app.NotificationCompat;
+import androidx.media.app.NotificationCompat.MediaStyle;
+import java.lang.ref.WeakReference;
+
+public class MediaPlaybackService extends Service {
+    public static final String CHANNEL_ID = "bunny_media_playback";
+    public static final int NOTIFICATION_ID = 4209;
+
+    public static final String ACTION_UPDATE = "com.bunnyplayer.pro.action.UPDATE";
+    public static final String ACTION_PLAY = "com.bunnyplayer.pro.action.PLAY";
+    public static final String ACTION_PAUSE = "com.bunnyplayer.pro.action.PAUSE";
+    public static final String ACTION_TOGGLE = "com.bunnyplayer.pro.action.TOGGLE";
+    public static final String ACTION_PREV = "com.bunnyplayer.pro.action.PREV";
+    public static final String ACTION_NEXT = "com.bunnyplayer.pro.action.NEXT";
+    public static final String ACTION_SEEK_BACK = "com.bunnyplayer.pro.action.SEEK_BACK";
+    public static final String ACTION_SEEK_FWD = "com.bunnyplayer.pro.action.SEEK_FWD";
+    public static final String ACTION_STOP = "com.bunnyplayer.pro.action.STOP";
+
+    public static final String EXTRA_TITLE = "title";
+    public static final String EXTRA_ARTIST = "artist";
+    public static final String EXTRA_IS_PLAYING = "isPlaying";
+    public static final String EXTRA_DURATION = "durationMs";
+    public static final String EXTRA_POSITION = "positionMs";
+
+    public interface MediaCommandListener {
+        void onMediaCommand(String action, long positionMs);
+    }
+
+    private static volatile WeakReference<MediaCommandListener> commandListenerRef;
+
+    public static void setCommandListener(MediaCommandListener listener) {
+        commandListenerRef = listener != null ? new WeakReference<>(listener) : null;
+    }
+
+    private static void dispatchCommand(String action, long positionMs) {
+        WeakReference<MediaCommandListener> ref = commandListenerRef;
+        if (ref != null) {
+            MediaCommandListener listener = ref.get();
+            if (listener != null) {
+                listener.onMediaCommand(action, positionMs);
+            }
+        }
+    }
+
+    private MediaSessionCompat mediaSession;
+    private Bitmap largeIcon;
+    private String currentTitle = "Bunny Player";
+    private String currentArtist = "Media Library";
+    private boolean currentPlaying = false;
+    private long currentDurationMs = 0L;
+    private long currentPositionMs = 0L;
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        createNotificationChannel();
+        try {
+            largeIcon = BitmapFactory.decodeResource(getResources(), getApplicationInfo().icon);
+        } catch (Exception ignored) {}
+
+        mediaSession = new MediaSessionCompat(this, "BunnyPlayerMediaSession");
+        mediaSession.setFlags(
+            MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS
+            | MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS
+        );
+        mediaSession.setCallback(new MediaSessionCompat.Callback() {
+            @Override
+            public void onPlay() {
+                dispatchCommand("play", -1L);
+            }
+
+            @Override
+            public void onPause() {
+                dispatchCommand("pause", -1L);
+            }
+
+            @Override
+            public void onSkipToPrevious() {
+                dispatchCommand("prev", -1L);
+            }
+
+            @Override
+            public void onSkipToNext() {
+                dispatchCommand("next", -1L);
+            }
+
+            @Override
+            public void onRewind() {
+                dispatchCommand("seekback", -1L);
+            }
+
+            @Override
+            public void onFastForward() {
+                dispatchCommand("seekfwd", -1L);
+            }
+
+            @Override
+            public void onSeekTo(long pos) {
+                currentPositionMs = Math.max(0L, pos);
+                dispatchCommand("seekto", currentPositionMs);
+                updatePlaybackState();
+            }
+
+            @Override
+            public void onStop() {
+                dispatchCommand("stop", -1L);
+                stopServiceCleanly();
+            }
+        });
+        mediaSession.setActive(true);
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent == null) return START_NOT_STICKY;
+        String action = intent.getAction();
+        if (action == null) return START_NOT_STICKY;
+
+        switch (action) {
+            case ACTION_UPDATE:
+                String t = intent.getStringExtra(EXTRA_TITLE);
+                String a = intent.getStringExtra(EXTRA_ARTIST);
+                if (t != null && !t.isEmpty()) currentTitle = t;
+                if (a != null && !a.isEmpty()) currentArtist = a;
+                currentPlaying = intent.getBooleanExtra(EXTRA_IS_PLAYING, false);
+                currentDurationMs = Math.max(0L, intent.getLongExtra(EXTRA_DURATION, 0L));
+                currentPositionMs = Math.max(0L, intent.getLongExtra(EXTRA_POSITION, 0L));
+                updateMetadata();
+                updatePlaybackState();
+                showMediaNotification();
+                break;
+            case ACTION_PLAY:
+                dispatchCommand("play", -1L);
+                break;
+            case ACTION_PAUSE:
+                dispatchCommand("pause", -1L);
+                break;
+            case ACTION_TOGGLE:
+                dispatchCommand(currentPlaying ? "pause" : "play", -1L);
+                break;
+            case ACTION_PREV:
+                dispatchCommand("prev", -1L);
+                break;
+            case ACTION_NEXT:
+                dispatchCommand("next", -1L);
+                break;
+            case ACTION_SEEK_BACK:
+                dispatchCommand("seekback", -1L);
+                break;
+            case ACTION_SEEK_FWD:
+                dispatchCommand("seekfwd", -1L);
+                break;
+            case ACTION_STOP:
+                dispatchCommand("stop", -1L);
+                stopServiceCleanly();
+                break;
+            default:
+                break;
+        }
+        return START_NOT_STICKY;
+    }
+
+    private void updateMetadata() {
+        if (mediaSession == null) return;
+        MediaMetadataCompat.Builder mb = new MediaMetadataCompat.Builder()
+            .putString(MediaMetadataCompat.METADATA_KEY_TITLE, currentTitle)
+            .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, currentArtist)
+            .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "Bunny Player");
+        if (currentDurationMs > 0L) {
+            mb.putLong(MediaMetadataCompat.METADATA_KEY_DURATION, currentDurationMs);
+        }
+        if (largeIcon != null) {
+            mb.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, largeIcon);
+            mb.putBitmap(MediaMetadataCompat.METADATA_KEY_DISPLAY_ICON, largeIcon);
+        }
+        mediaSession.setMetadata(mb.build());
+    }
+
+    private void updatePlaybackState() {
+        if (mediaSession == null) return;
+        int state = currentPlaying ? PlaybackStateCompat.STATE_PLAYING : PlaybackStateCompat.STATE_PAUSED;
+        long actions = PlaybackStateCompat.ACTION_PLAY
+            | PlaybackStateCompat.ACTION_PAUSE
+            | PlaybackStateCompat.ACTION_PLAY_PAUSE
+            | PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS
+            | PlaybackStateCompat.ACTION_SKIP_TO_NEXT
+            | PlaybackStateCompat.ACTION_SEEK_TO
+            | PlaybackStateCompat.ACTION_REWIND
+            | PlaybackStateCompat.ACTION_FAST_FORWARD
+            | PlaybackStateCompat.ACTION_STOP;
+        PlaybackStateCompat pb = new PlaybackStateCompat.Builder()
+            .setActions(actions)
+            .setState(state, currentPositionMs, currentPlaying ? 1.0f : 0.0f)
+            .build();
+        mediaSession.setPlaybackState(pb);
+    }
+
+    private PendingIntent buildServiceActionIntent(String action, int reqCode) {
+        Intent i = new Intent(this, MediaPlaybackService.class);
+        i.setAction(action);
+        int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            piFlags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+        return PendingIntent.getService(this, reqCode, i, piFlags);
+    }
+
+    private PendingIntent buildOpenAppIntent() {
+        Intent i = new Intent(this, MainActivity.class);
+        i.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        int piFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            piFlags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+        return PendingIntent.getActivity(this, 100, i, piFlags);
+    }
+
+    private void showMediaNotification() {
+        int smallIcon = getApplicationInfo().icon;
+        if (smallIcon == 0) smallIcon = android.R.drawable.ic_media_play;
+
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
+            .setContentTitle(currentTitle)
+            .setContentText(currentArtist)
+            .setSmallIcon(smallIcon)
+            .setLargeIcon(largeIcon)
+            .setContentIntent(buildOpenAppIntent())
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setOnlyAlertOnce(true)
+            .setOngoing(currentPlaying)
+            .setShowWhen(false)
+            .addAction(
+                android.R.drawable.ic_media_previous,
+                "Previous",
+                buildServiceActionIntent(ACTION_PREV, 101)
+            )
+            .addAction(
+                currentPlaying ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play,
+                currentPlaying ? "Pause" : "Play",
+                buildServiceActionIntent(ACTION_TOGGLE, 102)
+            )
+            .addAction(
+                android.R.drawable.ic_media_next,
+                "Next",
+                buildServiceActionIntent(ACTION_NEXT, 103)
+            )
+            .setStyle(
+                new MediaStyle()
+                    .setMediaSession(mediaSession.getSessionToken())
+                    .setShowActionsInCompactView(0, 1, 2)
+            )
+            .setDeleteIntent(buildServiceActionIntent(ACTION_STOP, 104));
+
+        Notification notification = builder.build();
+        try {
+            if (currentPlaying) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+                } else {
+                    startForeground(NOTIFICATION_ID, notification);
+                }
+            } else {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    stopForeground(STOP_FOREGROUND_DETACH);
+                } else {
+                    stopForeground(false);
+                }
+                NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm != null) nm.notify(NOTIFICATION_ID, notification);
+            }
+        } catch (Exception ignored) {
+            try {
+                NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm != null) nm.notify(NOTIFICATION_ID, notification);
+            } catch (Exception ignored2) {}
+        }
+    }
+
+    private void stopServiceCleanly() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                stopForeground(STOP_FOREGROUND_REMOVE);
+            } else {
+                stopForeground(true);
+            }
+        } catch (Exception ignored) {}
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) nm.cancel(NOTIFICATION_ID);
+        } catch (Exception ignored) {}
+        stopSelf();
+    }
+
+    private void createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel ch = new NotificationChannel(
+                CHANNEL_ID,
+                "Bunny Player Media Controls",
+                NotificationManager.IMPORTANCE_LOW
+            );
+            ch.setDescription("Playback controls for Bunny Player on lock screen and notification shade");
+            ch.setShowBadge(false);
+            ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            if (nm != null) nm.createNotificationChannel(ch);
+        }
+    }
+
+    @Override
+    public void onDestroy() {
+        if (mediaSession != null) {
+            mediaSession.setActive(false);
+            mediaSession.release();
+            mediaSession = null;
+        }
+        super.onDestroy();
+    }
+
+    @Nullable
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+}
+`;
+
+  const mainActivityJava = `package com.bunnyplayer.pro;
+
+import android.Manifest;
+import android.app.PictureInPictureParams;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.ActivityInfo;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.content.res.Configuration;
+import android.database.Cursor;
+import android.graphics.Color;
+import android.media.MediaScannerConnection;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.provider.OpenableColumns;
+import android.provider.Settings;
+import android.util.Rational;
+import android.view.View;
+import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.MimeTypeMap;
+import androidx.annotation.NonNull;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
+import com.getcapacitor.BridgeActivity;
+import org.json.JSONObject;
+import java.io.BufferedInputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLDecoder;
+import java.util.ArrayList;
+import java.util.List;
+
+public class MainActivity extends BridgeActivity implements MediaPlaybackService.MediaCommandListener {
+    private static final int MEDIA_PERMISSION_REQUEST_CODE = 4201;
+    private static final int NOTIF_PERMISSION_REQUEST_CODE = 4202;
+    private static final String PREFS_NAME = "bunny_player_prefs";
+    private static final String KEY_ASKED_ALL_FILES = "asked_all_files_access";
+    private static final String KEY_ASKED_NOTIF = "asked_post_notifications";
+    private volatile boolean isImmersiveActive = false;
+    private volatile boolean permissionPromptedThisSession = false;
+    private volatile boolean mediaIsPlaying = false;
+    private volatile boolean mediaIsAudio = false;
+    private volatile int mediaVideoWidth = 16;
+    private volatile int mediaVideoHeight = 9;
+    private volatile boolean apkDownloadInProgress = false;
+    private volatile File pendingApkInstallFile = null;
+    private volatile String pendingExternalMediaJson = null;
+    private volatile long externalMediaSeq = 0L;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(lp);
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            getWindow().setStatusBarColor(Color.parseColor("#090909"));
+            getWindow().setNavigationBarColor(Color.parseColor("#090909"));
+        }
+
+        MediaPlaybackService.setCommandListener(this);
+
+        if (this.bridge != null && this.bridge.getWebView() != null) {
+            this.bridge.getWebView().addJavascriptInterface(new ImmersiveBridge(), "BunnyImmersive");
+            this.bridge.getWebView().addJavascriptInterface(new PermissionsBridge(), "BunnyPermissions");
+            this.bridge.getWebView().addJavascriptInterface(new DeviceBridge(), "AndroidBridge");
+            this.bridge.getWebView().addJavascriptInterface(new AndroidFileBridge(), "AndroidFileBridge");
+            this.bridge.getWebView().addJavascriptInterface(new AndroidMediaBridge(), "AndroidMediaBridge");
+        }
+
+        handleIncomingMediaIntent(getIntent());
+        checkAndRequestMediaPermissionsOnLaunch();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleIncomingMediaIntent(intent);
+    }
+
+    private void handleIncomingMediaIntent(final Intent intent) {
+        if (intent == null) return;
+        final String action = intent.getAction();
+        if (!Intent.ACTION_VIEW.equals(action) && !Intent.ACTION_SEND.equals(action)) return;
+
+        final Uri rawUri = Intent.ACTION_VIEW.equals(action)
+            ? intent.getData()
+            : intent.getParcelableExtra(Intent.EXTRA_STREAM);
+        if (rawUri == null) return;
+
+        final String intentMime = intent.getType();
+        final String subjectExtra = intent.getStringExtra(Intent.EXTRA_SUBJECT);
+
+        new Thread(() -> {
+            try {
+                String mimeType = null;
+                try {
+                    mimeType = getContentResolver().getType(rawUri);
+                } catch (Exception ignored) {}
+                if ((mimeType == null || mimeType.isEmpty()) && intentMime != null) {
+                    mimeType = intentMime;
+                }
+
+                String displayName = null;
+                String resolvedDataPath = null;
+                String scheme = rawUri.getScheme();
+
+                if ("file".equalsIgnoreCase(scheme)) {
+                    String p = rawUri.getPath();
+                    if (p != null && !p.isEmpty()) {
+                        File f = new File(p);
+                        displayName = f.getName();
+                        if (f.exists() && f.canRead()) {
+                            resolvedDataPath = f.getAbsolutePath();
+                        }
+                    }
+                } else if ("content".equalsIgnoreCase(scheme)) {
+                    Cursor c = null;
+                    try {
+                        c = getContentResolver().query(
+                            rawUri,
+                            new String[] { OpenableColumns.DISPLAY_NAME },
+                            null,
+                            null,
+                            null
+                        );
+                        if (c != null && c.moveToFirst()) {
+                            int idx = c.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                            if (idx >= 0) displayName = c.getString(idx);
+                        }
+                    } catch (Exception ignored) {
+                    } finally {
+                        if (c != null) try { c.close(); } catch (Exception ignored) {}
+                    }
+
+                    Cursor dc = null;
+                    try {
+                        dc = getContentResolver().query(
+                            rawUri,
+                            new String[] { MediaStore.MediaColumns.DATA },
+                            null,
+                            null,
+                            null
+                        );
+                        if (dc != null && dc.moveToFirst()) {
+                            int idx = dc.getColumnIndex(MediaStore.MediaColumns.DATA);
+                            if (idx >= 0) {
+                                String p = dc.getString(idx);
+                                if (p != null && !p.isEmpty()) {
+                                    File f = new File(p);
+                                    if (f.exists() && f.canRead()) {
+                                        resolvedDataPath = f.getAbsolutePath();
+                                    }
+                                }
+                            }
+                        }
+                    } catch (Exception ignored) {
+                    } finally {
+                        if (dc != null) try { dc.close(); } catch (Exception ignored) {}
+                    }
+                }
+
+                if (displayName == null || displayName.trim().isEmpty()) {
+                    String lastSeg = rawUri.getLastPathSegment();
+                    if (lastSeg != null && !lastSeg.trim().isEmpty()) {
+                        int slash = lastSeg.lastIndexOf('/');
+                        displayName = slash >= 0 ? lastSeg.substring(slash + 1) : lastSeg;
+                    }
+                }
+                if ((displayName == null || displayName.trim().isEmpty()) && subjectExtra != null && !subjectExtra.trim().isEmpty()) {
+                    displayName = subjectExtra.trim();
+                }
+                if (displayName == null || displayName.trim().isEmpty()) {
+                    displayName = "External Media";
+                }
+
+                String playableUri = null;
+                if (resolvedDataPath != null) {
+                    playableUri = "file://" + resolvedDataPath;
+                } else if ("content".equalsIgnoreCase(scheme)) {
+                    File extCacheDir = new File(getCacheDir(), "bunny_external_open");
+                    if (!extCacheDir.exists()) extCacheDir.mkdirs();
+                    File[] oldFiles = extCacheDir.listFiles();
+                    if (oldFiles != null) {
+                        for (File old : oldFiles) {
+                            if (old != null && old.isFile()) {
+                                try { old.delete(); } catch (Exception ignored) {}
+                            }
+                        }
+                    }
+                    String safeName = displayName.replaceAll("[^a-zA-Z0-9._-]", "_");
+                    if (!safeName.contains(".") && mimeType != null) {
+                        String ext = MimeTypeMap.getSingleton().getExtensionFromMimeType(mimeType);
+                        if (ext != null && !ext.isEmpty()) {
+                            safeName = safeName + "." + ext;
+                            if (!displayName.contains(".")) displayName = displayName + "." + ext;
+                        }
+                    }
+                    if (!safeName.contains(".")) safeName = safeName + ".mp4";
+                    File cachedFile = new File(extCacheDir, safeName);
+                    InputStream in = null;
+                    OutputStream out = null;
+                    try {
+                        in = getContentResolver().openInputStream(rawUri);
+                        if (in != null) {
+                            out = new FileOutputStream(cachedFile);
+                            byte[] buf = new byte[65536];
+                            int len;
+                            while ((len = in.read(buf)) > 0) {
+                                out.write(buf, 0, len);
+                            }
+                            out.flush();
+                            if (cachedFile.exists() && cachedFile.length() > 0) {
+                                playableUri = "file://" + cachedFile.getAbsolutePath();
+                            }
+                        }
+                    } catch (Exception ignored) {
+                    } finally {
+                        if (in != null) try { in.close(); } catch (Exception ignored) {}
+                        if (out != null) try { out.close(); } catch (Exception ignored) {}
+                    }
+                }
+
+                if (playableUri == null) {
+                    playableUri = rawUri.toString();
+                }
+
+                long seq = ++externalMediaSeq;
+                JSONObject obj = new JSONObject();
+                obj.put("uri", playableUri);
+                obj.put("rawUri", rawUri.toString());
+                obj.put("title", displayName);
+                obj.put("mimeType", mimeType != null ? mimeType : "");
+                obj.put("seq", seq);
+                final String jsonStr = obj.toString();
+                pendingExternalMediaJson = jsonStr;
+
+                runOnUiThread(() -> {
+                    if (MainActivity.this.bridge != null && MainActivity.this.bridge.getWebView() != null) {
+                        String js = "window.dispatchEvent(new CustomEvent('external-media-open', { detail: " + jsonStr + " }));";
+                        MainActivity.this.bridge.getWebView().evaluateJavascript(js, null);
+                    }
+                });
+            } catch (Exception ignored) {}
+        }).start();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (!permissionPromptedThisSession && !hasAllMediaPermissions()) {
+            checkAndRequestMediaPermissionsOnLaunch();
+        } else if (hasAnyMediaPermission() && this.bridge != null && this.bridge.getWebView() != null) {
+            notifyPermissionResult(true, false);
+        }
+        if (pendingApkInstallFile != null && pendingApkInstallFile.exists()) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || getPackageManager().canRequestPackageInstalls()) {
+                File apk = pendingApkInstallFile;
+                pendingApkInstallFile = null;
+                launchApkInstaller(apk);
+            }
+        }
+    }
+
+    private String[] getRequiredMediaPermissions() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            return new String[] {
+                Manifest.permission.READ_MEDIA_VIDEO,
+                Manifest.permission.READ_MEDIA_AUDIO
+            };
+        }
+        return new String[] {
+            Manifest.permission.READ_EXTERNAL_STORAGE,
+            Manifest.permission.WRITE_EXTERNAL_STORAGE
+        };
+    }
+
+    private boolean hasAllMediaPermissions() {
+        for (String perm : getRequiredMediaPermissions()) {
+            if (ContextCompat.checkSelfPermission(this, perm) != PackageManager.PERMISSION_GRANTED) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean hasAnyMediaPermission() {
+        for (String perm : getRequiredMediaPermissions()) {
+            if (ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void checkAndRequestMediaPermissionsOnLaunch() {
+        if (permissionPromptedThisSession) return;
+        if (hasAllMediaPermissions()) {
+            notifyPermissionResult(true, false);
+            promptAllFilesAccessOnceIfNeeded();
+            return;
+        }
+        permissionPromptedThisSession = true;
+        requestMissingMediaPermissions();
+    }
+
+    private void promptAllFilesAccessOnceIfNeeded() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return;
+        if (Environment.isExternalStorageManager()) return;
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        if (prefs.getBoolean(KEY_ASKED_ALL_FILES, false)) return;
+        prefs.edit().putBoolean(KEY_ASKED_ALL_FILES, true).apply();
+        openAllFilesAccessSettings();
+    }
+
+    private void openAllFilesAccessSettings() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return;
+        runOnUiThread(() -> {
+            try {
+                Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
+                intent.setData(Uri.parse("package:" + getPackageName()));
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+            } catch (Exception e) {
+                try {
+                    Intent fallback = new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION);
+                    fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(fallback);
+                } catch (Exception ignored) {}
+            }
+        });
+    }
+
+    private void requestMissingMediaPermissions() {
+        List<String> missing = new ArrayList<>();
+        for (String perm : getRequiredMediaPermissions()) {
+            if (ContextCompat.checkSelfPermission(this, perm) != PackageManager.PERMISSION_GRANTED) {
+                missing.add(perm);
+            }
+        }
+        if (missing.isEmpty()) {
+            notifyPermissionResult(true, false);
+            return;
+        }
+        ActivityCompat.requestPermissions(
+            this,
+            missing.toArray(new String[0]),
+            MEDIA_PERMISSION_REQUEST_CODE
+        );
+    }
+
+    private void notifyPermissionResult(final boolean granted, final boolean permanentlyDenied) {
+        runOnUiThread(() -> {
+            if (this.bridge != null && this.bridge.getWebView() != null) {
+                String js = "window.dispatchEvent(new CustomEvent('bunny-permissions-result', { detail: { granted: "
+                    + granted + ", permanentlyDenied: " + permanentlyDenied + " } }));";
+                this.bridge.getWebView().evaluateJavascript(js, null);
+            }
+        });
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == MEDIA_PERMISSION_REQUEST_CODE) {
+            boolean anyGranted = hasAnyMediaPermission();
+            if (!anyGranted) {
+                for (int result : grantResults) {
+                    if (result == PackageManager.PERMISSION_GRANTED) {
+                        anyGranted = true;
+                        break;
+                    }
+                }
+            }
+            boolean permanentlyDenied = false;
+            if (!anyGranted && permissions.length > 0) {
+                boolean canShowRationale = false;
+                for (String perm : permissions) {
+                    if (ActivityCompat.shouldShowRequestPermissionRationale(this, perm)) {
+                        canShowRationale = true;
+                        break;
+                    }
+                }
+                permanentlyDenied = !canShowRationale;
+            }
+            notifyPermissionResult(anyGranted, permanentlyDenied);
+            if (anyGranted) {
+                promptAllFilesAccessOnceIfNeeded();
+            }
+        }
+    }
+
+    private void applyImmersiveFlags() {
+        runOnUiThread(() -> {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                WindowManager.LayoutParams lp = getWindow().getAttributes();
+                lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                getWindow().setAttributes(lp);
+            }
+            View decorView = getWindow().getDecorView();
+            decorView.setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_FULLSCREEN
+            );
+        });
+    }
+
+    private void clearImmersiveFlags() {
+        runOnUiThread(() -> {
+            View decorView = getWindow().getDecorView();
+            decorView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                getWindow().setStatusBarColor(Color.parseColor("#090909"));
+                getWindow().setNavigationBarColor(Color.parseColor("#090909"));
+            }
+        });
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && isImmersiveActive) {
+            applyImmersiveFlags();
+        }
+    }
+
+    private class ImmersiveBridge {
+        @JavascriptInterface
+        public void enterImmersive() {
+            isImmersiveActive = true;
+            applyImmersiveFlags();
+        }
+
+        @JavascriptInterface
+        public void exitImmersive() {
+            isImmersiveActive = false;
+            clearImmersiveFlags();
+        }
+    }
+
+    private class PermissionsBridge {
+        @JavascriptInterface
+        public boolean hasMediaPermissions() {
+            return hasAnyMediaPermission();
+        }
+
+        @JavascriptInterface
+        public void requestMediaPermissions() {
+            runOnUiThread(() -> {
+                permissionPromptedThisSession = true;
+                requestMissingMediaPermissions();
+            });
+        }
+
+        @JavascriptInterface
+        public void openAppSettings() {
+            runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                    intent.setData(Uri.fromParts("package", getPackageName(), null));
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(intent);
+                } catch (Exception ignored) {}
+            });
+        }
+    }
+
+    private class DeviceBridge {
+        @JavascriptInterface
+        public void setBrightness(final float level) {
+            runOnUiThread(() -> {
+                try {
+                    float clamped = Math.max(0.01f, Math.min(1.0f, level));
+                    WindowManager.LayoutParams lp = getWindow().getAttributes();
+                    lp.screenBrightness = clamped;
+                    getWindow().setAttributes(lp);
+                } catch (Exception ignored) {}
+            });
+        }
+
+        @JavascriptInterface
+        public void resetBrightness() {
+            runOnUiThread(() -> {
+                try {
+                    WindowManager.LayoutParams lp = getWindow().getAttributes();
+                    lp.screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+                    getWindow().setAttributes(lp);
+                } catch (Exception ignored) {}
+            });
+        }
+
+        @JavascriptInterface
+        public float getBrightness() {
+            try {
+                WindowManager.LayoutParams lp = getWindow().getAttributes();
+                if (lp.screenBrightness >= 0f) {
+                    return Math.max(0.01f, Math.min(1.0f, lp.screenBrightness));
+                }
+                int sys = Settings.System.getInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, 128);
+                return Math.max(0.01f, Math.min(1.0f, sys / 255f));
+            } catch (Exception ignored) {
+                return 0.5f;
+            }
+        }
+
+        @JavascriptInterface
+        public void setOrientationMode(final String mode) {
+            runOnUiThread(() -> {
+                try {
+                    if ("landscape".equalsIgnoreCase(mode) || "sensor_landscape".equalsIgnoreCase(mode)) {
+                        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+                    } else if ("portrait".equalsIgnoreCase(mode) || "sensor_portrait".equalsIgnoreCase(mode)) {
+                        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
+                    } else if ("unspecified".equalsIgnoreCase(mode)) {
+                        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                    } else {
+                        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
+                    }
+                } catch (Exception ignored) {}
+            });
+        }
+    }
+
+    private File resolveExternalFile(String rawPath) {
+        try {
+            if (rawPath == null) return null;
+            String s = rawPath.trim();
+            if (s.isEmpty()) return null;
+            s = s.replaceFirst("^https?://localhost(:\\\\d+)?/_capacitor_file_", "");
+            s = s.replaceFirst("^file://", "");
+            try {
+                s = URLDecoder.decode(s, "UTF-8");
+            } catch (Exception ignored) {}
+            s = s.replace('\\\\', '/');
+            s = s.replaceFirst("^/+storage/emulated/(?:0|legacy)/?", "");
+            s = s.replaceFirst("^/+sdcard/?", "");
+            s = s.replaceFirst("^/+mnt/sdcard/?", "");
+            s = s.replaceFirst("^/+", "");
+            s = s.replaceAll("/+", "/");
+            if (s.isEmpty() || s.contains("..")) return null;
+            File root = new File("/storage/emulated/0");
+            if (!root.exists()) {
+                root = Environment.getExternalStorageDirectory();
+            }
+            File resolved = new File(root, s);
+            String rootCanon = root.getCanonicalPath();
+            String fileCanon = resolved.getCanonicalPath();
+            if (!fileCanon.startsWith(rootCanon)) return null;
+            return resolved;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void ensureNomediaIfHiddenDir(File destDir) {
+        if (destDir == null) return;
+        String name = destDir.getName();
+        if ("BunnyVault".equalsIgnoreCase(name)
+            || "BunnyBin".equalsIgnoreCase(name)
+            || ".BunnyBin".equalsIgnoreCase(name)
+            || ".BunnyVault".equalsIgnoreCase(name)) {
+            try {
+                File nomedia = new File(destDir, ".nomedia");
+                if (!nomedia.exists()) {
+                    nomedia.createNewFile();
+                }
+            } catch (Exception ignored) {}
+        }
+    }
+
+    private class AndroidFileBridge {
+        @JavascriptInterface
+        public boolean isAllFilesAccessGranted() {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                return Environment.isExternalStorageManager();
+            }
+            return true;
+        }
+
+        @JavascriptInterface
+        public void requestAllFilesAccess() {
+            openAllFilesAccessSettings();
+        }
+
+        @JavascriptInterface
+        public boolean deleteFile(final String filePath) {
+            try {
+                File target = resolveExternalFile(filePath);
+                if (target == null) return false;
+                boolean deleted = false;
+                if (target.exists()) {
+                    deleted = target.delete();
+                }
+                if (deleted) {
+                    MediaScannerConnection.scanFile(
+                        MainActivity.this,
+                        new String[] { target.getAbsolutePath() },
+                        null,
+                        null
+                    );
+                }
+                return deleted;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean moveFile(final String srcPath, final String destPath) {
+            File src = resolveExternalFile(srcPath);
+            File dest = resolveExternalFile(destPath);
+            if (src == null || dest == null || !src.exists() || !src.isFile()) {
+                return false;
+            }
+            try {
+                File parent = dest.getParentFile();
+                if (parent != null && !parent.exists()) {
+                    parent.mkdirs();
+                }
+                ensureNomediaIfHiddenDir(parent);
+
+                if (dest.exists()) {
+                    dest.delete();
+                }
+
+                boolean moved = src.renameTo(dest);
+                if (!moved) {
+                    InputStream in = null;
+                    OutputStream out = null;
+                    try {
+                        in = new FileInputStream(src);
+                        out = new FileOutputStream(dest);
+                        byte[] buf = new byte[65536];
+                        int len;
+                        while ((len = in.read(buf)) > 0) {
+                            out.write(buf, 0, len);
+                        }
+                        out.flush();
+                    } finally {
+                        if (in != null) try { in.close(); } catch (Exception ignored) {}
+                        if (out != null) try { out.close(); } catch (Exception ignored) {}
+                    }
+                    if (dest.exists() && dest.length() == src.length()) {
+                        moved = src.delete();
+                    } else {
+                        if (dest.exists()) dest.delete();
+                        moved = false;
+                    }
+                }
+
+                if (moved) {
+                    MediaScannerConnection.scanFile(
+                        MainActivity.this,
+                        new String[] { src.getAbsolutePath(), dest.getAbsolutePath() },
+                        null,
+                        null
+                    );
+                }
+                return moved;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public String getInitialExternalMedia() {
+            String json = pendingExternalMediaJson;
+            pendingExternalMediaJson = null;
+            return json != null ? json : "";
+        }
+
+        @JavascriptInterface
+        public String getAppVersion() {
+            try {
+                PackageInfo pInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
+                return (pInfo != null && pInfo.versionName != null) ? pInfo.versionName : "3.0.0";
+            } catch (Exception e) {
+                return "3.0.0";
+            }
+        }
+
+        @JavascriptInterface
+        public void downloadAndInstallUpdate(final String apkUrl, final String fileName) {
+            if (apkDownloadInProgress) return;
+            if (apkUrl == null || !apkUrl.trim().startsWith("https://")) {
+                dispatchApkEvent("apk-download-error", "'Invalid update URL'");
+                return;
+            }
+            apkDownloadInProgress = true;
+            new Thread(() -> {
+                HttpURLConnection conn = null;
+                InputStream in = null;
+                FileOutputStream out = null;
+                try {
+                    File cacheDir = getExternalCacheDir();
+                    if (cacheDir == null) cacheDir = getCacheDir();
+                    if (!cacheDir.exists()) cacheDir.mkdirs();
+
+                    deleteCachedApks(getExternalCacheDir());
+                    deleteCachedApks(getCacheDir());
+
+                    String safeName = (fileName == null || fileName.trim().isEmpty())
+                        ? "Bunny-Player-update.apk"
+                        : fileName.trim().replaceAll("[^a-zA-Z0-9._-]", "_");
+                    if (!safeName.toLowerCase().endsWith(".apk")) safeName += ".apk";
+
+                    File outFile = new File(cacheDir, safeName);
+                    if (outFile.exists()) outFile.delete();
+
+                    dispatchApkEvent("apk-download-progress", "0");
+
+                    String currentUrl = apkUrl.trim();
+                    int redirects = 0;
+                    while (redirects < 6) {
+                        URL url = new URL(currentUrl);
+                        conn = (HttpURLConnection) url.openConnection();
+                        conn.setInstanceFollowRedirects(false);
+                        conn.setConnectTimeout(15000);
+                        conn.setReadTimeout(30000);
+                        conn.setRequestProperty("User-Agent", "BunnyPlayer-Android-OTA");
+                        conn.connect();
+                        int code = conn.getResponseCode();
+                        if (code == HttpURLConnection.HTTP_MOVED_PERM
+                            || code == HttpURLConnection.HTTP_MOVED_TEMP
+                            || code == HttpURLConnection.HTTP_SEE_OTHER
+                            || code == 307
+                            || code == 308) {
+                            String loc = conn.getHeaderField("Location");
+                            conn.disconnect();
+                            if (loc == null || loc.isEmpty()) {
+                                throw new Exception("Empty redirect location");
+                            }
+                            currentUrl = new URL(url, loc).toString();
+                            redirects++;
+                            continue;
+                        }
+                        if (code < 200 || code >= 300) {
+                            throw new Exception("HTTP " + code);
+                        }
+                        break;
+                    }
+
+                    long total = conn.getContentLengthLong();
+                    in = new BufferedInputStream(conn.getInputStream());
+                    out = new FileOutputStream(outFile);
+                    byte[] buf = new byte[32768];
+                    long downloaded = 0L;
+                    int lastPct = -1;
+                    int read;
+                    while ((read = in.read(buf)) != -1) {
+                        out.write(buf, 0, read);
+                        downloaded += read;
+                        if (total > 0) {
+                            int pct = (int) Math.min(99L, (downloaded * 100L) / total);
+                            if (pct != lastPct) {
+                                lastPct = pct;
+                                dispatchApkEvent("apk-download-progress", String.valueOf(pct));
+                            }
+                        }
+                    }
+                    out.flush();
+                    out.close();
+                    out = null;
+                    in.close();
+                    in = null;
+
+                    dispatchApkEvent("apk-download-progress", "100");
+                    launchApkInstaller(outFile);
+                } catch (Exception e) {
+                    String msg = e.getMessage() != null ? e.getMessage().replace("'", "") : "Download failed";
+                    dispatchApkEvent("apk-download-error", "'" + msg + "'");
+                } finally {
+                    apkDownloadInProgress = false;
+                    if (in != null) try { in.close(); } catch (Exception ignored) {}
+                    if (out != null) try { out.close(); } catch (Exception ignored) {}
+                    if (conn != null) try { conn.disconnect(); } catch (Exception ignored) {}
+                }
+            }).start();
+        }
+    }
+
+    private void deleteCachedApks(File dir) {
+        if (dir == null || !dir.exists() || !dir.isDirectory()) return;
+        File[] files = dir.listFiles();
+        if (files == null) return;
+        for (File f : files) {
+            if (f != null && f.isFile() && f.getName().toLowerCase().endsWith(".apk")) {
+                try { f.delete(); } catch (Exception ignored) {}
+            }
+        }
+    }
+
+    private void dispatchApkEvent(final String eventName, final String detailExpr) {
+        runOnUiThread(() -> {
+            if (this.bridge != null && this.bridge.getWebView() != null) {
+                String js = "window.dispatchEvent(new CustomEvent('" + eventName + "', { detail: " + detailExpr + " }));";
+                this.bridge.getWebView().evaluateJavascript(js, null);
+            }
+        });
+    }
+
+    private void launchApkInstaller(final File apkFile) {
+        if (apkFile == null || !apkFile.exists()) {
+            dispatchApkEvent("apk-download-error", "'Downloaded APK not found'");
+            return;
+        }
+        runOnUiThread(() -> {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !getPackageManager().canRequestPackageInstalls()) {
+                    pendingApkInstallFile = apkFile;
+                    dispatchApkEvent("apk-download-state", "'permission_needed'");
+                    Intent permIntent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES);
+                    permIntent.setData(Uri.parse("package:" + getPackageName()));
+                    permIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(permIntent);
+                    return;
+                }
+                Uri apkUri = FileProvider.getUriForFile(
+                    MainActivity.this,
+                    getPackageName() + ".fileprovider",
+                    apkFile
+                );
+                Intent installIntent = new Intent(Intent.ACTION_VIEW);
+                installIntent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+                installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(installIntent);
+                dispatchApkEvent("apk-download-state", "'installer_launched'");
+            } catch (Exception e) {
+                String msg = e.getMessage() != null ? e.getMessage().replace("'", "") : "Installer launch failed";
+                dispatchApkEvent("apk-download-error", "'" + msg + "'");
+            }
+        });
+    }
+
+    private Rational buildSafePiPRational(int width, int height) {
+        int w = width > 0 ? width : 16;
+        int h = height > 0 ? height : 9;
+        float ratio = (float) w / (float) h;
+        if (ratio > 2.38f) {
+            return new Rational(238, 100);
+        }
+        if (ratio < 0.42f) {
+            return new Rational(42, 100);
+        }
+        return new Rational(w, h);
+    }
+
+    private void triggerNativePiP() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        if (!getPackageManager().hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) return;
+        runOnUiThread(() -> {
+            try {
+                PictureInPictureParams params = new PictureInPictureParams.Builder()
+                    .setAspectRatio(buildSafePiPRational(mediaVideoWidth, mediaVideoHeight))
+                    .build();
+                enterPictureInPictureMode(params);
+            } catch (Exception ignored) {}
+        });
+    }
+
+    private void requestNotificationPermissionOnceIfNeeded() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return;
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        if (prefs.getBoolean(KEY_ASKED_NOTIF, false)) return;
+        prefs.edit().putBoolean(KEY_ASKED_NOTIF, true).apply();
+        runOnUiThread(() -> {
+            try {
+                ActivityCompat.requestPermissions(
+                    MainActivity.this,
+                    new String[] { Manifest.permission.POST_NOTIFICATIONS },
+                    NOTIF_PERMISSION_REQUEST_CODE
+                );
+            } catch (Exception ignored) {}
+        });
+    }
+
+    @Override
+    protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        if (mediaIsPlaying && !mediaIsAudio && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            triggerNativePiP();
+        }
+    }
+
+    @Override
+    public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode, Configuration newConfig) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);
+        runOnUiThread(() -> {
+            if (this.bridge != null && this.bridge.getWebView() != null) {
+                String js = "window.dispatchEvent(new CustomEvent('pip-mode-change', { detail: "
+                    + (isInPictureInPictureMode ? "true" : "false") + " }));";
+                this.bridge.getWebView().evaluateJavascript(js, null);
+            }
+        });
+    }
+
+    @Override
+    public void onMediaCommand(final String action, final long positionMs) {
+        runOnUiThread(() -> {
+            if (this.bridge != null && this.bridge.getWebView() != null) {
+                String safeAction = action == null ? "" : action.replace("'", "");
+                String js = "window.dispatchEvent(new CustomEvent('bunny-media-action', { detail: { action: '"
+                    + safeAction + "', positionMs: " + positionMs + " } }));";
+                this.bridge.getWebView().evaluateJavascript(js, null);
+            }
+        });
+    }
+
+    @Override
+    public void onDestroy() {
+        MediaPlaybackService.setCommandListener(null);
+        try {
+            stopService(new Intent(this, MediaPlaybackService.class));
+        } catch (Exception ignored) {}
+        super.onDestroy();
+    }
+
+    private class AndroidMediaBridge {
+        @JavascriptInterface
+        public void setPlayingState(final boolean isPlaying, final int videoWidth, final int videoHeight) {
+            mediaIsPlaying = isPlaying;
+            if (videoWidth > 0 && videoHeight > 0) {
+                mediaVideoWidth = videoWidth;
+                mediaVideoHeight = videoHeight;
+            }
+        }
+
+        @JavascriptInterface
+        public void enterPiP() {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                triggerNativePiP();
+            }
+        }
+
+        @JavascriptInterface
+        public void updateMediaSession(final String title, final String artist, final boolean isPlaying, final long durationMs, final long positionMs, final boolean isAudio) {
+            mediaIsPlaying = isPlaying;
+            mediaIsAudio = isAudio;
+            requestNotificationPermissionOnceIfNeeded();
+            try {
+                Intent intent = new Intent(MainActivity.this, MediaPlaybackService.class);
+                intent.setAction(MediaPlaybackService.ACTION_UPDATE);
+                intent.putExtra(MediaPlaybackService.EXTRA_TITLE, title != null ? title : "Bunny Player");
+                intent.putExtra(MediaPlaybackService.EXTRA_ARTIST, artist != null ? artist : "Bunny Player");
+                intent.putExtra(MediaPlaybackService.EXTRA_IS_PLAYING, isPlaying);
+                intent.putExtra(MediaPlaybackService.EXTRA_DURATION, Math.max(0L, durationMs));
+                intent.putExtra(MediaPlaybackService.EXTRA_POSITION, Math.max(0L, positionMs));
+                if (isPlaying && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    ContextCompat.startForegroundService(MainActivity.this, intent);
+                } else {
+                    startService(intent);
+                }
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public void stopMediaSession() {
+            mediaIsPlaying = false;
+            try {
+                Intent intent = new Intent(MainActivity.this, MediaPlaybackService.class);
+                intent.setAction(MediaPlaybackService.ACTION_STOP);
+                startService(intent);
+            } catch (Exception ignored) {}
+        }
+    }
+}
+`;
+
+  fs.writeFileSync(path.join(javaDir, "MediaPlaybackService.java"), mediaPlaybackServiceJava, "utf8");
+  fs.writeFileSync(path.join(javaDir, "MainActivity.java"), mainActivityJava, "utf8");
+  console.log("Wrote MediaPlaybackService.java and MainActivity.java successfully.");
+}
+
+function configureStyles(rootDir) {
+  const stylesPath = path.join(rootDir, "android/app/src/main/res/values/styles.xml");
+  if (!fs.existsSync(stylesPath)) {
+    console.warn(`styles.xml not found at ${stylesPath}, skipping theme patch.`);
+    return;
+  }
+
+  let xml = fs.readFileSync(stylesPath, "utf8");
+  if (!xml.includes("xmlns:tools=")) {
+    xml = xml.replace("<resources>", '<resources xmlns:tools="http://schemas.android.com/tools">');
+  }
+  const items = [
+    {
+      key: "android:windowLayoutInDisplayCutoutMode",
+      line: '        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="p">shortEdges</item>'
+    },
+    {
+      key: "android:statusBarColor",
+      line: '        <item name="android:statusBarColor">#090909</item>'
+    },
+    {
+      key: "android:navigationBarColor",
+      line: '        <item name="android:navigationBarColor">#090909</item>'
+    }
+  ];
+  const targetTag = 'name="AppTheme.NoActionBar"';
+  const idx = xml.indexOf(targetTag);
+  if (idx !== -1) {
+    const closeIdx = xml.indexOf("</style>", idx);
+    if (closeIdx !== -1) {
+      const block = xml.slice(idx, closeIdx);
+      const toAdd = items.filter((it) => !block.includes(it.key)).map((it) => it.line).join("\n");
+      if (toAdd) {
+        xml = xml.slice(0, closeIdx) + toAdd + "\n    " + xml.slice(closeIdx);
+      }
+    }
+  }
+  fs.writeFileSync(stylesPath, xml, "utf8");
+  console.log("Updated styles.xml successfully.");
+}
+
+function configureGradle(rootDir) {
+  const gradlePath = path.join(rootDir, "android/app/build.gradle");
+  if (!fs.existsSync(gradlePath)) {
+    throw new Error(`build.gradle not found at ${gradlePath}`);
+  }
+
+  const versionCode = process.env.APP_VERSION_CODE || "1";
+  const versionName = process.env.APP_VERSION_NAME || "3.0.1";
+  const storePass = process.env.STORE_PASS || "bunnyplayer";
+  const keyAlias = process.env.KEY_ALIAS || "bunnyplayer";
+  const keyPass = process.env.KEY_PASS || storePass;
+
+  let gradle = fs.readFileSync(gradlePath, "utf8");
+  gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${versionCode}`);
+  gradle = gradle.replace(/versionName\s+"[^"]*"/, `versionName "${versionName}"`);
+
+  const signingBlock = [
+    "",
+    "    signingConfigs {",
+    "        bunnyFixed {",
+    '            storeFile file("bunny-signing.keystore")',
+    '            storeType "PKCS12"',
+    `            storePassword "${storePass}"`,
+    `            keyAlias "${keyAlias}"`,
+    `            keyPassword "${keyPass}"`,
+    "            enableV1Signing true",
+    "            enableV2Signing true",
+    "        }",
+    "    }",
+    ""
+  ].join("\n");
+
+  if (!gradle.includes("bunnyFixed")) {
+    if (gradle.includes("buildTypes {")) {
+      gradle = gradle.replace("buildTypes {", `${signingBlock}    buildTypes {`);
+    } else {
+      gradle = gradle.replace("android {", `android {\n${signingBlock}`);
+    }
+    gradle = gradle.replace(
+      /buildTypes\s*\{/,
+      (m) => `${m}\n        debug {\n            signingConfig signingConfigs.bunnyFixed\n        }`
+    );
+  }
+
+  if (!gradle.includes("androidx.media:media:")) {
+    gradle = gradle.replace(
+      /dependencies\s*\{/,
+      (m) => `${m}\n    implementation "androidx.media:media:1.7.0"`
+    );
+  }
+
+  fs.writeFileSync(gradlePath, gradle, "utf8");
+  console.log(
+    `Configured v${versionName} (code ${versionCode}), signingConfigs.bunnyFixed, and androidx.media:media:1.7.0 in android/app/build.gradle.`
+  );
+}
+
+function main() {
+  const args = new Set(process.argv.slice(2));
+  const rootDir = process.cwd();
+
+  if (args.has("--gradle")) {
+    configureGradle(rootDir);
+    return;
+  }
+
+  configureManifest(rootDir);
+  writeFilePathsXml(rootDir);
+  writeJavaSources(rootDir);
+  configureStyles(rootDir);
+}
+
+main();
