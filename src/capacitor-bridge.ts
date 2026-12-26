@@ -651,7 +651,8 @@ async function scanDirectory(
   includeHidden: boolean,
   seenDirs: Set<string>,
   seenUris: Set<string>,
-  out: NativeMediaFile[]
+  out: NativeMediaFile[],
+  yieldCounter: { count: number } = { count: 0 }
 ): Promise<boolean> {
   if (depth > MAX_SCAN_DEPTH) return false;
   if (relPath && isProtectedAppDir('', relPath)) return false;
@@ -677,6 +678,12 @@ async function scanDirectory(
       await new Promise((r) => setTimeout(r, 800));
     }
 
+    // Batched non-blocking yield every 15 entries so UI scrolling stays 60fps
+    yieldCounter.count += 1;
+    if (yieldCounter.count % 15 === 0) {
+      await new Promise((r) => setTimeout(r, 0));
+    }
+
     const name = entry.name || '';
     if (!name) continue;
 
@@ -687,7 +694,7 @@ async function scanDirectory(
 
     if (entry.type === 'directory') {
       if (shouldSkipDir(name, childPath, includeHidden)) continue;
-      await scanDirectory(childPath, depth + 1, includeHidden, seenDirs, seenUris, out);
+      await scanDirectory(childPath, depth + 1, includeHidden, seenDirs, seenUris, out, yieldCounter);
       continue;
     }
 
@@ -818,12 +825,13 @@ const bridge: BunnyNativeBridge = {
       const seenUris = new Set<string>();
       const scannedFolders: string[] = [];
 
-      const rootOk = await scanDirectory('', 0, includeHidden, seenDirs, seenUris, files);
+      const scanYieldCounter = { count: 0 };
+      const rootOk = await scanDirectory('', 0, includeHidden, seenDirs, seenUris, files, scanYieldCounter);
       if (rootOk) scannedFolders.push('Internal Storage');
 
       if (!rootOk || files.length === 0) {
         for (const folder of FALLBACK_ROOT_FOLDERS) {
-          const ok = await scanDirectory(folder, 0, includeHidden, seenDirs, seenUris, files);
+          const ok = await scanDirectory(folder, 0, includeHidden, seenDirs, seenUris, files, scanYieldCounter);
           if (ok) scannedFolders.push(folder);
         }
       }

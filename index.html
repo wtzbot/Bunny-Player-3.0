@@ -97,8 +97,9 @@
     .speed-dial-open #speedDialToggleBtn{background:#181818!important;border-color:rgba(255,0,34,.7)!important;box-shadow:0 0 20px rgba(255,0,34,.45)!important}
     .speed-dial-backdrop-open{opacity:1!important;pointer-events:auto!important}
     @media (prefers-reduced-motion:reduce){.speed-dial-item,#speedDialToggleIcon{transition:none}.controls-fade.controls-fade,.controls-fade.controls-fade *{transition-duration:.01ms!important}}
-    body.in-fullscreen-player header,body.in-fullscreen-player #speedDialContainer,body.in-fullscreen-player #speedDialBackdrop,body.in-fullscreen-player #floatingUpdatePill{display:none!important}
-    body.in-pip-mode header,body.in-pip-mode #playerOverlay,body.in-pip-mode #speedDialContainer,body.in-pip-mode #speedDialBackdrop,body.in-pip-mode #floatingUpdatePill,body.in-pip-mode #toast,body.in-pip-mode #floatingBackBtn,body.in-pip-mode #autoResumeBanner,body.in-pip-mode #foldersView,body.in-pip-mode #historyView,body.in-pip-mode #playerView>div:last-child{display:none!important}
+    body.in-fullscreen-player header,body.in-fullscreen-player #speedDialContainer,body.in-fullscreen-player #speedDialBackdrop,body.in-fullscreen-player #floatingUpdatePill,body.in-fullscreen-player #bulkActionBar{display:none!important}
+    body.in-multi-select #speedDialContainer,body.in-multi-select #speedDialBackdrop,body.in-multi-select #floatingUpdatePill{opacity:0!important;pointer-events:none!important}
+    body.in-pip-mode header,body.in-pip-mode #playerOverlay,body.in-pip-mode #speedDialContainer,body.in-pip-mode #speedDialBackdrop,body.in-pip-mode #floatingUpdatePill,body.in-pip-mode #bulkActionBar,body.in-pip-mode #toast,body.in-pip-mode #floatingBackBtn,body.in-pip-mode #autoResumeBanner,body.in-pip-mode #foldersView,body.in-pip-mode #historyView,body.in-pip-mode #playerView>div:last-child{display:none!important}
     #speedDialContainer.speed-dial-open ~ #floatingUpdatePill{opacity:0;pointer-events:none;transform:translateY(8px) scale(.95)}
     body.in-pip-mode #playerView{display:flex!important;position:fixed!important;inset:0!important;z-index:99990!important;background:#000!important}
     body.in-pip-mode #videoContainerWrapper{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;aspect-ratio:auto!important;z-index:99999!important;background:#000!important}
@@ -1040,7 +1041,25 @@
 
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <!-- Mode Pills: Folders | All Videos | Audio -->
-          <div id="folderTabsBar" class="hidden flex items-center gap-1.5 overflow-x-auto no-scroll"></div>
+          <div id="folderTabsBar" class="hidden flex items-center gap-1.5 overflow-x-auto no-scroll flex-1 min-w-0"></div>
+          <button id="toggleMultiSelectBtn" type="button" class="hidden px-3 py-1.5 rounded-full bg-[#161616] hover:bg-[#222222] border border-[#2a2a2a] text-gray-200 text-[11px] font-bold whitespace-nowrap shrink-0 flex items-center space-x-1.5 transition active:scale-95">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span>Select</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Multi-Select Top Controls Bar -->
+      <div id="multiSelectBar" class="hidden flex items-center justify-between bg-[#1b0e11] border border-[#ff0022]/45 rounded-2xl px-3.5 py-2 gap-2 shadow-lg">
+        <div class="flex items-center space-x-2 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-[#ff0022] shrink-0"></span>
+          <span id="multiSelectCountLabel" class="text-xs font-black text-white truncate">0 selected</span>
+        </div>
+        <div class="flex items-center space-x-1.5 shrink-0">
+          <button id="selectAllBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#262626] hover:bg-[#333333] border border-[#3a3a3a] text-[11px] font-bold text-white transition active:scale-95">Select All</button>
+          <button id="exitMultiSelectBarBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-[11px] font-bold text-gray-200 transition active:scale-95">Done</button>
         </div>
       </div>
 
@@ -1659,6 +1678,23 @@
     <button id="floatingUpdateDismissBtn" type="button" aria-label="Dismiss update notification" class="ml-1.5 w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-gray-300 hover:text-white text-[10px] font-bold flex items-center justify-center shrink-0 transition">✕</button>
   </div>
 
+  <!-- Floating Multi-Select Bulk Action Bar -->
+  <div id="bulkActionBar" style="bottom: calc(1rem + env(safe-area-inset-bottom, 0px));" class="hidden fixed left-1/2 -translate-x-1/2 z-[45] w-[94vw] max-w-md bg-[#141414]/95 border border-[#ff0022]/55 rounded-2xl px-3 py-2.5 shadow-[0_12px_36px_rgba(0,0,0,0.85)] backdrop-blur-md flex items-center justify-between gap-2">
+    <button id="bulkLockBtn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-black flex items-center justify-center space-x-1.5 active:scale-95 transition">
+      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+      </svg>
+      <span id="bulkLockLabel" class="truncate">Lock Selected (0)</span>
+    </button>
+    <button id="bulkDeleteBtn" type="button" class="flex-1 py-2 px-3 rounded-xl bg-[#ff0022] hover:bg-[#e0001e] text-white text-xs font-black flex items-center justify-center space-x-1.5 shadow-lg shadow-[#ff0022]/30 active:scale-95 transition">
+      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+      </svg>
+      <span id="bulkDeleteLabel" class="truncate">Delete Selected (0)</span>
+    </button>
+    <button id="bulkCancelBtn" type="button" title="Exit selection" aria-label="Cancel selection" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-gray-200 hover:text-white text-sm font-black flex items-center justify-center shrink-0 active:scale-90 transition">✕</button>
+  </div>
+
   <!-- Non-blocking OTA App Update Banner -->
   <div id="otaUpdateBanner" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 w-[92%] max-w-sm bg-[#141414]/95 border border-[#ff0022]/60 rounded-xl px-3.5 py-2.5 shadow-2xl z-50 backdrop-blur-md flex items-center justify-between gap-2.5">
     <div class="min-w-0">
@@ -1693,6 +1729,8 @@
     const STORE_DIR = 'dir_handles';
     const STORE_LIBRARY_CACHE = 'library_cache';
     const LIBRARY_CACHE_KEY = 'bunny_cached_library';
+    const LAST_SCAN_TIME_KEY = 'bunny_last_scan_time';
+    const AUTO_SCAN_INTERVAL_MS = 30 * 60 * 1000;
 
     function initIndexedDB() {
       return new Promise((resolve, reject) => {
@@ -1839,10 +1877,42 @@
       }
     }
 
-    // Throttled Worker Queue for Thumbnail Extraction (Prevents CPU/Frame spikes on mobile)
+    // Throttled Worker Queue & Viewport IntersectionObserver for Thumbnail Extraction
     const thumbQueue = [];
     let activeThumbWorkers = 0;
     const MAX_CONCURRENT_THUMB_WORKERS = 2;
+    const pendingLazyThumbs = new WeakMap();
+    const lazyThumbObserver = ('IntersectionObserver' in window)
+      ? new IntersectionObserver((entries, observer) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const target = entry.target;
+            observer.unobserve(target);
+            const loaderFn = pendingLazyThumbs.get(target);
+            if (loaderFn) {
+              pendingLazyThumbs.delete(target);
+              enqueueThumbnailTask(loaderFn);
+            }
+          });
+        }, { rootMargin: '250px 0px', threshold: 0.01 })
+      : null;
+
+    function clearThumbnailQueue() {
+      thumbQueue.length = 0;
+      if (lazyThumbObserver) {
+        try { lazyThumbObserver.disconnect(); } catch (_) {}
+      }
+    }
+
+    function observeLazyThumbnail(targetEl, loaderFn) {
+      if (!targetEl || typeof loaderFn !== 'function') return;
+      if (!lazyThumbObserver) {
+        enqueueThumbnailTask(loaderFn);
+        return;
+      }
+      pendingLazyThumbs.set(targetEl, loaderFn);
+      lazyThumbObserver.observe(targetEl);
+    }
 
     let thumbResumeTimer = null;
     function isVideoActivelyPlayingNow() {
@@ -1879,7 +1949,9 @@
         console.warn('Thumb task worker error:', err);
       } finally {
         activeThumbWorkers--;
-        processThumbQueue();
+        if (thumbQueue.length > 0) {
+          setTimeout(processThumbQueue, 0);
+        }
       }
     }
 
@@ -2032,7 +2104,7 @@
 
       if (cachedThumb) {
         return `
-          <img src="${cachedThumb}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
+          <img src="${cachedThumb}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async" />
           <div class="absolute inset-0 bg-black/25 group-hover:bg-transparent transition flex items-center justify-center">
             <div class="w-5 h-5 rounded-full bg-black/60 backdrop-blur-xs flex items-center justify-center text-white/95 group-hover:bg-[#ff0022] group-hover:scale-110 transition shadow">
               <svg class="w-2.5 h-2.5 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
@@ -2064,21 +2136,21 @@
     }
 
     async function attachThumbnailLoader(container, item, isHistory = false, isFolder = false) {
-      if (!container || !item) return;
+      if (!container || !item || !container.isConnected) return;
       const isAudio = isAudioFileName(item.name) || (item.type && item.type.startsWith('audio/'));
       if (isAudio) return;
 
       const thumb = await resolveThumbnailForItem(item);
-      if (thumb && container) {
+      if (thumb && container && container.isConnected) {
         if (isFolder) {
-          container.innerHTML = `<img src="${thumb}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover opacity-0 transition-opacity duration-300" onload="this.classList.remove('opacity-0')" loading="lazy" />`;
+          container.innerHTML = `<img src="${thumb}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover opacity-0 transition-opacity duration-300" onload="this.classList.remove('opacity-0')" loading="lazy" decoding="async" />`;
           return;
         }
         const ext = (item.name.split('.').pop() || '').toUpperCase();
         const badgeText = isHistory ? `${item.progress}%` : ext;
         const badgeColor = isHistory ? 'text-[#ff0022] border-[#ff0022]/30' : 'text-gray-200 border-white/10';
         container.innerHTML = `
-          <img src="${thumb}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 opacity-0 transition-opacity duration-300" onload="this.classList.remove('opacity-0')" loading="lazy" />
+          <img src="${thumb}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 opacity-0 transition-opacity duration-300" onload="this.classList.remove('opacity-0')" loading="lazy" decoding="async" />
           <div class="absolute inset-0 bg-black/25 group-hover:bg-transparent transition flex items-center justify-center">
             <div class="w-5 h-5 rounded-full bg-black/60 backdrop-blur-xs flex items-center justify-center text-white/95 group-hover:bg-[#ff0022] group-hover:scale-110 transition shadow">
               <svg class="w-2.5 h-2.5 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
@@ -2376,6 +2448,9 @@
       activeFolderName: null,
       selectedFolderTab: '__FOLDERS__',
       folderSortMode: localStorage.getItem('bunny_folder_sort') || 'date-desc',
+      lastScanTime: Number(localStorage.getItem('bunny_last_scan_time') || '0') || 0,
+      multiSelectMode: false,
+      selectedItemKeys: new Set(),
       vaultFiles: [],
       vaultUnlocked: false
     };
@@ -2508,6 +2583,17 @@
     const folderSearchInput = document.getElementById('folderSearchInput');
     const folderSortSelect = document.getElementById('folderSortSelect');
     const folderTabsBar = document.getElementById('folderTabsBar');
+    const toggleMultiSelectBtn = document.getElementById('toggleMultiSelectBtn');
+    const multiSelectBar = document.getElementById('multiSelectBar');
+    const multiSelectCountLabel = document.getElementById('multiSelectCountLabel');
+    const selectAllBtn = document.getElementById('selectAllBtn');
+    const exitMultiSelectBarBtn = document.getElementById('exitMultiSelectBarBtn');
+    const bulkActionBar = document.getElementById('bulkActionBar');
+    const bulkLockBtn = document.getElementById('bulkLockBtn');
+    const bulkLockLabel = document.getElementById('bulkLockLabel');
+    const bulkDeleteBtn = document.getElementById('bulkDeleteBtn');
+    const bulkDeleteLabel = document.getElementById('bulkDeleteLabel');
+    const bulkCancelBtn = document.getElementById('bulkCancelBtn');
     const folderDetailHeader = document.getElementById('folderDetailHeader');
     const backToFoldersBtn = document.getElementById('backToFoldersBtn');
     const folderDetailTitle = document.getElementById('folderDetailTitle');
@@ -2741,6 +2827,7 @@
     const ALL_VIDEOS_TAB = '__ALL_VIDEOS__';
     const ALL_AUDIO_TAB = '__ALL_AUDIO__';
     let pendingDeleteItem = null;
+    let pendingDeleteItems = [];
 
     if (folderSortSelect) {
       folderSortSelect.value = state.folderSortMode || 'date-desc';
@@ -2834,6 +2921,7 @@
     function openDeleteConfirmModal(item) {
       if (!item || !deleteConfirmModal) return;
       pendingDeleteItem = item;
+      pendingDeleteItems = [];
       const isNative = !!(item.isNativeFile && window.__bunnyNative?.isNative());
       const canRecycle = !item.isBinFile && !item.isVaultFile;
       if (deleteModalTitle) {
@@ -2861,6 +2949,60 @@
       }
       if (moveToBinBtn) {
         moveToBinBtn.classList.toggle('hidden', !canRecycle);
+        const label = moveToBinBtn.querySelector('span');
+        if (label) label.textContent = 'Move to Recycle Bin';
+      }
+      if (confirmDeleteBtn) {
+        const label = confirmDeleteBtn.querySelector('span');
+        if (label) label.textContent = 'Delete Permanently';
+      }
+      setDeleteModalButtonsBusy(false);
+      deleteConfirmModal.classList.remove('hidden');
+      deleteConfirmModal.classList.add('flex');
+    }
+
+    function openBulkDeleteConfirmModal(items) {
+      const list = Array.isArray(items) ? items.filter(Boolean) : [];
+      if (list.length === 0 || !deleteConfirmModal) return;
+      if (list.length === 1) {
+        openDeleteConfirmModal(list[0]);
+        return;
+      }
+      pendingDeleteItem = null;
+      pendingDeleteItems = list;
+      const isNative = !!(window.__bunnyNative?.isNative() && list.some(i => i.isNativeFile));
+      const canRecycle = list.every(i => !i.isBinFile && !i.isVaultFile);
+      const totalSize = list.reduce((acc, i) => acc + (Number(i.size) || 0), 0);
+      if (deleteModalTitle) {
+        deleteModalTitle.textContent = canRecycle
+          ? `Remove ${list.length} selected files?`
+          : `Permanently delete ${list.length} selected files?`;
+      }
+      if (deleteModalFileName) deleteModalFileName.textContent = `${list.length} media files selected`;
+      if (deleteModalFileMeta) {
+        deleteModalFileMeta.textContent = totalSize > 0
+          ? `Total size: ${formatBytes(totalSize)}`
+          : 'Bulk library action';
+      }
+      if (deleteModalWarning) {
+        if (!canRecycle) {
+          deleteModalWarning.textContent = isNative
+            ? "This action cannot be undone. All selected files will be permanently erased from device storage."
+            : `This will permanently remove all ${list.length} selected files from Bunny Player.`;
+        } else {
+          deleteModalWarning.textContent = isNative
+            ? `Move all ${list.length} selected files to Recycle Bin (.BunnyBin) to restore later, or delete them permanently from device storage.`
+            : `Move all ${list.length} selected files to Recycle Bin to restore later, or permanently remove them.`;
+        }
+      }
+      if (moveToBinBtn) {
+        moveToBinBtn.classList.toggle('hidden', !canRecycle);
+        const label = moveToBinBtn.querySelector('span');
+        if (label) label.textContent = `Move All (${list.length}) to Recycle Bin`;
+      }
+      if (confirmDeleteBtn) {
+        const label = confirmDeleteBtn.querySelector('span');
+        if (label) label.textContent = `Delete All (${list.length}) Permanently`;
       }
       setDeleteModalButtonsBusy(false);
       deleteConfirmModal.classList.remove('hidden');
@@ -2869,73 +3011,130 @@
 
     function closeDeleteConfirmModal() {
       pendingDeleteItem = null;
+      pendingDeleteItems = [];
       if (!deleteConfirmModal) return;
       deleteConfirmModal.classList.add('hidden');
       deleteConfirmModal.classList.remove('flex');
     }
 
     async function performMoveToRecycleBin() {
-      const item = pendingDeleteItem;
-      if (!item) return;
+      const targets = pendingDeleteItems.length > 0
+        ? [...pendingDeleteItems]
+        : (pendingDeleteItem ? [pendingDeleteItem] : []);
+      if (targets.length === 0) return;
 
-      const isNativeTarget = !!(item.isNativeFile && window.__bunnyNative && window.__bunnyNative.isNative());
       setDeleteModalButtonsBusy(true, 'bin');
+      let movedCount = 0;
+      let failedCount = 0;
+      let lastError = '';
+      const hasNativeBridge = !!(window.__bunnyNative && window.__bunnyNative.isNative() && window.__bunnyNative.moveToRecycleBin);
 
-      if (isNativeTarget && window.__bunnyNative.moveToRecycleBin) {
-        const res = await window.__bunnyNative.moveToRecycleBin({
-          relPath: item.relPath,
-          uri: item.uri,
-          name: item.name
-        });
-        if (!res || !res.ok) {
-          showToast(res?.error ? `Move to Recycle Bin failed: ${res.error}` : 'Unable to move file to Recycle Bin.');
-          setDeleteModalButtonsBusy(false);
-          return;
+      for (let i = 0; i < targets.length; i++) {
+        const item = targets[i];
+        const isNativeTarget = !!(item.isNativeFile && hasNativeBridge);
+        if (isNativeTarget) {
+          const res = await window.__bunnyNative.moveToRecycleBin({
+            relPath: item.relPath,
+            uri: item.uri,
+            name: item.name
+          });
+          if (!res || !res.ok) {
+            failedCount++;
+            if (res?.error) lastError = res.error;
+            continue;
+          }
+        } else {
+          moveToRecycleBin({
+            name: item.name,
+            size: item.size || 0,
+            folder: item.folder || '',
+            type: item.type || ''
+          });
         }
-      } else {
-        moveToRecycleBin({
-          name: item.name,
-          size: item.size || 0,
-          folder: item.folder || '',
-          type: item.type || ''
-        });
+        removeItemFromClientState(item);
+        movedCount++;
+        if ((i + 1) % 5 === 0) {
+          await new Promise((r) => setTimeout(r, 0));
+        }
       }
 
-      removeItemFromClientState(item);
+      if (movedCount === 0 && failedCount > 0) {
+        showToast(lastError ? `Move to Recycle Bin failed: ${lastError}` : 'Unable to move files to Recycle Bin.');
+        setDeleteModalButtonsBusy(false);
+        return;
+      }
+
       updatePlayerDeleteBtn();
       closeDeleteConfirmModal();
+      if (state.multiSelectMode) exitMultiSelectMode(true);
       applyFolderFiltersAndRender();
       if (typeof updateRecycleUI === 'function') updateRecycleUI();
       if (typeof updateHistoryUI === 'function') updateHistoryUI();
-      showToast(`Moved "${item.name}" to Recycle Bin.`);
+      if (targets.length === 1) {
+        showToast(`Moved "${targets[0].name}" to Recycle Bin.`);
+      } else if (failedCount > 0) {
+        showToast(`Moved ${movedCount} files to Recycle Bin (${failedCount} failed).`);
+      } else {
+        showToast(`Moved ${movedCount} files to Recycle Bin.`);
+      }
     }
 
     async function performConfirmedDelete() {
-      const item = pendingDeleteItem;
-      if (!item) return;
+      const targets = pendingDeleteItems.length > 0
+        ? [...pendingDeleteItems]
+        : (pendingDeleteItem ? [pendingDeleteItem] : []);
+      if (targets.length === 0) return;
 
-      const isNativeTarget = !!(item.isNativeFile && window.__bunnyNative && window.__bunnyNative.isNative());
       setDeleteModalButtonsBusy(true, 'perm');
+      let deletedCount = 0;
+      let failedCount = 0;
+      let lastError = '';
+      let hadNativeTarget = false;
+      let hadVaultFile = false;
+      const hasNativeBridge = !!(window.__bunnyNative && window.__bunnyNative.isNative());
 
-      if (isNativeTarget) {
-        const res = item.isBinFile && window.__bunnyNative.deleteFromRecycleBin
-          ? await window.__bunnyNative.deleteFromRecycleBin({ relPath: item.relPath, uri: item.uri, name: item.name })
-          : await window.__bunnyNative.deleteDeviceFile({ relPath: item.relPath, uri: item.uri });
-        if (!res || !res.ok) {
-          showToast(res?.error ? `Delete failed: ${res.error}` : 'Unable to delete file from device storage.');
-          setDeleteModalButtonsBusy(false);
-          return;
+      for (let i = 0; i < targets.length; i++) {
+        const item = targets[i];
+        const isNativeTarget = !!(item.isNativeFile && hasNativeBridge);
+        if (isNativeTarget) {
+          hadNativeTarget = true;
+          const res = item.isBinFile && window.__bunnyNative.deleteFromRecycleBin
+            ? await window.__bunnyNative.deleteFromRecycleBin({ relPath: item.relPath, uri: item.uri, name: item.name })
+            : await window.__bunnyNative.deleteDeviceFile({ relPath: item.relPath, uri: item.uri });
+          if (!res || !res.ok) {
+            failedCount++;
+            if (res?.error) lastError = res.error;
+            continue;
+          }
+        }
+        if (item.isVaultFile) hadVaultFile = true;
+        removeItemFromClientState(item);
+        deletedCount++;
+        if ((i + 1) % 5 === 0) {
+          await new Promise((r) => setTimeout(r, 0));
         }
       }
 
-      removeItemFromClientState(item);
+      if (deletedCount === 0 && failedCount > 0) {
+        showToast(lastError ? `Delete failed: ${lastError}` : 'Unable to delete files from device storage.');
+        setDeleteModalButtonsBusy(false);
+        return;
+      }
+
       updatePlayerDeleteBtn();
       closeDeleteConfirmModal();
+      if (state.multiSelectMode) exitMultiSelectMode(true);
       applyFolderFiltersAndRender();
-      if (item.isVaultFile && typeof renderVaultList === 'function') renderVaultList();
+      if (hadVaultFile && typeof renderVaultList === 'function') renderVaultList();
       if (typeof updateRecycleUI === 'function') updateRecycleUI();
       if (typeof updateHistoryUI === 'function') updateHistoryUI();
-      showToast(isNativeTarget ? `Permanently deleted "${item.name}" from device storage.` : `Removed "${item.name}" from library.`);
+      if (targets.length === 1) {
+        showToast(hadNativeTarget ? `Permanently deleted "${targets[0].name}" from device storage.` : `Removed "${targets[0].name}" from library.`);
+      } else if (failedCount > 0) {
+        showToast(`Deleted ${deletedCount} files (${failedCount} failed).`);
+      } else {
+        showToast(hadNativeTarget ? `Permanently deleted ${deletedCount} files from device storage.` : `Removed ${deletedCount} files from library.`);
+      }
     }
 
     if (moveToBinBtn) moveToBinBtn.addEventListener('click', performMoveToRecycleBin);
@@ -2981,36 +3180,64 @@
       return list.map(v => `${v.relPath || v.uri || ((v.folder || '') + '/' + (v.name || ''))}|${Number(v.size) || 0}|${Number(v.mtime) || 0}|${v.isHidden ? 1 : 0}`).sort().join('\n');
     }
 
-    async function saveCachedLibraryToDB(payload) {
+    function getLastScanTime() {
+      const stored = Number(localStorage.getItem(LAST_SCAN_TIME_KEY) || '0') || 0;
+      return Math.max(Number(state.lastScanTime) || 0, stored);
+    }
+
+    function setLastScanTime(ts = Date.now()) {
+      const val = Number(ts) || Date.now();
+      state.lastScanTime = val;
+      try {
+        localStorage.setItem(LAST_SCAN_TIME_KEY, String(val));
+      } catch (_) {}
+      return val;
+    }
+
+    function shouldRunAutoScan() {
+      const hasCached = Array.isArray(state.folderVideos) && state.folderVideos.length > 0;
+      if (!hasCached) return true;
+      const last = getLastScanTime();
+      if (!last || last <= 0) return true;
+      return (Date.now() - last) >= AUTO_SCAN_INTERVAL_MS;
+    }
+
+    async function saveCachedLibraryToDB(payload, lastScanTs = getLastScanTime()) {
       try {
         const db = await initIndexedDB();
         const tx = db.transaction(STORE_LIBRARY_CACHE, 'readwrite');
-        tx.objectStore(STORE_LIBRARY_CACHE).put({ id: LIBRARY_CACHE_KEY, items: payload, updatedAt: Date.now() });
+        tx.objectStore(STORE_LIBRARY_CACHE).put({
+          id: LIBRARY_CACHE_KEY,
+          items: payload,
+          updatedAt: Date.now(),
+          lastScanTime: Number(lastScanTs) || 0
+        });
       } catch (_) {}
     }
 
-    async function loadCachedLibraryFromDB() {
+    async function loadCachedLibraryRecordFromDB() {
       try {
         const db = await initIndexedDB();
         const tx = db.transaction(STORE_LIBRARY_CACHE, 'readonly');
         return await new Promise((resolve) => {
           const req = tx.objectStore(STORE_LIBRARY_CACHE).get(LIBRARY_CACHE_KEY);
-          req.onsuccess = () => resolve(req.result && Array.isArray(req.result.items) ? req.result.items : []);
-          req.onerror = () => resolve([]);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
         });
       } catch (_) {
-        return [];
+        return null;
       }
     }
 
     function saveCachedLibrary(list) {
       const clean = serializeLibraryForCache(list);
+      const lastTs = getLastScanTime();
       try {
         localStorage.setItem(LIBRARY_CACHE_KEY, JSON.stringify(clean));
       } catch (_) {
         // Large libraries may exceed localStorage quota; IndexedDB mirror handles full persistence
       }
-      saveCachedLibraryToDB(clean);
+      saveCachedLibraryToDB(clean, lastTs);
     }
 
     function scheduleSaveCachedLibrary() {
@@ -3031,6 +3258,7 @@
       }
     }
 
+    let libraryCacheHydrationPromise = Promise.resolve();
     function hydrateCachedLibraryOnBoot() {
       const cached = loadCachedLibrarySync();
       if (cached.length > 0 && (!state.folderVideos || state.folderVideos.length === 0)) {
@@ -3038,15 +3266,19 @@
         state.folderViewMode = 'folders';
         applyFolderFiltersAndRender();
       }
-      if (cached.length === 0) {
-        loadCachedLibraryFromDB().then(dbItems => {
-          if (dbItems && dbItems.length > 0 && !state.nativeScanDone && (!state.folderVideos || state.folderVideos.length === 0)) {
-            state.folderVideos = dbItems;
-            state.folderViewMode = 'folders';
-            applyFolderFiltersAndRender();
-          }
-        }).catch(() => {});
-      }
+      libraryCacheHydrationPromise = loadCachedLibraryRecordFromDB().then(rec => {
+        if (!rec) return;
+        if (rec.lastScanTime && rec.lastScanTime > getLastScanTime()) {
+          setLastScanTime(rec.lastScanTime);
+        }
+        const dbItems = Array.isArray(rec.items) ? rec.items : [];
+        if (dbItems.length > 0 && !state.nativeScanDone && (!state.folderVideos || state.folderVideos.length === 0)) {
+          state.folderVideos = dbItems;
+          state.folderViewMode = 'folders';
+          applyFolderFiltersAndRender();
+        }
+      }).catch(() => {});
+      return libraryCacheHydrationPromise;
     }
 
     function applyNativeFoldersUI(scanning = false) {
@@ -3167,6 +3399,7 @@
         const nextFingerprint = getLibraryFingerprint(freshFiles);
         const libraryChanged = !hadCached || prevFingerprint !== nextFingerprint;
         state.folderVideos = freshFiles;
+        setLastScanTime(Date.now());
         saveCachedLibrary(freshFiles);
         if (state.folderViewMode === 'folder-detail' && state.activeFolderName) {
           const stillExists = state.folderVideos.some(v => (v.folder || 'Other') === state.activeFolderName);
@@ -3471,27 +3704,198 @@
       }
     }
 
+    let folderRenderToken = 0;
+    let currentDisplayedMediaList = [];
+    let suppressCardClickUntil = 0;
+
+    function getMediaItemKey(item) {
+      if (!item) return '';
+      return item.uri || item.relPath || `${item.folder || ''}::${item.name || ''}::${item.size || 0}`;
+    }
+
+    function getSelectedMediaItems() {
+      if (!state.selectedItemKeys || state.selectedItemKeys.size === 0) return [];
+      const pool = (currentDisplayedMediaList && currentDisplayedMediaList.length > 0)
+        ? currentDisplayedMediaList
+        : getVisibleLibraryVideos();
+      const seen = new Set();
+      const out = [];
+      pool.forEach(item => {
+        const key = getMediaItemKey(item);
+        if (key && state.selectedItemKeys.has(key) && !seen.has(key)) {
+          seen.add(key);
+          out.push(item);
+        }
+      });
+      return out;
+    }
+
+    function updateMultiSelectUI() {
+      const count = state.selectedItemKeys ? state.selectedItemKeys.size : 0;
+      const inListMode = (state.folderViewMode !== 'folders') || !!(folderSearchInput && folderSearchInput.value.trim());
+      const hasAnyVisible = getVisibleLibraryVideos().length > 0;
+      document.body.classList.toggle('in-multi-select', !!state.multiSelectMode);
+
+      if (toggleMultiSelectBtn) {
+        toggleMultiSelectBtn.classList.toggle('hidden', !hasAnyVisible);
+        toggleMultiSelectBtn.className = state.multiSelectMode
+          ? 'px-3 py-1.5 rounded-full bg-[#ff0022] text-white text-[11px] font-black whitespace-nowrap shrink-0 flex items-center space-x-1.5 shadow-md shadow-[#ff0022]/30 transition active:scale-95'
+          : 'px-3 py-1.5 rounded-full bg-[#161616] hover:bg-[#222222] border border-[#2a2a2a] text-gray-200 text-[11px] font-bold whitespace-nowrap shrink-0 flex items-center space-x-1.5 transition active:scale-95';
+        if (!hasAnyVisible) toggleMultiSelectBtn.classList.add('hidden');
+      }
+
+      if (multiSelectBar) {
+        multiSelectBar.classList.toggle('hidden', !(state.multiSelectMode && inListMode));
+      }
+      if (multiSelectCountLabel) {
+        multiSelectCountLabel.textContent = `${count} selected`;
+      }
+      if (selectAllBtn) {
+        const allSelected = currentDisplayedMediaList.length > 0 && currentDisplayedMediaList.every(item => state.selectedItemKeys.has(getMediaItemKey(item)));
+        selectAllBtn.textContent = allSelected ? 'Deselect All' : 'Select All';
+      }
+      if (bulkActionBar) {
+        bulkActionBar.classList.toggle('hidden', !(state.multiSelectMode && count > 0));
+      }
+      if (bulkLockLabel) bulkLockLabel.textContent = `Lock (${count})`;
+      if (bulkDeleteLabel) bulkDeleteLabel.textContent = `Delete (${count})`;
+    }
+
+    function enterMultiSelectMode(initialItem = null) {
+      if ((state.folderViewMode || 'folders') === 'folders' && !(folderSearchInput && folderSearchInput.value.trim())) {
+        state.folderViewMode = 'all-videos';
+        state.activeFolderName = null;
+        state.selectedFolderTab = ALL_VIDEOS_TAB;
+      }
+      state.multiSelectMode = true;
+      if (!state.selectedItemKeys) state.selectedItemKeys = new Set();
+      if (initialItem) {
+        const key = getMediaItemKey(initialItem);
+        if (key) state.selectedItemKeys.add(key);
+      }
+      applyFolderFiltersAndRender();
+      updateMultiSelectUI();
+    }
+
+    function exitMultiSelectMode(skipRender = false) {
+      state.multiSelectMode = false;
+      if (state.selectedItemKeys) state.selectedItemKeys.clear();
+      updateMultiSelectUI();
+      if (!skipRender) applyFolderFiltersAndRender();
+    }
+
+    function applyCardSelectionVisuals(card, selected) {
+      if (!card) return;
+      card.classList.toggle('border-[#ff0022]', selected);
+      card.classList.toggle('bg-[#1b0e11]', selected);
+      card.classList.toggle('border-[#242424]', !selected);
+      card.classList.toggle('bg-[#141414]', !selected);
+      const box = card.querySelector('.select-check-box');
+      const tick = card.querySelector('.select-check-tick');
+      if (box) {
+        box.classList.toggle('bg-[#ff0022]', selected);
+        box.classList.toggle('border-[#ff0022]', selected);
+        box.classList.toggle('bg-[#0d0d0d]', !selected);
+        box.classList.toggle('border-[#444444]', !selected);
+      }
+      if (tick) {
+        tick.classList.toggle('opacity-100', selected);
+        tick.classList.toggle('opacity-0', !selected);
+      }
+    }
+
+    function toggleCardSelectionInPlace(card, item) {
+      const key = getMediaItemKey(item);
+      if (!key) return;
+      if (state.selectedItemKeys.has(key)) {
+        state.selectedItemKeys.delete(key);
+      } else {
+        state.selectedItemKeys.add(key);
+      }
+      applyCardSelectionVisuals(card, state.selectedItemKeys.has(key));
+      updateMultiSelectUI();
+    }
+
+    if (toggleMultiSelectBtn) {
+      toggleMultiSelectBtn.addEventListener('click', () => {
+        if (state.multiSelectMode) {
+          exitMultiSelectMode();
+        } else {
+          enterMultiSelectMode(null);
+        }
+      });
+    }
+    if (exitMultiSelectBarBtn) {
+      exitMultiSelectBarBtn.addEventListener('click', () => exitMultiSelectMode());
+    }
+    if (bulkCancelBtn) {
+      bulkCancelBtn.addEventListener('click', () => exitMultiSelectMode());
+    }
+    if (selectAllBtn) {
+      selectAllBtn.addEventListener('click', () => {
+        if (!currentDisplayedMediaList || currentDisplayedMediaList.length === 0) return;
+        const allSelected = currentDisplayedMediaList.every(item => state.selectedItemKeys.has(getMediaItemKey(item)));
+        if (allSelected) {
+          currentDisplayedMediaList.forEach(item => state.selectedItemKeys.delete(getMediaItemKey(item)));
+        } else {
+          currentDisplayedMediaList.forEach(item => {
+            const key = getMediaItemKey(item);
+            if (key) state.selectedItemKeys.add(key);
+          });
+        }
+        if (foldersVideosList) {
+          foldersVideosList.querySelectorAll('[data-item-key]').forEach(card => {
+            const k = card.getAttribute('data-item-key');
+            applyCardSelectionVisuals(card, state.selectedItemKeys.has(k));
+          });
+        }
+        updateMultiSelectUI();
+      });
+    }
+    if (bulkLockBtn) {
+      bulkLockBtn.addEventListener('click', () => {
+        const selected = getSelectedMediaItems();
+        if (selected.length === 0) return;
+        moveItemsToPrivateVault(selected);
+      });
+    }
+    if (bulkDeleteBtn) {
+      bulkDeleteBtn.addEventListener('click', () => {
+        const selected = getSelectedMediaItems();
+        if (selected.length === 0) return;
+        openBulkDeleteConfirmModal(selected);
+      });
+    }
+
     function applyFolderFiltersAndRender() {
       const totalRaw = (state.folderVideos || []).length;
       if (totalRaw === 0) {
+        if (state.multiSelectMode) exitMultiSelectMode(true);
         renderFolderTabs();
         renderFolderVideosList([]);
+        updateMultiSelectUI();
         return;
       }
       renderFolderTabs();
       const mode = state.folderViewMode || 'folders';
       const q = (folderSearchInput?.value || '').toLowerCase().trim();
       if (mode === 'folders' && !q) {
+        if (state.multiSelectMode) exitMultiSelectMode(true);
         renderFoldersGrid();
+        updateMultiSelectUI();
         return;
       }
       const filtered = getFilteredAndSortedFolderMedia();
       state.playlist = [...filtered];
       renderFolderVideosList(filtered, true);
+      updateMultiSelectUI();
     }
 
     function renderFoldersGrid() {
       if (!foldersVideosList) return;
+      const myToken = ++folderRenderToken;
+      clearThumbnailQueue();
+      currentDisplayedMediaList = [];
       const visible = getVisibleLibraryVideos();
       const groups = getFolderGroups(visible);
       if (folderDetailHeader) folderDetailHeader.classList.add('hidden');
@@ -3512,8 +3916,12 @@
       foldersVideosList.innerHTML = '';
       const grid = document.createElement('div');
       grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5';
+      foldersVideosList.appendChild(grid);
 
-      groups.forEach(group => {
+      const BATCH_SIZE = 15;
+      let cursor = 0;
+
+      const buildFolderCard = (group) => {
         const countParts = [];
         if (group.videoCount > 0) countParts.push(`${group.videoCount} video${group.videoCount === 1 ? '' : 's'}`);
         if (group.audioCount > 0) countParts.push(`${group.audioCount} audio`);
@@ -3523,7 +3931,7 @@
         card.type = 'button';
         card.className = 'w-full text-left bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/60 rounded-2xl p-3 flex items-center space-x-3 transition active:scale-[0.98] group shadow-md';
         const thumbHtml = group.previewItem && thumbnailMemoryCache.has(group.previewItem.name)
-          ? `<img src="${thumbnailMemoryCache.get(group.previewItem.name)}" alt="" class="w-full h-full object-cover">`
+          ? `<img src="${thumbnailMemoryCache.get(group.previewItem.name)}" alt="" class="w-full h-full object-cover" loading="lazy" decoding="async">`
           : `<svg class="w-8 h-8 text-[#ff0022]/90 group-hover:scale-105 transition-transform" fill="currentColor" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>`;
 
         card.innerHTML = `
@@ -3547,7 +3955,7 @@
 
         if (group.previewItem && !thumbnailMemoryCache.has(group.previewItem.name)) {
           const slot = card.querySelector('.folder-thumb-slot');
-          enqueueThumbnailTask(() => attachThumbnailLoader(slot, group.previewItem, false, true));
+          observeLazyThumbnail(card, () => attachThumbnailLoader(slot, group.previewItem, false, true));
         }
 
         card.addEventListener('click', () => {
@@ -3556,20 +3964,35 @@
           applyFolderFiltersAndRender();
         });
 
-        grid.appendChild(card);
-      });
+        return card;
+      };
 
-      foldersVideosList.appendChild(grid);
+      const renderNextBatch = () => {
+        if (myToken !== folderRenderToken || !grid.isConnected) return;
+        const end = Math.min(cursor + BATCH_SIZE, groups.length);
+        const frag = document.createDocumentFragment();
+        for (; cursor < end; cursor++) {
+          frag.appendChild(buildFolderCard(groups[cursor]));
+        }
+        grid.appendChild(frag);
+        if (cursor < groups.length) {
+          setTimeout(renderNextBatch, 0);
+        }
+      };
+      renderNextBatch();
     }
 
     function renderFolderVideosList(videos, fromFilterEngine = false) {
       if (!foldersVideosList) return;
+      const myToken = ++folderRenderToken;
+      clearThumbnailQueue();
       const totalLibraryCount = (state.folderVideos || []).length;
       if (!fromFilterEngine && totalLibraryCount > 0) {
         renderFolderTabs();
       }
 
       if (totalLibraryCount === 0) {
+        currentDisplayedMediaList = [];
         if (emptyFolderNotice) emptyFolderNotice.classList.remove('hidden');
         if (folderDetailHeader) folderDetailHeader.classList.add('hidden');
         foldersVideosList.innerHTML = '';
@@ -3577,6 +4000,7 @@
         if (folderSearchBar) folderSearchBar.classList.add('hidden');
         if (folderTabsBar) folderTabsBar.classList.add('hidden');
         if (foldersCountBadge) foldersCountBadge.classList.add('hidden');
+        updateMultiSelectUI();
         return;
       }
 
@@ -3601,23 +4025,39 @@
       }
 
       foldersVideosList.innerHTML = '';
+      currentDisplayedMediaList = Array.isArray(videos) ? [...videos] : [];
 
       if (!videos || videos.length === 0) {
         foldersVideosList.innerHTML = `<div class="text-center py-10 text-gray-500 text-xs">No matching media files found.</div>`;
+        updateMultiSelectUI();
         return;
       }
 
-      videos.forEach((item, idx) => {
+      const isMulti = !!state.multiSelectMode;
+      const BATCH_SIZE = 15;
+      let cursor = 0;
+
+      const buildMediaCard = (item, idx) => {
         const isAudio = isAudioItem(item);
         const isHidden = isHiddenMediaItem(item);
         const mediaTypeLabel = isAudio ? 'Audio' : 'Video';
         const formattedDate = formatMediaDate(item.mtime || item.file?.lastModified || 0);
         const canMoveToVault = !!(item.isNativeFile && window.__bunnyNative && window.__bunnyNative.isNative());
+        const itemKey = getMediaItemKey(item);
+        const isSelected = isMulti && state.selectedItemKeys.has(itemKey);
 
         const card = document.createElement('div');
-        card.className = "bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/60 rounded-2xl p-3 flex items-center justify-between space-x-2.5 cursor-pointer transition active:scale-[0.99] group shadow-md";
+        card.setAttribute('data-item-key', itemKey);
+        card.className = `${isSelected ? 'border-[#ff0022] bg-[#1b0e11]' : 'border-[#242424] bg-[#141414]'} hover:bg-[#1a1a1a] border hover:border-[#ff0022]/60 rounded-2xl p-3 flex items-center justify-between space-x-2.5 cursor-pointer transition active:scale-[0.99] group shadow-md`;
         card.innerHTML = `
           <div class="flex items-center space-x-3 flex-1 min-w-0">
+            ${isMulti ? `
+              <div class="select-check-box w-5 h-5 rounded-md border-2 ${isSelected ? 'bg-[#ff0022] border-[#ff0022]' : 'bg-[#0d0d0d] border-[#444444]'} flex items-center justify-center shrink-0 transition">
+                <svg class="select-check-tick w-3.5 h-3.5 text-white transition-opacity ${isSelected ? 'opacity-100' : 'opacity-0'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
+                </svg>
+              </div>
+            ` : ''}
             <div class="video-thumb-preview relative w-20 sm:w-24 h-12 sm:h-14 rounded-xl bg-[#0c0c0c] border border-[#262626] overflow-hidden flex items-center justify-center shrink-0 shadow-md group-hover:border-[#ff0022]/60 transition">
               ${renderThumbnailMarkup(item, thumbnailMemoryCache.get(item.name), false)}
             </div>
@@ -3637,13 +4077,13 @@
             </div>
           </div>
 
-          <div class="flex items-center space-x-1.5 shrink-0">
+          <div class="${isMulti ? 'hidden' : 'flex'} items-center space-x-1.5 shrink-0">
             <button type="button" class="vault-move-btn w-8 h-8 rounded-xl bg-[#1f1f1f] hover:bg-amber-500/20 border border-[#2e2e2e] hover:border-amber-500/40 text-gray-400 hover:text-amber-300 flex items-center justify-center transition active:scale-90" title="${canMoveToVault ? 'Move to Private Vault' : 'Private Vault (Android APK)'}">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
               </svg>
             </button>
-            <button type="button" class="delete-media-btn w-8 h-8 rounded-xl bg-[#1f1f1f] hover:bg-red-500/20 border border-[#2e2e2e] hover:border-red-500/40 text-gray-400 hover:text-red-400 flex items-center justify-center transition active:scale-90" title="Delete permanently">
+            <button type="button" class="delete-media-btn w-8 h-8 rounded-xl bg-[#1f1f1f] hover:bg-red-500/20 border border-[#2e2e2e] hover:border-red-500/40 text-gray-400 hover:text-red-400 flex items-center justify-center transition active:scale-90" title="Delete">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
               </svg>
@@ -3656,7 +4096,7 @@
 
         const thumbContainer = card.querySelector('.video-thumb-preview');
         if (!isAudio && !thumbnailMemoryCache.has(item.name)) {
-          enqueueThumbnailTask(() => attachThumbnailLoader(thumbContainer, item, false));
+          observeLazyThumbnail(card, () => attachThumbnailLoader(thumbContainer, item, false));
         }
 
         const vaultBtn = card.querySelector('.vault-move-btn');
@@ -3675,16 +4115,77 @@
           });
         }
 
+        // Long-press (~450ms) to enter Multi-Select Mode (canceled cleanly if scrolling > 10px)
+        let longPressTimer = null;
+        let lpStartX = 0;
+        let lpStartY = 0;
+        const cancelLongPress = () => {
+          if (longPressTimer) {
+            clearTimeout(longPressTimer);
+            longPressTimer = null;
+          }
+        };
+        card.addEventListener('pointerdown', (ev) => {
+          if (state.multiSelectMode) return;
+          if (ev.button !== undefined && ev.button !== 0) return;
+          if (ev.target && ev.target.closest('.vault-move-btn, .delete-media-btn, .play-media-btn')) return;
+          lpStartX = ev.clientX;
+          lpStartY = ev.clientY;
+          cancelLongPress();
+          longPressTimer = setTimeout(() => {
+            longPressTimer = null;
+            suppressCardClickUntil = Date.now() + 500;
+            try { if (navigator.vibrate) navigator.vibrate(20); } catch (_) {}
+            enterMultiSelectMode(item);
+          }, 450);
+        });
+        card.addEventListener('pointermove', (ev) => {
+          if (!longPressTimer) return;
+          if (Math.abs(ev.clientX - lpStartX) > 10 || Math.abs(ev.clientY - lpStartY) > 10) {
+            cancelLongPress();
+          }
+        });
+        card.addEventListener('pointerup', cancelLongPress);
+        card.addEventListener('pointercancel', cancelLongPress);
+        card.addEventListener('contextmenu', (ev) => {
+          if (!state.multiSelectMode) {
+            ev.preventDefault();
+            cancelLongPress();
+            suppressCardClickUntil = Date.now() + 300;
+            enterMultiSelectMode(item);
+          }
+        });
+
         card.addEventListener('click', () => {
+          if (Date.now() < suppressCardClickUntil) return;
+          if (state.multiSelectMode) {
+            toggleCardSelectionInPlace(card, item);
+            return;
+          }
           playMediaAndLaunchFullscreen(videos, idx);
         });
 
-        foldersVideosList.appendChild(card);
-      });
+        return card;
+      };
+
+      const renderNextBatch = () => {
+        if (myToken !== folderRenderToken || !foldersVideosList.isConnected) return;
+        const end = Math.min(cursor + BATCH_SIZE, videos.length);
+        const frag = document.createDocumentFragment();
+        for (; cursor < end; cursor++) {
+          frag.appendChild(buildMediaCard(videos[cursor], cursor));
+        }
+        foldersVideosList.appendChild(frag);
+        if (cursor < videos.length) {
+          setTimeout(renderNextBatch, 0);
+        }
+      };
+      renderNextBatch();
     }
 
     if (backToFoldersBtn) {
       backToFoldersBtn.addEventListener('click', () => {
+        if (state.multiSelectMode) exitMultiSelectMode(true);
         state.folderViewMode = 'folders';
         state.activeFolderName = null;
         state.selectedFolderTab = ALL_FOLDERS_TAB;
@@ -4020,10 +4521,11 @@
       });
     }
 
-    async function moveItemToPrivateVault(item) {
-      if (!item) return;
+    async function moveItemsToPrivateVault(items) {
+      const list = Array.isArray(items) ? items.filter(Boolean) : [];
+      if (list.length === 0) return;
       const bridge = window.__bunnyNative;
-      if (!bridge || !bridge.isNative() || !item.isNativeFile) {
+      if (!bridge || !bridge.isNative()) {
         showToast('Private Vault (Documents/BunnyVault) is available inside the Bunny Player Android APK.');
         return;
       }
@@ -4032,32 +4534,50 @@
         openVaultModal('setup-new');
         return;
       }
-      showToast('Moving to Private Vault...');
-      const res = await bridge.moveToPrivateVault({ relPath: item.relPath, uri: item.uri, name: item.name });
-      if (!res || !res.ok) {
-        showToast(res?.error ? `Vault move failed: ${res.error}` : 'Unable to move file to Private Vault');
+      showToast(list.length === 1 ? 'Moving to Private Vault...' : `Moving ${list.length} items to Private Vault...`);
+      let movedCount = 0;
+      let failedCount = 0;
+      let lastError = '';
+
+      for (let i = 0; i < list.length; i++) {
+        const item = list[i];
+        if (!item.isNativeFile) {
+          failedCount++;
+          continue;
+        }
+        const res = await bridge.moveToPrivateVault({ relPath: item.relPath, uri: item.uri, name: item.name });
+        if (!res || !res.ok) {
+          failedCount++;
+          if (res?.error) lastError = res.error;
+          continue;
+        }
+        removeItemFromClientState(item);
+        movedCount++;
+        if ((i + 1) % 5 === 0) {
+          await new Promise((r) => setTimeout(r, 0));
+        }
+      }
+
+      if (movedCount === 0) {
+        showToast(lastError ? `Vault move failed: ${lastError}` : 'Unable to move selected files to Private Vault');
         return;
       }
-      const wasPlaying = isSameMediaItem(state.currentVideo, item);
-      state.folderVideos = (state.folderVideos || []).filter(v => !isSameMediaItem(v, item));
-      state.playlist = (state.playlist || []).filter(p => !isSameMediaItem(p, item));
-      try {
-        const hist = JSON.parse(localStorage.getItem('bunny_watch_history') || '[]');
-        const nextHist = hist.filter(h => h.name !== item.name);
-        if (nextHist.length !== hist.length) {
-          localStorage.setItem('bunny_watch_history', JSON.stringify(nextHist));
-        }
-      } catch (_) {}
-      if (wasPlaying) {
-        try { video.pause(); video.removeAttribute('src'); video.load(); } catch (_) {}
-        state.isPlaying = false;
-        state.currentVideo = null;
-        if (currentVideoTitle) currentVideoTitle.textContent = 'No Video Loaded';
-        updatePlayPauseUI();
-      }
+      updatePlayerDeleteBtn();
+      if (state.multiSelectMode) exitMultiSelectMode(true);
       applyFolderFiltersAndRender();
       if (typeof updateHistoryUI === 'function') updateHistoryUI();
-      showToast(`Moved "${item.name}" to Private Vault`);
+      if (list.length === 1) {
+        showToast(`Moved "${list[0].name}" to Private Vault`);
+      } else if (failedCount > 0) {
+        showToast(`Moved ${movedCount} items to Private Vault (${failedCount} failed)`);
+      } else {
+        showToast(`Moved ${movedCount} items to Private Vault`);
+      }
+    }
+
+    async function moveItemToPrivateVault(item) {
+      if (!item) return;
+      return moveItemsToPrivateVault([item]);
     }
 
     if (vaultLockBtn) vaultLockBtn.addEventListener('click', () => openVaultModal());
@@ -5700,7 +6220,10 @@
       speedDialBackdrop.addEventListener('click', () => setSpeedDialOpen(false));
     }
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') setSpeedDialOpen(false);
+      if (e.key === 'Escape') {
+        setSpeedDialOpen(false);
+        if (state.multiSelectMode) exitMultiSelectMode();
+      }
     });
     [fabPlayerBtn, launchAudioEditorBtn, document.getElementById('vaultLockBtn'), fabRecycleBinBtn, document.getElementById('chooseVideoBtn')].forEach(el => {
       if (el) el.addEventListener('click', () => setSpeedDialOpen(false));
@@ -5718,6 +6241,7 @@
     }
 
     function switchToPlayerView() {
+      if (state.multiSelectMode) exitMultiSelectMode(true);
       resetNavTabButtons();
       if (fabPlayerBtn) fabPlayerBtn.className = FAB_PLAYER_ACTIVE;
       if (playerView) playerView.classList.remove('hidden');
@@ -5737,7 +6261,7 @@
       }
       if (window.__bunnyNative && window.__bunnyNative.isNative()) {
         applyNativeFoldersUI(state.nativeScanInProgress);
-        if (!state.nativeScanDone && !state.nativeScanInProgress) {
+        if (!state.nativeScanDone && !state.nativeScanInProgress && shouldRunAutoScan()) {
           scanNativeAndroidMedia(state.folderVideos.length > 0, false, true);
         }
       }
@@ -5745,6 +6269,7 @@
 
     function switchToHistoryView() {
       if (isFullscreen) exitFullscreen();
+      if (state.multiSelectMode) exitMultiSelectMode(true);
       resetNavTabButtons();
       if (tabHistoryBtn) tabHistoryBtn.className = HEADER_ICON_ACTIVE;
       if (historyView) historyView.classList.remove('hidden');
@@ -8356,14 +8881,15 @@
     updateRecycleBadgeUI(getRecycleBin().length);
     hydrateCachedLibraryOnBoot();
     (() => {
-      window.addEventListener('bunny-permissions-result', (ev) => {
+      window.addEventListener('bunny-permissions-result', async (ev) => {
         const detail = (ev && ev.detail) || {};
         if (detail.granted) {
           nativePermPermanentlyDenied = false;
           updatePermissionBanner(false);
           updatePermBannerButtons();
-          if (!state.nativeScanInProgress && (!state.nativeScanDone || state.folderVideos.length === 0)) {
-            scanNativeAndroidMedia(false, false, true);
+          await libraryCacheHydrationPromise;
+          if (!state.nativeScanInProgress && shouldRunAutoScan()) {
+            scanNativeAndroidMedia(state.folderVideos.length > 0, false, true);
           }
           if (typeof updateRecycleUI === 'function') updateRecycleUI();
         } else {
@@ -8373,12 +8899,15 @@
         }
       });
 
-      const tryNativeAutoScan = () => {
+      const tryNativeAutoScan = async () => {
         if (window.__bunnyNative && window.__bunnyNative.isNative()) {
           hideDirPermissionModal();
+          await libraryCacheHydrationPromise;
           applyNativeFoldersUI(false);
-          // Skip redundant JS popup on boot since MainActivity prompts immediately on launch
-          scanNativeAndroidMedia(true, false, true);
+          // Only trigger silent background scan on first launch (empty cache) or when 30+ mins have passed
+          if (shouldRunAutoScan()) {
+            scanNativeAndroidMedia(true, false, true);
+          }
           if (typeof updateRecycleUI === 'function') updateRecycleUI();
           refreshAboutVersionUI();
           runDailyOtaCheckIfDue();
