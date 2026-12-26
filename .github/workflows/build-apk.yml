@@ -50,7 +50,8 @@ jobs:
             const perms = [
               "android.permission.READ_MEDIA_VIDEO",
               "android.permission.READ_MEDIA_AUDIO",
-              "android.permission.READ_EXTERNAL_STORAGE"
+              "android.permission.READ_EXTERNAL_STORAGE",
+              "android.permission.WRITE_EXTERNAL_STORAGE"
             ];
             for (const p of perms) {
               if (!xml.includes(p)) {
@@ -67,29 +68,77 @@ jobs:
             console.log("Updated AndroidManifest.xml:\n" + xml);
           '
 
-      - name: Copy Bunny Player cyber-bunny icon to Android launcher icons
+      - name: Generate padded Bunny Player adaptive Android launcher icons (60% scale on #090909)
         run: |
-          if [ -f "public/icon-512.png" ]; then
-            for dir in android/app/src/main/res/mipmap-*; do
-              case "$dir" in
-                *anydpi*) continue ;;
-              esac
-              if [ -d "$dir" ]; then
-                cp public/icon-512.png "$dir/ic_launcher.png"
-                cp public/icon-512.png "$dir/ic_launcher_round.png"
-                if [ -f "$dir/ic_launcher_foreground.png" ]; then
-                  cp public/icon-512.png "$dir/ic_launcher_foreground.png"
-                fi
-              fi
-            done
-            if [ -f "android/app/src/main/res/values/ic_launcher_background.xml" ]; then
-              sed -i 's/#[0-9A-Fa-f]\{6\}/#090909/g' android/app/src/main/res/values/ic_launcher_background.xml
-            fi
-            echo "Copied public/icon-512.png to mipmap launcher icon folders."
-          else
-            echo "Warning: public/icon-512.png not found"
+          if [ ! -f "public/icon-512.png" ]; then
+            echo "Error: public/icon-512.png not found"
             exit 1
           fi
+          python3 -c "import PIL" 2>/dev/null || python3 -m pip install --quiet --break-system-packages pillow 2>/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil)
+          python3 - <<'PY'
+          import os
+          from PIL import Image, ImageDraw
+
+          BG = (9, 9, 9, 255)  # #090909
+          RES = "android/app/src/main/res"
+          src = Image.open("public/icon-512.png").convert("RGBA")
+
+          # Android launcher icon specs: (density, legacy_px, adaptive_foreground_px = 108dp)
+          specs = [
+              ("mipmap-mdpi", 48, 108),
+              ("mipmap-hdpi", 72, 162),
+              ("mipmap-xhdpi", 96, 216),
+              ("mipmap-xxhdpi", 144, 324),
+              ("mipmap-xxxhdpi", 192, 432),
+          ]
+
+          def make_padded(canvas_px, scale_ratio, round_mask=False):
+              canvas = Image.new("RGBA", (canvas_px, canvas_px), BG)
+              target = max(1, round(canvas_px * scale_ratio))
+              icon = src.resize((target, target), Image.Resampling.LANCZOS)
+              offset = ((canvas_px - target) // 2, (canvas_px - target) // 2)
+              canvas.paste(icon, offset, icon)
+              if round_mask:
+                  mask = Image.new("L", (canvas_px, canvas_px), 0)
+                  ImageDraw.Draw(mask).ellipse((0, 0, canvas_px - 1, canvas_px - 1), fill=255)
+                  rounded = Image.new("RGBA", (canvas_px, canvas_px), (0, 0, 0, 0))
+                  rounded.paste(canvas, (0, 0), mask)
+                  return rounded
+              return canvas
+
+          for folder, legacy_px, fg_px in specs:
+              out_dir = os.path.join(RES, folder)
+              os.makedirs(out_dir, exist_ok=True)
+              # 108x108dp adaptive foreground: icon-512 scaled to 60% centered on #090909
+              make_padded(fg_px, 0.60, False).save(os.path.join(out_dir, "ic_launcher_foreground.png"), "PNG")
+              # Legacy launcher icons padded nicely so ears never clip on older launchers
+              make_padded(legacy_px, 0.80, False).save(os.path.join(out_dir, "ic_launcher.png"), "PNG")
+              make_padded(legacy_px, 0.72, True).save(os.path.join(out_dir, "ic_launcher_round.png"), "PNG")
+
+          # Ensure background color XML is pure #090909
+          values_dir = os.path.join(RES, "values")
+          os.makedirs(values_dir, exist_ok=True)
+          with open(os.path.join(values_dir, "ic_launcher_background.xml"), "w", encoding="utf-8") as f:
+              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#090909</color>\n</resources>\n')
+
+          # Update adaptive icon XMLs (and ensure no stray PNG duplicates exist in anydpi-v26)
+          anydpi_dir = os.path.join(RES, "mipmap-anydpi-v26")
+          os.makedirs(anydpi_dir, exist_ok=True)
+          for stale in os.listdir(anydpi_dir):
+              if stale.endswith(".png"):
+                  os.remove(os.path.join(anydpi_dir, stale))
+          adaptive_xml = (
+              '<?xml version="1.0" encoding="utf-8"?>\n'
+              '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
+              '    <background android:drawable="@color/ic_launcher_background"/>\n'
+              '    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n'
+              '</adaptive-icon>\n'
+          )
+          for name in ("ic_launcher.xml", "ic_launcher_round.xml"):
+              with open(os.path.join(anydpi_dir, name), "w", encoding="utf-8") as f:
+                  f.write(adaptive_xml)
+          print("Generated 60%-scaled adaptive foreground icons, legacy icons, and adaptive XMLs on #090909.")
+          PY
 
       - name: Build Debug APK
         run: |

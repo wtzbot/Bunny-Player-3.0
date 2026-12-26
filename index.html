@@ -378,6 +378,13 @@
                 <span id="rotateDegreeText">0°</span>
               </button>
 
+              <!-- Permanent Delete Current File Button (🗑) -->
+              <button id="playerDeleteBtn" title="Delete File Permanently" class="hidden w-8 h-8 sm:w-9 sm:h-9 min-w-[34px] sm:min-w-[42px] min-h-[34px] sm:min-h-[42px] rounded-full hover:bg-red-500/20 text-gray-300 hover:text-red-400 active:scale-90 transition flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+
               <!-- Settings Gear Button -->
               <button id="playerSettingsBtn" title="Settings" class="w-8 h-8 sm:w-9 sm:h-9 min-w-[34px] sm:min-w-[42px] min-h-[34px] sm:min-h-[42px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white active:scale-90 transition flex items-center justify-center">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1014,15 +1021,43 @@
         </button>
       </div>
 
-      <!-- Search & Filter within Folder -->
-      <div id="folderSearchBar" class="hidden relative">
-        <input 
-          type="text" 
-          id="folderSearchInput" 
-          placeholder="Search videos in selected folder..." 
-          data-i18n-placeholder="searchFolderPlaceholder"
-          class="w-full bg-[#141414] border border-[#2a2a2a] rounded-xl px-3.5 py-2 text-xs text-white placeholder-gray-500 focus:border-[#ff0022] outline-none">
-        <span id="folderVideosCountLabel" class="absolute right-3 top-2 text-[10px] text-gray-400 font-mono">0 videos</span>
+      <!-- Native Android Storage Permission Banner -->
+      <div id="storagePermissionBanner" class="hidden bg-red-950/30 border border-[#ff0022]/40 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-lg">
+        <div class="space-y-1">
+          <h3 class="text-xs sm:text-sm font-black text-white flex items-center space-x-2">
+            <span>🔒 Storage Permission Required</span>
+          </h3>
+          <p class="text-[11px] text-gray-300 leading-relaxed">
+            Allow access to your phone's storage so Bunny Player can find all your videos and audio folders automatically.
+          </p>
+        </div>
+        <button id="grantStoragePermBtn" type="button" class="px-4 py-2.5 bg-[#ff0022] hover:bg-[#e0001e] text-white font-black rounded-xl text-xs shadow-lg shadow-[#ff0022]/30 active:scale-95 transition shrink-0">
+          Grant Storage Permission
+        </button>
+      </div>
+
+      <!-- Folder Grouping Tabs (All Videos + Discovered Folders) -->
+      <div id="folderTabsBar" class="hidden flex items-center gap-1.5 overflow-x-auto no-scroll pb-1"></div>
+
+      <!-- Search & Sort Toolbar within Library -->
+      <div id="folderSearchBar" class="hidden flex flex-col sm:flex-row gap-2">
+        <div class="relative flex-1 min-w-0">
+          <input 
+            type="text" 
+            id="folderSearchInput" 
+            placeholder="Search videos or folders..." 
+            data-i18n-placeholder="searchFolderPlaceholder"
+            class="w-full bg-[#141414] border border-[#2a2a2a] rounded-xl pl-3.5 pr-20 py-2 text-xs text-white placeholder-gray-500 focus:border-[#ff0022] outline-none">
+          <span id="folderVideosCountLabel" class="absolute right-3 top-2 text-[10px] text-gray-400 font-mono">0 items</span>
+        </div>
+        <select id="folderSortSelect" aria-label="Sort media" class="bg-[#141414] border border-[#2a2a2a] rounded-xl px-3 py-2 text-xs font-bold text-gray-200 focus:border-[#ff0022] outline-none shrink-0">
+          <option value="name-asc">Sort: Name (A-Z)</option>
+          <option value="name-desc">Sort: Name (Z-A)</option>
+          <option value="date-desc">Sort: Date (Newest)</option>
+          <option value="date-asc">Sort: Date (Oldest)</option>
+          <option value="size-desc">Sort: Size (Largest)</option>
+          <option value="size-asc">Sort: Size (Smallest)</option>
+        </select>
       </div>
 
       <!-- Videos Grid Container -->
@@ -1106,6 +1141,37 @@
     </section>
 
   </main>
+
+  <!-- ================================================== -->
+  <!-- PERMANENT DELETE CONFIRMATION MODAL                -->
+  <!-- ================================================== -->
+  <div id="deleteConfirmModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[70] hidden items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-[#121212] border border-[#ff0022]/40 rounded-2xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-start space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center text-red-400 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+          </svg>
+        </div>
+        <div class="min-w-0 flex-1">
+          <h3 class="text-sm font-black text-white leading-snug">Permanently delete this file from device storage?</h3>
+          <p id="deleteModalFileName" class="text-xs font-bold text-gray-200 truncate mt-1.5">—</p>
+          <p id="deleteModalFileMeta" class="text-[10px] text-gray-400 mt-0.5">—</p>
+        </div>
+      </div>
+      <p id="deleteModalWarning" class="text-[11px] text-gray-400 leading-relaxed bg-[#1a1a1a] border border-[#2a2a2a] rounded-xl px-3 py-2">
+        This action cannot be undone. The file will be permanently deleted from both Bunny Player and your phone's File Manager / Gallery.
+      </p>
+      <div class="flex items-center justify-end space-x-2 pt-1">
+        <button id="cancelDeleteBtn" type="button" class="px-4 py-2 rounded-xl bg-[#1f1f1f] hover:bg-[#2a2a2a] border border-[#333333] text-xs font-bold text-gray-200 transition active:scale-95">
+          Cancel
+        </button>
+        <button id="confirmDeleteBtn" type="button" class="px-4 py-2 rounded-xl bg-[#ff0022] hover:bg-[#d9001d] text-xs font-black text-white shadow-lg shadow-[#ff0022]/30 transition active:scale-95">
+          Delete Permanently
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- ================================================== -->
   <!-- FULL-SCREEN FLOATING AUDIO EDITOR OVERLAY MODAL    -->
@@ -2124,7 +2190,9 @@
       abLoop: { a: null, b: null },
       audioOnlyMode: false,
       nativeScanDone: false,
-      nativeScanInProgress: false
+      nativeScanInProgress: false,
+      selectedFolderTab: '__ALL_VIDEOS__',
+      folderSortMode: localStorage.getItem('bunny_folder_sort') || 'date-desc'
     };
 
     // Capture OS / Browser "Open with" File Handling LaunchParams immediately before DOMContentLoaded
@@ -2248,9 +2316,20 @@
     const folderFileInput = document.getElementById('folderFileInput');
     const folderSearchBar = document.getElementById('folderSearchBar');
     const folderSearchInput = document.getElementById('folderSearchInput');
+    const folderSortSelect = document.getElementById('folderSortSelect');
+    const folderTabsBar = document.getElementById('folderTabsBar');
+    const storagePermissionBanner = document.getElementById('storagePermissionBanner');
+    const grantStoragePermBtn = document.getElementById('grantStoragePermBtn');
     const folderVideosCountLabel = document.getElementById('folderVideosCountLabel');
     const foldersVideosList = document.getElementById('foldersVideosList');
     const emptyFolderNotice = document.getElementById('emptyFolderNotice');
+    const playerDeleteBtn = document.getElementById('playerDeleteBtn');
+    const deleteConfirmModal = document.getElementById('deleteConfirmModal');
+    const deleteModalFileName = document.getElementById('deleteModalFileName');
+    const deleteModalFileMeta = document.getElementById('deleteModalFileMeta');
+    const deleteModalWarning = document.getElementById('deleteModalWarning');
+    const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+    const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
 
     // History View Elements
     const historyList = document.getElementById('historyList');
@@ -2443,29 +2522,186 @@
     // ==============================================================
     // 1. FILE SYSTEM ACCESS API & FOLDERS ENGINE
     // ==============================================================
+    const ALL_VIDEOS_TAB = '__ALL_VIDEOS__';
+    const ALL_AUDIO_TAB = '__ALL_AUDIO__';
+    let pendingDeleteItem = null;
+
+    if (folderSortSelect) {
+      folderSortSelect.value = state.folderSortMode || 'date-desc';
+      folderSortSelect.addEventListener('change', (e) => {
+        state.folderSortMode = e.target.value;
+        try { localStorage.setItem('bunny_folder_sort', state.folderSortMode); } catch (_) {}
+        applyFolderFiltersAndRender();
+      });
+    }
+
+    function formatMediaDate(ts) {
+      if (!ts || !Number.isFinite(ts) || ts <= 0) return '';
+      try {
+        const d = new Date(ts);
+        if (isNaN(d.getTime())) return '';
+        return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function isAudioItem(item) {
+      return !!(item && (isAudioFileName(item.name) || (item.type && item.type.startsWith('audio/'))));
+    }
+
+    function updatePermissionBanner(show) {
+      if (!storagePermissionBanner) return;
+      storagePermissionBanner.classList.toggle('hidden', !show);
+    }
+
+    function updatePlayerDeleteBtn() {
+      if (!playerDeleteBtn) return;
+      const item = state.currentVideo;
+      const canDelete = !!(item && !item.isRemoteStream && !item.ytVid && (item.isNativeFile || item.file || item.handle || /^(blob:)/i.test(item.url || '')));
+      playerDeleteBtn.classList.toggle('hidden', !canDelete);
+    }
+
+    function isSameMediaItem(a, b) {
+      if (!a || !b) return false;
+      if (a.uri && b.uri) return a.uri === b.uri;
+      if (a.relPath && b.relPath) return a.relPath === b.relPath;
+      if (a.url && b.url) return a.url === b.url && a.name === b.name;
+      return a.name === b.name;
+    }
+
+    function openDeleteConfirmModal(item) {
+      if (!item || !deleteConfirmModal) return;
+      pendingDeleteItem = item;
+      if (deleteModalFileName) deleteModalFileName.textContent = item.name || 'Media file';
+      const metaParts = [];
+      if (item.size > 0) metaParts.push(formatBytes(item.size));
+      if (item.folder) metaParts.push(item.folder);
+      const dt = formatMediaDate(item.mtime || item.file?.lastModified || 0);
+      if (dt) metaParts.push(dt);
+      if (deleteModalFileMeta) deleteModalFileMeta.textContent = metaParts.join(' • ') || (isAudioItem(item) ? 'Audio file' : 'Video file');
+      if (deleteModalWarning) {
+        deleteModalWarning.textContent = (item.isNativeFile && window.__bunnyNative?.isNative())
+          ? "This action cannot be undone. The file will be permanently deleted from both Bunny Player and your phone's File Manager / Gallery."
+          : 'This will remove the file from your Bunny Player library list. (Web browsers restrict direct permanent deletion from disk.)';
+      }
+      if (confirmDeleteBtn) {
+        confirmDeleteBtn.disabled = false;
+        confirmDeleteBtn.textContent = (item.isNativeFile && window.__bunnyNative?.isNative()) ? 'Delete Permanently' : 'Remove File';
+      }
+      deleteConfirmModal.classList.remove('hidden');
+      deleteConfirmModal.classList.add('flex');
+    }
+
+    function closeDeleteConfirmModal() {
+      pendingDeleteItem = null;
+      if (!deleteConfirmModal) return;
+      deleteConfirmModal.classList.add('hidden');
+      deleteConfirmModal.classList.remove('flex');
+    }
+
+    async function performConfirmedDelete() {
+      const item = pendingDeleteItem;
+      if (!item) return;
+
+      const isNativeTarget = !!(item.isNativeFile && window.__bunnyNative && window.__bunnyNative.isNative());
+      if (confirmDeleteBtn) {
+        confirmDeleteBtn.disabled = true;
+        confirmDeleteBtn.textContent = isNativeTarget ? 'Deleting...' : 'Removing...';
+      }
+
+      if (isNativeTarget) {
+        const res = await window.__bunnyNative.deleteDeviceFile({ relPath: item.relPath, uri: item.uri });
+        if (!res || !res.ok) {
+          showToast(res?.error ? `Delete failed: ${res.error}` : 'Unable to delete file from device storage.');
+          if (confirmDeleteBtn) {
+            confirmDeleteBtn.disabled = false;
+            confirmDeleteBtn.textContent = 'Delete Permanently';
+          }
+          return;
+        }
+      }
+
+      // Remove from memory lists & caches immediately
+      const wasPlaying = isSameMediaItem(state.currentVideo, item);
+      state.folderVideos = state.folderVideos.filter(v => !isSameMediaItem(v, item));
+      state.playlist = state.playlist.filter(p => !isSameMediaItem(p, item));
+      if (typeof thumbnailMemoryCache !== 'undefined' && thumbnailMemoryCache.has(item.name)) {
+        thumbnailMemoryCache.delete(item.name);
+      }
+
+      // Remove from watch history if present
+      try {
+        const hist = JSON.parse(localStorage.getItem('bunny_watch_history') || '[]');
+        const nextHist = hist.filter(h => h.name !== item.name);
+        if (nextHist.length !== hist.length) {
+          localStorage.setItem('bunny_watch_history', JSON.stringify(nextHist));
+        }
+      } catch (_) {}
+
+      // Reset or advance active playback if the deleted file was playing
+      if (wasPlaying) {
+        try {
+          video.pause();
+          video.removeAttribute('src');
+          video.load();
+        } catch (_) {}
+        state.isPlaying = false;
+        state.currentVideo = null;
+        if (currentVideoTitle) currentVideoTitle.textContent = 'No Video Loaded';
+        if (playlistBadge) playlistBadge.classList.add('hidden');
+        if (typeof updatePlayPauseUI === 'function') updatePlayPauseUI();
+      }
+
+      updatePlayerDeleteBtn();
+      closeDeleteConfirmModal();
+      applyFolderFiltersAndRender();
+      if (typeof updateHistoryUI === 'function') updateHistoryUI();
+      showToast(isNativeTarget ? `Deleted "${item.name}" from device storage.` : `Removed "${item.name}" from library.`);
+    }
+
+    if (cancelDeleteBtn) cancelDeleteBtn.addEventListener('click', closeDeleteConfirmModal);
+    if (confirmDeleteBtn) confirmDeleteBtn.addEventListener('click', performConfirmedDelete);
+    if (deleteConfirmModal) {
+      deleteConfirmModal.addEventListener('click', (e) => {
+        if (e.target === deleteConfirmModal) closeDeleteConfirmModal();
+      });
+    }
+    if (playerDeleteBtn) {
+      playerDeleteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (state.currentVideo) openDeleteConfirmModal(state.currentVideo);
+      });
+    }
+    if (grantStoragePermBtn) {
+      grantStoragePermBtn.addEventListener('click', () => scanNativeAndroidMedia(false, true));
+    }
+
     async function scanNativeAndroidMedia(silent = false, forcePermission = false) {
       const bridge = window.__bunnyNative;
       if (!bridge || !bridge.isNative()) return false;
       if (state.nativeScanInProgress) return false;
       state.nativeScanInProgress = true;
       try {
-        if (!silent) showToast('Scanning device storage for videos & audio...');
+        if (!silent) showToast('Scanning all device folders for media...');
         const res = await bridge.scanDeviceMedia({ forcePermission });
         if (!res || !res.granted) {
+          updatePermissionBanner(true);
           if (!silent && res && res.denied) {
-            showToast('Storage permission needed. Tap "Select Folder" to allow access.');
+            showToast('Storage permission denied. Tap "Grant Storage Permission" to allow access.');
           }
           return false;
         }
+        updatePermissionBanner(false);
         state.nativeScanDone = true;
         state.folderVideos = res.files || [];
-        state.playlist = [...state.folderVideos];
-        renderFolderVideosList(state.folderVideos);
+        state.selectedFolderTab = ALL_VIDEOS_TAB;
+        applyFolderFiltersAndRender();
         if (!silent) {
           if (state.folderVideos.length > 0) {
-            showToast(`Found ${state.folderVideos.length} media files on device!`);
+            showToast(`Found ${state.folderVideos.length} media files across your phone!`);
           } else {
-            showToast('No media files found in Movies, Download, DCIM, Videos, or Music.');
+            showToast('No video or audio files found in device storage.');
           }
         }
         return true;
@@ -2514,16 +2750,23 @@
         return;
       }
 
-      state.folderVideos = mediaFiles.map(f => ({
-        name: f.name,
-        size: f.size,
-        type: f.type,
-        file: f,
-        url: URL.createObjectURL(f)
-      }));
+      state.folderVideos = mediaFiles.map(f => {
+        const rel = f.webkitRelativePath || '';
+        const parts = rel.split('/').filter(Boolean);
+        const folderName = parts.length > 1 ? parts[parts.length - 2] : 'Selected Folder';
+        return {
+          name: f.name,
+          size: f.size,
+          mtime: f.lastModified || 0,
+          type: f.type,
+          folder: folderName,
+          file: f,
+          url: URL.createObjectURL(f)
+        };
+      });
 
-      state.playlist = [...state.folderVideos];
-      renderFolderVideosList(state.folderVideos);
+      state.selectedFolderTab = ALL_VIDEOS_TAB;
+      applyFolderFiltersAndRender();
       showToast(`Loaded ${mediaFiles.length} media files!`);
     });
 
@@ -2534,7 +2777,8 @@
           if (entry.kind === 'file') {
             const ext = entry.name.toLowerCase().split('.').pop();
             if (ALL_MEDIA_EXTENSIONS.includes(ext)) {
-              videoEntries.push({ handle: entry, name: entry.name, path: path ? `${path}/${entry.name}` : entry.name });
+              const folderLabel = path ? (path.split('/').pop() || dirHandle.name) : (dirHandle.name || 'Selected Folder');
+              videoEntries.push({ handle: entry, name: entry.name, folder: folderLabel, path: path ? `${path}/${entry.name}` : entry.name });
               await saveFileHandleToDB(entry.name, entry);
             }
           } else if (entry.kind === 'directory') {
@@ -2563,7 +2807,9 @@
           loadedVideos.push({
             name: item.name,
             size: file.size,
+            mtime: file.lastModified || 0,
             type: file.type,
+            folder: item.folder,
             handle: item.handle,
             file: file,
             url: URL.createObjectURL(file)
@@ -2572,20 +2818,122 @@
       }
 
       state.folderVideos = loadedVideos;
-      state.playlist = [...loadedVideos];
-      renderFolderVideosList(state.folderVideos);
+      state.selectedFolderTab = ALL_VIDEOS_TAB;
+      applyFolderFiltersAndRender();
       if (!silent) {
         showToast(`Discovered ${loadedVideos.length} media files in folder!`);
       }
     }
 
-    function renderFolderVideosList(videos) {
+    function renderFolderTabs() {
+      if (!folderTabsBar) return;
+      const all = state.folderVideos || [];
+      if (all.length === 0) {
+        folderTabsBar.classList.add('hidden');
+        folderTabsBar.innerHTML = '';
+        return;
+      }
+
+      const videoCount = all.filter(v => !isAudioItem(v)).length;
+      const audioCount = all.filter(v => isAudioItem(v)).length;
+      const counts = new Map();
+      all.forEach(item => {
+        const key = item.folder || 'Other';
+        counts.set(key, (counts.get(key) || 0) + 1);
+      });
+
+      const sortedFolders = Array.from(counts.entries()).sort((a, b) => {
+        if (b[1] !== a[1]) return b[1] - a[1];
+        return a[0].localeCompare(b[0]);
+      });
+
+      // Fallback gracefully if selected folder no longer exists
+      if (
+        state.selectedFolderTab !== ALL_VIDEOS_TAB &&
+        state.selectedFolderTab !== ALL_AUDIO_TAB &&
+        !counts.has(state.selectedFolderTab)
+      ) {
+        state.selectedFolderTab = videoCount > 0 ? ALL_VIDEOS_TAB : (audioCount > 0 ? ALL_AUDIO_TAB : ALL_VIDEOS_TAB);
+      }
+
+      const pills = [{ key: ALL_VIDEOS_TAB, label: `All Videos`, count: videoCount }];
+      if (audioCount > 0) pills.push({ key: ALL_AUDIO_TAB, label: `Audio`, count: audioCount });
+      sortedFolders.forEach(([folderName, count]) => pills.push({ key: folderName, label: folderName, count }));
+
+      folderTabsBar.innerHTML = '';
+      pills.forEach(pill => {
+        const active = state.selectedFolderTab === pill.key;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-full bg-[#ff0022] text-white text-[11px] font-black whitespace-nowrap shrink-0 flex items-center space-x-1.5 shadow-md shadow-[#ff0022]/30 transition active:scale-95'
+          : 'px-3 py-1.5 rounded-full bg-[#161616] hover:bg-[#222222] border border-[#2a2a2a] text-gray-300 text-[11px] font-bold whitespace-nowrap shrink-0 flex items-center space-x-1.5 transition active:scale-95';
+        btn.innerHTML = `<span>${escapeHtml(pill.label)}</span><span class="text-[10px] font-mono ${active ? 'text-white/90' : 'text-gray-500'}">${pill.count}</span>`;
+        btn.addEventListener('click', () => {
+          state.selectedFolderTab = pill.key;
+          applyFolderFiltersAndRender();
+        });
+        folderTabsBar.appendChild(btn);
+      });
+      folderTabsBar.classList.remove('hidden');
+    }
+
+    function getFilteredAndSortedFolderMedia() {
+      const all = state.folderVideos || [];
+      const tab = state.selectedFolderTab || ALL_VIDEOS_TAB;
+      let list = all.filter(item => {
+        if (tab === ALL_VIDEOS_TAB) return !isAudioItem(item);
+        if (tab === ALL_AUDIO_TAB) return isAudioItem(item);
+        return (item.folder || 'Other') === tab;
+      });
+
+      const q = (folderSearchInput?.value || '').toLowerCase().trim();
+      if (q) {
+        list = list.filter(v =>
+          (v.name || '').toLowerCase().includes(q) ||
+          (v.folder || '').toLowerCase().includes(q)
+        );
+      }
+
+      const sortMode = state.folderSortMode || 'date-desc';
+      list = [...list].sort((a, b) => {
+        if (sortMode === 'name-asc') return (a.name || '').localeCompare(b.name || '', undefined, { numeric: true, sensitivity: 'base' });
+        if (sortMode === 'name-desc') return (b.name || '').localeCompare(a.name || '', undefined, { numeric: true, sensitivity: 'base' });
+        if (sortMode === 'date-desc') return (Number(b.mtime || b.file?.lastModified) || 0) - (Number(a.mtime || a.file?.lastModified) || 0);
+        if (sortMode === 'date-asc') return (Number(a.mtime || a.file?.lastModified) || 0) - (Number(b.mtime || b.file?.lastModified) || 0);
+        if (sortMode === 'size-desc') return (Number(b.size) || 0) - (Number(a.size) || 0);
+        if (sortMode === 'size-asc') return (Number(a.size) || 0) - (Number(b.size) || 0);
+        return 0;
+      });
+      return list;
+    }
+
+    function applyFolderFiltersAndRender() {
+      const all = state.folderVideos || [];
+      if (all.length === 0) {
+        renderFolderTabs();
+        renderFolderVideosList([]);
+        return;
+      }
+      renderFolderTabs();
+      const filtered = getFilteredAndSortedFolderMedia();
+      state.playlist = [...filtered];
+      renderFolderVideosList(filtered, true);
+    }
+
+    function renderFolderVideosList(videos, fromFilterEngine = false) {
       if (!foldersVideosList) return;
-      if (!videos || videos.length === 0) {
+      const totalLibraryCount = (state.folderVideos || []).length;
+      if (!fromFilterEngine && totalLibraryCount > 0) {
+        renderFolderTabs();
+      }
+
+      if (totalLibraryCount === 0) {
         if (emptyFolderNotice) emptyFolderNotice.classList.remove('hidden');
         foldersVideosList.innerHTML = '';
         foldersVideosList.classList.add('hidden');
         if (folderSearchBar) folderSearchBar.classList.add('hidden');
+        if (folderTabsBar) folderTabsBar.classList.add('hidden');
         if (foldersCountBadge) foldersCountBadge.classList.add('hidden');
         return;
       }
@@ -2593,44 +2941,66 @@
       if (emptyFolderNotice) emptyFolderNotice.classList.add('hidden');
       foldersVideosList.classList.remove('hidden');
       if (folderSearchBar) folderSearchBar.classList.remove('hidden');
-      if (folderVideosCountLabel) folderVideosCountLabel.textContent = `${videos.length} media files`;
+      if (folderVideosCountLabel) folderVideosCountLabel.textContent = `${videos.length} items`;
       if (foldersCountBadge) {
-        foldersCountBadge.textContent = videos.length;
+        foldersCountBadge.textContent = totalLibraryCount;
         foldersCountBadge.classList.remove('hidden');
       }
       foldersVideosList.innerHTML = '';
 
+      if (!videos || videos.length === 0) {
+        foldersVideosList.innerHTML = `<div class="text-center py-10 text-gray-500 text-xs">No matching media files found.</div>`;
+        return;
+      }
+
       videos.forEach((item, idx) => {
-        const isAudio = isAudioFileName(item.name) || (item.type && item.type.startsWith('audio/'));
-        const mediaTypeLabel = isAudio ? 'Audio Track' : 'Video';
+        const isAudio = isAudioItem(item);
+        const mediaTypeLabel = isAudio ? 'Audio' : 'Video';
+        const formattedDate = formatMediaDate(item.mtime || item.file?.lastModified || 0);
 
         const card = document.createElement('div');
-        card.className = "bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/60 rounded-2xl p-3 flex items-center justify-between space-x-3 cursor-pointer transition active:scale-[0.99] group shadow-md";
+        card.className = "bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/60 rounded-2xl p-3 flex items-center justify-between space-x-2.5 cursor-pointer transition active:scale-[0.99] group shadow-md";
         card.innerHTML = `
           <div class="flex items-center space-x-3 flex-1 min-w-0">
             <div class="video-thumb-preview relative w-20 sm:w-24 h-12 sm:h-14 rounded-xl bg-[#0c0c0c] border border-[#262626] overflow-hidden flex items-center justify-center shrink-0 shadow-md group-hover:border-[#ff0022]/60 transition">
               ${renderThumbnailMarkup(item, thumbnailMemoryCache.get(item.name), false)}
             </div>
 
-            <div class="flex-1 truncate">
+            <div class="flex-1 min-w-0">
               <h4 class="text-xs font-black text-gray-100 truncate group-hover:text-white leading-tight">${escapeHtml(item.name)}</h4>
-              <div class="flex items-center space-x-2 text-[10px] text-gray-400 mt-1">
+              <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] text-gray-400 mt-1">
                 <span class="text-emerald-400 font-bold">${item.size > 0 ? formatBytes(item.size) : 'Device'}</span>
+                ${formattedDate ? `<span>•</span><span class="text-gray-400">${escapeHtml(formattedDate)}</span>` : ''}
                 <span>•</span>
                 <span class="text-gray-300">${mediaTypeLabel}</span>
-                ${item.folder ? `<span class="px-1.5 py-0.5 rounded bg-[#1f1f1f] border border-[#303030] text-[9px] text-gray-300 truncate max-w-[90px]">${escapeHtml(item.folder)}</span>` : ''}
+                ${item.folder ? `<span class="px-1.5 py-0.5 rounded bg-[#1f1f1f] border border-[#303030] text-[9px] text-gray-300 truncate max-w-[100px]">${escapeHtml(item.folder)}</span>` : ''}
               </div>
             </div>
           </div>
 
-          <button class="px-3 py-1.5 bg-[#ff0022] text-white rounded-xl text-xs font-black flex items-center space-x-1 shadow-md shadow-[#ff0022]/30 group-hover:bg-[#e0001e] transition shrink-0">
-            <span>Play</span>
-          </button>
+          <div class="flex items-center space-x-1.5 shrink-0">
+            <button type="button" class="delete-media-btn w-8 h-8 rounded-xl bg-[#1f1f1f] hover:bg-red-500/20 border border-[#2e2e2e] hover:border-red-500/40 text-gray-400 hover:text-red-400 flex items-center justify-center transition active:scale-90" title="Delete permanently">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+              </svg>
+            </button>
+            <button type="button" class="px-3 py-1.5 bg-[#ff0022] text-white rounded-xl text-xs font-black flex items-center space-x-1 shadow-md shadow-[#ff0022]/30 group-hover:bg-[#e0001e] transition shrink-0">
+              <span>Play</span>
+            </button>
+          </div>
         `;
 
         const thumbContainer = card.querySelector('.video-thumb-preview');
         if (!isAudio && !thumbnailMemoryCache.has(item.name)) {
           enqueueThumbnailTask(() => attachThumbnailLoader(thumbContainer, item, false));
+        }
+
+        const delBtn = card.querySelector('.delete-media-btn');
+        if (delBtn) {
+          delBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            openDeleteConfirmModal(item);
+          });
         }
 
         card.addEventListener('click', () => {
@@ -2643,14 +3013,8 @@
       });
     }
 
-    folderSearchInput.addEventListener('input', (e) => {
-      const q = e.target.value.toLowerCase().trim();
-      if (!q) {
-        renderFolderVideosList(state.folderVideos);
-        return;
-      }
-      const filtered = state.folderVideos.filter(v => v.name.toLowerCase().includes(q));
-      renderFolderVideosList(filtered);
+    folderSearchInput.addEventListener('input', () => {
+      applyFolderFiltersAndRender();
     });
 
     // Engine aliases for dynamic view refresh triggers
@@ -3148,6 +3512,7 @@
       if (typeof syncMediaSession === 'function') syncMediaSession({ title: item.name || 'Bunny Player', artist: item.artist || 'Bunny Player Pro Engine', artworkUrl: itemThumb, duration: 0, position: customSeekTime || 0, playbackRate: state.playbackSpeed || 1, playing: true });
 
       currentVideoTitle.textContent = item.name;
+      updatePlayerDeleteBtn();
       if (state.playlist.length > 1) {
         playlistBadge.classList.remove('hidden');
         playlistBadge.textContent = `${index + 1}/${state.playlist.length}`;
@@ -6434,7 +6799,7 @@
       const tryNativeAutoScan = () => {
         if (window.__bunnyNative && window.__bunnyNative.isNative()) {
           const scanLabel = document.querySelector('[data-i18n="mediaFoldersSub"]');
-          if (scanLabel) scanLabel.textContent = 'Direct Android storage scan (Movies, Download, DCIM, Videos, Music)';
+          if (scanLabel) scanLabel.textContent = 'Full device storage scan (grouped by folder)';
           if (selectFolderBtn) {
             const labelEl = selectFolderBtn.querySelector('span');
             if (labelEl) labelEl.textContent = '🔄 Scan Device';
