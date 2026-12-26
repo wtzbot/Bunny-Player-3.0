@@ -97,6 +97,7 @@
     .speed-dial-open #speedDialToggleBtn{background:#181818!important;border-color:rgba(255,0,34,.7)!important;box-shadow:0 0 20px rgba(255,0,34,.45)!important}
     .speed-dial-backdrop-open{opacity:1!important;pointer-events:auto!important}
     @media (prefers-reduced-motion:reduce){.speed-dial-item,#speedDialToggleIcon{transition:none}.controls-fade.controls-fade,.controls-fade.controls-fade *{transition-duration:.01ms!important}}
+    body.in-fullscreen-player header,body.in-fullscreen-player #speedDialContainer,body.in-fullscreen-player #speedDialBackdrop{display:none!important}
     body.in-pip-mode header,body.in-pip-mode #playerOverlay,body.in-pip-mode #speedDialContainer,body.in-pip-mode #speedDialBackdrop,body.in-pip-mode #toast,body.in-pip-mode #floatingBackBtn,body.in-pip-mode #autoResumeBanner,body.in-pip-mode #foldersView,body.in-pip-mode #historyView,body.in-pip-mode #playerView>div:last-child{display:none!important}
     body.in-pip-mode #playerView{display:flex!important;position:fixed!important;inset:0!important;z-index:99990!important;background:#000!important}
     body.in-pip-mode #videoContainerWrapper{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;aspect-ratio:auto!important;z-index:99999!important;background:#000!important}
@@ -1708,9 +1709,11 @@
 
     // --- IndexedDB Persistent Storage ---
     const DB_NAME = 'BunnyPlayerDB';
-    const DB_VERSION = 2;
+    const DB_VERSION = 3;
     const STORE_HANDLES = 'file_handles';
     const STORE_DIR = 'dir_handles';
+    const STORE_LIBRARY_CACHE = 'library_cache';
+    const LIBRARY_CACHE_KEY = 'bunny_cached_library';
 
     function initIndexedDB() {
       return new Promise((resolve, reject) => {
@@ -1719,6 +1722,7 @@
           const db = e.target.result;
           if (!db.objectStoreNames.contains(STORE_HANDLES)) db.createObjectStore(STORE_HANDLES, { keyPath: 'name' });
           if (!db.objectStoreNames.contains(STORE_DIR)) db.createObjectStore(STORE_DIR, { keyPath: 'id' });
+          if (!db.objectStoreNames.contains(STORE_LIBRARY_CACHE)) db.createObjectStore(STORE_LIBRARY_CACHE, { keyPath: 'id' });
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
@@ -2852,6 +2856,7 @@
         if (playlistBadge) playlistBadge.classList.add('hidden');
         if (typeof updatePlayPauseUI === 'function') updatePlayPauseUI();
       }
+      if (typeof scheduleSaveCachedLibrary === 'function') scheduleSaveCachedLibrary();
     }
 
     function openDeleteConfirmModal(item) {
@@ -2978,40 +2983,141 @@
     const RADAR_SCAN_SVG = '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>';
     const RADAR_SPIN_SVG = '<svg class="w-4 h-4 shrink-0 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>';
     let nativePermPermanentlyDenied = false;
+    let saveLibCacheTimer = null;
+
+    function serializeLibraryForCache(list) {
+      if (!Array.isArray(list)) return [];
+      return list.filter(Boolean).map(item => ({
+        name: item.name || '',
+        size: Number(item.size) || 0,
+        mtime: Number(item.mtime || item.file?.lastModified) || 0,
+        type: item.type || '',
+        folder: item.folder || 'Other',
+        relPath: item.relPath || item.relativePath || '',
+        relativePath: item.relativePath || item.relPath || '',
+        uri: item.uri || '',
+        url: (item.url && !/^blob:/i.test(item.url)) ? item.url : '',
+        isNativeFile: !!item.isNativeFile,
+        isHidden: !!item.isHidden,
+        isAudio: !!item.isAudio,
+        duration: Number(item.duration) || 0
+      })).filter(item => item.name && (item.isNativeFile || item.url));
+    }
+
+    function getLibraryFingerprint(list) {
+      if (!Array.isArray(list)) return '';
+      return list.map(v => `${v.relPath || v.uri || ((v.folder || '') + '/' + (v.name || ''))}|${Number(v.size) || 0}|${Number(v.mtime) || 0}|${v.isHidden ? 1 : 0}`).sort().join('\n');
+    }
+
+    async function saveCachedLibraryToDB(payload) {
+      try {
+        const db = await initIndexedDB();
+        const tx = db.transaction(STORE_LIBRARY_CACHE, 'readwrite');
+        tx.objectStore(STORE_LIBRARY_CACHE).put({ id: LIBRARY_CACHE_KEY, items: payload, updatedAt: Date.now() });
+      } catch (_) {}
+    }
+
+    async function loadCachedLibraryFromDB() {
+      try {
+        const db = await initIndexedDB();
+        const tx = db.transaction(STORE_LIBRARY_CACHE, 'readonly');
+        return await new Promise((resolve) => {
+          const req = tx.objectStore(STORE_LIBRARY_CACHE).get(LIBRARY_CACHE_KEY);
+          req.onsuccess = () => resolve(req.result && Array.isArray(req.result.items) ? req.result.items : []);
+          req.onerror = () => resolve([]);
+        });
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveCachedLibrary(list) {
+      const clean = serializeLibraryForCache(list);
+      try {
+        localStorage.setItem(LIBRARY_CACHE_KEY, JSON.stringify(clean));
+      } catch (_) {
+        // Large libraries may exceed localStorage quota; IndexedDB mirror handles full persistence
+      }
+      saveCachedLibraryToDB(clean);
+    }
+
+    function scheduleSaveCachedLibrary() {
+      clearTimeout(saveLibCacheTimer);
+      saveLibCacheTimer = setTimeout(() => {
+        saveCachedLibrary(state.folderVideos);
+      }, 150);
+    }
+
+    function loadCachedLibrarySync() {
+      try {
+        const raw = localStorage.getItem(LIBRARY_CACHE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.filter(v => v && v.name) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function hydrateCachedLibraryOnBoot() {
+      const cached = loadCachedLibrarySync();
+      if (cached.length > 0 && (!state.folderVideos || state.folderVideos.length === 0)) {
+        state.folderVideos = cached;
+        state.folderViewMode = 'folders';
+        applyFolderFiltersAndRender();
+      }
+      if (cached.length === 0) {
+        loadCachedLibraryFromDB().then(dbItems => {
+          if (dbItems && dbItems.length > 0 && !state.nativeScanDone && (!state.folderVideos || state.folderVideos.length === 0)) {
+            state.folderVideos = dbItems;
+            state.folderViewMode = 'folders';
+            applyFolderFiltersAndRender();
+          }
+        }).catch(() => {});
+      }
+    }
 
     function applyNativeFoldersUI(scanning = false) {
       if (!(window.__bunnyNative && window.__bunnyNative.isNative())) return;
+      const hasCached = Array.isArray(state.folderVideos) && state.folderVideos.length > 0;
+      const showBlockingScan = scanning && !hasCached;
+
       const scanLabel = document.querySelector('[data-i18n="mediaFoldersSub"]');
       if (scanLabel) {
-        scanLabel.textContent = scanning
+        scanLabel.textContent = showBlockingScan
           ? 'Scanning your device storage for videos and audio...'
           : 'Full device storage scan (grouped by folder)';
       }
       if (selectFolderBtn) {
-        selectFolderBtn.innerHTML = `${scanning ? RADAR_SPIN_SVG : RADAR_SCAN_SVG}<span>${scanning ? 'Scanning...' : 'Scan Device'}</span>`;
-        selectFolderBtn.disabled = scanning;
+        // When cached folders exist, keep the button enabled with only a tiny spinning icon for silent background sync
+        selectFolderBtn.innerHTML = `${scanning ? RADAR_SPIN_SVG : RADAR_SCAN_SVG}<span>${showBlockingScan ? 'Scanning...' : 'Scan Device'}</span>`;
+        selectFolderBtn.disabled = showBlockingScan;
       }
       if (emptySelectFolderBtn) {
-        emptySelectFolderBtn.innerHTML = `${scanning ? RADAR_SPIN_SVG : RADAR_SCAN_SVG}<span>${scanning ? 'Scanning...' : 'Scan Device'}</span>`;
-        emptySelectFolderBtn.disabled = scanning;
+        emptySelectFolderBtn.innerHTML = `${showBlockingScan ? RADAR_SPIN_SVG : RADAR_SCAN_SVG}<span>${showBlockingScan ? 'Scanning...' : 'Scan Device'}</span>`;
+        emptySelectFolderBtn.disabled = showBlockingScan;
+      }
+      if (hasCached) {
+        if (emptyFolderNotice) emptyFolderNotice.classList.add('hidden');
+        return;
       }
       const emptyTitle = document.querySelector('#emptyFolderNotice [data-i18n="noFolderTitle"]');
       const emptyDesc = document.querySelector('#emptyFolderNotice [data-i18n="noFolderDesc"]');
       const emptyIcon = document.querySelector('#emptyFolderNotice svg');
       if (emptyTitle) {
-        emptyTitle.textContent = scanning
+        emptyTitle.textContent = showBlockingScan
           ? 'Scanning your device storage for videos and audio...'
           : 'No Media Files Found Yet';
       }
       if (emptyDesc) {
-        emptyDesc.textContent = scanning
+        emptyDesc.textContent = showBlockingScan
           ? 'Please wait while Bunny Player indexes your videos and audio across device folders.'
           : 'Tap "Scan Device" to refresh your media library.';
       }
       if (emptyIcon) {
         emptyIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>';
-        emptyIcon.classList.toggle('animate-spin', scanning);
-        emptyIcon.classList.toggle('text-[#ff0022]', scanning);
+        emptyIcon.classList.toggle('animate-spin', showBlockingScan);
+        emptyIcon.classList.toggle('text-[#ff0022]', showBlockingScan);
       }
     }
 
@@ -3046,11 +3152,20 @@
         return false;
       }
       if (state.nativeScanInProgress) return false;
+      const hadCached = Array.isArray(state.folderVideos) && state.folderVideos.length > 0;
+      const prevFingerprint = hadCached ? getLibraryFingerprint(state.folderVideos) : '';
+      const prevDurations = new Map();
+      if (hadCached) {
+        for (const item of state.folderVideos) {
+          const key = item.relPath || item.uri || `${item.folder || ''}/${item.name || ''}`;
+          if (key && item.duration > 0) prevDurations.set(key, item.duration);
+        }
+      }
       state.pendingNativeScan = false;
       state.nativeScanInProgress = true;
       applyNativeFoldersUI(true);
       try {
-        if (!silent) showToast('Scanning your device storage for videos and audio...');
+        if (!silent && !hadCached) showToast('Scanning your device storage for videos and audio...');
         const res = await bridge.scanDeviceMedia({
           forcePermission,
           skipPermissionRequest,
@@ -3070,7 +3185,17 @@
         updatePermissionBanner(false);
         updatePermBannerButtons();
         state.nativeScanDone = true;
-        state.folderVideos = res.files || [];
+        const freshFiles = (res.files || []).map(f => {
+          const key = f.relPath || f.uri || `${f.folder || ''}/${f.name || ''}`;
+          if (key && prevDurations.has(key) && !f.duration) {
+            return { ...f, duration: prevDurations.get(key) };
+          }
+          return f;
+        });
+        const nextFingerprint = getLibraryFingerprint(freshFiles);
+        const libraryChanged = !hadCached || prevFingerprint !== nextFingerprint;
+        state.folderVideos = freshFiles;
+        saveCachedLibrary(freshFiles);
         if (state.folderViewMode === 'folder-detail' && state.activeFolderName) {
           const stillExists = state.folderVideos.some(v => (v.folder || 'Other') === state.activeFolderName);
           if (!stillExists) {
@@ -3079,7 +3204,9 @@
             state.selectedFolderTab = ALL_FOLDERS_TAB;
           }
         }
-        applyFolderFiltersAndRender();
+        if (libraryChanged) {
+          applyFolderFiltersAndRender();
+        }
         if (!silent) {
           if (state.folderVideos.length > 0) {
             showToast(`Found ${state.folderVideos.length} media files across your phone!`);
@@ -3353,23 +3480,22 @@
       return list;
     }
 
-    function playMediaAndLaunchFullscreen(playlist, idx) {
+    function playMediaAndLaunchFullscreen(playlist, idx, customSeekTime = null) {
       const item = playlist[idx];
       if (!item) return;
+      if (typeof setSpeedDialOpen === 'function') setSpeedDialOpen(false);
+      state.manualOrientationOverride = false;
+      state.manualLandscapeActive = false;
       state.playlist = [...playlist];
       switchToPlayerView();
-      playTrackAtIndex(idx);
+      playTrackAtIndex(idx, customSeekTime);
       const isAud = isAudioItem(item);
       if (item.isVaultFile) {
         showToast('Playing privately • Excluded from Watch History');
       }
       if (!isAud) {
-        setTimeout(() => {
-          if (!state.isCurrentAudio && !isFullscreen && typeof toggleFullscreen === 'function') {
-            const targetDeg = (isCurrentVideoLandscape() && window.innerHeight > window.innerWidth) ? 90 : 0;
-            enterFullscreenWithRotation(targetDeg);
-          }
-        }, 120);
+        const targetDeg = (!isNativeAndroidApp() && isCurrentVideoLandscape() && window.innerHeight > window.innerWidth) ? 90 : 0;
+        enterFullscreenWithRotation(targetDeg);
       }
     }
 
@@ -4331,7 +4457,7 @@
       if (!item) return;
       const resumeTime = Number(item.currentTime ?? item.lastPosition ?? 0) || 0;
 
-      // 1. If already in active playlist (and not a stale/missing blob), play directly
+      // 1. If already in active playlist (and not a stale/missing blob), play directly in full-screen player
       let matchedIdx = state.playlist.findIndex(p =>
         (item.relPath && p.relPath && p.relPath === item.relPath) ||
         (p.name === item.name && (!item.size || !p.size || p.size === item.size))
@@ -4339,8 +4465,7 @@
       if (matchedIdx !== -1) {
         const existing = state.playlist[matchedIdx];
         if (!existing.isNativeFile || !(window.__bunnyNative && window.__bunnyNative.resolveNativeMediaFile)) {
-          switchToPlayerView();
-          playTrackAtIndex(matchedIdx, resumeTime);
+          playMediaAndLaunchFullscreen(state.playlist, matchedIdx, resumeTime);
           return;
         }
         const check = await window.__bunnyNative.resolveNativeMediaFile({
@@ -4352,8 +4477,7 @@
           existing.url = check.url;
           existing.uri = check.uri || existing.uri;
           existing.relPath = check.relPath || existing.relPath;
-          switchToPlayerView();
-          playTrackAtIndex(matchedIdx, resumeTime);
+          playMediaAndLaunchFullscreen(state.playlist, matchedIdx, resumeTime);
           return;
         }
         showToast('Video file was moved or deleted from device');
@@ -4362,25 +4486,21 @@
 
       // 2. Built-in sample / permanent remote URL
       if (item.url && /^https?:\/\//i.test(item.url)) {
-        switchToPlayerView();
-        state.playlist = [{
+        playMediaAndLaunchFullscreen([{
           name: item.name,
           size: item.size || 0,
           type: item.type || 'video/mp4',
           url: item.url
-        }];
-        playTrackAtIndex(0, resumeTime);
+        }], 0, resumeTime);
         return;
       }
       if (item.name && (item.name.includes('Big Buck Bunny') || item.name.includes('Sample'))) {
-        switchToPlayerView();
-        state.playlist = [{
+        playMediaAndLaunchFullscreen([{
           name: 'Big Buck Bunny (Sample HD)',
           size: 158008374,
           type: 'video/mp4',
           url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4'
-        }];
-        playTrackAtIndex(0, resumeTime);
+        }], 0, resumeTime);
         return;
       }
 
@@ -4425,9 +4545,7 @@
               handle: null,
               file: null
             };
-            state.playlist.unshift(playableItem);
-            switchToPlayerView();
-            playTrackAtIndex(0, resumeTime);
+            playMediaAndLaunchFullscreen([playableItem, ...state.playlist.filter(p => !isSameMediaItem(p, playableItem))], 0, resumeTime);
             return;
           }
         }
@@ -4454,9 +4572,7 @@
               file: file,
               url: URL.createObjectURL(file)
             };
-            state.playlist.unshift(playableItem);
-            switchToPlayerView();
-            playTrackAtIndex(0, resumeTime);
+            playMediaAndLaunchFullscreen([playableItem, ...state.playlist.filter(p => !isSameMediaItem(p, playableItem))], 0, resumeTime);
             return;
           }
         } catch (err) {
@@ -4483,9 +4599,7 @@
                 file: file,
                 url: URL.createObjectURL(file)
               };
-              state.playlist.unshift(playableItem);
-              switchToPlayerView();
-              playTrackAtIndex(0, resumeTime);
+              playMediaAndLaunchFullscreen([playableItem, ...state.playlist.filter(p => !isSameMediaItem(p, playableItem))], 0, resumeTime);
               return;
             }
           }
@@ -4774,6 +4888,10 @@
       }
     }
 
+    function syncFullscreenPlayerChrome() {
+      document.body.classList.toggle('in-fullscreen-player', !!isFullscreen);
+    }
+
     function enterFullscreenWithRotation(deg) {
       if (state.rotationLockMode === 'portrait') {
         deg = 0;
@@ -4791,6 +4909,8 @@
       }
 
       isFullscreen = true;
+      syncFullscreenPlayerChrome();
+      if (typeof setSpeedDialOpen === 'function') setSpeedDialOpen(false);
       fsExpandIcon.classList.add('hidden');
       fsCompressIcon.classList.remove('hidden');
       setRotationClass(deg);
@@ -4821,6 +4941,7 @@
 
     function exitFullscreen() {
       isFullscreen = false;
+      syncFullscreenPlayerChrome();
       state.manualLandscapeActive = false;
       state.manualOrientationOverride = false;
       fsExpandIcon.classList.remove('hidden');
@@ -5635,6 +5756,7 @@
     }
 
     function switchToFoldersView() {
+      if (isFullscreen) exitFullscreen();
       resetNavTabButtons();
       if (tabFoldersBtn) tabFoldersBtn.className = HEADER_ICON_ACTIVE;
       if (foldersView) foldersView.classList.remove('hidden');
@@ -5646,12 +5768,13 @@
       if (window.__bunnyNative && window.__bunnyNative.isNative()) {
         applyNativeFoldersUI(state.nativeScanInProgress);
         if (!state.nativeScanDone && !state.nativeScanInProgress) {
-          scanNativeAndroidMedia(false, false, true);
+          scanNativeAndroidMedia(state.folderVideos.length > 0, false, true);
         }
       }
     }
 
     function switchToHistoryView() {
+      if (isFullscreen) exitFullscreen();
       resetNavTabButtons();
       if (tabHistoryBtn) tabHistoryBtn.className = HEADER_ICON_ACTIVE;
       if (historyView) historyView.classList.remove('hidden');
@@ -8123,9 +8246,10 @@
     }
     window.addEventListener('resize', () => { if (audioEditorModal && !audioEditorModal.classList.contains('hidden')) drawWaveform(); });
 
-    // Boot, Native Bridge Hook & Splash Fade-Out
+    // Boot, Instant Cache Hydration, Native Bridge Hook & Splash Fade-Out
     updateHistoryUI();
     updateRecycleBadgeUI(getRecycleBin().length);
+    hydrateCachedLibraryOnBoot();
     (() => {
       window.addEventListener('bunny-permissions-result', (ev) => {
         const detail = (ev && ev.detail) || {};
