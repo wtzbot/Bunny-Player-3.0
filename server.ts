@@ -248,6 +248,19 @@ async function startServer() {
     res.redirect(303, redir.pathname + redir.search);
   });
 
+  // Explicit PWA headers for manifest.json & service worker
+  app.use((req, res, next) => {
+    if (req.path === '/manifest.json') {
+      res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-cache');
+    } else if (req.path === '/sw.js' || req.path === '/public/sw.js') {
+      res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.setHeader('Service-Worker-Allowed', '/');
+    }
+    next();
+  });
+
   // Mount Vite middleware in dev or static files in production
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
