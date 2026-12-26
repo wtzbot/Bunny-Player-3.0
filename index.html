@@ -540,24 +540,38 @@
               </button>
             </div>
 
-            <!-- Settings Navigation Tabs (4 clean categories) -->
-            <div class="flex border-b border-[#222222] px-2 bg-[#101010] text-xs font-semibold overflow-x-auto no-scroll shrink-0">
-              <button id="setTabGeneral" class="settings-tab-btn flex-1 py-3 text-center text-[#ff0022] border-b-2 border-[#ff0022] transition whitespace-nowrap px-2.5" data-i18n="tabGeneral">
-                General
+            <!-- Settings Navigation Tabs (4 clean icon-only categories) -->
+            <div class="grid grid-cols-4 border-b border-[#222222] px-2 bg-[#101010] shrink-0">
+              <button id="setTabGeneral" type="button" data-tab-key="general" title="General" aria-label="General" class="settings-tab-btn py-3 flex items-center justify-center text-[#ff0022] border-b-2 border-[#ff0022] transition">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+                </svg>
               </button>
-              <button id="setTabPlayerSubs" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2.5" data-i18n="tabPlayerSubs">
-                Player &amp; Subtitles
+              <button id="setTabPlayerSubs" type="button" data-tab-key="playerSubs" title="Player & Subtitles" aria-label="Player & Subtitles" class="settings-tab-btn py-3 flex items-center justify-center text-gray-400 hover:text-white border-b-2 border-transparent transition">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/>
+                </svg>
               </button>
-              <button id="setTabAudioGestures" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2.5" data-i18n="tabAudioGestures">
-                Audio &amp; Gestures
+              <button id="setTabAudioGestures" type="button" data-tab-key="audioGestures" title="Audio & Gestures" aria-label="Audio & Gestures" class="settings-tab-btn py-3 flex items-center justify-center text-gray-400 hover:text-white border-b-2 border-transparent transition">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                </svg>
               </button>
-              <button id="setTabAbout" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2.5" data-i18n="tabAbout">
-                About &amp; Updates
+              <button id="setTabAbout" type="button" data-tab-key="about" title="About & Updates" aria-label="About & Updates" class="settings-tab-btn py-3 flex items-center justify-center text-gray-400 hover:text-white border-b-2 border-transparent transition">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
               </button>
             </div>
 
             <!-- Settings Tab Contents Scrollable Body -->
-            <div class="p-4 overflow-y-auto min-h-[55vh] max-h-[75vh] space-y-4 no-scroll text-xs flex-1">
+            <div class="p-4 overflow-y-auto min-h-[55vh] max-h-[75vh] space-y-3.5 no-scroll text-xs flex-1">
+
+              <!-- Active Category Title -->
+              <div class="flex items-center justify-between pb-2 border-b border-[#222222]">
+                <h4 id="settingsActiveTabTitle" class="text-xs font-black tracking-wide text-white uppercase">General</h4>
+                <span class="w-1.5 h-1.5 rounded-full bg-[#ff0022]"></span>
+              </div>
 
               <!-- TAB 1: GENERAL -->
               <div id="settingsContentGeneral" class="settings-pane space-y-3.5">
@@ -978,22 +992,6 @@
     <section id="foldersView" class="shrink-0 w-full p-4 flex flex-col space-y-3 bg-[#0a0a0a] pb-28">
       <input type="file" id="folderFileInput" webkitdirectory directory multiple class="hidden">
 
-      <div class="flex items-center justify-between border-b border-[#222222] pb-3 gap-2">
-        <div class="min-w-0">
-          <h2 class="text-sm sm:text-base font-black text-white flex items-center space-x-2 truncate">
-            <span data-i18n="mediaFoldersTitle">Media Folders</span>
-          </h2>
-          <p class="text-[11px] text-gray-400 truncate" data-i18n="mediaFoldersSub">Browse folders, search & play instantly</p>
-        </div>
-
-        <button id="selectFolderBtn" class="px-3.5 py-2 bg-[#ff0022] hover:bg-[#e0001e] text-white font-black rounded-xl text-xs flex items-center space-x-1.5 shadow-lg shadow-[#ff0022]/30 active:scale-95 transition shrink-0">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
-          </svg>
-          <span data-i18n="selectFolderBtn">Select Folder</span>
-        </button>
-      </div>
-
       <!-- Native Android Storage Permission Banner -->
       <div id="storagePermissionBanner" class="hidden bg-red-950/30 border border-[#ff0022]/40 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-lg">
         <div class="space-y-1">
@@ -1014,7 +1012,7 @@
         </div>
       </div>
 
-      <!-- Always-accessible Search & Sort Toolbar -->
+      <!-- Minimal Search, Filter Pills, Scan Icon, Select Icon & Last Scan Timestamp -->
       <div id="folderSearchBar" class="hidden flex flex-col gap-2">
         <div class="flex flex-col sm:flex-row gap-2">
           <div class="relative flex-1 min-w-0">
@@ -1039,15 +1037,25 @@
           </select>
         </div>
 
-        <div class="flex items-center justify-between gap-2 flex-wrap">
-          <!-- Mode Pills: Folders | All Videos | Audio -->
+        <div class="flex items-center justify-between gap-1.5 flex-nowrap">
+          <!-- Compact Icon + Count Mode Pills: Folders | All Videos | Audio -->
           <div id="folderTabsBar" class="hidden flex items-center gap-1.5 overflow-x-auto no-scroll flex-1 min-w-0"></div>
-          <button id="toggleMultiSelectBtn" type="button" class="hidden px-3 py-1.5 rounded-full bg-[#161616] hover:bg-[#222222] border border-[#2a2a2a] text-gray-200 text-[11px] font-bold whitespace-nowrap shrink-0 flex items-center space-x-1.5 transition active:scale-95">
-            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
-            <span>Select</span>
-          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="selectFolderBtn" type="button" title="Scan device" aria-label="Scan device" class="w-8 h-8 rounded-full bg-[#ff0022] hover:bg-[#e0001e] text-white flex items-center justify-center shadow-md shadow-[#ff0022]/30 active:scale-95 transition shrink-0">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+            </button>
+            <button id="toggleMultiSelectBtn" type="button" title="Select multiple" aria-label="Select multiple" class="hidden w-8 h-8 rounded-full bg-[#161616] hover:bg-[#222222] border border-[#2a2a2a] text-gray-200 flex items-center justify-center shrink-0 transition active:scale-95">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="lastScanStatusRow" class="flex items-center justify-between text-[10px] text-gray-500 px-0.5">
+          <span id="lastScanTimestampLabel" class="font-mono truncate">Last scan: Not scanned yet</span>
         </div>
       </div>
 
@@ -1103,42 +1111,35 @@
     <!-- TAB C: WATCH HISTORY VIEW (With True Smart Resume)             -->
     <!-- ============================================================== -->
     <section id="historyView" class="hidden shrink-0 w-full p-4 flex flex-col space-y-3 bg-[#0a0a0a] pb-28">
-      <div class="flex items-center justify-between border-b border-[#222222] pb-3">
-        <div>
-          <h2 class="text-sm font-black text-white flex items-center space-x-2">
-            <span data-i18n="historyTitle">Watch History & Smart Resume</span>
-          </h2>
-          <p class="text-xs text-gray-400" data-i18n="historySub">Tap any item to immediately resume playback seamlessly</p>
-        </div>
-        <button id="clearHistoryBtn" class="text-xs text-red-500 hover:text-red-400 font-bold px-2.5 py-1 bg-red-950/30 border border-red-900/50 rounded-lg active:scale-95 transition" data-i18n="clearAll">
-          Clear All
-        </button>
-      </div>
-
-      <!-- History Controls Bar: Sorting Dropdown & Counter -->
-      <div id="historyToolbar" class="flex items-center justify-between bg-[#141414] border border-[#242424] px-3.5 py-2 rounded-xl shadow-sm">
-        <div class="flex items-center space-x-2 text-gray-300">
+      <!-- History Controls Bar: Sorting Dropdown, Counter & Inline Clear Icon -->
+      <div id="historyToolbar" class="flex items-center justify-between gap-2 bg-[#141414] border border-[#242424] px-3 py-2 rounded-xl shadow-sm">
+        <div class="flex items-center gap-1.5 text-gray-300 shrink-0">
           <svg class="w-4 h-4 text-[#ff0022] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"/>
           </svg>
-          <label for="historySortSelect" class="text-xs font-bold text-gray-300 select-none cursor-pointer" data-i18n="sortHistoryLabel">Sort By</label>
+          <label for="historySortSelect" class="text-[11px] font-bold text-gray-300 select-none cursor-pointer whitespace-nowrap" data-i18n="sortHistoryLabel">Sort By</label>
         </div>
 
-        <div class="flex items-center space-x-2">
-          <div class="relative flex items-center">
-            <select id="historySortSelect" class="bg-[#1c1c1c] hover:bg-[#222222] text-white text-xs font-bold pl-3 pr-8 py-1.5 rounded-lg border border-[#333333] focus:border-[#ff0022] outline-none appearance-none cursor-pointer transition shadow-inner">
+        <div class="flex items-center gap-1.5 min-w-0 shrink">
+          <div class="relative flex items-center min-w-0">
+            <select id="historySortSelect" class="bg-[#1c1c1c] hover:bg-[#222222] text-white text-[11px] font-bold pl-2.5 pr-6 py-1.5 rounded-lg border border-[#333333] focus:border-[#ff0022] outline-none appearance-none cursor-pointer transition shadow-inner max-w-[125px] truncate">
               <option value="recent" data-i18n="sortRecent">Most Recent</option>
               <option value="oldest" data-i18n="sortOldest">Oldest</option>
               <option value="size" data-i18n="sortSize">File Size</option>
               <option value="alphabetical" data-i18n="sortAlphabetical">Alphabetical</option>
             </select>
-            <div class="pointer-events-none absolute right-2.5 flex items-center text-gray-400">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="pointer-events-none absolute right-2 flex items-center text-gray-400">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
               </svg>
             </div>
           </div>
-          <span id="historyItemCountBadge" class="text-[10px] text-gray-400 font-mono bg-[#1c1c1c] px-2 py-1 rounded-md border border-[#2a2a2a] shrink-0">0 items</span>
+          <span id="historyItemCountBadge" class="text-[10px] text-gray-400 font-mono bg-[#1c1c1c] px-1.5 py-1 rounded-md border border-[#2a2a2a] shrink-0 whitespace-nowrap">0 items</span>
+          <button id="clearHistoryBtn" type="button" title="Clear All History" aria-label="Clear All History" class="w-7 h-7 rounded-lg bg-red-950/35 hover:bg-red-500/20 border border-red-900/50 text-red-400 hover:text-red-300 flex items-center justify-center active:scale-95 transition shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+            </svg>
+          </button>
         </div>
       </div>
 
@@ -2391,6 +2392,8 @@
         }
       }
       if (typeof applyNativeFoldersUI === 'function') applyNativeFoldersUI();
+      if (typeof updateLastScanLabel === 'function') updateLastScanLabel();
+      if (typeof refreshSettingsTabTitle === 'function') refreshSettingsTabTitle();
     }
 
     // --- State ---
@@ -2680,6 +2683,8 @@
     const settingsContentAbout = document.getElementById('settingsContentAbout');
     const settingsTabBtns = document.querySelectorAll('.settings-tab-btn');
     const settingsPanes = document.querySelectorAll('.settings-pane');
+    const settingsActiveTabTitle = document.getElementById('settingsActiveTabTitle');
+    const lastScanTimestampLabel = document.getElementById('lastScanTimestampLabel');
 
     const recycleBinModal = document.getElementById('recycleBinModal');
     const closeRecycleBinBtn = document.getElementById('closeRecycleBinBtn');
@@ -3180,6 +3185,23 @@
       return list.map(v => `${v.relPath || v.uri || ((v.folder || '') + '/' + (v.name || ''))}|${Number(v.size) || 0}|${Number(v.mtime) || 0}|${v.isHidden ? 1 : 0}`).sort().join('\n');
     }
 
+    function formatLastScanTimestamp(ts) {
+      const n = Number(ts) || 0;
+      if (n <= 0) return 'Not scanned yet';
+      const d = new Date(n);
+      if (isNaN(d.getTime())) return 'Not scanned yet';
+      const dateStr = d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+      const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      return `${dateStr}, ${timeStr}`;
+    }
+
+    function updateLastScanLabel() {
+      const el = document.getElementById('lastScanTimestampLabel');
+      if (!el) return;
+      const ts = getLastScanTime();
+      el.textContent = `Last scan: ${formatLastScanTimestamp(ts)}`;
+    }
+
     function getLastScanTime() {
       const stored = Number(localStorage.getItem(LAST_SCAN_TIME_KEY) || '0') || 0;
       return Math.max(Number(state.lastScanTime) || 0, stored);
@@ -3191,6 +3213,7 @@
       try {
         localStorage.setItem(LAST_SCAN_TIME_KEY, String(val));
       } catch (_) {}
+      updateLastScanLabel();
       return val;
     }
 
@@ -3261,6 +3284,7 @@
     let libraryCacheHydrationPromise = Promise.resolve();
     function hydrateCachedLibraryOnBoot() {
       const cached = loadCachedLibrarySync();
+      updateLastScanLabel();
       if (cached.length > 0 && (!state.folderVideos || state.folderVideos.length === 0)) {
         state.folderVideos = cached;
         state.folderViewMode = 'folders';
@@ -3270,6 +3294,8 @@
         if (!rec) return;
         if (rec.lastScanTime && rec.lastScanTime > getLastScanTime()) {
           setLastScanTime(rec.lastScanTime);
+        } else {
+          updateLastScanLabel();
         }
         const dbItems = Array.isArray(rec.items) ? rec.items : [];
         if (dbItems.length > 0 && !state.nativeScanDone && (!state.folderVideos || state.folderVideos.length === 0)) {
@@ -3282,20 +3308,16 @@
     }
 
     function applyNativeFoldersUI(scanning = false) {
+      updateLastScanLabel();
       if (!(window.__bunnyNative && window.__bunnyNative.isNative())) return;
       const hasCached = Array.isArray(state.folderVideos) && state.folderVideos.length > 0;
       const showBlockingScan = scanning && !hasCached;
 
-      const scanLabel = document.querySelector('[data-i18n="mediaFoldersSub"]');
-      if (scanLabel) {
-        scanLabel.textContent = showBlockingScan
-          ? 'Scanning your device storage for videos and audio...'
-          : 'Full device storage scan (grouped by folder)';
-      }
       if (selectFolderBtn) {
-        // When cached folders exist, keep the button enabled with only a tiny spinning icon for silent background sync
-        selectFolderBtn.innerHTML = `${scanning ? RADAR_SPIN_SVG : RADAR_SCAN_SVG}<span>${showBlockingScan ? 'Scanning...' : 'Scan Device'}</span>`;
+        selectFolderBtn.innerHTML = scanning ? RADAR_SPIN_SVG : RADAR_SCAN_SVG;
         selectFolderBtn.disabled = showBlockingScan;
+        selectFolderBtn.title = scanning ? 'Scanning device...' : 'Scan device';
+        selectFolderBtn.setAttribute('aria-label', selectFolderBtn.title);
       }
       if (emptySelectFolderBtn) {
         emptySelectFolderBtn.innerHTML = `${showBlockingScan ? RADAR_SPIN_SVG : RADAR_SCAN_SVG}<span>${showBlockingScan ? 'Scanning...' : 'Scan Device'}</span>`;
@@ -3484,6 +3506,7 @@
       state.folderViewMode = 'folders';
       state.activeFolderName = null;
       state.selectedFolderTab = ALL_FOLDERS_TAB;
+      setLastScanTime(Date.now());
       applyFolderFiltersAndRender();
       showToast(`Loaded ${mediaFiles.length} media files!`);
     });
@@ -3539,6 +3562,7 @@
       state.folderViewMode = 'folders';
       state.activeFolderName = null;
       state.selectedFolderTab = ALL_FOLDERS_TAB;
+      setLastScanTime(Date.now());
       applyFolderFiltersAndRender();
       if (!silent) {
         showToast(`Discovered ${loadedVideos.length} media files in folder!`);
@@ -3628,20 +3652,39 @@
       const audioCount = visible.filter(v => isAudioItem(v)).length;
 
       const pills = [
-        { mode: 'folders', label: 'Folders', count: folderCount },
-        { mode: 'all-videos', label: 'All Videos', count: videoCount }
+        {
+          mode: 'folders',
+          title: `Folders (${folderCount})`,
+          count: folderCount,
+          icon: '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>'
+        },
+        {
+          mode: 'all-videos',
+          title: `All Videos (${videoCount})`,
+          count: videoCount,
+          icon: '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/></svg>'
+        }
       ];
-      if (audioCount > 0) pills.push({ mode: 'all-audio', label: 'Audio', count: audioCount });
+      if (audioCount > 0) {
+        pills.push({
+          mode: 'all-audio',
+          title: `Audio (${audioCount})`,
+          count: audioCount,
+          icon: '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>'
+        });
+      }
 
       folderTabsBar.innerHTML = '';
       pills.forEach(pill => {
         const active = (state.folderViewMode === pill.mode) || (pill.mode === 'folders' && state.folderViewMode === 'folder-detail');
         const btn = document.createElement('button');
         btn.type = 'button';
+        btn.title = pill.title;
+        btn.setAttribute('aria-label', pill.title);
         btn.className = active
-          ? 'px-3 py-1.5 rounded-full bg-[#ff0022] text-white text-[11px] font-black whitespace-nowrap shrink-0 flex items-center space-x-1.5 shadow-md shadow-[#ff0022]/30 transition active:scale-95'
-          : 'px-3 py-1.5 rounded-full bg-[#161616] hover:bg-[#222222] border border-[#2a2a2a] text-gray-300 text-[11px] font-bold whitespace-nowrap shrink-0 flex items-center space-x-1.5 transition active:scale-95';
-        btn.innerHTML = `<span>${escapeHtml(pill.label)}</span><span class="text-[10px] font-mono ${active ? 'text-white/90' : 'text-gray-500'}">${pill.count}</span>`;
+          ? 'px-2.5 py-1.5 rounded-full bg-[#ff0022] text-white text-[11px] font-black whitespace-nowrap shrink-0 flex items-center space-x-1.5 shadow-md shadow-[#ff0022]/30 transition active:scale-95'
+          : 'px-2.5 py-1.5 rounded-full bg-[#161616] hover:bg-[#222222] border border-[#2a2a2a] text-gray-300 text-[11px] font-bold whitespace-nowrap shrink-0 flex items-center space-x-1.5 transition active:scale-95';
+        btn.innerHTML = `${pill.icon}<span class="text-[11px] font-mono ${active ? 'text-white' : 'text-gray-300'}">${pill.count}</span>`;
         btn.addEventListener('click', () => {
           state.folderViewMode = pill.mode;
           state.activeFolderName = null;
@@ -3739,8 +3782,8 @@
       if (toggleMultiSelectBtn) {
         toggleMultiSelectBtn.classList.toggle('hidden', !hasAnyVisible);
         toggleMultiSelectBtn.className = state.multiSelectMode
-          ? 'px-3 py-1.5 rounded-full bg-[#ff0022] text-white text-[11px] font-black whitespace-nowrap shrink-0 flex items-center space-x-1.5 shadow-md shadow-[#ff0022]/30 transition active:scale-95'
-          : 'px-3 py-1.5 rounded-full bg-[#161616] hover:bg-[#222222] border border-[#2a2a2a] text-gray-200 text-[11px] font-bold whitespace-nowrap shrink-0 flex items-center space-x-1.5 transition active:scale-95';
+          ? 'w-8 h-8 rounded-full bg-[#ff0022] text-white flex items-center justify-center shrink-0 shadow-md shadow-[#ff0022]/30 transition active:scale-95'
+          : 'w-8 h-8 rounded-full bg-[#161616] hover:bg-[#222222] border border-[#2a2a2a] text-gray-200 flex items-center justify-center shrink-0 transition active:scale-95';
         if (!hasAnyVisible) toggleMultiSelectBtn.classList.add('hidden');
       }
 
@@ -4088,8 +4131,10 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
               </svg>
             </button>
-            <button type="button" class="play-media-btn px-3 py-1.5 bg-[#ff0022] text-white rounded-xl text-xs font-black flex items-center space-x-1 shadow-md shadow-[#ff0022]/30 group-hover:bg-[#e0001e] transition shrink-0">
-              <span>Play</span>
+            <button type="button" class="play-media-btn w-8 h-8 rounded-xl bg-[#ff0022] group-hover:bg-[#e0001e] text-white flex items-center justify-center shadow-md shadow-[#ff0022]/30 transition active:scale-90 shrink-0" title="Play" aria-label="Play">
+              <svg class="w-4 h-4 translate-x-[0.5px]" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
             </button>
           </div>
         `;
@@ -6347,6 +6392,11 @@
       if (historyItemCountBadge) {
         historyItemCountBadge.textContent = `${history.length} ${countLabel}`;
       }
+      if (clearHistoryBtn) {
+        clearHistoryBtn.disabled = history.length === 0;
+        clearHistoryBtn.classList.toggle('opacity-40', history.length === 0);
+        clearHistoryBtn.classList.toggle('cursor-not-allowed', history.length === 0);
+      }
 
       if (!historyList) return;
 
@@ -7111,7 +7161,37 @@
       if (e.target === settingsBackdrop) closeSettings();
     });
 
-    function setSettingsTab(activeBtn, targetPane) {
+    let activeSettingsTabKey = 'general';
+    const SETTINGS_TAB_I18N = {
+      general: { key: 'tabGeneral', fallback: 'General' },
+      playerSubs: { key: 'tabPlayerSubs', fallback: 'Player & Subtitles' },
+      audioGestures: { key: 'tabAudioGestures', fallback: 'Audio & Gestures' },
+      about: { key: 'tabAbout', fallback: 'About & Updates' }
+    };
+
+    function refreshSettingsTabTitle() {
+      const dict = i18nData[currentLang] || i18nData.en;
+      const meta = SETTINGS_TAB_I18N[activeSettingsTabKey] || SETTINGS_TAB_I18N.general;
+      if (settingsActiveTabTitle) {
+        settingsActiveTabTitle.textContent = dict[meta.key] || meta.fallback;
+      }
+      const btnMap = [
+        [setTabGeneral, 'general'],
+        [setTabPlayerSubs, 'playerSubs'],
+        [setTabAudioGestures, 'audioGestures'],
+        [setTabAbout, 'about']
+      ];
+      btnMap.forEach(([btn, key]) => {
+        if (!btn) return;
+        const m = SETTINGS_TAB_I18N[key];
+        const label = dict[m.key] || m.fallback;
+        btn.title = label;
+        btn.setAttribute('aria-label', label);
+      });
+    }
+
+    function setSettingsTab(activeBtn, targetPane, tabKey = 'general') {
+      activeSettingsTabKey = tabKey;
       settingsTabBtns.forEach(btn => {
         btn.classList.remove('text-[#ff0022]', 'border-[#ff0022]');
         btn.classList.add('text-gray-400', 'border-transparent');
@@ -7121,18 +7201,19 @@
 
       settingsPanes.forEach(p => p.classList.add('hidden'));
       targetPane.classList.remove('hidden');
+      refreshSettingsTabTitle();
     }
 
     function openSettingsTab(tabKey) {
       if (tabKey === 'playerSubs' && setTabPlayerSubs && settingsContentPlayerSubs) {
-        setSettingsTab(setTabPlayerSubs, settingsContentPlayerSubs);
+        setSettingsTab(setTabPlayerSubs, settingsContentPlayerSubs, 'playerSubs');
       } else if (tabKey === 'audioGestures' && setTabAudioGestures && settingsContentAudioGestures) {
-        setSettingsTab(setTabAudioGestures, settingsContentAudioGestures);
+        setSettingsTab(setTabAudioGestures, settingsContentAudioGestures, 'audioGestures');
       } else if (tabKey === 'about' && setTabAbout && settingsContentAbout) {
-        setSettingsTab(setTabAbout, settingsContentAbout);
+        setSettingsTab(setTabAbout, settingsContentAbout, 'about');
         refreshAboutVersionUI();
       } else if (setTabGeneral && settingsContentGeneral) {
-        setSettingsTab(setTabGeneral, settingsContentGeneral);
+        setSettingsTab(setTabGeneral, settingsContentGeneral, 'general');
       }
     }
 
@@ -7140,6 +7221,7 @@
     if (setTabPlayerSubs && settingsContentPlayerSubs) setTabPlayerSubs.addEventListener('click', () => openSettingsTab('playerSubs'));
     if (setTabAudioGestures && settingsContentAudioGestures) setTabAudioGestures.addEventListener('click', () => openSettingsTab('audioGestures'));
     if (setTabAbout && settingsContentAbout) setTabAbout.addEventListener('click', () => openSettingsTab('about'));
+    refreshSettingsTabTitle();
 
     function closeRecycleBin() {
       if (recycleBinModal) recycleBinModal.classList.add('hidden');
@@ -8904,6 +8986,55 @@
     }
     window.addEventListener('resize', () => { if (audioEditorModal && !audioEditorModal.classList.contains('hidden')) drawWaveform(); });
 
+    let lastHandledExternalSeq = 0;
+    function openExternalNativeMedia(detail) {
+      if (!detail || (!detail.uri && !detail.url)) return;
+      const seq = Number(detail.seq) || 0;
+      if (seq > 0 && seq <= lastHandledExternalSeq) return;
+      if (seq > 0) lastHandledExternalSeq = seq;
+
+      state.inboundVideoLoaded = true;
+      hideDirPermissionModal();
+
+      const uri = String(detail.uri || detail.url || '').trim();
+      const converted = detail.url
+        ? String(detail.url)
+        : (window.__bunnyNative && window.__bunnyNative.convertFileSrc && !/^https?:/i.test(uri)
+          ? window.__bunnyNative.convertFileSrc(uri)
+          : uri);
+
+      let fileName = String(detail.title || '').trim();
+      if (!fileName) {
+        try {
+          fileName = decodeURIComponent(uri.split('/').pop().split('?')[0] || '');
+        } catch (_) {}
+      }
+      if (!fileName) fileName = 'External Media';
+
+      const mimeType = String(detail.mimeType || '').trim();
+      const isAud = isAudioFileName(fileName) || mimeType.toLowerCase().startsWith('audio/');
+      const extItem = {
+        name: fileName,
+        size: 0,
+        mtime: Date.now(),
+        type: mimeType || (isAud ? 'audio/mpeg' : 'video/mp4'),
+        folder: 'External',
+        uri: uri,
+        url: converted,
+        isNativeFile: true,
+        isExternalIntent: true,
+        handle: null,
+        file: null
+      };
+
+      playMediaAndLaunchFullscreen([extItem], 0);
+      showToast(`⚡ Playing "${fileName}"`);
+    }
+
+    window.addEventListener('external-media-open', (ev) => {
+      if (ev && ev.detail) openExternalNativeMedia(ev.detail);
+    });
+
     // Boot, Instant Cache Hydration, Native Bridge Hook & Splash Fade-Out
     updateHistoryUI();
     updateRecycleBadgeUI(getRecycleBin().length);
@@ -8930,6 +9061,10 @@
       const tryNativeAutoScan = async () => {
         if (window.__bunnyNative && window.__bunnyNative.isNative()) {
           hideDirPermissionModal();
+          const initialExternal = window.__bunnyNative.getInitialExternalMedia?.();
+          if (initialExternal) {
+            openExternalNativeMedia(initialExternal);
+          }
           await libraryCacheHydrationPromise;
           applyNativeFoldersUI(false);
           // Only trigger silent background scan on first launch (empty cache) or when 30+ mins have passed

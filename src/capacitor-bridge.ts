@@ -71,6 +71,7 @@ interface AndroidFileBridge {
   moveFile?: (srcPath: string, destPath: string) => boolean;
   isAllFilesAccessGranted?: () => boolean;
   requestAllFilesAccess?: () => void;
+  getInitialExternalMedia?: () => string;
   getAppVersion?: () => string;
   downloadAndInstallUpdate?: (apkUrl: string, fileName: string) => void;
 }
@@ -130,6 +131,14 @@ interface BunnyNativeBridge {
     isAudio?: boolean;
   }) => void;
   stopNativeMediaSession: () => void;
+  getInitialExternalMedia: () => {
+    uri: string;
+    rawUri?: string;
+    url?: string;
+    title?: string;
+    mimeType?: string;
+    seq?: number;
+  } | null;
   appVersion: string;
   getAppVersion: () => string;
   downloadAndInstallUpdate: (apkUrl: string, fileName?: string) => boolean;
@@ -1269,6 +1278,28 @@ const bridge: BunnyNativeBridge = {
     try {
       window.AndroidMediaBridge?.stopMediaSession?.();
     } catch {}
+  },
+
+  getInitialExternalMedia: () => {
+    if (!Capacitor.isNativePlatform()) return null;
+    try {
+      const raw = window.AndroidFileBridge?.getInitialExternalMedia?.();
+      if (!raw || !String(raw).trim()) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.uri) return null;
+      const uri = String(parsed.uri);
+      const url = /^https?:/i.test(uri) ? uri : Capacitor.convertFileSrc(uri);
+      return {
+        uri,
+        rawUri: parsed.rawUri ? String(parsed.rawUri) : undefined,
+        url,
+        title: parsed.title ? String(parsed.title) : undefined,
+        mimeType: parsed.mimeType ? String(parsed.mimeType) : undefined,
+        seq: typeof parsed.seq === 'number' ? parsed.seq : undefined,
+      };
+    } catch {
+      return null;
+    }
   },
 
   appVersion: BUILD_APP_VERSION,

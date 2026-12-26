@@ -110,6 +110,36 @@ jobs:
               const providerTag = `        <provider\n            android:name="androidx.core.content.FileProvider"\n            android:authorities="\${applicationId}.fileprovider"\n            android:exported="false"\n            android:grantUriPermissions="true">\n            <meta-data\n                android:name="android.support.FILE_PROVIDER_PATHS"\n                android:resource="@xml/file_paths" />\n        </provider>\n    </application>`;
               xml = xml.replace("</application>", providerTag);
             }
+            // Ensure MainActivity uses singleTask and registers VIEW/SEND filters for video/* and audio/*
+            const actBlockRegex = /<activity\b([^>]*?android:name="[^"]*MainActivity"[^>]*?)>([\s\S]*?)<\/activity>/;
+            xml = xml.replace(actBlockRegex, (match, attrs, body) => {
+              let updatedAttrs = attrs;
+              if (!/android:launchMode=/.test(updatedAttrs)) {
+                updatedAttrs += `\n            android:launchMode="singleTask"`;
+              }
+              let updatedBody = body;
+              if (!updatedBody.includes("android.intent.action.SEND")) {
+                const intentFilters = `
+        <intent-filter>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="file" />
+            <data android:scheme="content" />
+            <data android:mimeType="video/*" />
+            <data android:mimeType="audio/*" />
+        </intent-filter>
+        <intent-filter>
+            <action android:name="android.intent.action.SEND" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <data android:mimeType="video/*" />
+            <data android:mimeType="audio/*" />
+        </intent-filter>
+`;
+                updatedBody += intentFilters;
+              }
+              return `<activity${updatedAttrs}>${updatedBody}</activity>`;
+            });
             fs.writeFileSync(manifestPath, xml, "utf8");
             console.log("Updated AndroidManifest.xml:\n" + xml);
           '
@@ -483,22 +513,27 @@ jobs:
           import android.content.pm.PackageInfo;
           import android.content.pm.PackageManager;
           import android.content.res.Configuration;
+          import android.database.Cursor;
           import android.graphics.Color;
           import android.media.MediaScannerConnection;
           import android.net.Uri;
           import android.os.Build;
           import android.os.Bundle;
           import android.os.Environment;
+          import android.provider.MediaStore;
+          import android.provider.OpenableColumns;
           import android.provider.Settings;
           import android.util.Rational;
           import android.view.View;
           import android.view.WindowManager;
           import android.webkit.JavascriptInterface;
+          import android.webkit.MimeTypeMap;
           import androidx.annotation.NonNull;
           import androidx.core.app.ActivityCompat;
           import androidx.core.content.ContextCompat;
           import androidx.core.content.FileProvider;
           import com.getcapacitor.BridgeActivity;
+          import org.json.JSONObject;
           import java.io.BufferedInputStream;
           import java.io.File;
           import java.io.FileInputStream;
@@ -525,6 +560,8 @@ jobs:
               private volatile int mediaVideoHeight = 9;
               private volatile boolean apkDownloadInProgress = false;
               private volatile File pendingApkInstallFile = null;
+              private volatile String pendingExternalMediaJson = null;
+              private volatile long externalMediaSeq = 0L;
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
@@ -551,7 +588,182 @@ jobs:
                       this.bridge.getWebView().addJavascriptInterface(new AndroidMediaBridge(), "AndroidMediaBridge");
                   }
 
+                  handleIncomingMediaIntent(getIntent());
                   checkAndRequestMediaPermissionsOnLaunch();
+              }
+
+              @Override
+              protected void onNewIntent(Intent intent) {
+                  super.onNewIntent(intent);
+                  setIntent(intent);
+                  handleIncomingMediaIntent(intent);
+              }
+
+              private void handleIncomingMediaIntent(final Intent intent) {
+                  if (intent == null) return;
+                  final String action = intent.getAction();
+                  if (!Intent.ACTION_VIEW.equals(action) && !Intent.ACTION_SEND.equals(action)) return;
+
+                  final Uri rawUri = Intent.ACTION_VIEW.equals(action)
+                      ? intent.getData()
+                      : intent.getParcelableExtra(Intent.EXTRA_STREAM);
+                  if (rawUri == null) return;
+
+                  final String intentMime = intent.getType();
+                  final String subjectExtra = intent.getStringExtra(Intent.EXTRA_SUBJECT);
+
+                  new Thread(() -> {
+                      try {
+                          String mimeType = null;
+                          try {
+                              mimeType = getContentResolver().getType(rawUri);
+                          } catch (Exception ignored) {}
+                          if ((mimeType == null || mimeType.isEmpty()) && intentMime != null) {
+                              mimeType = intentMime;
+                          }
+
+                          String displayName = null;
+                          String resolvedDataPath = null;
+                          String scheme = rawUri.getScheme();
+
+                          if ("file".equalsIgnoreCase(scheme)) {
+                              String p = rawUri.getPath();
+                              if (p != null && !p.isEmpty()) {
+                                  File f = new File(p);
+                                  displayName = f.getName();
+                                  if (f.exists() && f.canRead()) {
+                                      resolvedDataPath = f.getAbsolutePath();
+                                  }
+                              }
+                          } else if ("content".equalsIgnoreCase(scheme)) {
+                              Cursor c = null;
+                              try {
+                                  c = getContentResolver().query(
+                                      rawUri,
+                                      new String[] { OpenableColumns.DISPLAY_NAME },
+                                      null,
+                                      null,
+                                      null
+                                  );
+                                  if (c != null && c.moveToFirst()) {
+                                      int idx = c.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                                      if (idx >= 0) displayName = c.getString(idx);
+                                  }
+                              } catch (Exception ignored) {
+                              } finally {
+                                  if (c != null) try { c.close(); } catch (Exception ignored) {}
+                              }
+
+                              Cursor dc = null;
+                              try {
+                                  dc = getContentResolver().query(
+                                      rawUri,
+                                      new String[] { MediaStore.MediaColumns.DATA },
+                                      null,
+                                      null,
+                                      null
+                                  );
+                                  if (dc != null && dc.moveToFirst()) {
+                                      int idx = dc.getColumnIndex(MediaStore.MediaColumns.DATA);
+                                      if (idx >= 0) {
+                                          String p = dc.getString(idx);
+                                          if (p != null && !p.isEmpty()) {
+                                              File f = new File(p);
+                                              if (f.exists() && f.canRead()) {
+                                                  resolvedDataPath = f.getAbsolutePath();
+                                              }
+                                          }
+                                      }
+                                  }
+                              } catch (Exception ignored) {
+                              } finally {
+                                  if (dc != null) try { dc.close(); } catch (Exception ignored) {}
+                              }
+                          }
+
+                          if (displayName == null || displayName.trim().isEmpty()) {
+                              String lastSeg = rawUri.getLastPathSegment();
+                              if (lastSeg != null && !lastSeg.trim().isEmpty()) {
+                                  int slash = lastSeg.lastIndexOf('/');
+                                  displayName = slash >= 0 ? lastSeg.substring(slash + 1) : lastSeg;
+                              }
+                          }
+                          if ((displayName == null || displayName.trim().isEmpty()) && subjectExtra != null && !subjectExtra.trim().isEmpty()) {
+                              displayName = subjectExtra.trim();
+                          }
+                          if (displayName == null || displayName.trim().isEmpty()) {
+                              displayName = "External Media";
+                          }
+
+                          String playableUri = null;
+                          if (resolvedDataPath != null) {
+                              playableUri = "file://" + resolvedDataPath;
+                          } else if ("content".equalsIgnoreCase(scheme)) {
+                              File extCacheDir = new File(getCacheDir(), "bunny_external_open");
+                              if (!extCacheDir.exists()) extCacheDir.mkdirs();
+                              File[] oldFiles = extCacheDir.listFiles();
+                              if (oldFiles != null) {
+                                  for (File old : oldFiles) {
+                                      if (old != null && old.isFile()) {
+                                          try { old.delete(); } catch (Exception ignored) {}
+                                      }
+                                  }
+                              }
+                              String safeName = displayName.replaceAll("[^a-zA-Z0-9._-]", "_");
+                              if (!safeName.contains(".") && mimeType != null) {
+                                  String ext = MimeTypeMap.getSingleton().getExtensionFromMimeType(mimeType);
+                                  if (ext != null && !ext.isEmpty()) {
+                                      safeName = safeName + "." + ext;
+                                      if (!displayName.contains(".")) displayName = displayName + "." + ext;
+                                  }
+                              }
+                              if (!safeName.contains(".")) safeName = safeName + ".mp4";
+                              File cachedFile = new File(extCacheDir, safeName);
+                              InputStream in = null;
+                              OutputStream out = null;
+                              try {
+                                  in = getContentResolver().openInputStream(rawUri);
+                                  if (in != null) {
+                                      out = new FileOutputStream(cachedFile);
+                                      byte[] buf = new byte[65536];
+                                      int len;
+                                      while ((len = in.read(buf)) > 0) {
+                                          out.write(buf, 0, len);
+                                      }
+                                      out.flush();
+                                      if (cachedFile.exists() && cachedFile.length() > 0) {
+                                          playableUri = "file://" + cachedFile.getAbsolutePath();
+                                      }
+                                  }
+                              } catch (Exception ignored) {
+                              } finally {
+                                  if (in != null) try { in.close(); } catch (Exception ignored) {}
+                                  if (out != null) try { out.close(); } catch (Exception ignored) {}
+                              }
+                          }
+
+                          if (playableUri == null) {
+                              playableUri = rawUri.toString();
+                          }
+
+                          long seq = ++externalMediaSeq;
+                          JSONObject obj = new JSONObject();
+                          obj.put("uri", playableUri);
+                          obj.put("rawUri", rawUri.toString());
+                          obj.put("title", displayName);
+                          obj.put("mimeType", mimeType != null ? mimeType : "");
+                          obj.put("seq", seq);
+                          final String jsonStr = obj.toString();
+                          pendingExternalMediaJson = jsonStr;
+
+                          runOnUiThread(() -> {
+                              if (MainActivity.this.bridge != null && MainActivity.this.bridge.getWebView() != null) {
+                                  String js = "window.dispatchEvent(new CustomEvent('external-media-open', { detail: " + jsonStr + " }));";
+                                  MainActivity.this.bridge.getWebView().evaluateJavascript(js, null);
+                              }
+                          });
+                      } catch (Exception ignored) {}
+                  }).start();
               }
 
               @Override
@@ -975,6 +1187,13 @@ jobs:
                       } catch (Exception e) {
                           return false;
                       }
+                  }
+
+                  @JavascriptInterface
+                  public String getInitialExternalMedia() {
+                      String json = pendingExternalMediaJson;
+                      pendingExternalMediaJson = null;
+                      return json != null ? json : "";
                   }
 
                   @JavascriptInterface
