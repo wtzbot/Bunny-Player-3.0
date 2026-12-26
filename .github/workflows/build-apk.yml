@@ -1474,6 +1474,8 @@ jobs:
             Bunny Player Android APK v3.0.${{ github.run_number }}.
             Supports seamless in-app OTA updates with consistent signing.
           files: android/app/build/outputs/apk/debug/Bunny-Player-v3.0.${{ github.run_number }}.apk
+          draft: false
+          prerelease: false
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

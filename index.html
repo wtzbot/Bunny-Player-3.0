@@ -7161,7 +7161,7 @@
     }
 
     // GitHub Releases Native Android OTA Auto-Updater (Checked max once per 24h)
-    const GITHUB_LATEST_RELEASE_URL = 'https://api.github.com/repos/wtzbot/Bunny-Player-3.0/releases/latest';
+    const GITHUB_RELEASES_URL = 'https://api.github.com/repos/wtzbot/Bunny-Player-3.0/releases?per_page=5';
     const OTA_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
     const LAST_OTA_CHECK_KEY = 'bunny_last_update_check';
 
@@ -7280,34 +7280,57 @@
       }
 
       try {
-        const res = await fetch(GITHUB_LATEST_RELEASE_URL, {
+        const res = await fetch(GITHUB_RELEASES_URL, {
           headers: { 'Accept': 'application/vnd.github+json' },
           cache: 'no-store'
         });
         if (!res.ok) {
-          throw new Error(`GitHub API ${res.status}`);
+          const reason = res.status === 404
+            ? '404 - Check if repo is Public'
+            : res.status === 403
+            ? '403 - GitHub API rate limit exceeded'
+            : `${res.status}${res.statusText ? ' ' + res.statusText : ''}`;
+          const httpErr = new Error(reason);
+          httpErr.httpStatus = res.status;
+          throw httpErr;
         }
-        const release = await res.json();
+
+        const payload = await res.json();
+        const releaseList = Array.isArray(payload) ? payload : (payload ? [payload] : []);
         localStorage.setItem(LAST_OTA_CHECK_KEY, String(Date.now()));
 
-        const remoteVer = String(release.tag_name || release.name || '').replace(/^v/i, '').trim();
+        // Pick the first published release containing a .apk asset
+        let release = null;
+        let apkAsset = null;
+        for (const rel of releaseList) {
+          if (!rel || rel.draft) continue;
+          const relAssets = Array.isArray(rel.assets) ? rel.assets : [];
+          const foundApk = relAssets.find((a) =>
+            a && typeof a.name === 'string' &&
+            a.name.toLowerCase().endsWith('.apk') &&
+            typeof a.browser_download_url === 'string' &&
+            a.browser_download_url.startsWith('https://')
+          );
+          if (foundApk) {
+            release = rel;
+            apkAsset = foundApk;
+            break;
+          }
+        }
+
+        const rawTag = release ? String(release.tag_name || release.name || '') : '';
+        const assetVerMatch = apkAsset && apkAsset.name ? apkAsset.name.match(/v?(\d+(?:\.\d+)+)/i) : null;
+        const remoteVer = rawTag.replace(/^v/i, '').trim() || (assetVerMatch ? assetVerMatch[1] : '');
         const currentVer = getInstalledAppVersion();
-        const assets = Array.isArray(release.assets) ? release.assets : [];
-        const apkAsset = assets.find((a) =>
-          a && typeof a.name === 'string' &&
-          a.name.toLowerCase().endsWith('.apk') &&
-          typeof a.browser_download_url === 'string' &&
-          a.browser_download_url.startsWith('https://')
-        );
 
         refreshAboutVersionUI();
 
-        if (remoteVer && compareVersions(remoteVer, currentVer) > 0 && apkAsset) {
+        if (remoteVer && apkAsset && compareVersions(remoteVer, currentVer) > 0) {
           pendingOtaUpdate = {
             version: remoteVer,
             apkUrl: apkAsset.browser_download_url,
             apkName: apkAsset.name || `Bunny-Player-v${remoteVer}.apk`,
-            notes: typeof release.body === 'string' ? release.body.trim() : ''
+            notes: release && typeof release.body === 'string' ? release.body.trim() : ''
           };
 
           if (otaUpdateStatusText) {
@@ -7335,7 +7358,9 @@
           if (otaReleaseNotes) otaReleaseNotes.classList.add('hidden');
           if (floatingUpdatePill) floatingUpdatePill.classList.add('hidden');
           if (otaUpdateStatusText) {
-            otaUpdateStatusText.textContent = `You are on the latest version (v${currentVer}).`;
+            otaUpdateStatusText.textContent = releaseList.length > 0 && !apkAsset
+              ? `No APK asset found in recent GitHub releases (Installed: v${currentVer}).`
+              : `You are on the latest version (v${currentVer}).`;
           }
           if (checkUpdateBtn) {
             checkUpdateBtn.disabled = false;
@@ -7351,8 +7376,11 @@
             : '<span>🔍 Check for Updates</span>';
         }
         if (isManual) {
-          if (otaUpdateStatusText) otaUpdateStatusText.textContent = 'Could not reach GitHub Releases right now. Please try again later.';
-          showToast('Update check failed');
+          const msg = (err && err.httpStatus)
+            ? `GitHub Releases error (${err.message}).`
+            : `Could not reach GitHub Releases (${err && err.message ? err.message : 'Network error'}).`;
+          if (otaUpdateStatusText) otaUpdateStatusText.textContent = msg;
+          showToast(err && err.httpStatus ? `Update check failed (${err.httpStatus})` : 'Update check failed');
         }
       }
     }
