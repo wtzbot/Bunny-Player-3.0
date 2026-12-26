@@ -1,33 +1,133 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Bunny Player">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#1c0508"/>
-      <stop offset="100%" stop-color="#0a0a0a"/>
+    <radialGradient id="bpBgGlow" cx="50%" cy="54%" r="54%">
+      <stop offset="0%" stop-color="#2c050e"/>
+      <stop offset="52%" stop-color="#130408"/>
+      <stop offset="100%" stop-color="#090909"/>
     </radialGradient>
-    <linearGradient id="redGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ff334b"/>
-      <stop offset="100%" stop-color="#ff0022"/>
+    <linearGradient id="bpMetalHead" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#262830"/>
+      <stop offset="45%" stop-color="#14151a"/>
+      <stop offset="100%" stop-color="#0a0a0d"/>
     </linearGradient>
-    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="12" result="blur" />
-      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    <linearGradient id="bpMetalInner" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1b1c22"/>
+      <stop offset="50%" stop-color="#0f1014"/>
+      <stop offset="100%" stop-color="#181920"/>
+    </linearGradient>
+    <linearGradient id="bpMetalEar" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#24262e"/>
+      <stop offset="100%" stop-color="#0d0e12"/>
+    </linearGradient>
+    <linearGradient id="bpNeonRed" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff4d70"/>
+      <stop offset="55%" stop-color="#FF1744"/>
+      <stop offset="100%" stop-color="#c9002b"/>
+    </linearGradient>
+    <linearGradient id="bpEqGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ff7a93"/>
+      <stop offset="50%" stop-color="#FF1744"/>
+      <stop offset="100%" stop-color="#b80026"/>
+    </linearGradient>
+    <linearGradient id="bpSquircleBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF1744" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#FF1744" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#FF1744" stop-opacity="0.45"/>
+    </linearGradient>
+    <filter id="bpNeonStrong" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="12" result="blurWide"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blurTight"/>
+      <feMerge>
+        <feMergeNode in="blurWide"/>
+        <feMergeNode in="blurTight"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="bpNeonSoft" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="5.5" result="blurS"/>
+      <feMerge>
+        <feMergeNode in="blurS"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="bpPlateShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.85"/>
     </filter>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <rect width="508" height="508" x="2" y="2" rx="110" fill="none" stroke="#ff0022" stroke-width="4" stroke-opacity="0.3"/>
-  
-  <!-- Bunny Left Ear -->
-  <path d="M 160 80 C 120 130 140 230 185 260 C 205 240 215 170 190 100 C 180 70 170 60 160 80 Z" fill="url(#redGrad)" filter="url(#glow)"/>
-  <path d="M 166 100 C 145 135 155 200 180 220 C 190 205 198 160 184 115 Z" fill="#ff7080" opacity="0.6"/>
 
-  <!-- Bunny Right Ear -->
-  <path d="M 352 80 C 392 130 372 230 327 260 C 307 240 297 170 322 100 C 332 70 342 60 352 80 Z" fill="url(#redGrad)" filter="url(#glow)"/>
-  <path d="M 346 100 C 367 135 357 200 332 220 C 322 205 314 160 328 115 Z" fill="#ff7080" opacity="0.6"/>
+  <!-- Full-bleed #090909 canvas for seamless Android maskable icons -->
+  <rect width="512" height="512" fill="#090909"/>
+  <rect width="512" height="512" rx="112" fill="url(#bpBgGlow)"/>
 
-  <!-- Bunny Head Circle -->
-  <circle cx="256" cy="300" r="130" fill="#141414" stroke="#ff0022" stroke-width="6"/>
+  <!-- Subtle futuristic outer squircle frame & HUD corner ticks -->
+  <rect x="18" y="18" width="476" height="476" rx="100" fill="none" stroke="url(#bpSquircleBorder)" stroke-width="2.5"/>
+  <g stroke="#FF1744" stroke-opacity="0.32" stroke-width="2" fill="none" stroke-linecap="round">
+    <path d="M58 104V76L76 58H104"/>
+    <path d="M454 104V76L436 58H408"/>
+    <path d="M58 408V436L76 454H104"/>
+    <path d="M454 408V436L436 454H408"/>
+  </g>
 
-  <!-- Play Triangle Center Symbol -->
-  <polygon points="230,240 230,360 320,300" fill="url(#redGrad)" filter="url(#glow)"/>
-  <circle cx="256" cy="300" r="130" fill="none" stroke="#ff0022" stroke-width="3" stroke-dasharray="12 12" opacity="0.7"/>
+  <!-- Cyber-Bunny Ears (Dark Metallic Armor Plates) -->
+  <g filter="url(#bpPlateShadow)">
+    <path d="M184 226L152 146L156 82L178 54L202 74L222 144L224 202Z" fill="url(#bpMetalEar)"/>
+    <path d="M328 226L360 146L356 82L334 54L310 74L290 144L288 202Z" fill="url(#bpMetalEar)"/>
+  </g>
+
+  <!-- Neon Glowing Ear Outlines & Inner Channels -->
+  <g filter="url(#bpNeonStrong)" fill="none" stroke="#FF1744" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M184 226L152 146L156 82L178 54L202 74L222 144L224 202" stroke-width="6"/>
+    <path d="M328 226L360 146L356 82L334 54L310 74L290 144L288 202" stroke-width="6"/>
+  </g>
+  <g filter="url(#bpNeonSoft)">
+    <path d="M193 196L170 142L173 98L183 80L194 94L207 142L209 184Z" fill="#2a040c" stroke="#FF1744" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M319 196L342 142L339 98L329 80L318 94L305 142L303 184Z" fill="#2a040c" stroke="#FF1744" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M182 118L192 108M185 140L196 130M188 162L199 152" stroke="#ff5c7c" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M330 118L320 108M327 140L316 130M324 162L313 152" stroke="#ff5c7c" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Cyber-Bunny Head (3D Dark Metallic Faceted Shell) -->
+  <g filter="url(#bpPlateShadow)">
+    <path d="M256 196L314 206L358 238L392 298L374 374L322 426L256 448L190 426L138 374L120 298L154 238L198 206Z" fill="url(#bpMetalHead)"/>
+    <path d="M256 216L306 225L344 252L370 300L354 362L309 407L256 425L203 407L158 362L142 300L168 252L206 225Z" fill="url(#bpMetalInner)"/>
+  </g>
+
+  <!-- Neon Glowing Head Outline -->
+  <path d="M256 196L314 206L358 238L392 298L374 374L322 426L256 448L190 426L138 374L120 298L154 238L198 206Z" fill="none" stroke="#FF1744" stroke-width="6.5" stroke-linejoin="round" filter="url(#bpNeonStrong)"/>
+
+  <!-- Inner Geometric Armor Lines -->
+  <g fill="none" stroke="#FF1744" stroke-linecap="round" stroke-linejoin="round" filter="url(#bpNeonSoft)">
+    <path d="M256 216L306 225L344 252L370 300L354 362L309 407L256 425L203 407L158 362L142 300L168 252L206 225Z" stroke-width="2" stroke-opacity="0.55"/>
+    <path d="M226 218L256 244L286 218" stroke-width="3"/>
+    <path d="M148 254L194 268M364 254L318 268" stroke-width="2.5" stroke-opacity="0.7"/>
+    <path d="M142 362L192 374M370 362L320 374" stroke-width="2.5" stroke-opacity="0.7"/>
+    <path d="M222 404L256 420L290 404" stroke-width="3"/>
+    <polygon points="256,204 266,214 256,224 246,214" fill="#FF1744" stroke="none"/>
+    <polygon points="256,386 266,396 256,406 246,396" fill="#FF1744" fill-opacity="0.9" stroke="none"/>
+  </g>
+
+  <!-- Subtle Left & Right Side Equalizer Wave Bars (Eye/Cheek Visor Zone) -->
+  <g filter="url(#bpNeonSoft)" fill="url(#bpEqGrad)">
+    <rect x="163" y="308" width="6" height="20" rx="3"/>
+    <rect x="175" y="295" width="6" height="46" rx="3"/>
+    <rect x="187" y="286" width="6" height="64" rx="3"/>
+    <rect x="199" y="301" width="6" height="34" rx="3"/>
+    <rect x="343" y="308" width="6" height="20" rx="3"/>
+    <rect x="331" y="295" width="6" height="46" rx="3"/>
+    <rect x="319" y="286" width="6" height="64" rx="3"/>
+    <rect x="307" y="301" width="6" height="34" rx="3"/>
+  </g>
+
+  <!-- Center Glowing Neon Crimson Play Button Triangle -->
+  <g filter="url(#bpNeonStrong)">
+    <polygon points="231,274 231,362 303,318" fill="url(#bpNeonRed)" stroke="#ff6685" stroke-width="2.5" stroke-linejoin="round"/>
+  </g>
+  <polygon points="239,288 239,348 289,318" fill="#ffb3c2" fill-opacity="0.22" stroke="#ffd6de" stroke-width="1.2" stroke-opacity="0.65" stroke-linejoin="round"/>
+
+  <!-- 3D Glass Neon Tube Inner Highlight Filaments -->
+  <g fill="none" stroke="#ff9cb0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.88">
+    <path d="M184 226L152 146L156 82L178 54L202 74L222 144L224 202"/>
+    <path d="M328 226L360 146L356 82L334 54L310 74L290 144L288 202"/>
+    <path d="M256 196L314 206L358 238L392 298L374 374L322 426L256 448L190 426L138 374L120 298L154 238L198 206Z"/>
+  </g>
 </svg>
