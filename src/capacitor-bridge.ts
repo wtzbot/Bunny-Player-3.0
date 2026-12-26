@@ -73,10 +73,25 @@ interface AndroidFileBridge {
   requestAllFilesAccess?: () => void;
 }
 
+interface AndroidMediaBridge {
+  setPlayingState?: (isPlaying: boolean, videoWidth: number, videoHeight: number) => void;
+  enterPiP?: () => void;
+  updateMediaSession?: (title: string, artist: string, isPlaying: boolean, durationMs: number, positionMs: number, isAudio: boolean) => void;
+  stopMediaSession?: () => void;
+}
+
 interface BunnyNativeBridge {
   isNative: () => boolean;
   getPlatform: () => string;
   convertFileSrc: (uri: string) => string;
+  resolveNativeMediaFile: (file: { relPath?: string; uri?: string; name?: string }) => Promise<{
+    ok: boolean;
+    relPath?: string;
+    uri?: string;
+    url?: string;
+    size?: number;
+    mtime?: number;
+  }>;
   checkStoragePermission: () => Promise<boolean>;
   requestStoragePermission: () => Promise<boolean>;
   openAppSettings: () => void;
@@ -102,6 +117,17 @@ interface BunnyNativeBridge {
   getScreenBrightness: () => number | null;
   resetScreenBrightness: () => void;
   setOrientationMode: (mode: 'portrait' | 'landscape' | 'sensor_portrait' | 'sensor_landscape' | 'unspecified') => void;
+  setMediaPlayingState: (isPlaying: boolean, videoWidth: number, videoHeight: number) => void;
+  enterNativePiP: () => boolean;
+  updateNativeMediaSession: (opts: {
+    title: string;
+    artist?: string;
+    isPlaying: boolean;
+    durationMs?: number;
+    positionMs?: number;
+    isAudio?: boolean;
+  }) => void;
+  stopNativeMediaSession: () => void;
 }
 
 declare global {
@@ -112,6 +138,7 @@ declare global {
     BunnyPermissions?: BunnyPermissionsNative;
     AndroidBridge?: AndroidDeviceBridge;
     AndroidFileBridge?: AndroidFileBridge;
+    AndroidMediaBridge?: AndroidMediaBridge;
   }
 }
 
@@ -703,6 +730,62 @@ const bridge: BunnyNativeBridge = {
   isNative: () => Capacitor.isNativePlatform(),
   getPlatform: () => Capacitor.getPlatform(),
   convertFileSrc: (uri: string) => Capacitor.convertFileSrc(uri),
+
+  resolveNativeMediaFile: async (file) => {
+    if (!Capacitor.isNativePlatform()) {
+      return { ok: false };
+    }
+    const cleanRel = normalizeExternalRelPath(file?.relPath, file?.uri);
+    if (cleanRel && isSafeRelPath(cleanRel)) {
+      try {
+        const stat = await Filesystem.stat({
+          directory: Directory.ExternalStorage,
+          path: cleanRel,
+        });
+        let uri = stat?.uri || '';
+        if (!uri) {
+          try {
+            const uriRes = await Filesystem.getUri({
+              directory: Directory.ExternalStorage,
+              path: cleanRel,
+            });
+            uri = uriRes?.uri || '';
+          } catch {}
+        }
+        if (uri) {
+          return {
+            ok: true,
+            relPath: cleanRel,
+            uri,
+            url: Capacitor.convertFileSrc(uri),
+            size: typeof stat?.size === 'number' ? stat.size : 0,
+            mtime: normalizeMtime(stat?.mtime),
+          };
+        }
+      } catch {
+        // File does not exist at cleanRel
+      }
+    }
+    const rawUri = typeof file?.uri === 'string' ? file.uri.trim() : '';
+    if (rawUri) {
+      try {
+        const stat = await Filesystem.stat({ path: rawUri });
+        const uri = stat?.uri || rawUri;
+        return {
+          ok: true,
+          relPath: cleanRel || undefined,
+          uri,
+          url: Capacitor.convertFileSrc(uri),
+          size: typeof stat?.size === 'number' ? stat.size : 0,
+          mtime: normalizeMtime(stat?.mtime),
+        };
+      } catch {
+        // File does not exist at rawUri
+      }
+    }
+    return { ok: false };
+  },
+
   checkStoragePermission,
   requestStoragePermission,
   openAppSettings,
@@ -1124,6 +1207,51 @@ const bridge: BunnyNativeBridge = {
     if (!Capacitor.isNativePlatform()) return;
     try {
       window.AndroidBridge?.setOrientationMode?.(mode);
+    } catch {}
+  },
+
+  setMediaPlayingState: (isPlaying: boolean, videoWidth: number, videoHeight: number): void => {
+    if (!Capacitor.isNativePlatform()) return;
+    try {
+      const w = Math.max(0, Math.round(Number(videoWidth) || 0));
+      const h = Math.max(0, Math.round(Number(videoHeight) || 0));
+      window.AndroidMediaBridge?.setPlayingState?.(Boolean(isPlaying), w, h);
+    } catch {}
+  },
+
+  enterNativePiP: (): boolean => {
+    if (!Capacitor.isNativePlatform()) return false;
+    try {
+      if (window.AndroidMediaBridge && typeof window.AndroidMediaBridge.enterPiP === 'function') {
+        window.AndroidMediaBridge.enterPiP();
+        return true;
+      }
+    } catch {}
+    return false;
+  },
+
+  updateNativeMediaSession: (opts): void => {
+    if (!Capacitor.isNativePlatform()) return;
+    try {
+      if (window.AndroidMediaBridge && typeof window.AndroidMediaBridge.updateMediaSession === 'function') {
+        const dur = Number.isFinite(opts.durationMs) ? Math.max(0, Math.round(opts.durationMs || 0)) : 0;
+        const pos = Number.isFinite(opts.positionMs) ? Math.max(0, Math.round(opts.positionMs || 0)) : 0;
+        window.AndroidMediaBridge.updateMediaSession(
+          opts.title || 'Bunny Player',
+          opts.artist || 'Bunny Player',
+          Boolean(opts.isPlaying),
+          dur,
+          pos,
+          Boolean(opts.isAudio)
+        );
+      }
+    } catch {}
+  },
+
+  stopNativeMediaSession: (): void => {
+    if (!Capacitor.isNativePlatform()) return;
+    try {
+      window.AndroidMediaBridge?.stopMediaSession?.();
     } catch {}
   },
 };
