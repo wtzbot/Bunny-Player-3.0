@@ -9,6 +9,7 @@
         "@capacitor/cli": "6.2.4",
         "@capacitor/core": "6.2.4",
         "@capacitor/filesystem": "6.0.4",
+        "@capacitor/status-bar": "6.0.3",
         "@google/genai": "^2.4.0",
         "@tailwindcss/vite": "^4.3.3",
         "@vitejs/plugin-react": "^6.1.1",
@@ -43,6 +44,8 @@
     "@capacitor/core": ["@capacitor/core@6.2.4", "", { "dependencies": { "tslib": "^2.1.0" } }, "sha512-9AvlC4PE4KErHfVsYNTTQT71gVfKZVk3N4SDYme0fyFbmgL3enjzwJYZxabMuVAcXbGTCzo48SjEcRYg1ByQbw=="],
 
     "@capacitor/filesystem": ["@capacitor/filesystem@6.0.4", "", { "peerDependencies": { "@capacitor/core": "^6.0.0" } }, "sha512-eFlg/ZrwYA4Y6ClLRRikudVu2XvuZxfX/XC0ky9MgfbC9dyqTnVkkEoWM6vr1xR89YNY4mB0EeVTet1m1Jcumw=="],
+
+    "@capacitor/status-bar": ["@capacitor/status-bar@6.0.3", "", { "peerDependencies": { "@capacitor/core": "^6.0.0" } }, "sha512-nFlgSmtx6Zwaw0tEvZgQsWHBeOfWWB/AvEoCApopLT4mHkBVoSrwkLvy2PjZs5wxCbsmqvQczr3XCyTwaDZVQg=="],
 
     "@cspotcode/source-map-support": ["@cspotcode/source-map-support@0.8.1", "", { "dependencies": { "@jridgewell/trace-mapping": "0.3.9" } }, "sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw=="],
 

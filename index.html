@@ -116,8 +116,8 @@
       </div>
     </div>
 
-    <!-- Header Navigation: Player, Folders, History -->
-    <div class="flex items-center space-x-3 sm:space-x-5 h-full pt-1">
+    <!-- Header Navigation: Folders (default), Player, History + Vault Lock -->
+    <div class="flex items-center space-x-3 sm:space-x-4 h-full pt-1">
       <button id="pwaInstallBtn" class="hidden text-[11px] bg-[#ff0022]/20 text-[#ff0022] border border-[#ff0022]/40 px-2 py-0.5 rounded-full font-semibold items-center space-x-1 active:scale-95 transition">
         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
@@ -125,21 +125,28 @@
         <span data-i18n="install">Install</span>
       </button>
 
-      <!-- 1. Player Tab Button (Active default) -->
-      <button id="tabPlayerBtn" class="h-full px-1 text-xs font-bold text-white border-b-2 border-[#ff0022] pb-1 transition flex items-center space-x-1">
-        <span data-i18n="tabPlayer">Player</span>
-      </button>
-
-      <!-- 2. Folders Tab Button (Inactive default) -->
-      <button id="tabFoldersBtn" class="h-full px-1 text-xs font-medium text-gray-400 hover:text-white border-b-2 border-transparent pb-1 transition flex items-center space-x-1">
+      <!-- 1. Folders Tab Button (Active default - KM Player home) -->
+      <button id="tabFoldersBtn" class="h-full px-1 text-xs font-bold text-white border-b-2 border-[#ff0022] pb-1 transition flex items-center space-x-1 shrink-0">
         <span data-i18n="tabFolders">Folders</span>
         <span id="foldersCountBadge" class="hidden bg-[#ff0022] text-[9px] text-white font-black px-1.5 py-0.2 rounded-full min-w-[14px] text-center">0</span>
       </button>
 
-      <!-- 3. Watch History Tab Button (Inactive default) -->
+      <!-- 2. Player Tab Button -->
+      <button id="tabPlayerBtn" class="h-full px-1 text-xs font-medium text-gray-400 hover:text-white border-b-2 border-transparent pb-1 transition flex items-center space-x-1 shrink-0">
+        <span data-i18n="tabPlayer">Player</span>
+      </button>
+
+      <!-- 3. Watch History Tab Button -->
       <button id="tabHistoryBtn" class="h-full px-1 text-xs font-medium text-gray-400 hover:text-white border-b-2 border-transparent pb-1 transition flex items-center space-x-1 shrink-0">
         <span data-i18n="tabHistory">History</span>
         <span id="historyBadge" class="bg-[#ff0022] text-[9px] text-white font-black px-1.5 py-0.2 rounded-full min-w-[14px] text-center">0</span>
+      </button>
+
+      <!-- Private Vault Lock Button -->
+      <button id="vaultLockBtn" type="button" title="Private Vault" aria-label="Open Private Vault" class="mb-1 w-8 h-8 rounded-xl bg-[#161616] hover:bg-[#ff0022]/20 border border-[#2a2a2a] hover:border-[#ff0022]/50 text-gray-300 hover:text-[#ff0022] flex items-center justify-center transition active:scale-95 shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+        </svg>
       </button>
     </div>
   </header>
@@ -152,7 +159,7 @@
     <!-- ========================================== -->
     <!-- TAB A: PLAYER VIEW                         -->
     <!-- ========================================== -->
-    <section id="playerView" class="flex-1 flex flex-col bg-[#0a0a0a]">
+    <section id="playerView" class="hidden flex-1 flex flex-col bg-[#0a0a0a]">
 
       <!-- VIDEO CONTAINER & AMBIENT GLOW STAGE -->
       <div id="playerStageWrap" class="relative w-full overflow-hidden bg-[#0a0a0a]">
@@ -169,13 +176,6 @@
             class="w-full h-full object-contain pointer-events-none transition-all duration-200"
             preload="metadata">
           </video>
-
-          <!-- Anti-Redirect YouTube Stream Container (Shielded inside Bunny Player) -->
-          <div id="ytFallbackWrap" class="hidden absolute inset-0 z-10 bg-black">
-            <div id="ytFallbackMount" class="w-full h-full pointer-events-none"></div>
-            <div id="ytClickShield" class="absolute inset-0 z-20 cursor-pointer flex items-center justify-center"><button id="ytTapWatchBtn" type="button" class="hidden px-5 py-2.5 rounded-full bg-[#ff0022] hover:bg-red-600 text-white text-xs font-black tracking-wide shadow-2xl border border-white/25 active:scale-95 transition">▶ Tap to Watch Stream</button></div>
-            <button id="ytCloseFallbackBtn" type="button" class="controls-fade absolute top-14 left-3 z-30 px-2.5 py-1 bg-black/80 hover:bg-[#ff0022] text-white text-[10px] font-bold rounded-lg border border-white/20 backdrop-blur-md active:scale-95 transition-opacity duration-300">✕ Exit Stream</button>
-          </div>
 
           <!-- Left-Swipe Screen Brightness Backdrop Filter Layer -->
           <div id="brightnessBackdropOverlay" class="absolute inset-0 pointer-events-none z-20" style="backdrop-filter: brightness(1); -webkit-backdrop-filter: brightness(1);"></div>
@@ -1000,24 +1000,24 @@
     </section>
 
     <!-- ============================================================== -->
-    <!-- TAB B: FOLDERS TAB (File System Access & Media Browser)        -->
+    <!-- TAB B: FOLDERS TAB (KM Player-Style Media Library Home)        -->
     <!-- ============================================================== -->
-    <section id="foldersView" class="hidden flex-1 p-4 flex flex-col space-y-3.5 bg-[#0a0a0a]">
+    <section id="foldersView" class="flex-1 p-4 flex flex-col space-y-3 bg-[#0a0a0a] pb-24">
       <input type="file" id="folderFileInput" webkitdirectory directory multiple class="hidden">
 
-      <div class="flex items-center justify-between border-b border-[#222222] pb-3">
-        <div>
-          <h2 class="text-sm sm:text-base font-black text-white flex items-center space-x-2">
-            <span data-i18n="mediaFoldersTitle">📁 Media Folders & Local Library</span>
+      <div class="flex items-center justify-between border-b border-[#222222] pb-3 gap-2">
+        <div class="min-w-0">
+          <h2 class="text-sm sm:text-base font-black text-white flex items-center space-x-2 truncate">
+            <span data-i18n="mediaFoldersTitle">Media Folders</span>
           </h2>
-          <p class="text-xs text-gray-400" data-i18n="mediaFoldersSub">Direct directory scan via File System Access API</p>
+          <p class="text-[11px] text-gray-400 truncate" data-i18n="mediaFoldersSub">Browse folders, search & play instantly</p>
         </div>
 
         <button id="selectFolderBtn" class="px-3.5 py-2 bg-[#ff0022] hover:bg-[#e0001e] text-white font-black rounded-xl text-xs flex items-center space-x-1.5 shadow-lg shadow-[#ff0022]/30 active:scale-95 transition shrink-0">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
           </svg>
-          <span data-i18n="selectFolderBtn">📂 Select Folder</span>
+          <span data-i18n="selectFolderBtn">Select Folder</span>
         </button>
       </div>
 
@@ -1025,42 +1025,83 @@
       <div id="storagePermissionBanner" class="hidden bg-red-950/30 border border-[#ff0022]/40 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-lg">
         <div class="space-y-1">
           <h3 class="text-xs sm:text-sm font-black text-white flex items-center space-x-2">
-            <span>🔒 Storage Permission Required</span>
+            <span>Storage Permission Required</span>
           </h3>
           <p class="text-[11px] text-gray-300 leading-relaxed">
             Allow access to your phone's storage so Bunny Player can find all your videos and audio folders automatically.
           </p>
         </div>
-        <button id="grantStoragePermBtn" type="button" class="px-4 py-2.5 bg-[#ff0022] hover:bg-[#e0001e] text-white font-black rounded-xl text-xs shadow-lg shadow-[#ff0022]/30 active:scale-95 transition shrink-0">
-          Grant Storage Permission
-        </button>
-      </div>
-
-      <!-- Folder Grouping Tabs (All Videos + Discovered Folders) -->
-      <div id="folderTabsBar" class="hidden flex items-center gap-1.5 overflow-x-auto no-scroll pb-1"></div>
-
-      <!-- Search & Sort Toolbar within Library -->
-      <div id="folderSearchBar" class="hidden flex flex-col sm:flex-row gap-2">
-        <div class="relative flex-1 min-w-0">
-          <input 
-            type="text" 
-            id="folderSearchInput" 
-            placeholder="Search videos or folders..." 
-            data-i18n-placeholder="searchFolderPlaceholder"
-            class="w-full bg-[#141414] border border-[#2a2a2a] rounded-xl pl-3.5 pr-20 py-2 text-xs text-white placeholder-gray-500 focus:border-[#ff0022] outline-none">
-          <span id="folderVideosCountLabel" class="absolute right-3 top-2 text-[10px] text-gray-400 font-mono">0 items</span>
+        <div class="flex items-center gap-2 shrink-0 flex-wrap">
+          <button id="grantStoragePermBtn" type="button" class="px-4 py-2.5 bg-[#ff0022] hover:bg-[#e0001e] text-white font-black rounded-xl text-xs shadow-lg shadow-[#ff0022]/30 active:scale-95 transition shrink-0">
+            Grant Storage Permission
+          </button>
+          <button id="openAppSettingsBtn" type="button" class="hidden px-3.5 py-2.5 bg-[#1f1f1f] hover:bg-[#2a2a2a] border border-[#3a3a3a] text-gray-100 font-bold rounded-xl text-xs active:scale-95 transition shrink-0">
+            Open App Settings
+          </button>
         </div>
-        <select id="folderSortSelect" aria-label="Sort media" class="bg-[#141414] border border-[#2a2a2a] rounded-xl px-3 py-2 text-xs font-bold text-gray-200 focus:border-[#ff0022] outline-none shrink-0">
-          <option value="name-asc">Sort: Name (A-Z)</option>
-          <option value="name-desc">Sort: Name (Z-A)</option>
-          <option value="date-desc">Sort: Date (Newest)</option>
-          <option value="date-asc">Sort: Date (Oldest)</option>
-          <option value="size-desc">Sort: Size (Largest)</option>
-          <option value="size-asc">Sort: Size (Smallest)</option>
-        </select>
       </div>
 
-      <!-- Videos Grid Container -->
+      <!-- Always-accessible Search, Sort & Show Hidden Files Toolbar -->
+      <div id="folderSearchBar" class="hidden flex flex-col gap-2">
+        <div class="flex flex-col sm:flex-row gap-2">
+          <div class="relative flex-1 min-w-0">
+            <svg class="w-3.5 h-3.5 text-gray-500 absolute left-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
+            </svg>
+            <input
+              type="text"
+              id="folderSearchInput"
+              placeholder="Search videos or folders..."
+              data-i18n-placeholder="searchFolderPlaceholder"
+              class="w-full bg-[#141414] border border-[#2a2a2a] rounded-xl pl-9 pr-20 py-2 text-xs text-white placeholder-gray-500 focus:border-[#ff0022] outline-none">
+            <span id="folderVideosCountLabel" class="absolute right-3 top-2 text-[10px] text-gray-400 font-mono">0 items</span>
+          </div>
+          <select id="folderSortSelect" aria-label="Sort media" class="bg-[#141414] border border-[#2a2a2a] rounded-xl px-3 py-2 text-xs font-bold text-gray-200 focus:border-[#ff0022] outline-none shrink-0">
+            <option value="name-asc">Sort: Name (A-Z)</option>
+            <option value="name-desc">Sort: Name (Z-A)</option>
+            <option value="date-desc">Sort: Date (Newest)</option>
+            <option value="date-asc">Sort: Date (Oldest)</option>
+            <option value="size-desc">Sort: Size (Largest)</option>
+            <option value="size-asc">Sort: Size (Smallest)</option>
+          </select>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <!-- Mode Pills: Folders | All Videos | Audio -->
+          <div id="folderTabsBar" class="hidden flex items-center gap-1.5 overflow-x-auto no-scroll"></div>
+
+          <!-- Show Hidden Device Files Toggle -->
+          <label for="showHiddenFilesToggle" class="flex items-center space-x-2 bg-[#141414] border border-[#262626] rounded-xl px-2.5 py-1.5 cursor-pointer select-none shrink-0 ml-auto" title="Show dot-prefixed hidden folders/files (Private Vault stays hidden)">
+            <svg class="w-3.5 h-3.5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+            </svg>
+            <span class="text-[11px] font-bold text-gray-300 whitespace-nowrap">Show Hidden</span>
+            <span class="relative inline-flex items-center">
+              <input id="showHiddenFilesToggle" type="checkbox" class="sr-only peer">
+              <span class="w-8 h-4.5 bg-[#2a2a2a] rounded-full peer peer-checked:bg-[#ff0022] transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-transform peer-checked:after:translate-x-3.5"></span>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Folder Drill-Down Back Header -->
+      <div id="folderDetailHeader" class="hidden flex items-center justify-between bg-[#141414] border border-[#262626] rounded-2xl px-3 py-2.5 gap-2">
+        <div class="flex items-center space-x-2.5 min-w-0">
+          <button id="backToFoldersBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-[#1e1e1e] hover:bg-[#ff0022] border border-[#333333] text-gray-100 text-[11px] font-bold flex items-center space-x-1 transition active:scale-95 shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/>
+            </svg>
+            <span>Folders</span>
+          </button>
+          <div class="min-w-0">
+            <h3 id="folderDetailTitle" class="text-xs sm:text-sm font-black text-white truncate">Folder</h3>
+            <p id="folderDetailMeta" class="text-[10px] text-gray-400 font-mono truncate">0 items</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty Library Notice -->
       <div id="emptyFolderNotice" class="text-center py-16 text-gray-500 text-xs space-y-3">
         <div class="w-16 h-16 rounded-2xl bg-[#141414] border border-[#242424] flex items-center justify-center mx-auto text-gray-600">
           <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1070,11 +1111,11 @@
         <div>
           <p class="font-bold text-gray-300 text-sm" data-i18n="noFolderTitle">No Media Folder Loaded Yet</p>
           <p class="text-gray-400 text-xs mt-1 max-w-xs mx-auto" data-i18n="noFolderDesc">
-            Tap "📂 Select Folder" to grant access to your device folder. Videos (.mp4, .mkv, .webm, .mov) will appear here for instant tap-to-play!
+            Tap "Select Folder" to grant access to your device folder. Videos (.mp4, .mkv, .webm, .mov) will appear here for instant tap-to-play!
           </p>
         </div>
         <button id="emptySelectFolderBtn" class="px-5 py-2.5 bg-[#ff0022] text-white font-black rounded-xl text-xs shadow-lg shadow-[#ff0022]/30 active:scale-95 transition inline-flex items-center space-x-1.5">
-          <span data-i18n="selectFolderBtn">📂 Open Media Folder</span>
+          <span data-i18n="selectFolderBtn">Select Folder</span>
         </button>
       </div>
       <div id="foldersVideosList" class="flex-1 space-y-2 overflow-y-auto no-scroll hidden"></div>
@@ -1127,17 +1168,6 @@
         No watch history yet. Select or play a video to start tracking!
       </div>
       <div id="historyList" class="flex-1 space-y-2.5 overflow-y-auto no-scroll hidden"></div>
-
-      <!-- Persistent YouTube Streaming Links Section -->
-      <div id="savedStreamsSection" class="pt-3 border-t border-[#222222] space-y-2">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-black text-white">📜 Saved Streaming Links</h3>
-          <span id="ytHistoryCountBadge" class="text-[10px] text-gray-400 font-mono bg-[#1c1c1c] px-2 py-0.5 rounded-md border border-[#2a2a2a]">0 links</span>
-        </div>
-        <div id="ytHistoryList" class="space-y-2 max-h-56 overflow-y-auto no-scroll">
-          <p class="text-[11px] text-gray-500 py-2">No saved YouTube links yet.</p>
-        </div>
-      </div>
     </section>
 
   </main>
@@ -1479,23 +1509,88 @@
     </div>
   </div>
 
-  <!-- Inline YouTube Stream Prompt Modal -->
-  <div id="ytStreamModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-[#121212] border border-white/15 text-white rounded-2xl p-5 max-w-sm w-full space-y-3.5 shadow-2xl">
-      <div class="flex items-center justify-between"><span class="text-sm font-black">▶️ Inline YouTube Stream</span><button id="ytCloseModalBtn" type="button" class="text-gray-400 hover:text-white text-sm px-2 py-0.5">✕</button></div>
-      <label for="ytLinkInput" class="block text-xs font-bold text-gray-300">🔗 Paste YouTube Link...</label>
-      <input id="ytLinkInput" type="url" placeholder="https://youtu.be/... or youtube.com/watch?v=..." class="w-full bg-[#1b1b1b] border border-[#333] focus:border-[#ff0022] rounded-xl px-3 py-2.5 text-xs text-white placeholder-gray-500 outline-none">
-      <button id="ytPlayStreamBtn" type="button" class="w-full py-2.5 bg-[#ff0022] hover:bg-[#e0001e] text-white font-black rounded-xl text-xs active:scale-95 transition shadow-lg shadow-[#ff0022]/30">Play Stream</button>
+  <!-- Private Vault Modal (4-Digit PIN Setup / Unlock / .BunnyVault Manager) -->
+  <div id="privateVaultModal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-[65] hidden items-center justify-center p-4">
+    <div class="w-full max-w-md max-h-[90vh] bg-[#101010] border border-[#ff0022]/35 rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-5 py-4 border-b border-[#222222] shrink-0">
+        <div class="flex items-center space-x-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-[#ff0022]/15 border border-[#ff0022]/40 flex items-center justify-center text-[#ff0022] shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h3 id="vaultModalTitle" class="text-sm font-black text-white truncate">Private Vault</h3>
+            <p id="vaultModalSubtitle" class="text-[10px] text-gray-400 truncate">Protected .BunnyVault storage</p>
+          </div>
+        </div>
+        <button id="closeVaultModalBtn" type="button" class="w-8 h-8 rounded-xl bg-[#1a1a1a] hover:bg-[#262626] text-gray-400 hover:text-white flex items-center justify-center transition">✕</button>
+      </div>
+
+      <!-- PIN Setup / Unlock Screen -->
+      <div id="vaultPinScreen" class="p-6 flex flex-col items-center space-y-5">
+        <div class="text-center space-y-1">
+          <p id="vaultPinPrompt" class="text-sm font-black text-white">Enter 4-Digit PIN</p>
+          <p id="vaultPinHint" class="text-[11px] text-gray-400">Unlock your hidden videos safely</p>
+        </div>
+
+        <div id="vaultPinDots" class="flex items-center space-x-4 py-1">
+          <span class="vault-dot w-4 h-4 rounded-full border-2 border-[#3a3a3a] bg-transparent transition-all"></span>
+          <span class="vault-dot w-4 h-4 rounded-full border-2 border-[#3a3a3a] bg-transparent transition-all"></span>
+          <span class="vault-dot w-4 h-4 rounded-full border-2 border-[#3a3a3a] bg-transparent transition-all"></span>
+          <span class="vault-dot w-4 h-4 rounded-full border-2 border-[#3a3a3a] bg-transparent transition-all"></span>
+        </div>
+
+        <p id="vaultPinError" class="text-[11px] font-bold text-[#ff334d] min-h-[16px] text-center"></p>
+
+        <div class="grid grid-cols-3 gap-3 w-full max-w-[260px]">
+          <button type="button" class="vault-key h-14 rounded-2xl bg-[#181818] hover:bg-[#242424] border border-[#2a2a2a] text-lg font-black text-white active:scale-95 transition" data-key="1">1</button>
+          <button type="button" class="vault-key h-14 rounded-2xl bg-[#181818] hover:bg-[#242424] border border-[#2a2a2a] text-lg font-black text-white active:scale-95 transition" data-key="2">2</button>
+          <button type="button" class="vault-key h-14 rounded-2xl bg-[#181818] hover:bg-[#242424] border border-[#2a2a2a] text-lg font-black text-white active:scale-95 transition" data-key="3">3</button>
+          <button type="button" class="vault-key h-14 rounded-2xl bg-[#181818] hover:bg-[#242424] border border-[#2a2a2a] text-lg font-black text-white active:scale-95 transition" data-key="4">4</button>
+          <button type="button" class="vault-key h-14 rounded-2xl bg-[#181818] hover:bg-[#242424] border border-[#2a2a2a] text-lg font-black text-white active:scale-95 transition" data-key="5">5</button>
+          <button type="button" class="vault-key h-14 rounded-2xl bg-[#181818] hover:bg-[#242424] border border-[#2a2a2a] text-lg font-black text-white active:scale-95 transition" data-key="6">6</button>
+          <button type="button" class="vault-key h-14 rounded-2xl bg-[#181818] hover:bg-[#242424] border border-[#2a2a2a] text-lg font-black text-white active:scale-95 transition" data-key="7">7</button>
+          <button type="button" class="vault-key h-14 rounded-2xl bg-[#181818] hover:bg-[#242424] border border-[#2a2a2a] text-lg font-black text-white active:scale-95 transition" data-key="8">8</button>
+          <button type="button" class="vault-key h-14 rounded-2xl bg-[#181818] hover:bg-[#242424] border border-[#2a2a2a] text-lg font-black text-white active:scale-95 transition" data-key="9">9</button>
+          <button type="button" id="vaultPinClearBtn" class="h-14 rounded-2xl bg-[#141414] hover:bg-[#202020] border border-[#262626] text-xs font-bold text-gray-400 hover:text-white active:scale-95 transition">Clear</button>
+          <button type="button" class="vault-key h-14 rounded-2xl bg-[#181818] hover:bg-[#242424] border border-[#2a2a2a] text-lg font-black text-white active:scale-95 transition" data-key="0">0</button>
+          <button type="button" id="vaultPinBackBtn" class="h-14 rounded-2xl bg-[#141414] hover:bg-[#202020] border border-[#262626] text-sm font-bold text-gray-300 hover:text-white active:scale-95 transition">⌫</button>
+        </div>
+
+        <p class="text-[10px] text-gray-500 text-center max-w-xs leading-relaxed">
+          Vault files stay in <span class="font-mono text-gray-400">.BunnyVault/</span> with a <span class="font-mono text-gray-400">.nomedia</span> shield so they stay hidden from Gallery and survive app uninstalls.
+        </p>
+      </div>
+
+      <!-- Unlocked Vault Library Screen -->
+      <div id="vaultLibraryScreen" class="hidden flex-1 flex flex-col overflow-hidden">
+        <div class="px-4 py-3 bg-[#141414] border-b border-[#222222] flex items-center justify-between gap-2 shrink-0 flex-wrap">
+          <div class="text-[10px] text-emerald-400 font-bold flex items-center space-x-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            <span id="vaultCountLabel">0 hidden items</span>
+          </div>
+          <div class="flex items-center space-x-1.5">
+            <button id="vaultRefreshBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#1e1e1e] hover:bg-[#2a2a2a] border border-[#303030] text-[10px] font-bold text-gray-200 transition active:scale-95">Refresh</button>
+            <button id="vaultChangePinBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#1e1e1e] hover:bg-[#2a2a2a] border border-[#303030] text-[10px] font-bold text-gray-200 transition active:scale-95">Change PIN</button>
+            <button id="vaultLockNowBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#ff0022]/20 hover:bg-[#ff0022] border border-[#ff0022]/40 text-[10px] font-black text-[#ff445d] hover:text-white transition active:scale-95">Lock</button>
+          </div>
+        </div>
+
+        <div id="vaultNativeNotice" class="hidden mx-4 mt-3 p-3 rounded-xl bg-amber-950/30 border border-amber-500/30 text-[11px] text-amber-200 leading-relaxed">
+          Persistent uninstall-safe <span class="font-mono">.BunnyVault/</span> storage runs inside the Bunny Player Android APK. On web browsers, files cannot be moved to protected device folders.
+        </div>
+
+        <div id="vaultList" class="flex-1 overflow-y-auto no-scroll p-4 space-y-2.5"></div>
+      </div>
     </div>
   </div>
 
-  <!-- Unified Bottom-Right 3-FAB Cluster (Audio Editor + YouTube + Media Upload) -->
+  <!-- Unified Bottom-Right 2-FAB Cluster (Audio Editor + Media Upload) -->
   <div class="fixed bottom-6 right-5 sm:bottom-8 sm:right-8 z-40 flex items-center gap-3 fab-bounce-cluster">
     <button id="launchAudioEditorBtn" title="Launch Audio Editor" aria-label="Launch Audio Editor" class="bg-red-600 shadow-xl w-14 h-14 rounded-full flex items-center justify-center text-white z-40 hover:bg-[#ff0022] active:scale-90 transition-all duration-300 border border-white/20 hover:border-white/40 cursor-pointer focus:outline-none">
       <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
-    </button>
-    <button id="ytLinkFabBtn" title="Play YouTube Stream" aria-label="Play YouTube Stream" class="bg-red-600 shadow-xl w-14 h-14 rounded-full flex items-center justify-center font-bold text-white z-40 hover:bg-[#ff0022] active:scale-90 transition-all duration-300 border border-white/20 hover:border-white/40 cursor-pointer focus:outline-none">
-      <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M21.58 7.19a2.75 2.75 0 00-1.94-1.94C17.93 4.8 12 4.8 12 4.8s-5.93 0-7.64.45A2.75 2.75 0 002.42 7.19 28.7 28.7 0 002 12a28.7 28.7 0 00.42 4.81 2.75 2.75 0 001.94 1.94c1.71.45 7.64.45 7.64.45s5.93 0 7.64-.45a2.75 2.75 0 001.94-1.94A28.7 28.7 0 0022 12a28.7 28.7 0 00-.42-4.81zM10 15.2V8.8l5.5 3.2-5.5 3.2z"/></svg>
     </button>
     <button id="chooseVideoBtn" title="Upload Media Files" aria-label="Upload Media Files" class="bg-red-600 hover:bg-[#ff0022] active:scale-90 shadow-lg shadow-red-600/50 w-14 h-14 rounded-full flex items-center justify-center font-bold text-white text-2xl z-40 transition-all duration-300 group border border-white/20 hover:border-white/40 cursor-pointer focus:outline-none">
       <svg class="w-7 h-7 text-white group-hover:-translate-y-0.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
@@ -1534,7 +1629,6 @@
     const DB_VERSION = 2;
     const STORE_HANDLES = 'file_handles';
     const STORE_DIR = 'dir_handles';
-    const STORE_YT = 'yt_links';
 
     function initIndexedDB() {
       return new Promise((resolve, reject) => {
@@ -1543,7 +1637,6 @@
           const db = e.target.result;
           if (!db.objectStoreNames.contains(STORE_HANDLES)) db.createObjectStore(STORE_HANDLES, { keyPath: 'name' });
           if (!db.objectStoreNames.contains(STORE_DIR)) db.createObjectStore(STORE_DIR, { keyPath: 'id' });
-          if (!db.objectStoreNames.contains(STORE_YT)) db.createObjectStore(STORE_YT, { keyPath: 'id' });
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
@@ -2136,6 +2229,7 @@
           langEnBtn.className = "py-2 px-3 rounded-lg font-bold text-center border transition bg-[#222222] text-gray-300 border-[#333333] hover:text-white";
         }
       }
+      if (typeof applyNativeFoldersUI === 'function') applyNativeFoldersUI();
     }
 
     // --- State ---
@@ -2191,8 +2285,13 @@
       audioOnlyMode: false,
       nativeScanDone: false,
       nativeScanInProgress: false,
-      selectedFolderTab: '__ALL_VIDEOS__',
-      folderSortMode: localStorage.getItem('bunny_folder_sort') || 'date-desc'
+      showHiddenFiles: localStorage.getItem('bunny_show_hidden') === 'true',
+      folderViewMode: 'folders',
+      activeFolderName: null,
+      selectedFolderTab: '__FOLDERS__',
+      folderSortMode: localStorage.getItem('bunny_folder_sort') || 'date-desc',
+      vaultFiles: [],
+      vaultUnlocked: false
     };
 
     // Capture OS / Browser "Open with" File Handling LaunchParams immediately before DOMContentLoaded
@@ -2318,8 +2417,14 @@
     const folderSearchInput = document.getElementById('folderSearchInput');
     const folderSortSelect = document.getElementById('folderSortSelect');
     const folderTabsBar = document.getElementById('folderTabsBar');
+    const showHiddenFilesToggle = document.getElementById('showHiddenFilesToggle');
+    const folderDetailHeader = document.getElementById('folderDetailHeader');
+    const backToFoldersBtn = document.getElementById('backToFoldersBtn');
+    const folderDetailTitle = document.getElementById('folderDetailTitle');
+    const folderDetailMeta = document.getElementById('folderDetailMeta');
     const storagePermissionBanner = document.getElementById('storagePermissionBanner');
     const grantStoragePermBtn = document.getElementById('grantStoragePermBtn');
+    const openAppSettingsBtn = document.getElementById('openAppSettingsBtn');
     const folderVideosCountLabel = document.getElementById('folderVideosCountLabel');
     const foldersVideosList = document.getElementById('foldersVideosList');
     const emptyFolderNotice = document.getElementById('emptyFolderNotice');
@@ -2330,6 +2435,25 @@
     const deleteModalWarning = document.getElementById('deleteModalWarning');
     const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
     const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+    const vaultLockBtn = document.getElementById('vaultLockBtn');
+    const privateVaultModal = document.getElementById('privateVaultModal');
+    const closeVaultModalBtn = document.getElementById('closeVaultModalBtn');
+    const vaultModalTitle = document.getElementById('vaultModalTitle');
+    const vaultModalSubtitle = document.getElementById('vaultModalSubtitle');
+    const vaultPinScreen = document.getElementById('vaultPinScreen');
+    const vaultPinPrompt = document.getElementById('vaultPinPrompt');
+    const vaultPinHint = document.getElementById('vaultPinHint');
+    const vaultPinDots = document.getElementById('vaultPinDots');
+    const vaultPinError = document.getElementById('vaultPinError');
+    const vaultPinClearBtn = document.getElementById('vaultPinClearBtn');
+    const vaultPinBackBtn = document.getElementById('vaultPinBackBtn');
+    const vaultLibraryScreen = document.getElementById('vaultLibraryScreen');
+    const vaultCountLabel = document.getElementById('vaultCountLabel');
+    const vaultRefreshBtn = document.getElementById('vaultRefreshBtn');
+    const vaultChangePinBtn = document.getElementById('vaultChangePinBtn');
+    const vaultLockNowBtn = document.getElementById('vaultLockNowBtn');
+    const vaultNativeNotice = document.getElementById('vaultNativeNotice');
+    const vaultList = document.getElementById('vaultList');
 
     // History View Elements
     const historyList = document.getElementById('historyList');
@@ -2522,6 +2646,7 @@
     // ==============================================================
     // 1. FILE SYSTEM ACCESS API & FOLDERS ENGINE
     // ==============================================================
+    const ALL_FOLDERS_TAB = '__FOLDERS__';
     const ALL_VIDEOS_TAB = '__ALL_VIDEOS__';
     const ALL_AUDIO_TAB = '__ALL_AUDIO__';
     let pendingDeleteItem = null;
@@ -2558,7 +2683,7 @@
     function updatePlayerDeleteBtn() {
       if (!playerDeleteBtn) return;
       const item = state.currentVideo;
-      const canDelete = !!(item && !item.isRemoteStream && !item.ytVid && (item.isNativeFile || item.file || item.handle || /^(blob:)/i.test(item.url || '')));
+      const canDelete = !!(item && !item.isRemoteStream && (item.isNativeFile || item.file || item.handle || /^(blob:)/i.test(item.url || '')));
       playerDeleteBtn.classList.toggle('hidden', !canDelete);
     }
 
@@ -2625,6 +2750,7 @@
       // Remove from memory lists & caches immediately
       const wasPlaying = isSameMediaItem(state.currentVideo, item);
       state.folderVideos = state.folderVideos.filter(v => !isSameMediaItem(v, item));
+      state.vaultFiles = (state.vaultFiles || []).filter(v => !isSameMediaItem(v, item));
       state.playlist = state.playlist.filter(p => !isSameMediaItem(p, item));
       if (typeof thumbnailMemoryCache !== 'undefined' && thumbnailMemoryCache.has(item.name)) {
         thumbnailMemoryCache.delete(item.name);
@@ -2656,6 +2782,7 @@
       updatePlayerDeleteBtn();
       closeDeleteConfirmModal();
       applyFolderFiltersAndRender();
+      if (item.isVaultFile && typeof renderVaultList === 'function') renderVaultList();
       if (typeof updateHistoryUI === 'function') updateHistoryUI();
       showToast(isNativeTarget ? `Deleted "${item.name}" from device storage.` : `Removed "${item.name}" from library.`);
     }
@@ -2673,29 +2800,105 @@
         if (state.currentVideo) openDeleteConfirmModal(state.currentVideo);
       });
     }
-    if (grantStoragePermBtn) {
-      grantStoragePermBtn.addEventListener('click', () => scanNativeAndroidMedia(false, true));
+    const RADAR_SCAN_SVG = '<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>';
+    const RADAR_SPIN_SVG = '<svg class="w-4 h-4 shrink-0 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>';
+    let nativePermPermanentlyDenied = false;
+
+    function applyNativeFoldersUI(scanning = false) {
+      if (!(window.__bunnyNative && window.__bunnyNative.isNative())) return;
+      const scanLabel = document.querySelector('[data-i18n="mediaFoldersSub"]');
+      if (scanLabel) {
+        scanLabel.textContent = scanning
+          ? 'Scanning your device storage for videos and audio...'
+          : 'Full device storage scan (grouped by folder)';
+      }
+      if (selectFolderBtn) {
+        selectFolderBtn.innerHTML = `${scanning ? RADAR_SPIN_SVG : RADAR_SCAN_SVG}<span>${scanning ? 'Scanning...' : 'Scan Device'}</span>`;
+        selectFolderBtn.disabled = scanning;
+      }
+      if (emptySelectFolderBtn) {
+        emptySelectFolderBtn.innerHTML = `${scanning ? RADAR_SPIN_SVG : RADAR_SCAN_SVG}<span>${scanning ? 'Scanning...' : 'Scan Device'}</span>`;
+        emptySelectFolderBtn.disabled = scanning;
+      }
+      const emptyTitle = document.querySelector('#emptyFolderNotice [data-i18n="noFolderTitle"]');
+      const emptyDesc = document.querySelector('#emptyFolderNotice [data-i18n="noFolderDesc"]');
+      const emptyIcon = document.querySelector('#emptyFolderNotice svg');
+      if (emptyTitle) {
+        emptyTitle.textContent = scanning
+          ? 'Scanning your device storage for videos and audio...'
+          : 'No Media Files Found Yet';
+      }
+      if (emptyDesc) {
+        emptyDesc.textContent = scanning
+          ? 'Please wait while Bunny Player indexes your videos and audio across device folders.'
+          : 'Tap "Scan Device" to refresh your media library.';
+      }
+      if (emptyIcon) {
+        emptyIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>';
+        emptyIcon.classList.toggle('animate-spin', scanning);
+        emptyIcon.classList.toggle('text-[#ff0022]', scanning);
+      }
     }
 
-    async function scanNativeAndroidMedia(silent = false, forcePermission = false) {
+    function updatePermBannerButtons() {
+      if (openAppSettingsBtn) {
+        openAppSettingsBtn.classList.toggle('hidden', !nativePermPermanentlyDenied);
+      }
+    }
+
+    if (grantStoragePermBtn) {
+      grantStoragePermBtn.addEventListener('click', () => {
+        if (nativePermPermanentlyDenied && window.__bunnyNative && window.__bunnyNative.openAppSettings) {
+          window.__bunnyNative.openAppSettings();
+          return;
+        }
+        scanNativeAndroidMedia(false, true, false);
+      });
+    }
+    if (openAppSettingsBtn) {
+      openAppSettingsBtn.addEventListener('click', () => {
+        if (window.__bunnyNative && window.__bunnyNative.openAppSettings) {
+          window.__bunnyNative.openAppSettings();
+        }
+      });
+    }
+
+    async function scanNativeAndroidMedia(silent = false, forcePermission = false, skipPermissionRequest = false) {
       const bridge = window.__bunnyNative;
       if (!bridge || !bridge.isNative()) return false;
       if (state.nativeScanInProgress) return false;
       state.nativeScanInProgress = true;
+      applyNativeFoldersUI(true);
       try {
-        if (!silent) showToast('Scanning all device folders for media...');
-        const res = await bridge.scanDeviceMedia({ forcePermission });
+        if (!silent) showToast('Scanning your device storage for videos and audio...');
+        const res = await bridge.scanDeviceMedia({
+          forcePermission,
+          skipPermissionRequest,
+          includeHidden: !!state.showHiddenFiles
+        });
         if (!res || !res.granted) {
           updatePermissionBanner(true);
+          updatePermBannerButtons();
           if (!silent && res && res.denied) {
-            showToast('Storage permission denied. Tap "Grant Storage Permission" to allow access.');
+            showToast(nativePermPermanentlyDenied
+              ? 'Permission blocked. Tap "Open App Settings" to allow media access.'
+              : 'Storage permission needed. Tap "Scan Device" to allow access.');
           }
           return false;
         }
+        nativePermPermanentlyDenied = false;
         updatePermissionBanner(false);
+        updatePermBannerButtons();
         state.nativeScanDone = true;
         state.folderVideos = res.files || [];
-        state.selectedFolderTab = ALL_VIDEOS_TAB;
+        if (state.folderViewMode === 'folder-detail' && state.activeFolderName) {
+          const stillExists = state.folderVideos.some(v => (v.folder || 'Other') === state.activeFolderName);
+          if (!stillExists) {
+            state.folderViewMode = 'folders';
+            state.activeFolderName = null;
+            state.selectedFolderTab = ALL_FOLDERS_TAB;
+          }
+        }
         applyFolderFiltersAndRender();
         if (!silent) {
           if (state.folderVideos.length > 0) {
@@ -2711,6 +2914,7 @@
         return false;
       } finally {
         state.nativeScanInProgress = false;
+        applyNativeFoldersUI(false);
       }
     }
 
@@ -2765,7 +2969,9 @@
         };
       });
 
-      state.selectedFolderTab = ALL_VIDEOS_TAB;
+      state.folderViewMode = 'folders';
+      state.activeFolderName = null;
+      state.selectedFolderTab = ALL_FOLDERS_TAB;
       applyFolderFiltersAndRender();
       showToast(`Loaded ${mediaFiles.length} media files!`);
     });
@@ -2818,51 +3024,98 @@
       }
 
       state.folderVideos = loadedVideos;
-      state.selectedFolderTab = ALL_VIDEOS_TAB;
+      state.folderViewMode = 'folders';
+      state.activeFolderName = null;
+      state.selectedFolderTab = ALL_FOLDERS_TAB;
       applyFolderFiltersAndRender();
       if (!silent) {
         showToast(`Discovered ${loadedVideos.length} media files in folder!`);
       }
     }
 
+    function isHiddenMediaItem(item) {
+      if (!item) return false;
+      if (item.isHidden) return true;
+      const nm = item.name || '';
+      const fd = item.folder || '';
+      return nm.startsWith('.') || fd.startsWith('.') || fd.split('/').some(seg => seg.startsWith('.'));
+    }
+
+    function getVisibleLibraryVideos() {
+      const all = state.folderVideos || [];
+      return all.filter(item => {
+        const rel = (item.relPath || '').toLowerCase();
+        const fd = (item.folder || '').toLowerCase();
+        // Always exclude protected .BunnyVault from normal library listings
+        if (rel.includes('.bunnyvault') || fd === '.bunnyvault' || fd.includes('.bunnyvault')) return false;
+        if (!state.showHiddenFiles && isHiddenMediaItem(item)) return false;
+        return true;
+      });
+    }
+
+    function getFolderGroups(visibleItems) {
+      const map = new Map();
+      visibleItems.forEach(item => {
+        const key = item.folder || 'Other';
+        if (!map.has(key)) {
+          map.set(key, {
+            name: key,
+            items: [],
+            videoCount: 0,
+            audioCount: 0,
+            totalSize: 0,
+            latestMtime: 0,
+            isHidden: key.startsWith('.') || key.split('/').some(seg => seg.startsWith('.')),
+            previewItem: null
+          });
+        }
+        const g = map.get(key);
+        g.items.push(item);
+        const isAud = isAudioItem(item);
+        if (isAud) g.audioCount++;
+        else {
+          g.videoCount++;
+          if (!g.previewItem) g.previewItem = item;
+        }
+        g.totalSize += Number(item.size) || 0;
+        const mt = Number(item.mtime || item.file?.lastModified) || 0;
+        if (mt > g.latestMtime) g.latestMtime = mt;
+      });
+
+      const groups = Array.from(map.values());
+      const sortMode = state.folderSortMode || 'date-desc';
+      groups.sort((a, b) => {
+        if (sortMode === 'name-asc') return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+        if (sortMode === 'name-desc') return b.name.localeCompare(a.name, undefined, { numeric: true, sensitivity: 'base' });
+        if (sortMode === 'size-desc') return b.totalSize - a.totalSize;
+        if (sortMode === 'size-asc') return a.totalSize - b.totalSize;
+        if (sortMode === 'date-asc') return a.latestMtime - b.latestMtime;
+        return b.latestMtime - a.latestMtime;
+      });
+      return groups;
+    }
+
     function renderFolderTabs() {
       if (!folderTabsBar) return;
-      const all = state.folderVideos || [];
-      if (all.length === 0) {
+      const visible = getVisibleLibraryVideos();
+      if (visible.length === 0 && (state.folderVideos || []).length === 0) {
         folderTabsBar.classList.add('hidden');
         folderTabsBar.innerHTML = '';
         return;
       }
+      const folderCount = new Set(visible.map(v => v.folder || 'Other')).size;
+      const videoCount = visible.filter(v => !isAudioItem(v)).length;
+      const audioCount = visible.filter(v => isAudioItem(v)).length;
 
-      const videoCount = all.filter(v => !isAudioItem(v)).length;
-      const audioCount = all.filter(v => isAudioItem(v)).length;
-      const counts = new Map();
-      all.forEach(item => {
-        const key = item.folder || 'Other';
-        counts.set(key, (counts.get(key) || 0) + 1);
-      });
-
-      const sortedFolders = Array.from(counts.entries()).sort((a, b) => {
-        if (b[1] !== a[1]) return b[1] - a[1];
-        return a[0].localeCompare(b[0]);
-      });
-
-      // Fallback gracefully if selected folder no longer exists
-      if (
-        state.selectedFolderTab !== ALL_VIDEOS_TAB &&
-        state.selectedFolderTab !== ALL_AUDIO_TAB &&
-        !counts.has(state.selectedFolderTab)
-      ) {
-        state.selectedFolderTab = videoCount > 0 ? ALL_VIDEOS_TAB : (audioCount > 0 ? ALL_AUDIO_TAB : ALL_VIDEOS_TAB);
-      }
-
-      const pills = [{ key: ALL_VIDEOS_TAB, label: `All Videos`, count: videoCount }];
-      if (audioCount > 0) pills.push({ key: ALL_AUDIO_TAB, label: `Audio`, count: audioCount });
-      sortedFolders.forEach(([folderName, count]) => pills.push({ key: folderName, label: folderName, count }));
+      const pills = [
+        { mode: 'folders', label: 'Folders', count: folderCount },
+        { mode: 'all-videos', label: 'All Videos', count: videoCount }
+      ];
+      if (audioCount > 0) pills.push({ mode: 'all-audio', label: 'Audio', count: audioCount });
 
       folderTabsBar.innerHTML = '';
       pills.forEach(pill => {
-        const active = state.selectedFolderTab === pill.key;
+        const active = (state.folderViewMode === pill.mode) || (pill.mode === 'folders' && state.folderViewMode === 'folder-detail');
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = active
@@ -2870,7 +3123,9 @@
           : 'px-3 py-1.5 rounded-full bg-[#161616] hover:bg-[#222222] border border-[#2a2a2a] text-gray-300 text-[11px] font-bold whitespace-nowrap shrink-0 flex items-center space-x-1.5 transition active:scale-95';
         btn.innerHTML = `<span>${escapeHtml(pill.label)}</span><span class="text-[10px] font-mono ${active ? 'text-white/90' : 'text-gray-500'}">${pill.count}</span>`;
         btn.addEventListener('click', () => {
-          state.selectedFolderTab = pill.key;
+          state.folderViewMode = pill.mode;
+          state.activeFolderName = null;
+          state.selectedFolderTab = pill.mode === 'folders' ? ALL_FOLDERS_TAB : (pill.mode === 'all-audio' ? ALL_AUDIO_TAB : ALL_VIDEOS_TAB);
           applyFolderFiltersAndRender();
         });
         folderTabsBar.appendChild(btn);
@@ -2879,12 +3134,14 @@
     }
 
     function getFilteredAndSortedFolderMedia() {
-      const all = state.folderVideos || [];
-      const tab = state.selectedFolderTab || ALL_VIDEOS_TAB;
-      let list = all.filter(item => {
-        if (tab === ALL_VIDEOS_TAB) return !isAudioItem(item);
-        if (tab === ALL_AUDIO_TAB) return isAudioItem(item);
-        return (item.folder || 'Other') === tab;
+      const visible = getVisibleLibraryVideos();
+      const mode = state.folderViewMode || 'folders';
+      let list = visible.filter(item => {
+        if (mode === 'folder-detail' && state.activeFolderName) {
+          return (item.folder || 'Other') === state.activeFolderName;
+        }
+        if (mode === 'all-audio') return isAudioItem(item);
+        return !isAudioItem(item);
       });
 
       const q = (folderSearchInput?.value || '').toLowerCase().trim();
@@ -2908,17 +3165,115 @@
       return list;
     }
 
+    function playMediaAndLaunchFullscreen(playlist, idx) {
+      const item = playlist[idx];
+      if (!item) return;
+      state.playlist = [...playlist];
+      switchToPlayerView();
+      playTrackAtIndex(idx);
+      const isAud = isAudioItem(item);
+      if (item.isVaultFile) {
+        showToast('Playing privately • Excluded from Watch History');
+      }
+      if (!isAud) {
+        setTimeout(() => {
+          if (!state.isCurrentAudio && !isFullscreen && typeof toggleFullscreen === 'function') {
+            const targetDeg = (isCurrentVideoLandscape() && window.innerHeight > window.innerWidth) ? 90 : 0;
+            enterFullscreenWithRotation(targetDeg);
+          }
+        }, 120);
+      }
+    }
+
     function applyFolderFiltersAndRender() {
-      const all = state.folderVideos || [];
-      if (all.length === 0) {
+      const totalRaw = (state.folderVideos || []).length;
+      if (totalRaw === 0) {
         renderFolderTabs();
         renderFolderVideosList([]);
         return;
       }
       renderFolderTabs();
+      const mode = state.folderViewMode || 'folders';
+      const q = (folderSearchInput?.value || '').toLowerCase().trim();
+      if (mode === 'folders' && !q) {
+        renderFoldersGrid();
+        return;
+      }
       const filtered = getFilteredAndSortedFolderMedia();
       state.playlist = [...filtered];
       renderFolderVideosList(filtered, true);
+    }
+
+    function renderFoldersGrid() {
+      if (!foldersVideosList) return;
+      const visible = getVisibleLibraryVideos();
+      const groups = getFolderGroups(visible);
+      if (folderDetailHeader) folderDetailHeader.classList.add('hidden');
+      if (emptyFolderNotice) emptyFolderNotice.classList.add('hidden');
+      if (folderSearchBar) folderSearchBar.classList.remove('hidden');
+      foldersVideosList.classList.remove('hidden');
+      if (folderVideosCountLabel) folderVideosCountLabel.textContent = `${groups.length} folders`;
+      if (foldersCountBadge) {
+        foldersCountBadge.textContent = visible.length;
+        foldersCountBadge.classList.toggle('hidden', visible.length === 0);
+      }
+
+      if (groups.length === 0) {
+        foldersVideosList.innerHTML = `<div class="text-center py-12 text-gray-500 text-xs">No visible folders found. Try toggling "Show Hidden" or tapping Scan Device.</div>`;
+        return;
+      }
+
+      foldersVideosList.innerHTML = '';
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5';
+
+      groups.forEach(group => {
+        const countParts = [];
+        if (group.videoCount > 0) countParts.push(`${group.videoCount} video${group.videoCount === 1 ? '' : 's'}`);
+        if (group.audioCount > 0) countParts.push(`${group.audioCount} audio`);
+        const countLabel = countParts.join(' • ') || `${group.items.length} items`;
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'w-full text-left bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/60 rounded-2xl p-3 flex items-center space-x-3 transition active:scale-[0.98] group shadow-md';
+        const thumbHtml = group.previewItem && thumbnailMemoryCache.has(group.previewItem.name)
+          ? `<img src="${thumbnailMemoryCache.get(group.previewItem.name)}" alt="" class="w-full h-full object-cover"><span class="absolute inset-0 bg-black/30"></span><svg class="w-5 h-5 text-white drop-shadow absolute" fill="currentColor" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>`
+          : `<svg class="w-8 h-8 text-[#ff0022]/90 group-hover:scale-105 transition-transform" fill="currentColor" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>`;
+
+        card.innerHTML = `
+          <div class="folder-thumb-slot relative w-16 h-14 rounded-xl bg-[#0c0c0c] border border-[#262626] group-hover:border-[#ff0022]/50 overflow-hidden flex items-center justify-center shrink-0 transition">
+            ${thumbHtml}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center space-x-1.5 min-w-0">
+              <h4 class="text-xs sm:text-sm font-black text-gray-100 group-hover:text-white truncate">${escapeHtml(group.name)}</h4>
+              ${group.isHidden ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-[8px] font-black text-amber-300 uppercase shrink-0">Hidden</span>' : ''}
+            </div>
+            <div class="flex items-center flex-wrap gap-x-1.5 gap-y-0.5 text-[10px] text-gray-400 mt-1">
+              <span class="text-gray-300 font-bold">${escapeHtml(countLabel)}</span>
+              ${group.totalSize > 0 ? `<span>•</span><span class="text-emerald-400 font-bold">${formatBytes(group.totalSize)}</span>` : ''}
+            </div>
+          </div>
+          <svg class="w-4 h-4 text-gray-600 group-hover:text-[#ff0022] shrink-0 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
+          </svg>
+        `;
+
+        if (group.previewItem && !thumbnailMemoryCache.has(group.previewItem.name)) {
+          const slot = card.querySelector('.folder-thumb-slot');
+          enqueueThumbnailTask(() => attachThumbnailLoader(slot, group.previewItem, false));
+        }
+
+        card.addEventListener('click', () => {
+          state.folderViewMode = 'folder-detail';
+          state.activeFolderName = group.name;
+          applyFolderFiltersAndRender();
+        });
+
+        grid.appendChild(card);
+      });
+
+      foldersVideosList.appendChild(grid);
     }
 
     function renderFolderVideosList(videos, fromFilterEngine = false) {
@@ -2930,6 +3285,7 @@
 
       if (totalLibraryCount === 0) {
         if (emptyFolderNotice) emptyFolderNotice.classList.remove('hidden');
+        if (folderDetailHeader) folderDetailHeader.classList.add('hidden');
         foldersVideosList.innerHTML = '';
         foldersVideosList.classList.add('hidden');
         if (folderSearchBar) folderSearchBar.classList.add('hidden');
@@ -2943,9 +3299,21 @@
       if (folderSearchBar) folderSearchBar.classList.remove('hidden');
       if (folderVideosCountLabel) folderVideosCountLabel.textContent = `${videos.length} items`;
       if (foldersCountBadge) {
-        foldersCountBadge.textContent = totalLibraryCount;
-        foldersCountBadge.classList.remove('hidden');
+        const visibleCount = getVisibleLibraryVideos().length;
+        foldersCountBadge.textContent = visibleCount;
+        foldersCountBadge.classList.toggle('hidden', visibleCount === 0);
       }
+
+      if (folderDetailHeader) {
+        const showDetail = state.folderViewMode === 'folder-detail' && !!state.activeFolderName;
+        folderDetailHeader.classList.toggle('hidden', !showDetail);
+        if (showDetail) {
+          const totalSize = videos.reduce((acc, v) => acc + (Number(v.size) || 0), 0);
+          if (folderDetailTitle) folderDetailTitle.textContent = state.activeFolderName;
+          if (folderDetailMeta) folderDetailMeta.textContent = `${videos.length} items${totalSize > 0 ? ' • ' + formatBytes(totalSize) : ''}`;
+        }
+      }
+
       foldersVideosList.innerHTML = '';
 
       if (!videos || videos.length === 0) {
@@ -2955,8 +3323,10 @@
 
       videos.forEach((item, idx) => {
         const isAudio = isAudioItem(item);
+        const isHidden = isHiddenMediaItem(item);
         const mediaTypeLabel = isAudio ? 'Audio' : 'Video';
         const formattedDate = formatMediaDate(item.mtime || item.file?.lastModified || 0);
+        const canMoveToVault = !!(item.isNativeFile && window.__bunnyNative && window.__bunnyNative.isNative());
 
         const card = document.createElement('div');
         card.className = "bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/60 rounded-2xl p-3 flex items-center justify-between space-x-2.5 cursor-pointer transition active:scale-[0.99] group shadow-md";
@@ -2967,24 +3337,32 @@
             </div>
 
             <div class="flex-1 min-w-0">
-              <h4 class="text-xs font-black text-gray-100 truncate group-hover:text-white leading-tight">${escapeHtml(item.name)}</h4>
+              <div class="flex items-center space-x-1.5 min-w-0">
+                <h4 class="text-xs font-black text-gray-100 truncate group-hover:text-white leading-tight">${escapeHtml(item.name)}</h4>
+                ${isHidden ? '<span class="px-1 py-0.2 rounded bg-amber-500/20 border border-amber-500/40 text-[8px] font-black text-amber-300 uppercase shrink-0">Hidden</span>' : ''}
+              </div>
               <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] text-gray-400 mt-1">
                 <span class="text-emerald-400 font-bold">${item.size > 0 ? formatBytes(item.size) : 'Device'}</span>
                 ${formattedDate ? `<span>•</span><span class="text-gray-400">${escapeHtml(formattedDate)}</span>` : ''}
                 <span>•</span>
                 <span class="text-gray-300">${mediaTypeLabel}</span>
-                ${item.folder ? `<span class="px-1.5 py-0.5 rounded bg-[#1f1f1f] border border-[#303030] text-[9px] text-gray-300 truncate max-w-[100px]">${escapeHtml(item.folder)}</span>` : ''}
+                ${item.folder && state.folderViewMode !== 'folder-detail' ? `<span class="px-1.5 py-0.5 rounded bg-[#1f1f1f] border border-[#303030] text-[9px] text-gray-300 truncate max-w-[100px]">${escapeHtml(item.folder)}</span>` : ''}
               </div>
             </div>
           </div>
 
           <div class="flex items-center space-x-1.5 shrink-0">
+            <button type="button" class="vault-move-btn w-8 h-8 rounded-xl bg-[#1f1f1f] hover:bg-amber-500/20 border border-[#2e2e2e] hover:border-amber-500/40 text-gray-400 hover:text-amber-300 flex items-center justify-center transition active:scale-90" title="${canMoveToVault ? 'Move to Private Vault' : 'Private Vault (Android APK)'}">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+              </svg>
+            </button>
             <button type="button" class="delete-media-btn w-8 h-8 rounded-xl bg-[#1f1f1f] hover:bg-red-500/20 border border-[#2e2e2e] hover:border-red-500/40 text-gray-400 hover:text-red-400 flex items-center justify-center transition active:scale-90" title="Delete permanently">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
               </svg>
             </button>
-            <button type="button" class="px-3 py-1.5 bg-[#ff0022] text-white rounded-xl text-xs font-black flex items-center space-x-1 shadow-md shadow-[#ff0022]/30 group-hover:bg-[#e0001e] transition shrink-0">
+            <button type="button" class="play-media-btn px-3 py-1.5 bg-[#ff0022] text-white rounded-xl text-xs font-black flex items-center space-x-1 shadow-md shadow-[#ff0022]/30 group-hover:bg-[#e0001e] transition shrink-0">
               <span>Play</span>
             </button>
           </div>
@@ -2993,6 +3371,14 @@
         const thumbContainer = card.querySelector('.video-thumb-preview');
         if (!isAudio && !thumbnailMemoryCache.has(item.name)) {
           enqueueThumbnailTask(() => attachThumbnailLoader(thumbContainer, item, false));
+        }
+
+        const vaultBtn = card.querySelector('.vault-move-btn');
+        if (vaultBtn) {
+          vaultBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            moveItemToPrivateVault(item);
+          });
         }
 
         const delBtn = card.querySelector('.delete-media-btn');
@@ -3004,18 +3390,379 @@
         }
 
         card.addEventListener('click', () => {
-          state.playlist = [...videos];
-          switchToPlayerView();
-          playTrackAtIndex(idx);
+          playMediaAndLaunchFullscreen(videos, idx);
         });
 
         foldersVideosList.appendChild(card);
       });
     }
 
+    if (backToFoldersBtn) {
+      backToFoldersBtn.addEventListener('click', () => {
+        state.folderViewMode = 'folders';
+        state.activeFolderName = null;
+        state.selectedFolderTab = ALL_FOLDERS_TAB;
+        applyFolderFiltersAndRender();
+      });
+    }
+
+    if (showHiddenFilesToggle) {
+      showHiddenFilesToggle.checked = !!state.showHiddenFiles;
+      showHiddenFilesToggle.addEventListener('change', async (e) => {
+        state.showHiddenFiles = !!e.target.checked;
+        try { localStorage.setItem('bunny_show_hidden', String(state.showHiddenFiles)); } catch (_) {}
+        showToast(state.showHiddenFiles ? 'Showing hidden device files (.BunnyVault stays protected)' : 'Hidden files concealed');
+        if (window.__bunnyNative && window.__bunnyNative.isNative()) {
+          await scanNativeAndroidMedia(false, false, true);
+        } else {
+          applyFolderFiltersAndRender();
+        }
+      });
+    }
+
     folderSearchInput.addEventListener('input', () => {
       applyFolderFiltersAndRender();
     });
+
+    // ==============================================================
+    // PRIVATE VAULT CONTROLLER (.BunnyVault + 4-Digit Salted SHA-256 PIN)
+    // ==============================================================
+    const VAULT_PIN_STORAGE_KEY = 'bunny_vault_pin_v1';
+    let vaultPinMode = 'unlock'; // 'setup-new' | 'setup-confirm' | 'unlock'
+    let vaultPinBuffer = '';
+    let vaultPinDraft = '';
+
+    function bytesToHex(bytes) {
+      return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function hashVaultPin(pin, saltHex) {
+      const payload = `bunny-vault:${saltHex}:${pin}`;
+      if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+        const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(payload));
+        return bytesToHex(new Uint8Array(buf));
+      }
+      // Deterministic non-crypto fallback only for insecure non-WebCrypto contexts
+      let h1 = 0xdeadbeef ^ payload.length;
+      let h2 = 0x41c6ce57 ^ payload.length;
+      for (let i = 0; i < payload.length; i++) {
+        const ch = payload.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0');
+    }
+
+    function getStoredVaultPinRecord() {
+      try {
+        const raw = localStorage.getItem(VAULT_PIN_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.salt && parsed.hash) return parsed;
+      } catch (_) {}
+      return null;
+    }
+
+    async function saveVaultPin(pin) {
+      const saltArr = new Uint8Array(16);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(saltArr);
+      } else {
+        for (let i = 0; i < saltArr.length; i++) saltArr[i] = Math.floor(Math.random() * 256);
+      }
+      const salt = bytesToHex(saltArr);
+      const hash = await hashVaultPin(pin, salt);
+      localStorage.setItem(VAULT_PIN_STORAGE_KEY, JSON.stringify({ salt, hash, v: 1 }));
+    }
+
+    async function verifyVaultPin(pin) {
+      const rec = getStoredVaultPinRecord();
+      if (!rec) return false;
+      const hash = await hashVaultPin(pin, rec.salt);
+      return hash === rec.hash;
+    }
+
+    function updateVaultPinDots() {
+      if (!vaultPinDots) return;
+      const dots = vaultPinDots.querySelectorAll('.vault-dot');
+      dots.forEach((dot, i) => {
+        const filled = i < vaultPinBuffer.length;
+        dot.classList.toggle('bg-[#ff0022]', filled);
+        dot.classList.toggle('border-[#ff0022]', filled);
+        dot.classList.toggle('scale-110', filled);
+        dot.classList.toggle('bg-transparent', !filled);
+        dot.classList.toggle('border-[#3a3a3a]', !filled);
+      });
+    }
+
+    function setVaultPinScreenMode(mode) {
+      vaultPinMode = mode;
+      vaultPinBuffer = '';
+      if (vaultModalTitle) vaultModalTitle.textContent = 'Private Vault';
+      if (vaultModalSubtitle) vaultModalSubtitle.textContent = 'Protected .BunnyVault storage';
+      if (mode === 'setup-new') {
+        vaultPinDraft = '';
+        if (vaultPinPrompt) vaultPinPrompt.textContent = 'Create 4-Digit Vault PIN';
+        if (vaultPinHint) vaultPinHint.textContent = 'Protects your uninstall-safe .BunnyVault folder';
+      } else if (mode === 'setup-confirm') {
+        if (vaultPinPrompt) vaultPinPrompt.textContent = 'Confirm 4-Digit PIN';
+        if (vaultPinHint) vaultPinHint.textContent = 'Re-enter your new PIN to save it';
+      } else {
+        if (vaultPinPrompt) vaultPinPrompt.textContent = 'Enter 4-Digit PIN';
+        if (vaultPinHint) vaultPinHint.textContent = 'Unlock your private videos & audio';
+      }
+      if (vaultPinError) vaultPinError.textContent = '';
+      updateVaultPinDots();
+      if (vaultPinScreen) vaultPinScreen.classList.remove('hidden');
+      if (vaultLibraryScreen) vaultLibraryScreen.classList.add('hidden');
+    }
+
+    function showVaultError(msg) {
+      if (vaultPinError) vaultPinError.textContent = msg;
+      if (vaultPinDots) {
+        vaultPinDots.classList.remove('animate-pulse');
+        void vaultPinDots.offsetWidth;
+        vaultPinDots.style.transform = 'translateX(-8px)';
+        setTimeout(() => { if (vaultPinDots) vaultPinDots.style.transform = 'translateX(8px)'; }, 70);
+        setTimeout(() => { if (vaultPinDots) vaultPinDots.style.transform = 'translateX(-5px)'; }, 140);
+        setTimeout(() => { if (vaultPinDots) vaultPinDots.style.transform = ''; }, 210);
+      }
+      vaultPinBuffer = '';
+      setTimeout(updateVaultPinDots, 180);
+    }
+
+    async function handleVaultPinDigit(digit) {
+      if (vaultPinBuffer.length >= 4) return;
+      vaultPinBuffer += String(digit);
+      if (vaultPinError) vaultPinError.textContent = '';
+      updateVaultPinDots();
+      if (vaultPinBuffer.length < 4) return;
+
+      const entered = vaultPinBuffer;
+      if (vaultPinMode === 'setup-new') {
+        vaultPinDraft = entered;
+        setTimeout(() => setVaultPinScreenMode('setup-confirm'), 140);
+        return;
+      }
+      if (vaultPinMode === 'setup-confirm') {
+        if (entered !== vaultPinDraft) {
+          showVaultError('PINs do not match. Try again.');
+          setTimeout(() => setVaultPinScreenMode('setup-new'), 600);
+          return;
+        }
+        await saveVaultPin(entered);
+        state.vaultUnlocked = true;
+        showToast('Private Vault PIN saved!');
+        await openUnlockedVaultView();
+        return;
+      }
+      const ok = await verifyVaultPin(entered);
+      if (!ok) {
+        showVaultError('Incorrect PIN. Please try again.');
+        return;
+      }
+      state.vaultUnlocked = true;
+      await openUnlockedVaultView();
+    }
+
+    function openVaultModal(forcePinMode = null) {
+      if (!privateVaultModal) return;
+      privateVaultModal.classList.remove('hidden');
+      privateVaultModal.classList.add('flex');
+      const hasPin = !!getStoredVaultPinRecord();
+      if (forcePinMode) {
+        setVaultPinScreenMode(forcePinMode);
+        return;
+      }
+      if (!hasPin) {
+        setVaultPinScreenMode('setup-new');
+      } else if (state.vaultUnlocked) {
+        openUnlockedVaultView();
+      } else {
+        setVaultPinScreenMode('unlock');
+      }
+    }
+
+    function closeVaultModal() {
+      if (!privateVaultModal) return;
+      privateVaultModal.classList.add('hidden');
+      privateVaultModal.classList.remove('flex');
+      vaultPinBuffer = '';
+    }
+
+    function lockPrivateVault() {
+      state.vaultUnlocked = false;
+      state.vaultFiles = [];
+      setVaultPinScreenMode(getStoredVaultPinRecord() ? 'unlock' : 'setup-new');
+      showToast('Private Vault locked');
+    }
+
+    async function refreshVaultFiles() {
+      const bridge = window.__bunnyNative;
+      const isNative = !!(bridge && bridge.isNative());
+      if (vaultNativeNotice) vaultNativeNotice.classList.toggle('hidden', isNative);
+      if (!isNative) {
+        state.vaultFiles = [];
+        renderVaultList();
+        return;
+      }
+      if (vaultCountLabel) vaultCountLabel.textContent = 'Scanning .BunnyVault...';
+      try {
+        const res = await bridge.listVaultMedia();
+        state.vaultFiles = (res && res.ok && Array.isArray(res.files)) ? res.files : [];
+        if (res && res.error) showToast(res.error);
+      } catch (err) {
+        state.vaultFiles = [];
+        showToast('Unable to read .BunnyVault');
+      }
+      renderVaultList();
+    }
+
+    async function openUnlockedVaultView() {
+      if (vaultModalTitle) vaultModalTitle.textContent = 'Private Vault (Unlocked)';
+      if (vaultModalSubtitle) vaultModalSubtitle.textContent = '.BunnyVault • Hidden from Gallery & History';
+      if (vaultPinScreen) vaultPinScreen.classList.add('hidden');
+      if (vaultLibraryScreen) vaultLibraryScreen.classList.remove('hidden');
+      await refreshVaultFiles();
+    }
+
+    function renderVaultList() {
+      if (!vaultList) return;
+      const files = state.vaultFiles || [];
+      if (vaultCountLabel) vaultCountLabel.textContent = `${files.length} hidden item${files.length === 1 ? '' : 's'}`;
+      vaultList.innerHTML = '';
+
+      if (files.length === 0) {
+        vaultList.innerHTML = `
+          <div class="text-center py-12 space-y-2 text-gray-500 text-xs">
+            <p class="font-bold text-gray-300">Private Vault is empty</p>
+            <p class="max-w-xs mx-auto text-[11px] text-gray-400">Tap the lock icon on any video or audio file in Folders to move it into <span class="font-mono">.BunnyVault/</span>.</p>
+          </div>
+        `;
+        return;
+      }
+
+      files.forEach((item, idx) => {
+        const isAud = isAudioItem(item);
+        const dt = formatMediaDate(item.mtime || 0);
+        const card = document.createElement('div');
+        card.className = 'bg-[#151515] hover:bg-[#1c1c1c] border border-[#262626] hover:border-[#ff0022]/50 rounded-2xl p-3 flex items-center justify-between gap-2.5 transition';
+        card.innerHTML = `
+          <div class="flex items-center space-x-2.5 min-w-0 flex-1 cursor-pointer vault-play-trigger">
+            <div class="w-12 h-12 rounded-xl bg-[#0c0c0c] border border-[#2c2c2c] flex items-center justify-center text-[#ff0022] shrink-0">
+              ${isAud
+                ? '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/></svg>'
+                : '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>'}
+            </div>
+            <div class="min-w-0 flex-1">
+              <h4 class="text-xs font-black text-white truncate">${escapeHtml(item.name)}</h4>
+              <p class="text-[10px] text-gray-400 mt-0.5 truncate">${item.size > 0 ? formatBytes(item.size) : 'Private'}${dt ? ' • ' + escapeHtml(dt) : ''} • ${isAud ? 'Audio' : 'Video'}</p>
+            </div>
+          </div>
+          <div class="flex items-center space-x-1 shrink-0">
+            <button type="button" class="vault-restore-btn px-2.5 py-1.5 rounded-xl bg-[#1f1f1f] hover:bg-emerald-500/20 border border-[#303030] hover:border-emerald-500/40 text-[10px] font-bold text-gray-200 hover:text-emerald-300 transition active:scale-95" title="Unhide / Restore to Movies">Unhide</button>
+            <button type="button" class="vault-delete-btn w-8 h-8 rounded-xl bg-[#1f1f1f] hover:bg-red-500/20 border border-[#303030] hover:border-red-500/40 text-gray-400 hover:text-red-400 flex items-center justify-center transition active:scale-95" title="Delete permanently">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+        `;
+
+        card.querySelector('.vault-play-trigger').addEventListener('click', () => {
+          closeVaultModal();
+          playMediaAndLaunchFullscreen(files, idx);
+        });
+
+        card.querySelector('.vault-restore-btn').addEventListener('click', async (ev) => {
+          ev.stopPropagation();
+          const bridge = window.__bunnyNative;
+          if (!bridge || !bridge.restoreFromPrivateVault) return;
+          const res = await bridge.restoreFromPrivateVault({ relPath: item.relPath, name: item.name });
+          if (!res || !res.ok) {
+            showToast(res?.error ? `Restore failed: ${res.error}` : 'Unable to restore file');
+            return;
+          }
+          showToast(`Restored "${item.name}" to Movies/`);
+          await refreshVaultFiles();
+          if (bridge.isNative()) scanNativeAndroidMedia(true, false, true);
+        });
+
+        card.querySelector('.vault-delete-btn').addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          openDeleteConfirmModal(item);
+        });
+
+        vaultList.appendChild(card);
+      });
+    }
+
+    async function moveItemToPrivateVault(item) {
+      if (!item) return;
+      const bridge = window.__bunnyNative;
+      if (!bridge || !bridge.isNative() || !item.isNativeFile) {
+        showToast('Private Vault (.BunnyVault) is available inside the Bunny Player Android APK.');
+        return;
+      }
+      if (!getStoredVaultPinRecord()) {
+        showToast('Set your 4-digit Vault PIN first to hide videos');
+        openVaultModal('setup-new');
+        return;
+      }
+      showToast('Moving to Private Vault...');
+      const res = await bridge.moveToPrivateVault({ relPath: item.relPath, uri: item.uri, name: item.name });
+      if (!res || !res.ok) {
+        showToast(res?.error ? `Vault move failed: ${res.error}` : 'Unable to move file to Private Vault');
+        return;
+      }
+      const wasPlaying = isSameMediaItem(state.currentVideo, item);
+      state.folderVideos = (state.folderVideos || []).filter(v => !isSameMediaItem(v, item));
+      state.playlist = (state.playlist || []).filter(p => !isSameMediaItem(p, item));
+      try {
+        const hist = JSON.parse(localStorage.getItem('bunny_watch_history') || '[]');
+        const nextHist = hist.filter(h => h.name !== item.name);
+        if (nextHist.length !== hist.length) {
+          localStorage.setItem('bunny_watch_history', JSON.stringify(nextHist));
+        }
+      } catch (_) {}
+      if (wasPlaying) {
+        try { video.pause(); video.removeAttribute('src'); video.load(); } catch (_) {}
+        state.isPlaying = false;
+        state.currentVideo = null;
+        if (currentVideoTitle) currentVideoTitle.textContent = 'No Video Loaded';
+        updatePlayPauseUI();
+      }
+      applyFolderFiltersAndRender();
+      if (typeof updateHistoryUI === 'function') updateHistoryUI();
+      showToast(`Moved "${item.name}" to Private Vault`);
+    }
+
+    if (vaultLockBtn) vaultLockBtn.addEventListener('click', () => openVaultModal());
+    if (closeVaultModalBtn) closeVaultModalBtn.addEventListener('click', closeVaultModal);
+    if (privateVaultModal) {
+      privateVaultModal.addEventListener('click', (e) => {
+        if (e.target === privateVaultModal) closeVaultModal();
+      });
+    }
+    document.querySelectorAll('.vault-key').forEach(btn => {
+      btn.addEventListener('click', () => handleVaultPinDigit(btn.dataset.key));
+    });
+    if (vaultPinClearBtn) {
+      vaultPinClearBtn.addEventListener('click', () => {
+        vaultPinBuffer = '';
+        if (vaultPinError) vaultPinError.textContent = '';
+        updateVaultPinDots();
+      });
+    }
+    if (vaultPinBackBtn) {
+      vaultPinBackBtn.addEventListener('click', () => {
+        vaultPinBuffer = vaultPinBuffer.slice(0, -1);
+        updateVaultPinDots();
+      });
+    }
+    if (vaultRefreshBtn) vaultRefreshBtn.addEventListener('click', refreshVaultFiles);
+    if (vaultChangePinBtn) vaultChangePinBtn.addEventListener('click', () => setVaultPinScreenMode('setup-new'));
+    if (vaultLockNowBtn) vaultLockNowBtn.addEventListener('click', lockPrivateVault);
 
     // Engine aliases for dynamic view refresh triggers
     window.loadDirectoryFiles = loadVideosFromDirHandle;
@@ -3494,22 +4241,20 @@
       if (!state.playlist[index]) return;
       if (typeof resetVideoZoom === 'function') resetVideoZoom(true);
       if (typeof clearAbLoop === 'function') clearAbLoop(true);
-      if (typeof closeYtFallback === 'function') closeYtFallback();
       if (typeof stopBgAudioHandoff === 'function') stopBgAudioHandoff(true);
       if (typeof primeBgAudio === 'function') primeBgAudio();
       state.userPaused = false;
       state.currentIndex = index;
       const item = state.playlist[index];
       state.currentVideo = item;
-      if (item.handle) {
+      if (item.handle && !item.isVaultFile) {
         saveFileHandleToDB(item.name, item.handle);
       }
 
       video.disablePictureInPicture = false;
       const isLocalCors = !item.isNativeFile && (!item.isRemoteStream || item.isLocalBlob) && /^(blob:|data:|\/)/i.test(item.url || '');
       if (isLocalCors) { video.crossOrigin = 'anonymous'; if (state.audioBoost > 100 || state.eqPreset !== 'standard') initWebAudio(); } else { video.removeAttribute('crossorigin'); }
-      const itemThumb = item.ytThumb || (item.ytVid ? `https://i.ytimg.com/vi/${item.ytVid}/hqdefault.jpg` : null);
-      if (typeof syncMediaSession === 'function') syncMediaSession({ title: item.name || 'Bunny Player', artist: item.artist || 'Bunny Player Pro Engine', artworkUrl: itemThumb, duration: 0, position: customSeekTime || 0, playbackRate: state.playbackSpeed || 1, playing: true });
+      if (typeof syncMediaSession === 'function') syncMediaSession({ title: item.isVaultFile ? 'Private Media' : (item.name || 'Bunny Player'), artist: item.artist || 'Bunny Player Pro Engine', artworkUrl: null, duration: 0, position: customSeekTime || 0, playbackRate: state.playbackSpeed || 1, playing: true });
 
       currentVideoTitle.textContent = item.name;
       updatePlayerDeleteBtn();
@@ -3671,7 +4416,6 @@
 
     function isCurrentVideoLandscape() {
       if (state.isCurrentAudio) return false;
-      if (window.__ytBridge?.active()) return true;
       if (video.videoWidth && video.videoHeight) {
         return video.videoWidth >= video.videoHeight;
       }
@@ -3708,6 +4452,15 @@
       fsCompressIcon.classList.remove('hidden');
       setRotationClass(deg);
       updateFullscreenBackBtn();
+
+      if (window.__bunnyNative && window.__bunnyNative.enterFullscreenImmersive) {
+        window.__bunnyNative.enterFullscreenImmersive();
+      }
+      try {
+        if (state.rotationLockMode !== 'portrait' && isCurrentVideoLandscape() && window.screen && window.screen.orientation && window.screen.orientation.lock) {
+          window.screen.orientation.lock('landscape').catch(() => {});
+        }
+      } catch (e) {}
       
       if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
         document.documentElement.requestFullscreen().catch(() => {});
@@ -3720,6 +4473,15 @@
       fsCompressIcon.classList.add('hidden');
       setRotationClass(0);
       updateFullscreenBackBtn();
+
+      if (window.__bunnyNative && window.__bunnyNative.exitFullscreenImmersive) {
+        window.__bunnyNative.exitFullscreenImmersive();
+      }
+      try {
+        if (state.rotationLockMode === 'auto' && window.screen && window.screen.orientation && window.screen.orientation.unlock) {
+          window.screen.orientation.unlock();
+        }
+      } catch (e) {}
 
       if (document.exitFullscreen && document.fullscreenElement) {
         document.exitFullscreen().catch(() => {});
@@ -3808,29 +4570,25 @@
       playerOverlay.style.opacity = '1';
       playerOverlay.style.pointerEvents = 'auto';
       state.controlsVisible = true;
-      const ytClose = document.getElementById('ytCloseFallbackBtn');
-      if (ytClose) { ytClose.style.opacity = '1'; ytClose.style.pointerEvents = 'auto'; }
       if (screenLockBtn) screenLockBtn.style.opacity = '1';
       if (floatingBackBtn) floatingBackBtn.style.opacity = '1';
       resetHideControlsTimer();
     }
 
     function hideControls() {
-      const pausedNow = window.__ytBridge?.active() ? window.__ytBridge.paused() : video.paused;
+      const pausedNow = video.paused;
       if (pausedNow || state.isLocked || isSliderDragging) return;
       playerOverlay.classList.add('controls-hidden');
       playerOverlay.style.opacity = '0';
       playerOverlay.style.pointerEvents = 'none';
       state.controlsVisible = false;
-      const ytClose = document.getElementById('ytCloseFallbackBtn');
-      if (ytClose) { ytClose.style.opacity = '0'; ytClose.style.pointerEvents = 'none'; }
       if (screenLockBtn) screenLockBtn.style.opacity = '0.35';
       if (floatingBackBtn) floatingBackBtn.style.opacity = '0.35';
     }
 
     function resetHideControlsTimer() {
       clearTimeout(state.hideControlsTimer);
-      const pausedNow = window.__ytBridge?.active() ? window.__ytBridge.paused() : video.paused;
+      const pausedNow = video.paused;
       if (!pausedNow && !state.isLocked && !isSliderDragging) {
         state.hideControlsTimer = setTimeout(() => {
           hideControls();
@@ -3858,10 +4616,6 @@
 
     function togglePlay() {
       if (typeof primeBgAudio === 'function') primeBgAudio();
-      if (window.__ytBridge?.active()) {
-        window.__ytBridge.togglePlay();
-        return;
-      }
       if (!video.src) {
         chooseVideoBtn.click();
         return;
@@ -3905,7 +4659,7 @@
     // Fluidly Dancing Neon Electric Red Linear Visualizer Bars Loop
     function updateVisualizerBars() {
       const visActive = state.isCurrentAudio || state.audioOnlyMode;
-      const isPlayingNow = window.__ytBridge?.active() ? !window.__ytBridge.paused() : (bgHandoffMode ? !bgMediaAudio.paused : !video.paused);
+      const isPlayingNow = bgHandoffMode ? !bgMediaAudio.paused : !video.paused;
       if (visActive && isPlayingNow) {
         const bars = document.querySelectorAll('#audioVisualizerBars .aud-bar');
         bars.forEach((bar, i) => {
@@ -3924,7 +4678,6 @@
     setInterval(updateVisualizerBars, 75);
 
     function toggleMute() {
-      if (window.__ytBridge?.active()) { window.__ytBridge.toggleMute(); return; }
       state.isMuted = !state.isMuted;
       video.muted = state.isMuted;
       updateMuteUI();
@@ -3932,7 +4685,7 @@
     }
 
     function updateMuteUI() {
-      const mutedNow = window.__ytBridge?.active() ? window.__ytBridge.muted() : video.muted;
+      const mutedNow = video.muted;
       if (mutedNow) {
         volHighIcon.classList.add('hidden');
         volMuteIcon.classList.remove('hidden');
@@ -3975,7 +4728,7 @@
     // Seeking & Multi-Tap Accelerated Badge Engine
     let seekBadgeFadeT=null,seekBadgeHideT=null,seekBurstT=null,seekBurstActive=false,seekBurstSide=null,seekBurstAccum=0,lastTapSide=null;
     function triggerSeekBadge(isFwd,amtSec,customText=null){const v=Math.max(1,Math.round(amtSec||(state.seekInterval||5))),b=isFwd?seekRightBadge:seekLeftBadge,o=isFwd?seekLeftBadge:seekRightBadge,t=isFwd?seekRightText:seekLeftText;clearTimeout(seekBadgeFadeT);clearTimeout(seekBadgeHideT);o.classList.add('hidden');if(t)t.textContent=customText||((isFwd?'+':'-')+v+'s');b.classList.remove('hidden','opacity-0');b.classList.add('opacity-100');b.firstElementChild.classList.remove('anim-seek');void b.offsetWidth;b.firstElementChild.classList.add('anim-seek');seekBadgeFadeT=setTimeout(()=>{b.classList.remove('opacity-100');b.classList.add('opacity-0');seekBadgeHideT=setTimeout(()=>b.classList.add('hidden'),300);},1000);}
-    function seekRelative(seconds,dispTotal=null){if(window.__ytBridge?.active()){window.__ytBridge.seekRel(seconds,dispTotal);return;}if(!video.duration)return;video.currentTime=Math.max(0,Math.min(video.duration,video.currentTime+seconds));triggerSeekBadge(seconds>0,dispTotal||Math.abs(seconds));resetHideControlsTimer();}
+    function seekRelative(seconds,dispTotal=null){if(!video.duration)return;video.currentTime=Math.max(0,Math.min(video.duration,video.currentTime+seconds));triggerSeekBadge(seconds>0,dispTotal||Math.abs(seconds));resetHideControlsTimer();}
 
     // Single-Frame Step Engine (FPS-calibrated via requestVideoFrameCallback with 30fps fallback)
     let measuredFrameDuration = 1 / 30, lastFrameMediaTime = null;
@@ -4099,7 +4852,6 @@
         const volDelta = (-pendingVolDy / touchStartHLocal) * (state.gestureSensitivity || 1.0);
         let newV = Math.max(0, Math.min(1, video.volume + volDelta));
         video.volume = newV;
-        window.__ytBridge?.setVol(newV);
         if (newV > 0 && video.muted) {
           video.muted = false;
           updateMuteUI();
@@ -4134,7 +4886,6 @@
       const tx = z <= 1.01 ? '' : `translate3d(${state.panX.toFixed(1)}px, ${state.panY.toFixed(1)}px, 0) scale(${z.toFixed(3)})`;
       const tr = animate ? 'transform .22s cubic-bezier(.22,1,.36,1)' : 'none';
       if (video) { video.style.transition = tr; video.style.transform = tx; }
-      const ym = document.getElementById('ytFallbackMount'); if (ym) { ym.style.transition = tr; ym.style.transform = tx; }
       if (resetZoomBtn) resetZoomBtn.classList.toggle('hidden', z <= 1.02);
       if (zoomLevelBadge) zoomLevelBadge.textContent = `${Math.round(z * 100)}%`;
     };
@@ -4162,7 +4913,7 @@
       touchStartIsRightSide = p.isRightSide; touchStartWLocal = p.wLocal; touchStartHLocal = p.hLocal;
       isSwiping = false; isPinching = false; isZoomPanning = false; swipeDirection = null;
       panLastPt = p;
-      scrubInitialTime = window.__ytBridge?.active() ? window.__ytBridge.cur() : video.currentTime;
+      scrubInitialTime = video.currentTime;
     }, { passive: true });
 
     videoContainer.addEventListener('touchmove', (e) => {
@@ -4183,7 +4934,7 @@
         if (isZoomPanning && panLastPt) { e.preventDefault(); state.panX += (p.localX - panLastPt.localX); state.panY += (p.localY - panLastPt.localY); panLastPt = p; applyVideoZoomTransform(false); }
         return;
       }
-      if (!getActiveDur() && !window.__ytBridge?.active()) return;
+      if (!getActiveDur()) return;
       const t = e.touches[0];
       const p = getRotatedTouchPoint(t.clientX, t.clientY);
       const dx = p.localX - touchStartLocalX;
@@ -4290,7 +5041,6 @@
       if (isNaN(speed) || speed <= 0) speed = 1.0;
       state.playbackSpeed = speed;
       video.playbackRate = speed;
-      window.__ytBridge?.setSpeed(speed);
       localStorage.setItem('bunny_playback_speed', speed.toString());
       if (currentSpeedBadge) currentSpeedBadge.textContent = `${speed}x`;
       speedBtns.forEach(b => {
@@ -4327,7 +5077,7 @@
     }
 
     function saveWatchProgress() {
-      if (!state.currentVideo || !isFinite(video.duration) || video.duration <= 0 || video.currentTime <= 1) return;
+      if (!state.currentVideo || state.currentVideo.isVaultFile || !isFinite(video.duration) || video.duration <= 0 || video.currentTime <= 1) return;
       const item = {
         name: state.currentVideo.name,
         size: state.currentVideo.size || 0,
@@ -4385,7 +5135,7 @@
 
     const cwCard=document.getElementById('continueWatchingCard'),cwTitleEl=document.getElementById('cwTitle'),cwMetaEl=document.getElementById('cwMeta');
     let cwLatestAction=null;
-    async function refreshContinueWatchingCard(){if(!cwCard)return;const loc=getWatchHistory()[0]||null,ytRows=(typeof idbYtAll==='function'?await idbYtAll():[]),yt=ytRows[0]||null;const lt=loc?getItemTimestamp(loc):0,ytt=yt?Number(yt.ts||0):0;if(!loc&&!yt){cwCard.classList.add('hidden');cwLatestAction=null;return;}cwCard.classList.remove('hidden');if(yt&&(!loc||ytt>lt)){if(cwTitleEl)cwTitleEl.textContent=yt.title||yt.url;if(cwMetaEl)cwMetaEl.textContent='YouTube Stream • Saved link';cwLatestAction=()=>playYouTubeStream(yt.url,yt.title);}else{if(cwTitleEl)cwTitleEl.textContent=loc.name||'Video';if(cwMetaEl)cwMetaEl.textContent=`${formatTime(loc.currentTime)} / ${formatTime(loc.duration)} • ${loc.progress||0}%`;cwLatestAction=()=>resumeHistoryItemDirectly(loc);}}
+    async function refreshContinueWatchingCard(){if(!cwCard)return;const loc=getWatchHistory()[0]||null;if(!loc){cwCard.classList.add('hidden');cwLatestAction=null;return;}cwCard.classList.remove('hidden');if(cwTitleEl)cwTitleEl.textContent=loc.name||'Video';if(cwMetaEl)cwMetaEl.textContent=`${formatTime(loc.currentTime)} / ${formatTime(loc.duration)} • ${loc.progress||0}%`;cwLatestAction=()=>resumeHistoryItemDirectly(loc);}
     if(cwCard)cwCard.addEventListener('click',()=>{if(cwLatestAction)cwLatestAction();});
 
     setInterval(() => {
@@ -4421,8 +5171,11 @@
       resetNavTabButtons();
       tabFoldersBtn.className = "h-full px-1 text-xs font-bold text-white border-b-2 border-[#ff0022] pb-1 transition flex items-center space-x-1 shrink-0";
       foldersView.classList.remove('hidden');
-      if (window.__bunnyNative && window.__bunnyNative.isNative() && !state.nativeScanDone && !state.nativeScanInProgress) {
-        scanNativeAndroidMedia(false, false);
+      if (window.__bunnyNative && window.__bunnyNative.isNative()) {
+        applyNativeFoldersUI(state.nativeScanInProgress);
+        if (!state.nativeScanDone && !state.nativeScanInProgress) {
+          scanNativeAndroidMedia(false, false, true);
+        }
       }
     }
 
@@ -5006,12 +5759,12 @@
 
     // Media Listeners & Hardware-Accelerated rAF Timeline Touch Scrubbing + Floating Time Badge
     const sliderHoverBadge=document.getElementById('sliderHoverBadge');let sliderRafId=null,pendingSliderTouch=null,lastSliderSeekTs=0,lastSliderSeekVal=-1,sliderBadgeFadeT=null,sliderBadgeHideT=null;
-    const getActiveDur=()=>window.__ytBridge?.active()?(window.__ytBridge.dur()||0):video.duration;
-    const setActiveTime=t=>{if(window.__ytBridge?.active())window.__ytBridge.seekTo(t);else video.currentTime=t;};
+    const getActiveDur=()=>video.duration;
+    const setActiveTime=t=>{video.currentTime=t;};
     const calcSliderPos=(t)=>{const dur=getActiveDur();if(!isFinite(dur)||dur<=0||!t)return null;const rc=timeSlider.getBoundingClientRect(),deg=state.rotationDeg||0;let r=deg===90?(t.clientY-rc.top)/Math.max(1,rc.height):deg===180?(rc.right-t.clientX)/Math.max(1,rc.width):deg===270?(rc.bottom-t.clientY)/Math.max(1,rc.height):(t.clientX-rc.left)/Math.max(1,rc.width);r=Math.max(0,Math.min(1,r));return{r,tgt:r*dur};};
     const showSliderBadge=(r,tgt)=>{if(!sliderHoverBadge)return;clearTimeout(sliderBadgeFadeT);clearTimeout(sliderBadgeHideT);sliderHoverBadge.textContent=formatTime(tgt);sliderHoverBadge.style.left=Math.max(4,Math.min(96,r*100))+'%';sliderHoverBadge.classList.remove('hidden','opacity-0');sliderHoverBadge.classList.add('opacity-100');};
     const flushSliderScrub=(ts)=>{sliderRafId=null;if(!isSliderDragging||!pendingSliderTouch)return;const p=calcSliderPos(pendingSliderTouch);pendingSliderTouch=null;if(!p)return;timeSlider.value=p.tgt;currentTimeDisplay.textContent=formatTime(p.tgt);showSliderBadge(p.r,p.tgt);if(ts-lastSliderSeekTs>=32&&Math.abs(p.tgt-lastSliderSeekVal)>0.04){setActiveTime(p.tgt);lastSliderSeekTs=ts;lastSliderSeekVal=p.tgt;}};
-    video.addEventListener('timeupdate',()=>{if(isSliderDragging||window.__ytBridge?.active())return;currentTimeDisplay.textContent=formatTime(video.currentTime);if(isFinite(video.duration)&&!isNaN(video.duration)&&video.duration>0)timeSlider.value=video.currentTime;updateSubtitles();});
+    video.addEventListener('timeupdate',()=>{if(isSliderDragging)return;currentTimeDisplay.textContent=formatTime(video.currentTime);if(isFinite(video.duration)&&!isNaN(video.duration)&&video.duration>0)timeSlider.value=video.currentTime;updateSubtitles();});
     timeSlider.addEventListener('input',()=>{const tgt=parseFloat(timeSlider.value);if(isFinite(tgt))setActiveTime(tgt);currentTimeDisplay.textContent=formatTime(tgt||0);if(!isSliderDragging)resetHideControlsTimer();});
     timeSlider.addEventListener('touchstart',(e)=>{e.preventDefault();e.stopPropagation();isSliderDragging=true;clearTimeout(state.hideControlsTimer);playerOverlay.classList.remove('controls-hidden');playerOverlay.style.opacity='1';playerOverlay.style.pointerEvents='auto';state.controlsVisible=true;const p=calcSliderPos(e.touches[0]);if(p){timeSlider.value=p.tgt;setActiveTime(p.tgt);lastSliderSeekTs=performance.now();lastSliderSeekVal=p.tgt;currentTimeDisplay.textContent=formatTime(p.tgt);showSliderBadge(p.r,p.tgt);}},{passive:false});
     timeSlider.addEventListener('touchmove',(e)=>{if(!isSliderDragging)return;e.preventDefault();e.stopPropagation();clearTimeout(state.hideControlsTimer);pendingSliderTouch=e.touches[0];if(!sliderRafId)sliderRafId=requestAnimationFrame(flushSliderScrub);},{passive:false});
@@ -5114,12 +5867,29 @@
     if (window.screen && window.screen.orientation) {
       window.screen.orientation.addEventListener('change', handleOrientationOrResize);
     }
-    document.addEventListener('fullscreenchange', () => {
-      if (!document.fullscreenElement && isFullscreen) {
-        exitFullscreen();
+    const handleNativeFullscreenChange = () => {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl) {
+        if (window.__bunnyNative && window.__bunnyNative.enterFullscreenImmersive) {
+          window.__bunnyNative.enterFullscreenImmersive();
+        }
+        try {
+          if (state.rotationLockMode !== 'portrait' && isCurrentVideoLandscape() && window.screen && window.screen.orientation && window.screen.orientation.lock) {
+            window.screen.orientation.lock('landscape').catch(() => {});
+          }
+        } catch (e) {}
+      } else {
+        if (window.__bunnyNative && window.__bunnyNative.exitFullscreenImmersive) {
+          window.__bunnyNative.exitFullscreenImmersive();
+        }
+        if (isFullscreen) {
+          exitFullscreen();
+        }
       }
       updateFullscreenBackBtn();
-    });
+    };
+    document.addEventListener('fullscreenchange', handleNativeFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', handleNativeFullscreenChange);
 
     // Settings Drawer: Full-Screen Accessible Side Drawer / Bottom Sheet Engine
     let wasPlayingBeforeSettings = false;
@@ -5261,7 +6031,7 @@
           }
           const nr = await fetch('/index.html?t=' + Date.now(), { cache: 'no-store' });
           if (nr && nr.ok && 'caches' in window) {
-            const c = await caches.open('bunny-player-v13');
+            const c = await caches.open('bunny-player-v14');
             await Promise.all([c.put('/index.html', nr.clone()), c.put('/', nr.clone())]);
             if (otaUpdateStatusText) otaUpdateStatusText.textContent = 'Synced latest build! Reloading...';
             showToast('✅ Updated to latest build');
@@ -5777,10 +6547,10 @@
         setMediaPositionStateSafe(bgSessionMeta.duration,bgSessionMeta.playbackRate,position);
         const hasBgAudio=()=>!!(bgHandoffMode||(document.hidden&&bgMediaAudio.getAttribute('data-active-src')&&bgMediaAudio.getAttribute('data-active-src')!=='__stub__'));
         const getActiveMediaEl=()=>hasBgAudio()?bgMediaAudio:video;
-        const doPlay=async()=>{state.userPaused=false;if(window.__ytBridge?.active()&&(!hasBgAudio()||!document.hidden)){window.__ytBridge.play();navigator.mediaSession.playbackState='playing';return;}const el=getActiveMediaEl();try{if(el===bgMediaAudio&&window.__ytBridge?.active())window.__ytBridge.setUserPaused(false);if(audioCtx&&audioCtx.state==='suspended')await audioCtx.resume().catch(()=>{});await el.play();state.isPlaying=true;updatePlayPauseUI();navigator.mediaSession.playbackState='playing';setMediaPositionStateSafe(isFinite(el.duration)?el.duration:bgSessionMeta.duration,el.playbackRate,el.currentTime);}catch(err){console.error('Lock screen play failed:',err);if(el===bgMediaAudio&&video.src){try{await video.play();state.isPlaying=true;updatePlayPauseUI();navigator.mediaSession.playbackState='playing';}catch(e2){console.error('Fallback play failed:',e2);}}}};
-        const doPause=()=>{state.userPaused=true;if(window.__ytBridge?.active()&&(!hasBgAudio()||!document.hidden)){window.__ytBridge.pause();navigator.mediaSession.playbackState='paused';return;}const el=getActiveMediaEl();try{if(el===bgMediaAudio&&window.__ytBridge?.active())window.__ytBridge.setUserPaused(true);el.pause();state.isPlaying=false;updatePlayPauseUI();navigator.mediaSession.playbackState='paused';setMediaPositionStateSafe(isFinite(el.duration)?el.duration:bgSessionMeta.duration,el.playbackRate,el.currentTime);}catch(err){console.error('Lock screen pause failed:',err);}};
-        const doSeek=(t,fast=false)=>{if(!isFinite(t))return;if(window.__ytBridge?.active()&&!hasBgAudio()){window.__ytBridge.seekTo(t);return;}const el=getActiveMediaEl(),d=isFinite(el.duration)?el.duration:(bgSessionMeta.duration||t+10),clamped=Math.max(0,Math.min(d,t));try{if(fast&&'fastSeek'in el)el.fastSeek(clamped);else el.currentTime=clamped;}catch(_){el.currentTime=clamped;}if(currentTimeDisplay)currentTimeDisplay.textContent=formatTime(clamped);if(timeSlider&&d>0)timeSlider.value=clamped;setMediaPositionStateSafe(d,el.playbackRate,clamped);};
-        const curPos=()=>hasBgAudio()?(bgMediaAudio.currentTime||0):(window.__ytBridge?.active()?window.__ytBridge.cur():(video.currentTime||0));
+        const doPlay=async()=>{state.userPaused=false;const el=getActiveMediaEl();try{if(audioCtx&&audioCtx.state==='suspended')await audioCtx.resume().catch(()=>{});await el.play();state.isPlaying=true;updatePlayPauseUI();navigator.mediaSession.playbackState='playing';setMediaPositionStateSafe(isFinite(el.duration)?el.duration:bgSessionMeta.duration,el.playbackRate,el.currentTime);}catch(err){console.error('Lock screen play failed:',err);if(el===bgMediaAudio&&video.src){try{await video.play();state.isPlaying=true;updatePlayPauseUI();navigator.mediaSession.playbackState='playing';}catch(e2){console.error('Fallback play failed:',e2);}}}};
+        const doPause=()=>{state.userPaused=true;const el=getActiveMediaEl();try{el.pause();state.isPlaying=false;updatePlayPauseUI();navigator.mediaSession.playbackState='paused';setMediaPositionStateSafe(isFinite(el.duration)?el.duration:bgSessionMeta.duration,el.playbackRate,el.currentTime);}catch(err){console.error('Lock screen pause failed:',err);}};
+        const doSeek=(t,fast=false)=>{if(!isFinite(t))return;const el=getActiveMediaEl(),d=isFinite(el.duration)?el.duration:(bgSessionMeta.duration||t+10),clamped=Math.max(0,Math.min(d,t));try{if(fast&&'fastSeek'in el)el.fastSeek(clamped);else el.currentTime=clamped;}catch(_){el.currentTime=clamped;}if(currentTimeDisplay)currentTimeDisplay.textContent=formatTime(clamped);if(timeSlider&&d>0)timeSlider.value=clamped;setMediaPositionStateSafe(d,el.playbackRate,clamped);};
+        const curPos=()=>hasBgAudio()?(bgMediaAudio.currentTime||0):(video.currentTime||0);
         [['play',doPlay],['pause',doPause],['seekbackward',d=>doSeek(curPos()-(d?.seekOffset||10))],['seekforward',d=>doSeek(curPos()+(d?.seekOffset||10))],['seekto',d=>{if(typeof d?.seekTime==='number')doSeek(d.seekTime,!!d.fastSeek);}],['previoustrack',()=>{if(state.currentIndex>0)playTrackAtIndex(state.currentIndex-1);}],['nexttrack',()=>{if(state.currentIndex<state.playlist.length-1)playTrackAtIndex(state.currentIndex+1);}]].forEach(([a,fn])=>{try{navigator.mediaSession.setActionHandler(a,fn);}catch(_){}});
       }catch(_){}
     }
@@ -5798,21 +6568,21 @@
     }
     function triggerVideoBgHandoff(){
       if(!state.bgAudioEnabled||state.userPaused||!state.currentVideo||bgHandoffMode==='video')return false;
-      const it=state.currentVideo,bgSrc=it.ytAudioBlobUrl||it.ytAudioUrls?.[0]||it.ytRawUrls?.[0]||(!it.isMse?it.url:null);
+      const it=state.currentVideo,bgSrc=!it.isMse?it.url:null;
       if(!bgSrc)return false;
-      const pos=video.currentTime||0,rate=video.playbackRate||state.playbackSpeed||1,vol=video.muted?0:video.volume,dur=isFinite(video.duration)?video.duration:0,thumb=it.ytThumb||(it.ytVid?`https://i.ytimg.com/vi/${it.ytVid}/hqdefault.jpg`:null);
+      const pos=video.currentTime||0,rate=video.playbackRate||state.playbackSpeed||1,vol=video.muted?0:video.volume,dur=isFinite(video.duration)?video.duration:0;
       bgHandoffMode='video';isInternalHandoffPause=true;try{video.pause();}catch(_){}isInternalHandoffPause=false;
-      return startBgAudioAt(bgSrc,pos,rate,vol,{title:it.name,artist:it.artist,artworkUrl:thumb,duration:dur});
+      return startBgAudioAt(bgSrc,pos,rate,vol,{title:it.isVaultFile?'Private Media':it.name,artist:it.artist,artworkUrl:null,duration:dur});
     }
-    const forceBgPlayLoop=()=>{clearTimeout(bgForcePlayTimer);if(document.visibilityState!=='hidden'||!state.bgAudioEnabled||state.userPaused||bgHandoffMode||window.__ytBridge?.active()||video.ended)return;if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});if(video.paused)video.play().catch(()=>{});bgForcePlayTimer=setTimeout(forceBgPlayLoop,450);};
+    const forceBgPlayLoop=()=>{clearTimeout(bgForcePlayTimer);if(document.visibilityState!=='hidden'||!state.bgAudioEnabled||state.userPaused||bgHandoffMode||video.ended)return;if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});if(video.paused)video.play().catch(()=>{});bgForcePlayTimer=setTimeout(forceBgPlayLoop,450);};
     bgMediaAudio.addEventListener('timeupdate',()=>{if(!bgHandoffMode)return;const t=bgMediaAudio.currentTime||0,d=isFinite(bgMediaAudio.duration)?bgMediaAudio.duration:(bgSessionMeta.duration||0);if(currentTimeDisplay)currentTimeDisplay.textContent=formatTime(t);if(timeSlider&&d>0){timeSlider.max=d;timeSlider.value=t;}const n=Date.now();if(n-bgLastPosSyncTs>=1000){bgLastPosSyncTs=n;setMediaPositionStateSafe(d,bgMediaAudio.playbackRate,t);}});
     bgMediaAudio.addEventListener('play',()=>{if(!bgHandoffMode)return;state.isPlaying=true;state.userPaused=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='playing';updatePlayPauseUI();});
     bgMediaAudio.addEventListener('pause',()=>{if(!bgHandoffMode)return;state.isPlaying=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';updatePlayPauseUI();});
-    bgMediaAudio.addEventListener('ended',()=>{if(!bgHandoffMode)return;if(state.repeatTrack){bgMediaAudio.currentTime=0;bgMediaAudio.play().catch(()=>{});return;}if(state.autoNext&&state.currentIndex<state.playlist.length-1){const ni=state.currentIndex+1,nx=state.playlist[ni],ns=nx&&(nx.ytAudioBlobUrl||nx.ytAudioUrls?.[0]||nx.ytRawUrls?.[0]||(!nx.isMse?nx.url:null));if(document.hidden&&ns){state.currentIndex=ni;state.currentVideo=nx;if(currentVideoTitle)currentVideoTitle.textContent=nx.name;startBgAudioAt(ns,0,state.playbackSpeed||1,video.muted?0:video.volume,{title:nx.name,artist:nx.artist,artworkUrl:nx.ytThumb,duration:0});return;}playTrackAtIndex(ni);return;}state.isPlaying=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';});
-    video.addEventListener('play',()=>{if(bgHandoffMode)return;state.userPaused=false;state.isPlaying=true;updatePlayPauseUI();const it=state.currentVideo;if(it)syncMediaSession({title:it.name,artist:it.artist,artworkUrl:it.ytThumb||(it.ytVid?`https://i.ytimg.com/vi/${it.ytVid}/hqdefault.jpg`:null),duration:isFinite(video.duration)?video.duration:0,position:video.currentTime||0,playbackRate:video.playbackRate||1,playing:true});});
-    video.addEventListener('pause',()=>{if(isInternalHandoffPause)return;if(document.visibilityState==='hidden'&&state.bgAudioEnabled&&!state.userPaused&&!video.ended&&state.currentVideo){if(triggerVideoBgHandoff())return;forceBgPlayLoop();return;}state.isPlaying=false;updatePlayPauseUI();if('mediaSession'in navigator&&!bgHandoffMode&&!window.__ytBridge?.active()){navigator.mediaSession.playbackState='paused';setMediaPositionStateSafe(video.duration,video.playbackRate,video.currentTime);}});
+    bgMediaAudio.addEventListener('ended',()=>{if(!bgHandoffMode)return;if(state.repeatTrack){bgMediaAudio.currentTime=0;bgMediaAudio.play().catch(()=>{});return;}if(state.autoNext&&state.currentIndex<state.playlist.length-1){const ni=state.currentIndex+1,nx=state.playlist[ni],ns=nx&&(!nx.isMse?nx.url:null);if(document.hidden&&ns){state.currentIndex=ni;state.currentVideo=nx;if(currentVideoTitle)currentVideoTitle.textContent=nx.name;startBgAudioAt(ns,0,state.playbackSpeed||1,video.muted?0:video.volume,{title:nx.isVaultFile?'Private Media':nx.name,artist:nx.artist,artworkUrl:null,duration:0});return;}playTrackAtIndex(ni);return;}state.isPlaying=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';});
+    video.addEventListener('play',()=>{if(bgHandoffMode)return;state.userPaused=false;state.isPlaying=true;updatePlayPauseUI();const it=state.currentVideo;if(it)syncMediaSession({title:it.isVaultFile?'Private Media':it.name,artist:it.artist,artworkUrl:null,duration:isFinite(video.duration)?video.duration:0,position:video.currentTime||0,playbackRate:video.playbackRate||1,playing:true});});
+    video.addEventListener('pause',()=>{if(isInternalHandoffPause)return;if(document.visibilityState==='hidden'&&state.bgAudioEnabled&&!state.userPaused&&!video.ended&&state.currentVideo){if(triggerVideoBgHandoff())return;forceBgPlayLoop();return;}state.isPlaying=false;updatePlayPauseUI();if('mediaSession'in navigator&&!bgHandoffMode){navigator.mediaSession.playbackState='paused';setMediaPositionStateSafe(video.duration,video.playbackRate,video.currentTime);}});
     if(bgAudioToggle){bgAudioToggle.checked=state.bgAudioEnabled;bgAudioToggle.addEventListener('change',e=>{state.bgAudioEnabled=e.target.checked;localStorage.setItem('bunny_bg_audio',String(state.bgAudioEnabled));showToast(`Background audio ${state.bgAudioEnabled?'enabled':'disabled'}`);});}
-    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(window.__ytBridge?.active()){window.__ytBridge.keepAlive();return;}if(!state.bgAudioEnabled){if(!video.paused)video.pause();return;}if((state.isPlaying||!video.paused)&&!state.userPaused&&!video.ended&&!triggerVideoBgHandoff())forceBgPlayLoop();}else{clearTimeout(bgForcePlayTimer);if(bgHandoffMode==='yt'&&window.__ytBridge?.active()){window.__ytBridge.restoreFromBg();return;}if(bgHandoffMode==='video'){const pos=bgMediaAudio.currentTime,sp=!bgMediaAudio.paused&&!state.userPaused;stopBgAudioHandoff(false);if(isFinite(pos)&&pos>=0)try{video.currentTime=pos;}catch(_){}if(sp)video.play().then(()=>{state.isPlaying=true;updatePlayPauseUI();}).catch(()=>{});else{state.isPlaying=false;updatePlayPauseUI();}}}});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(!state.bgAudioEnabled){if(!video.paused)video.pause();return;}if((state.isPlaying||!video.paused)&&!state.userPaused&&!video.ended&&!triggerVideoBgHandoff())forceBgPlayLoop();}else{clearTimeout(bgForcePlayTimer);if(bgHandoffMode==='video'){const pos=bgMediaAudio.currentTime,sp=!bgMediaAudio.paused&&!state.userPaused;stopBgAudioHandoff(false);if(isFinite(pos)&&pos>=0)try{video.currentTime=pos;}catch(_){}if(sp)video.play().then(()=>{state.isPlaying=true;updatePlayPauseUI();}).catch(()=>{});else{state.isPlaying=false;updatePlayPauseUI();}}}});
 
     function getRecycleBin() {
       try {
@@ -5933,156 +6703,13 @@
 
     // 1. Hardened 100% Offline + Instant OTA Root Service Worker (/sw.js)
     function showOtaUpdatePrompt(waitingSw){const b=document.getElementById('otaUpdateBanner'),a=document.getElementById('otaUpdateApplyBtn'),d=document.getElementById('otaUpdateDismissBtn');if(!b||!waitingSw)return;b.classList.remove('hidden');if(a)a.onclick=()=>{a.textContent='Updating...';waitingSw.postMessage({type:'SKIP_WAITING'});};if(d)d.onclick=()=>b.classList.add('hidden');}
-    async function registerServiceWorker(){if('caches'in window){try{const c=await caches.open('bunny-player-v13');fetch('/index.html',{cache:'no-store'}).then(nr=>nr.ok?Promise.all([c.put('/index.html',nr.clone()),c.put('/',nr.clone()),c.put(window.location.pathname,nr)]):null).catch(()=>{});fetch('/manifest.json',{cache:'no-store'}).then(mr=>mr.ok?c.put('/manifest.json',mr):null).catch(()=>{});fetch('https://cdn.tailwindcss.com',{mode:'no-cors'}).then(tr=>tr?c.put('https://cdn.tailwindcss.com',tr):null).catch(()=>{});}catch(_){}}if(!('serviceWorker'in navigator))return;let reg=null,reloadingForSw=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloadingForSw)return;reloadingForSw=true;window.location.reload();});try{reg=await navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'});}catch(err){console.warn('Service Worker registration failed:',err);}if(reg){window.__bunnySwReg=reg;if(reg.waiting&&navigator.serviceWorker.controller)showOtaUpdatePrompt(reg.waiting);reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller)showOtaUpdatePrompt(nw);});});reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{});});}navigator.serviceWorker.addEventListener('message',ev=>{if(!ev.data||ev.data.type!=='SHARED_VIDEO_FILE')return;const fs=Array.isArray(ev.data.files)&&ev.data.files.length?ev.data.files:(ev.data.file?[ev.data.file]:[]);if(!fs.length)return;state.inboundVideoLoaded=true;hideDirPermissionModal();if(fs.length===1){handleLocalVideoSelection(fs[0]);return;}state.playlist=fs.map(f=>({name:f.name,size:f.size,type:f.type||(isAudioFileName(f.name)?'audio/mpeg':'video/mp4'),handle:null,file:f,url:URL.createObjectURL(f)}));switchToPlayerView();showToast(`⚡ Opened ${fs.length} shared files`);playTrackAtIndex(0);});}
+    async function registerServiceWorker(){if('caches'in window){try{const c=await caches.open('bunny-player-v14');fetch('/index.html',{cache:'no-store'}).then(nr=>nr.ok?Promise.all([c.put('/index.html',nr.clone()),c.put('/',nr.clone()),c.put(window.location.pathname,nr)]):null).catch(()=>{});fetch('/manifest.json',{cache:'no-store'}).then(mr=>mr.ok?c.put('/manifest.json',mr):null).catch(()=>{});fetch('https://cdn.tailwindcss.com',{mode:'no-cors'}).then(tr=>tr?c.put('https://cdn.tailwindcss.com',tr):null).catch(()=>{});}catch(_){}}if(!('serviceWorker'in navigator))return;let reg=null,reloadingForSw=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloadingForSw)return;reloadingForSw=true;window.location.reload();});try{reg=await navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'});}catch(err){console.warn('Service Worker registration failed:',err);}if(reg){window.__bunnySwReg=reg;if(reg.waiting&&navigator.serviceWorker.controller)showOtaUpdatePrompt(reg.waiting);reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller)showOtaUpdatePrompt(nw);});});reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{});});}navigator.serviceWorker.addEventListener('message',ev=>{if(!ev.data||ev.data.type!=='SHARED_VIDEO_FILE')return;const fs=Array.isArray(ev.data.files)&&ev.data.files.length?ev.data.files:(ev.data.file?[ev.data.file]:[]);if(!fs.length)return;state.inboundVideoLoaded=true;hideDirPermissionModal();if(fs.length===1){handleLocalVideoSelection(fs[0]);return;}state.playlist=fs.map(f=>({name:f.name,size:f.size,type:f.type||(isAudioFileName(f.name)?'audio/mpeg':'video/mp4'),handle:null,file:f,url:URL.createObjectURL(f)}));switchToPlayerView();showToast(`⚡ Opened ${fs.length} shared files`);playTrackAtIndex(0);});}
     if(document.readyState==='complete')registerServiceWorker();else window.addEventListener('load',registerServiceWorker);
 
-    // 2. App Lifecycle Share Handler, Parallel Raw Stream Extractor + Fallback Player, Auto-Next/Repeat & Ambient Glow
+    // 2. App Lifecycle Share Handler, Auto-Next/Repeat & Ambient Glow
     const TWA_PACKAGE='app.vercel.bunny_player_30.twa',TWA_ORIGIN='https://bunny-player-30.vercel.app';
     const isTwaContext=()=>document.referrer.startsWith('android-app://'+TWA_PACKAGE)||window.matchMedia('(display-mode: standalone)').matches;
     const resolveInboundTargetUrl=raw=>{try{return new URL(raw,window.location.origin==='null'?TWA_ORIGIN:window.location.origin).href;}catch(_){return raw;}};
-    const extractYouTubeId=s=>{const t=String(s||'').trim();if(/^[A-Za-z0-9_-]{11}$/.test(t))return t;const m=t.match(/(?:youtu\.be\/|(?:www\.|m\.|music\.)?youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|v\/|shorts\/|live\/))([A-Za-z0-9_-]{11})/i);return m?m[1]:null;};
-    const ytFab=document.getElementById('ytLinkFabBtn'),ytModal=document.getElementById('ytStreamModal'),ytInput=document.getElementById('ytLinkInput'),ytPlayBtn=document.getElementById('ytPlayStreamBtn'),ytCloseModalBtn=document.getElementById('ytCloseModalBtn'),ytHistList=document.getElementById('ytHistoryList'),ytHistBadge=document.getElementById('ytHistoryCountBadge'),ytFbWrap=document.getElementById('ytFallbackWrap'),ytFbMount=document.getElementById('ytFallbackMount'),ytCloseFbBtn=document.getElementById('ytCloseFallbackBtn'),ytShield=document.getElementById('ytClickShield'),ytTapBtn=document.getElementById('ytTapWatchBtn');
-    const idbYtPut=async o=>{try{const db=await initIndexedDB();db.transaction(STORE_YT,'readwrite').objectStore(STORE_YT).put(o);}catch(_){}};
-    const idbYtAll=async()=>{try{const db=await initIndexedDB();return await new Promise(r=>{const q=db.transaction(STORE_YT,'readonly').objectStore(STORE_YT).getAll();q.onsuccess=()=>r((q.result||[]).sort((a,b)=>b.ts-a.ts));q.onerror=()=>r([]);});}catch(_){return[];}};
-    const idbYtDel=async id=>{try{const db=await initIndexedDB();db.transaction(STORE_YT,'readwrite').objectStore(STORE_YT).delete(id);}catch(_){}};
-    const renderYtHistory=async()=>{if(!ytHistList)return;const rows=await idbYtAll();if(typeof refreshContinueWatchingCard==='function')refreshContinueWatchingCard();if(ytHistBadge)ytHistBadge.textContent=`${rows.length} links`;if(!rows.length){ytHistList.innerHTML='<p class="text-[11px] text-gray-500 py-2">No saved YouTube links yet.</p>';return;}ytHistList.innerHTML='';rows.forEach(it=>{const d=document.createElement('div');d.className='flex items-center justify-between bg-[#141414] border border-[#242424] hover:border-[#ff0022]/50 rounded-xl px-3 py-2 gap-2';d.innerHTML=`<button type="button" class="yt-replay flex-1 text-left min-w-0"><p class="text-xs font-bold text-white truncate">${escapeHtml(it.title||it.url)}</p><p class="text-[10px] text-gray-400 font-mono truncate">${escapeHtml(it.url)} • ${new Date(it.ts).toLocaleDateString()}</p></button><button type="button" class="yt-del p-1.5 text-gray-400 hover:text-[#ff0022] rounded-lg" title="Delete">🗑️</button>`;d.querySelector('.yt-replay').onclick=()=>playYouTubeStream(it.url,it.title);d.querySelector('.yt-del').onclick=async()=>{await idbYtDel(it.id);renderYtHistory();showToast('Removed saved link');};ytHistList.appendChild(d);});};
-    let ytPlayer=null,ytPaused=true,ytUserPaused=false,ytDur=0,ytCur=0,ytSyncT=null,ytKeepT=null,bgAnchorEl=null,ytApiP=null,ytFallbackMeta={vid:null,title:'',artist:'YouTube',rawUrls:[],audioUrls:[],audioBlobUrl:null};
-    const setBgAnchor=(on,title,vid)=>{
-      if(!state.bgAudioEnabled){if(bgAnchorEl)bgAnchorEl.pause();if('mediaSession'in navigator)try{navigator.mediaSession.playbackState='paused';}catch(_){}return;}
-      if(!bgAnchorEl){bgAnchorEl=document.createElement('audio');bgAnchorEl.loop=true;bgAnchorEl.volume=0.05;bgAnchorEl.setAttribute('playsinline','');bgAnchorEl.setAttribute('webkit-playsinline','');}
-      if(!bgAnchorEl.src)bgAnchorEl.src=SILENT_WAV_1S;
-      if(on){bgAnchorEl.play().catch(()=>{});}else{bgAnchorEl.pause();}
-      const thumb=(vid||ytFallbackMeta.vid)?`https://i.ytimg.com/vi/${vid||ytFallbackMeta.vid}/hqdefault.jpg`:null;
-      syncMediaSession({title:title||ytFallbackMeta.title||'YouTube Stream',artist:ytFallbackMeta.artist||'YouTube',artworkUrl:thumb,duration:ytDur,position:ytCur,playbackRate:state.playbackSpeed||1,playing:!!on});
-    };
-    const loadYtApi=()=>ytApiP||(ytApiP=new Promise(res=>{if(window.YT?.Player)return res(true);const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{if(prev)try{prev();}catch(_){}res(true);};const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>res(false);document.head.appendChild(s);setTimeout(()=>res(!!window.YT?.Player),4500);}));
-    const syncYtPlayUI=()=>{if(ytPaused){centerPlayIcon.classList.remove('hidden');centerPauseIcon.classList.add('hidden');}else{centerPlayIcon.classList.add('hidden');centerPauseIcon.classList.remove('hidden');}if(audioVinylDisc&&state.audioOnlyMode){audioVinylDisc.classList.add('vinyl-spinning');audioVinylDisc.classList.toggle('vinyl-paused',ytPaused);}};
-    window.__ytBridge={
-      active:()=>!!(ytFbWrap&&!ytFbWrap.classList.contains('hidden')),
-      paused:()=>ytPaused,dur:()=>ytDur,cur:()=>ytCur,setVol:p=>{try{ytPlayer?.unMute?.();ytPlayer?.setVolume?.(Math.round(p*100));if(bgHandoffMode==='yt')bgMediaAudio.volume=p;}catch(_){}},
-      muted:()=>{try{return ytPlayer?.isMuted?.()??false;}catch(_){return false;}},
-      setUserPaused:v=>{ytUserPaused=!!v;ytPaused=!!v;state.isPlaying=!v;syncYtPlayUI();},
-      play:()=>{primeBgAudio();ytUserPaused=false;state.userPaused=false;if(bgHandoffMode==='yt'){bgMediaAudio.play().catch(()=>{});return;}try{ytPlayer?.unMute?.();ytPlayer?.playVideo?.();}catch(_){}ytTapBtn?.classList.add('hidden');if(ytFbMount)ytFbMount.style.pointerEvents='none';},
-      pause:()=>{ytUserPaused=true;state.userPaused=true;if(bgHandoffMode==='yt'){bgMediaAudio.pause();setBgAnchor(false,ytFallbackMeta.title,ytFallbackMeta.vid);return;}try{ytPlayer?.pauseVideo?.();}catch(_){}ytPaused=true;state.isPlaying=false;syncYtPlayUI();setBgAnchor(false,ytFallbackMeta.title,ytFallbackMeta.vid);},
-      togglePlay:()=>{if(!ytPlayer&&bgHandoffMode!=='yt')return;if(ytPaused)window.__ytBridge.play();else window.__ytBridge.pause();},
-      toggleMute:()=>{if(!ytPlayer)return;try{if(ytPlayer.isMuted()){ytPlayer.unMute();bgMediaAudio.muted=false;showToast('Unmuted');}else{ytPlayer.mute();bgMediaAudio.muted=true;showToast('Muted');}updateMuteUI();}catch(_){}},
-      seekTo:t=>{if(!ytPlayer&&bgHandoffMode!=='yt')return;try{ytCur=Math.max(0,Math.min(ytDur||1e6,t));if(bgHandoffMode==='yt')bgMediaAudio.currentTime=ytCur;else ytPlayer?.seekTo?.(ytCur,true);currentTimeDisplay.textContent=formatTime(ytCur);timeSlider.value=ytCur;setMediaPositionStateSafe(ytDur,state.playbackSpeed||1,ytCur);}catch(_){}},
-      seekRel:(sec,disp)=>{const nxt=(bgHandoffMode==='yt'?(bgMediaAudio.currentTime||ytCur):(ytPlayer?.getCurrentTime?.()||ytCur))+sec;window.__ytBridge.seekTo(nxt);triggerSeekBadge(sec>0,disp||Math.abs(sec));resetHideControlsTimer();},
-      setSpeed:r=>{try{ytPlayer?.setPlaybackRate?.(r);if(bgHandoffMode==='yt')bgMediaAudio.playbackRate=r;}catch(_){}},
-      keepAlive:()=>{
-        if(!window.__ytBridge.active())return;
-        if(!state.bgAudioEnabled){window.__ytBridge.pause();return;}
-        if(ytUserPaused)return;
-        const pos=ytPlayer?.getCurrentTime?.()||ytCur||0;
-        const audioSrc=ytFallbackMeta.audioBlobUrl||ytFallbackMeta.audioUrls?.[0]||ytFallbackMeta.rawUrls?.[0];
-        if(audioSrc){
-          bgHandoffMode='yt';
-          try{ytPlayer?.pauseVideo?.();}catch(_){}
-          if(bgAnchorEl)bgAnchorEl.pause();
-          const thumb=ytFallbackMeta.vid?`https://i.ytimg.com/vi/${ytFallbackMeta.vid}/hqdefault.jpg`:null;
-          startBgAudioAt(audioSrc,pos,state.playbackSpeed||1,window.__ytBridge.muted()?0:video.volume,{title:ytFallbackMeta.title,artist:ytFallbackMeta.artist,artworkUrl:thumb,duration:ytDur});
-          return;
-        }
-        setBgAnchor(true,ytFallbackMeta.title||currentVideoTitle?.textContent,ytFallbackMeta.vid);
-        try{ytPlayer?.playVideo?.();}catch(_){}
-        clearInterval(ytKeepT);
-        ytKeepT=setInterval(()=>{if(!document.hidden||ytUserPaused||!window.__ytBridge.active()||bgHandoffMode==='yt'){clearInterval(ytKeepT);return;}try{if(ytPlayer?.getPlayerState?.()!==1)ytPlayer?.playVideo?.();}catch(_){}},700);
-        setTimeout(()=>{if(document.hidden&&!ytUserPaused&&window.__ytBridge.active()&&bgHandoffMode!=='yt')try{ytPlayer?.playVideo?.();}catch(_){}},220);
-      },
-      restoreFromBg:()=>{
-        clearInterval(ytKeepT);
-        if(bgHandoffMode!=='yt')return;
-        const pos=isFinite(bgMediaAudio.currentTime)?bgMediaAudio.currentTime:ytCur;
-        const shouldPlay=!bgMediaAudio.paused&&!ytUserPaused;
-        stopBgAudioHandoff(false);
-        ytCur=pos;
-        if(currentTimeDisplay)currentTimeDisplay.textContent=formatTime(ytCur);
-        if(timeSlider)timeSlider.value=ytCur;
-        try{ytPlayer?.seekTo?.(ytCur,true);}catch(_){}
-        if(shouldPlay){ytUserPaused=false;ytPaused=false;state.isPlaying=true;try{ytPlayer?.playVideo?.();}catch(_){}setBgAnchor(true,ytFallbackMeta.title,ytFallbackMeta.vid);}
-        else{ytUserPaused=true;ytPaused=true;state.isPlaying=false;try{ytPlayer?.pauseVideo?.();}catch(_){}setBgAnchor(false,ytFallbackMeta.title,ytFallbackMeta.vid);}
-        syncYtPlayUI();
-      }
-    };
-    function closeYtFallback(){clearInterval(ytSyncT);clearInterval(ytKeepT);stopBgAudioHandoff(true);if(bgAnchorEl){bgAnchorEl.pause();bgAnchorEl.removeAttribute('src');}ytFallbackMeta={vid:null,title:'',artist:'YouTube',rawUrls:[],audioUrls:[],audioBlobUrl:null};if(ytPlayer){try{ytPlayer.destroy();}catch(_){}ytPlayer=null;}ytPaused=true;ytUserPaused=false;ytDur=0;ytCur=0;if(ytFbWrap)ytFbWrap.classList.add('hidden');if(ytFbMount){ytFbMount.innerHTML='';ytFbMount.style.pointerEvents='none';ytFbMount.style.opacity='';}if(ytTapBtn)ytTapBtn.classList.add('hidden');if(screenLockBtn)screenLockBtn.classList.remove('hidden');if(playerOverlay){playerOverlay.style.pointerEvents='auto';playerOverlay.style.background='';}}
-    async function mountYtFallback(vid,title,extraMeta={}){
-      if(typeof resetVideoZoom==='function')resetVideoZoom(true);
-      if(typeof clearAbLoop==='function')clearAbLoop(true);
-      video.pause();state.isCurrentAudio=false;switchToPlayerView();
-      ytFallbackMeta={vid,title:title||`YouTube (${vid})`,artist:extraMeta.artist||'YouTube',rawUrls:[...(extraMeta.rawUrls||[])],audioUrls:[...(extraMeta.audioUrls||[])],audioBlobUrl:extraMeta.audioBlobUrl||null};
-      if(state.audioOnlyMode&&typeof applyAudioOnlyVisuals==='function')applyAudioOnlyVisuals();
-      if(!ytFallbackMeta.audioUrls.length&&!ytFallbackMeta.rawUrls.length){
-        resolveYtDirectStreams(vid).then(r=>{
-          if(ytFallbackMeta.vid===vid){
-            if(r.audioUrls?.length)ytFallbackMeta.audioUrls=r.audioUrls;
-            if(r.urls?.length)ytFallbackMeta.rawUrls=r.urls;
-            if(r.artist)ytFallbackMeta.artist=r.artist;
-          }
-        }).catch(()=>{});
-      }
-      if(ytFbWrap)ytFbWrap.classList.remove('hidden');
-      if(ytFbMount){ytFbMount.innerHTML='<div id="ytPlayerNode" class="w-full h-full"></div>';ytFbMount.style.pointerEvents='none';}
-      if(ytTapBtn)ytTapBtn.classList.add('hidden');
-      if(currentVideoTitle)currentVideoTitle.textContent=ytFallbackMeta.title;
-      if(aspectBtn)aspectBtn.classList.remove('hidden');
-      if(rotateAngleBtn)rotateAngleBtn.classList.remove('hidden');
-      ytPaused=true;ytUserPaused=false;state.userPaused=false;syncYtPlayUI();applyDynamicVideoOrientation();
-      const apiOk=await loadYtApi();
-      if(!apiOk||!window.YT?.Player){
-        if(ytFbMount)ytFbMount.innerHTML=`<iframe class="w-full h-full border-0" src="https://www.youtube-nocookie.com/embed/${vid}?autoplay=1&controls=0&fs=0&disablekb=1&iv_load_policy=3&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture"></iframe>`;
-        ytPaused=false;state.isPlaying=true;syncYtPlayUI();setBgAnchor(true,ytFallbackMeta.title,vid);showControls();return;
-      }
-      ytPlayer=new window.YT.Player('ytPlayerNode',{
-        width:'100%',height:'100%',host:'https://www.youtube-nocookie.com',videoId:vid,
-        playerVars:{autoplay:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,modestbranding:1,playsinline:1,rel:0,origin:location.origin},
-        events:{
-          onReady:e=>{try{e.target.getIframe?.()?.classList?.add('w-full','h-full','border-0');e.target.setPlaybackRate(state.playbackSpeed||1);}catch(_){}ytDur=e.target.getDuration?.()||0;if(ytDur>0){durationDisplay.textContent=formatTime(ytDur);timeSlider.max=ytDur;}e.target.playVideo();setTimeout(()=>{if(!ytPlayer)return;const s=ytPlayer.getPlayerState?.();if(s!==1&&s!==3){ytTapBtn?.classList.remove('hidden');}},950);},
-          onStateChange:e=>{
-            const s=e.data;
-            if(s===1){ytPaused=false;ytUserPaused=false;state.isPlaying=true;ytTapBtn?.classList.add('hidden');if(ytFbMount)ytFbMount.style.pointerEvents='none';ytDur=e.target.getDuration?.()||ytDur;if(ytDur>0){durationDisplay.textContent=formatTime(ytDur);timeSlider.max=ytDur;}syncYtPlayUI();updateMuteUI();setBgAnchor(true,ytFallbackMeta.title,vid);resetHideControlsTimer();}
-            else if(s===2){if(bgHandoffMode==='yt')return;if(document.hidden&&state.bgAudioEnabled&&!ytUserPaused){window.__ytBridge.keepAlive();return;}ytPaused=true;state.isPlaying=false;syncYtPlayUI();setBgAnchor(false,ytFallbackMeta.title,vid);showControls();}
-            else if(s===0){ytPaused=true;state.isPlaying=false;syncYtPlayUI();if(state.repeatTrack){e.target.seekTo(0,true);e.target.playVideo();}else{setBgAnchor(false,ytFallbackMeta.title,vid);showControls();}}
-          }
-        }
-      });
-      clearInterval(ytSyncT);
-      ytSyncT=setInterval(()=>{if(!ytPlayer||!window.__ytBridge.active()||isSliderDragging||bgHandoffMode==='yt')return;try{ytCur=ytPlayer.getCurrentTime?.()||0;const d=ytPlayer.getDuration?.()||0;if(d>0&&d!==ytDur){ytDur=d;durationDisplay.textContent=formatTime(d);timeSlider.max=d;}currentTimeDisplay.textContent=formatTime(ytCur);timeSlider.value=ytCur;}catch(_){}},500);
-      showControls();showToast('▶️ Tap player to watch • Fullscreen stays in Bunny');
-    }
-    if(ytTapBtn)ytTapBtn.onclick=e=>{e.stopPropagation();primeBgAudio();window.__ytBridge.play();setTimeout(()=>{if(ytPlayer&&ytPlayer.getPlayerState?.()!==1&&ytPlayer.getPlayerState?.()!==3){ytTapBtn.classList.add('hidden');if(ytFbMount)ytFbMount.style.pointerEvents='auto';}},600);};
-    if(ytShield)ytShield.onclick=e=>{primeBgAudio();if(e.target===ytTapBtn)return;if(ytTapBtn&&!ytTapBtn.classList.contains('hidden')){window.__ytBridge.play();return;}if(!('ontouchstart'in window)){if(state.controlsVisible)hideControls();else showControls();}};
-    const PIPED_MIRRORS=['https://api.piped.private.coffee','https://pipedapi.ducks.party','https://pipedapi.kavin.rocks','https://pipedapi.adminforge.de','https://pipedapi.leptons.xyz','https://pipedapi.reallyaweso.me'];
-    const INV_MIRRORS=['https://inv.nadeko.net','https://yewtu.be','https://invidious.nerdvpn.de'];
-    let activeYtBlobUrl=null,ytChunkAc=null;const revokeYtBlob=()=>{if(activeYtBlobUrl){try{URL.revokeObjectURL(activeYtBlobUrl);}catch(_){}activeYtBlobUrl=null;}};
-    const fetchJsonFast=async(u,ms=3500)=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms);try{const r=await fetch(u,{signal:ac.signal});clearTimeout(t);return r.ok?await r.json():null;}catch(_){clearTimeout(t);return null;}};
-    const probeStreamOk=async(u,ms=3000)=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms);try{const r=await fetch(u,{headers:{Range:'bytes=0-63'},signal:ac.signal});clearTimeout(t);const ct=r.headers.get('content-type')||'';return(r.status===200||r.status===206)&&/video|audio|octet|mp4|webm/i.test(ct)?ct:null;}catch(_){clearTimeout(t);return null;}};
-    async function fetchYtStreamAsLocalBlob(streamUrl){if(ytChunkAc)ytChunkAc.abort();ytChunkAc=new AbortController();const sig=ytChunkAc.signal,dlTimer=setTimeout(()=>{try{ytChunkAc?.abort();}catch(_){}},18000);try{const r=await fetch(streamUrl,{signal:sig});if(!r.ok||!r.body)throw new Error('HTTP '+r.status);const ct=(r.headers.get('content-type')||'video/mp4').split(';')[0].trim();if(!/video|audio|octet|mp4|webm/i.test(ct))throw new Error('Bad MIME '+ct);const cl=parseInt(r.headers.get('content-length')||'0',10);const rdr=r.body.getReader(),fst=await rdr.read();if(fst.done||!fst.value?.byteLength)throw new Error('Empty stream');const b=fst.value,isWebm=b[0]===0x1a&&b[1]===0x45&&b[2]===0xdf&&b[3]===0xa3,isFmp4=new TextDecoder('latin1').decode(b.subarray(0,Math.min(b.length,1024))).includes('mvex'),mseMime=isWebm?'video/webm; codecs="vp9,opus"':(isFmp4?'video/mp4; codecs="avc1.42E01E,mp4a.40.2"':'');if(mseMime&&window.MediaSource&&MediaSource.isTypeSupported(mseMime)){clearTimeout(dlTimer);const ms=new MediaSource(),q=[b],mUrl=URL.createObjectURL(ms);let done=false,sb=null;revokeYtBlob();activeYtBlobUrl=mUrl;const pump=()=>{if(!sb||sb.updating||ms.readyState!=='open')return;if(q.length){try{sb.appendBuffer(q.shift());}catch(_){}}else if(done){try{ms.endOfStream();}catch(_){}}};ms.addEventListener('sourceopen',()=>{try{sb=ms.addSourceBuffer(mseMime);sb.addEventListener('updateend',pump);pump();}catch(_){}},{once:true});(async()=>{try{while(!sig.aborted){const{value,done:d}=await rdr.read();if(d){done=true;pump();break;}if(value?.byteLength){q.push(value);pump();}}}catch(_){}})();return{blobUrl:mUrl,isMse:true,mime:mseMime};}if(cl>47185920){try{rdr.cancel();}catch(_){}throw new Error('LARGE_PROGRESSIVE');}const chunks=[b];let bytes=b.byteLength,lastMark=0;while(true){const{value,done}=await rdr.read();if(done)break;if(value?.byteLength){chunks.push(value);bytes+=value.byteLength;if(bytes-lastMark>=1572864){lastMark=bytes;if(ytPlayBtn)ytPlayBtn.textContent=`Buffering ${(bytes/1048576).toFixed(1)} MB...`;showToast(`⚡ Buffering Blob: ${(bytes/1048576).toFixed(1)} MB`);}if(bytes>104857600){try{rdr.cancel();}catch(_){}throw new Error('TOO_LARGE');}}}revokeYtBlob();const bUrl=URL.createObjectURL(new Blob(chunks,{type:ct.includes('octet')?'video/mp4':ct}));activeYtBlobUrl=bUrl;return{blobUrl:bUrl,isMse:false,mime:ct};}finally{clearTimeout(dlTimer);}}
-    async function resolveYtDirectStreams(vid){
-      const rank=q=>{const m=String(q||'').match(/(\d{3,4})p/i);const n=m?parseInt(m[1],10):0;return n===480?5:n===360?4:n===720?3:n===1080?2:n>0?1:0;};
-      const metaP=fetchJsonFast(`https://www.youtube.com/oembed?url=${encodeURIComponent('https://www.youtube.com/watch?v='+vid)}&format=json`,2800);
-      const cands=[],aCands=[];
-      const srvP=(location.protocol.startsWith('http')?fetchJsonFast(`/api/yt/resolve?v=${vid}`,3600):Promise.resolve(null)).then(d=>{if(d){if(d.urls?.length)cands.push({title:d.title,artist:d.artist,urls:d.urls});if(d.audioUrls?.length)aCands.push(...d.audioUrls);}});
-      await Promise.allSettled([
-        srvP,
-        ...PIPED_MIRRORS.map(async h=>{const d=await fetchJsonFast(`${h}/streams/${vid}`,3500);if(!d)return;const st=(d.videoStreams||[]).filter(s=>!s.videoOnly&&s.url&&/mp4|webm/i.test(s.mimeType||'')).sort((a,b)=>rank(b.quality)-rank(a.quality)).map(s=>s.url);if(st.length)cands.push({title:d.title,artist:d.uploader,urls:st});(d.audioStreams||[]).filter(s=>s.url&&/audio/i.test(s.mimeType||'')).sort((a,b)=>(b.bitrate||0)-(a.bitrate||0)).forEach(s=>aCands.push(s.url));}),
-        ...INV_MIRRORS.map(async h=>{const d=await fetchJsonFast(`${h}/api/v1/videos/${vid}`,3500);if(!d)return;const st=(d.formatStreams||[]).filter(s=>s.url&&/mp4|webm/i.test(s.type||'')).sort((a,b)=>rank(b.qualityLabel)-rank(a.qualityLabel)).map(s=>s.url);if(st.length)cands.push({title:d.title,artist:d.author,urls:st});(d.adaptiveFormats||[]).filter(s=>s.url&&/^audio\//i.test(s.type||'')).sort((a,b)=>parseInt(b.bitrate||'0',10)-parseInt(a.bitrate||'0',10)).forEach(s=>aCands.push(s.url));})
-      ]);
-      const allUrls=[...new Set(cands.flatMap(c=>c.urls))],allAudio=[...new Set(aCands)],meta=await metaP;
-      const [vChecks,aChecks]=await Promise.all([
-        Promise.all(allUrls.slice(0,5).map(async u=>(await probeStreamOk(u))?u:null)),
-        Promise.all(allAudio.slice(0,4).map(async u=>(await probeStreamOk(u))?u:null))
-      ]);
-      return{title:cands[0]?.title||meta?.title||`YouTube (${vid})`,artist:cands[0]?.artist||meta?.author_name||'YouTube',urls:vChecks.filter(Boolean),audioUrls:aChecks.filter(Boolean)};
-    }
-    video.addEventListener('error',async()=>{const it=state.currentVideo;if(!it)return;if(it.ytBackups&&it.ytBackups.length){const nxt=it.ytBackups.shift();showToast('⚡ Fetching backup Blob mirror...');try{const resB=await fetchYtStreamAsLocalBlob(nxt);it.url=resB.blobUrl;it.isMse=resB.isMse;video.crossOrigin='anonymous';video.src=resB.blobUrl;video.load();video.play().catch(()=>{});return;}catch(_){}}if(it.ytVid)mountYtFallback(it.ytVid,it.name,{rawUrls:it.ytRawUrls,audioUrls:it.ytAudioUrls,artist:it.artist});});
-    async function playYouTubeStream(rawUrl,customTitle){primeBgAudio();const raw=String(rawUrl||'').trim();if(/\.(mp4|webm|m3u8)(\?|$)/i.test(raw)&&!extractYouTubeId(raw)){closeYtFallback();state.inboundVideoLoaded=true;try{if(!/\.m3u8(\?|$)/i.test(raw)){showToast('⚡ Buffering Blob stream...');const rb=await fetchYtStreamAsLocalBlob(raw);state.playlist=[{name:customTitle||'Local Blob Stream',size:0,type:rb.mime,url:rb.blobUrl,isLocalBlob:true,isMse:rb.isMse,isRemoteStream:false,ytRawUrls:[raw]}];}else{state.playlist=[{name:customTitle||'Direct Network Stream',size:0,type:'application/x-mpegURL',url:raw,isRemoteStream:true}];}}catch(_){state.playlist=[{name:customTitle||'Direct Network Stream',size:0,type:'video/mp4',url:raw,isRemoteStream:true,ytRawUrls:[raw]}];}ytModal?.classList.add('hidden');switchToPlayerView();playTrackAtIndex(0);return true;}const vid=extractYouTubeId(raw);if(!vid){showToast('Invalid YouTube URL');return false;}const cleanUrl=(raw.match(/https?:\/\/[^\s]+/i)?.[0])||`https://youtu.be/${vid}`;if(ytPlayBtn){ytPlayBtn.disabled=true;ytPlayBtn.textContent='Resolving Mirrors...';}showToast('🔍 Resolving & fetching local Blob...');const res=await resolveYtDirectStreams(vid);state.inboundVideoLoaded=true;const title=customTitle||res.title,ytThumb=`https://i.ytimg.com/vi/${vid}/hqdefault.jpg`;let blobRes=null,usedIdx=-1;for(let i=0;i<res.urls.length;i++){try{if(ytPlayBtn)ytPlayBtn.textContent='Buffering Blob...';blobRes=await fetchYtStreamAsLocalBlob(res.urls[i]);usedIdx=i;break;}catch(_){}}if(ytPlayBtn){ytPlayBtn.disabled=false;ytPlayBtn.textContent='Play Stream';}ytModal?.classList.add('hidden');idbYtPut({id:vid,url:cleanUrl,title,ts:Date.now()}).then(renderYtHistory);if(blobRes){closeYtFallback();state.playlist=[{name:title,artist:res.artist,size:0,type:blobRes.mime||'video/mp4',url:blobRes.blobUrl,isLocalBlob:true,isMse:blobRes.isMse,isRemoteStream:false,ytBackups:res.urls.slice(usedIdx+1),ytRawUrls:res.urls,ytAudioUrls:res.audioUrls,ytThumb,ytVid:vid}];switchToPlayerView();playTrackAtIndex(0);showToast(blobRes.isMse?'⚡ Live MSE Blob Stream Ready':'🔒 Local Blob Stream Unlocked');}else{mountYtFallback(vid,title,{rawUrls:res.urls,audioUrls:res.audioUrls,artist:res.artist});}return true;}
-    if(ytFab)ytFab.onclick=()=>{primeBgAudio();ytModal?.classList.remove('hidden');if(ytInput){ytInput.value='';ytInput.focus();}};
-    if(ytCloseModalBtn)ytCloseModalBtn.onclick=()=>ytModal?.classList.add('hidden');
-    if(ytModal)ytModal.onclick=e=>{if(e.target===ytModal)ytModal.classList.add('hidden');};
-    if(ytPlayBtn)ytPlayBtn.onclick=()=>{primeBgAudio();playYouTubeStream(ytInput?.value||'');};
-    if(ytInput)ytInput.onkeydown=e=>{if(e.key==='Enter'){primeBgAudio();playYouTubeStream(ytInput.value||'');}};
-    if(ytCloseFbBtn)ytCloseFbBtn.onclick=closeYtFallback;
-    renderYtHistory();
 
     // Auto-Next, Repeat & Cinematic Ambient Dynamic Glow Loops
     const autoNextEl=document.getElementById('autoNextToggle'),repeatEl=document.getElementById('repeatTrackToggle'),glowEl=document.getElementById('ambientGlowToggle'),glowBackdrop=document.getElementById('ambientGlowBackdrop');
@@ -6098,7 +6725,7 @@
     const sleepBtn=document.getElementById('sleepTimerBtn'),sleepModal=document.getElementById('sleepTimerModal'),closeSleepBtn=document.getElementById('closeSleepModalBtn'),sleepBadge=document.getElementById('sleepTimerBadge'),setSleepBadge=document.getElementById('settingsSleepBadge'),sleepOptBtns=document.querySelectorAll('.sleep-opt-btn');
     let sleepEndTs=0,sleepIv=null,sleepMinSel=0;
     const renderSleepUI=()=>{const rem=sleepEndTs>0?Math.max(0,Math.ceil((sleepEndTs-Date.now())/1000)):0,txt=rem>0?`${String(Math.floor(rem/60)).padStart(2,'0')}:${String(rem%60).padStart(2,'0')}`:'Off';if(sleepBadge){sleepBadge.textContent=txt;sleepBadge.classList.toggle('hidden',rem<=0);}if(setSleepBadge)setSleepBadge.textContent=txt;sleepOptBtns.forEach(b=>{const act=parseInt(b.dataset.sleepMin,10)===sleepMinSel;b.className=act?'sleep-opt-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#ff0022] text-white border border-[#ff0022]':'sleep-opt-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#222] text-gray-300 border border-[#333] hover:text-white';});};
-    const setSleepTimer=m=>{clearInterval(sleepIv);sleepMinSel=m;if(!m||m<=0){sleepEndTs=0;renderSleepUI();showToast('⏳ Sleep Timer: Off');return;}sleepEndTs=Date.now()+m*60000;renderSleepUI();showToast(`⏳ Sleep Timer set: ${m} min`);sleepIv=setInterval(()=>{const rem=sleepEndTs-Date.now();if(rem<=0){clearInterval(sleepIv);sleepEndTs=0;sleepMinSel=0;renderSleepUI();state.userPaused=true;state.isPlaying=false;if(window.__ytBridge?.active())window.__ytBridge.pause();try{video.pause();}catch(_){}try{bgMediaAudio.pause();}catch(_){}updatePlayPauseUI();showToast('⏳ Sleep Timer ended — Playback paused');}else renderSleepUI();},1000);};
+    const setSleepTimer=m=>{clearInterval(sleepIv);sleepMinSel=m;if(!m||m<=0){sleepEndTs=0;renderSleepUI();showToast('⏳ Sleep Timer: Off');return;}sleepEndTs=Date.now()+m*60000;renderSleepUI();showToast(`⏳ Sleep Timer set: ${m} min`);sleepIv=setInterval(()=>{const rem=sleepEndTs-Date.now();if(rem<=0){clearInterval(sleepIv);sleepEndTs=0;sleepMinSel=0;renderSleepUI();state.userPaused=true;state.isPlaying=false;try{video.pause();}catch(_){}try{bgMediaAudio.pause();}catch(_){}updatePlayPauseUI();showToast('⏳ Sleep Timer ended — Playback paused');}else renderSleepUI();},1000);};
     if(sleepBtn)sleepBtn.addEventListener('click',e=>{e.stopPropagation();sleepModal?.classList.remove('hidden');});
     if(closeSleepBtn)closeSleepBtn.addEventListener('click',e=>{e.stopPropagation();sleepModal?.classList.add('hidden');});
     if(sleepModal)sleepModal.addEventListener('click',e=>{if(e.target===sleepModal)sleepModal.classList.add('hidden');});
@@ -6107,15 +6734,15 @@
     const abBtn=document.getElementById('abLoopBtn'),setAbBtn=document.getElementById('settingsAbLoopBtn'),setAbSt=document.getElementById('settingsAbStatus');
     const renderAbUI=()=>{const{a,b}=state.abLoop,lbl=a===null?'A-B':(b===null?'A•':'A↔B');[abBtn,setAbBtn].forEach(el=>{if(!el)return;el.textContent=lbl;el.classList.toggle('bg-[#ff0022]',a!==null);el.classList.toggle('text-white',a!==null);});if(setAbSt)setAbSt.textContent=a===null?'Off • Tap to mark Point A → Point B → Clear':(b===null?`Point A set at ${formatTime(a)} • Tap again for B`:`Looping ${formatTime(a)} ↔ ${formatTime(b)}`);};
     function clearAbLoop(silent=false){state.abLoop={a:null,b:null};renderAbUI();if(!silent)showToast('🔁 A-B Loop cleared');}
-    function toggleAbLoop(){const cur=window.__ytBridge?.active()?(bgHandoffMode==='yt'?bgMediaAudio.currentTime:window.__ytBridge.cur()):video.currentTime;if(!isFinite(cur))return;if(state.abLoop.a===null){state.abLoop.a=cur;showToast(`🔁 Point A set: ${formatTime(cur)}`);}else if(state.abLoop.b===null){if(Math.abs(cur-state.abLoop.a)<0.4){showToast('Move playhead slightly for Point B');return;}const s=Math.min(state.abLoop.a,cur),e=Math.max(state.abLoop.a,cur);state.abLoop={a:s,b:e};setActiveTime(s);showToast(`🔁 Looping ${formatTime(s)} → ${formatTime(e)}`);}else{state.abLoop={a:null,b:null};showToast('🔁 A-B Loop cleared');}renderAbUI();}
+    function toggleAbLoop(){const cur=bgHandoffMode==='video'?bgMediaAudio.currentTime:video.currentTime;if(!isFinite(cur))return;if(state.abLoop.a===null){state.abLoop.a=cur;showToast(`🔁 Point A set: ${formatTime(cur)}`);}else if(state.abLoop.b===null){if(Math.abs(cur-state.abLoop.a)<0.4){showToast('Move playhead slightly for Point B');return;}const s=Math.min(state.abLoop.a,cur),e=Math.max(state.abLoop.a,cur);state.abLoop={a:s,b:e};setActiveTime(s);showToast(`🔁 Looping ${formatTime(s)} → ${formatTime(e)}`);}else{state.abLoop={a:null,b:null};showToast('🔁 A-B Loop cleared');}renderAbUI();}
     if(abBtn)abBtn.addEventListener('click',e=>{e.stopPropagation();toggleAbLoop();});
     if(setAbBtn)setAbBtn.addEventListener('click',e=>{e.stopPropagation();toggleAbLoop();});
-    const enforceAbLoop=()=>{const{a,b}=state.abLoop;if(a===null||b===null)return;const isYt=window.__ytBridge?.active(),cur=isYt?(bgHandoffMode==='yt'?bgMediaAudio.currentTime:window.__ytBridge.cur()):(bgHandoffMode==='video'?bgMediaAudio.currentTime:video.currentTime);if(isFinite(cur)&&cur>=b){if(isYt&&bgHandoffMode!=='yt')window.__ytBridge.seekTo(a);else if(bgHandoffMode)bgMediaAudio.currentTime=a;else video.currentTime=a;}};
+    const enforceAbLoop=()=>{const{a,b}=state.abLoop;if(a===null||b===null)return;const cur=bgHandoffMode==='video'?bgMediaAudio.currentTime:video.currentTime;if(isFinite(cur)&&cur>=b){if(bgHandoffMode)bgMediaAudio.currentTime=a;else video.currentTime=a;}};
     video.addEventListener('timeupdate',enforceAbLoop);
     setInterval(enforceAbLoop,120);
 
     const aoBtn=document.getElementById('audioOnlyBtn'),aoTog=document.getElementById('audioOnlyToggle');
-    function applyAudioOnlyVisuals(){const on=!!state.audioOnlyMode,isYt=window.__ytBridge?.active();if(on){if(video)video.style.opacity='0';if(ytFbMount)ytFbMount.style.opacity='0';if(audioVisualizerWrapper){audioVisualizerWrapper.classList.remove('hidden');audioVisualizerWrapper.classList.add('flex');}if(audioTrackTitle)audioTrackTitle.textContent=currentVideoTitle?.textContent||state.currentVideo?.name||'Audio-Only Stream';if(audioTrackFormatBadge)audioTrackFormatBadge.textContent='AUDIO ONLY • SAVER';if(audioVinylDisc){audioVinylDisc.classList.add('vinyl-spinning');audioVinylDisc.classList.toggle('vinyl-paused',window.__ytBridge?.active()?window.__ytBridge.paused():video.paused);}}else{if(!state.isCurrentAudio){if(video){video.classList.remove('hidden');video.style.opacity='';}if(ytFbMount)ytFbMount.style.opacity='';if(audioVisualizerWrapper){audioVisualizerWrapper.classList.add('hidden');audioVisualizerWrapper.classList.remove('flex');}if(audioVinylDisc)audioVinylDisc.classList.remove('vinyl-spinning');}}if(aoBtn){aoBtn.classList.toggle('bg-[#ff0022]',on);aoBtn.classList.toggle('text-white',on);}if(aoTog)aoTog.checked=on;if(isYt&&on&&bgHandoffMode!=='yt'){const src=ytFallbackMeta.audioBlobUrl||ytFallbackMeta.audioUrls?.[0];if(src){const pos=window.__ytBridge.cur()||0,muted=window.__ytBridge.muted(),playing=!window.__ytBridge.paused();bgHandoffMode='yt';try{ytPlayer?.pauseVideo?.();}catch(_){}startBgAudioAt(src,pos,state.playbackSpeed||1,muted?0:video.volume,{title:ytFallbackMeta.title,artist:ytFallbackMeta.artist,artworkUrl:ytFallbackMeta.vid?`https://i.ytimg.com/vi/${ytFallbackMeta.vid}/hqdefault.jpg`:null,duration:ytDur});if(!playing)bgMediaAudio.pause();}}else if(isYt&&!on&&bgHandoffMode==='yt'&&!document.hidden){window.__ytBridge.restoreFromBg();}}
+    function applyAudioOnlyVisuals(){const on=!!state.audioOnlyMode;if(on){if(video)video.style.opacity='0';if(audioVisualizerWrapper){audioVisualizerWrapper.classList.remove('hidden');audioVisualizerWrapper.classList.add('flex');}if(audioTrackTitle)audioTrackTitle.textContent=currentVideoTitle?.textContent||state.currentVideo?.name||'Audio-Only Stream';if(audioTrackFormatBadge)audioTrackFormatBadge.textContent='AUDIO ONLY • SAVER';if(audioVinylDisc){audioVinylDisc.classList.add('vinyl-spinning');audioVinylDisc.classList.toggle('vinyl-paused',video.paused);}}else{if(!state.isCurrentAudio){if(video){video.classList.remove('hidden');video.style.opacity='';}if(audioVisualizerWrapper){audioVisualizerWrapper.classList.add('hidden');audioVisualizerWrapper.classList.remove('flex');}if(audioVinylDisc)audioVinylDisc.classList.remove('vinyl-spinning');}}if(aoBtn){aoBtn.classList.toggle('bg-[#ff0022]',on);aoBtn.classList.toggle('text-white',on);}if(aoTog)aoTog.checked=on;}
     function setAudioOnlyMode(on){state.audioOnlyMode=!!on;applyAudioOnlyVisuals();showToast(state.audioOnlyMode?'🎵 Audio-Only Saver ON (Video hidden)':'🎬 Video Frame Restored');}
     if(aoBtn)aoBtn.addEventListener('click',e=>{e.stopPropagation();setAudioOnlyMode(!state.audioOnlyMode);});
     if(aoTog)aoTog.addEventListener('change',e=>setAudioOnlyMode(e.target.checked));
@@ -6140,8 +6767,7 @@
       if(lp.targetURL){
         try{
           const baseOrigin=(window.location.origin&&window.location.origin!=='null')?window.location.origin:TWA_ORIGIN;
-          const tu=new URL(lp.targetURL,baseOrigin),urls=extractQueryMediaUrls(tu.searchParams),yt=urls.find(extractYouTubeId)||extractYouTubeId(tu.searchParams.get('text')||'');
-          if(yt){state.inboundVideoLoaded=true;hideDirPermissionModal();playYouTubeStream(urls.find(extractYouTubeId)||tu.searchParams.get('text'),tu.searchParams.get('title'));return;}
+          const tu=new URL(lp.targetURL,baseOrigin),urls=extractQueryMediaUrls(tu.searchParams);
           if(urls.length){state.inboundVideoLoaded=true;hideDirPermissionModal();state.playlist=urls.map((u,i)=>({name:urls.length===1?(tu.searchParams.get('title')||'Shared Media'):`Shared Media #${i+1}`,size:0,type:'video/mp4',handle:null,file:null,url:u}));switchToPlayerView();playTrackAtIndex(0);return;}
           if(tu.searchParams.has('shared')){await checkInboundSharedMediaFromCache();}
         }catch(_){}
@@ -6149,7 +6775,7 @@
     }
     window.__handleLaunchParams=processLaunchParams;
     if(__pendingLaunchParams){const p=__pendingLaunchParams;__pendingLaunchParams=null;processLaunchParams(p);}
-    async function handleInboundQueryIntent(){if(state.inboundVideoLoaded||state.launchQueuePending||await checkInboundSharedMediaFromCache())return;const sp=getCombinedInboundParams(),urls=extractQueryMediaUrls(sp),ytCandidate=urls.find(extractYouTubeId)||[sp.get('url'),sp.get('text'),sp.get('video')].find(extractYouTubeId);if(ytCandidate){state.inboundVideoLoaded=true;hideDirPermissionModal();playYouTubeStream(ytCandidate,sp.get('title')||sp.get('name')||'');return;}if(urls.length>0){state.inboundVideoLoaded=true;hideDirPermissionModal();const t=sp.get('title')||sp.get('name')||'';state.playlist=urls.map((u,i)=>({name:urls.length===1?(t||'Shared Media'):`${t||'Shared Media'} #${i+1}`,size:0,type:'video/mp4',handle:null,file:null,url:u}));switchToPlayerView();video.style.objectFit=state.aspectMode||'contain';showToast(urls.length>1?`⚡ Opened ${urls.length} shared items`:'⚡ Opened shared media');playTrackAtIndex(0);}else if(sp.has('shared')||(isTwaContext()&&sp.toString().includes('shared'))){switchToPlayerView();video.style.objectFit=state.aspectMode||'contain';let n=0;const poll=async()=>{if(!(await checkInboundSharedMediaFromCache())&&n<15&&!state.inboundVideoLoaded){n++;setTimeout(poll,200);}};poll();}}
+    async function handleInboundQueryIntent(){if(state.inboundVideoLoaded||state.launchQueuePending||await checkInboundSharedMediaFromCache())return;const sp=getCombinedInboundParams(),urls=extractQueryMediaUrls(sp);if(urls.length>0){state.inboundVideoLoaded=true;hideDirPermissionModal();const t=sp.get('title')||sp.get('name')||'';state.playlist=urls.map((u,i)=>({name:urls.length===1?(t||'Shared Media'):`${t||'Shared Media'} #${i+1}`,size:0,type:'video/mp4',handle:null,file:null,url:u}));switchToPlayerView();video.style.objectFit=state.aspectMode||'contain';showToast(urls.length>1?`⚡ Opened ${urls.length} shared items`:'⚡ Opened shared media');playTrackAtIndex(0);}else if(sp.has('shared')||(isTwaContext()&&sp.toString().includes('shared'))){switchToPlayerView();video.style.objectFit=state.aspectMode||'contain';let n=0;const poll=async()=>{if(!(await checkInboundSharedMediaFromCache())&&n<15&&!state.inboundVideoLoaded){n++;setTimeout(poll,200);}};poll();}}
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',handleInboundQueryIntent);else handleInboundQueryIntent();window.addEventListener('load',handleInboundQueryIntent);
 
     // ==========================================
@@ -6691,7 +7317,7 @@
       if (audioEditorModal && !audioEditorModal.classList.contains('hidden')) return;
       if (settingsBackdrop && !settingsBackdrop.classList.contains('hidden')) return;
       if (playerView && playerView.classList.contains('hidden')) return;
-      if (state.isLocked || (!video.src && !window.__ytBridge?.active())) return;
+      if (state.isLocked || !video.src) return;
 
       const pressed = normalizeKeyToken(e);
       if (pressed === state.shortcuts.playPause) {
@@ -6796,15 +7422,27 @@
     // Boot, Native Bridge Hook & Splash Fade-Out
     updateHistoryUI();
     (() => {
+      window.addEventListener('bunny-permissions-result', (ev) => {
+        const detail = (ev && ev.detail) || {};
+        if (detail.granted) {
+          nativePermPermanentlyDenied = false;
+          updatePermissionBanner(false);
+          updatePermBannerButtons();
+          if (!state.nativeScanInProgress && (!state.nativeScanDone || state.folderVideos.length === 0)) {
+            scanNativeAndroidMedia(false, false, true);
+          }
+        } else {
+          nativePermPermanentlyDenied = !!detail.permanentlyDenied;
+          updatePermissionBanner(true);
+          updatePermBannerButtons();
+        }
+      });
+
       const tryNativeAutoScan = () => {
         if (window.__bunnyNative && window.__bunnyNative.isNative()) {
-          const scanLabel = document.querySelector('[data-i18n="mediaFoldersSub"]');
-          if (scanLabel) scanLabel.textContent = 'Full device storage scan (grouped by folder)';
-          if (selectFolderBtn) {
-            const labelEl = selectFolderBtn.querySelector('span');
-            if (labelEl) labelEl.textContent = '🔄 Scan Device';
-          }
-          scanNativeAndroidMedia(true, false);
+          applyNativeFoldersUI(false);
+          // Skip redundant JS popup on boot since MainActivity prompts immediately on launch
+          scanNativeAndroidMedia(true, false, true);
         }
       };
       if (window.__bunnyNative) tryNativeAutoScan();
