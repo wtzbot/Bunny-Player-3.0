@@ -248,7 +248,7 @@ async function startServer() {
     res.redirect(303, redir.pathname + redir.search);
   });
 
-  // Explicit PWA headers for manifest.json & service worker
+  // Explicit PWA headers for manifest.json, service worker & TWA assetlinks
   app.use((req, res, next) => {
     if (req.path === '/manifest.json') {
       res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
@@ -257,6 +257,10 @@ async function startServer() {
       res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.setHeader('Service-Worker-Allowed', '/');
+    } else if (req.path === '/.well-known/assetlinks.json') {
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      res.setHeader('Cache-Control', 'public, max-age=3600');
     }
     next();
   });
@@ -270,7 +274,16 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     app.use(express.static(path.resolve('dist')));
-    app.get('*', (_req, res) => {
+    app.get('*', (req, res) => {
+      if (
+        req.path === '/manifest.json' ||
+        req.path === '/sw.js' ||
+        req.path.startsWith('/.well-known/') ||
+        req.path.startsWith('/api/') ||
+        /\.(png|svg|ico|js|json|webmanifest|css|woff2?)$/i.test(req.path)
+      ) {
+        return res.status(404).end();
+      }
       res.sendFile(path.resolve('dist', 'index.html'));
     });
   }
