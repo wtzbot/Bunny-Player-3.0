@@ -1,0 +1,100 @@
+name: Build Bunny Player Android APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Initialize and sync Capacitor Android platform
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Inject Android storage permissions into AndroidManifest.xml
+        run: |
+          node -e '
+            const fs = require("fs");
+            const manifestPath = "android/app/src/main/AndroidManifest.xml";
+            let xml = fs.readFileSync(manifestPath, "utf8");
+            const perms = [
+              "android.permission.READ_MEDIA_VIDEO",
+              "android.permission.READ_MEDIA_AUDIO",
+              "android.permission.READ_EXTERNAL_STORAGE"
+            ];
+            for (const p of perms) {
+              if (!xml.includes(p)) {
+                const tag = `    <uses-permission android:name="${p}" />`;
+                if (xml.includes("</manifest>")) {
+                  xml = xml.replace("</manifest>", `${tag}\n</manifest>`);
+                }
+              }
+            }
+            if (!xml.includes("android:requestLegacyExternalStorage")) {
+              xml = xml.replace("<application", "<application\n        android:requestLegacyExternalStorage=\"true\"");
+            }
+            fs.writeFileSync(manifestPath, xml, "utf8");
+            console.log("Updated AndroidManifest.xml:\n" + xml);
+          '
+
+      - name: Copy Bunny Player cyber-bunny icon to Android launcher icons
+        run: |
+          if [ -f "public/icon-512.png" ]; then
+            for dir in android/app/src/main/res/mipmap-*; do
+              if [ -d "$dir" ]; then
+                cp public/icon-512.png "$dir/ic_launcher.png"
+                cp public/icon-512.png "$dir/ic_launcher_round.png"
+                if [ -f "$dir/ic_launcher_foreground.png" ]; then
+                  cp public/icon-512.png "$dir/ic_launcher_foreground.png"
+                fi
+              fi
+            done
+            if [ -f "android/app/src/main/res/values/ic_launcher_background.xml" ]; then
+              sed -i 's/#[0-9A-Fa-f]\{6\}/#090909/g' android/app/src/main/res/values/ic_launcher_background.xml
+            fi
+            echo "Copied public/icon-512.png to mipmap launcher icon folders."
+          else
+            echo "Warning: public/icon-512.png not found"
+            exit 1
+          fi
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload Bunny Player APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bunny-Player-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

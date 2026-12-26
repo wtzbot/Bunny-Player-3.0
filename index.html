@@ -2122,7 +2122,9 @@
       panX: 0,
       panY: 0,
       abLoop: { a: null, b: null },
-      audioOnlyMode: false
+      audioOnlyMode: false,
+      nativeScanDone: false,
+      nativeScanInProgress: false
     };
 
     // Capture OS / Browser "Open with" File Handling LaunchParams immediately before DOMContentLoaded
@@ -2441,7 +2443,46 @@
     // ==============================================================
     // 1. FILE SYSTEM ACCESS API & FOLDERS ENGINE
     // ==============================================================
+    async function scanNativeAndroidMedia(silent = false, forcePermission = false) {
+      const bridge = window.__bunnyNative;
+      if (!bridge || !bridge.isNative()) return false;
+      if (state.nativeScanInProgress) return false;
+      state.nativeScanInProgress = true;
+      try {
+        if (!silent) showToast('Scanning device storage for videos & audio...');
+        const res = await bridge.scanDeviceMedia({ forcePermission });
+        if (!res || !res.granted) {
+          if (!silent && res && res.denied) {
+            showToast('Storage permission needed. Tap "Select Folder" to allow access.');
+          }
+          return false;
+        }
+        state.nativeScanDone = true;
+        state.folderVideos = res.files || [];
+        state.playlist = [...state.folderVideos];
+        renderFolderVideosList(state.folderVideos);
+        if (!silent) {
+          if (state.folderVideos.length > 0) {
+            showToast(`Found ${state.folderVideos.length} media files on device!`);
+          } else {
+            showToast('No media files found in Movies, Download, DCIM, Videos, or Music.');
+          }
+        }
+        return true;
+      } catch (err) {
+        console.warn('Native Android scan error:', err);
+        if (!silent) showToast('Unable to scan device storage.');
+        return false;
+      } finally {
+        state.nativeScanInProgress = false;
+      }
+    }
+
     async function selectMediaFolder() {
+      if (window.__bunnyNative && window.__bunnyNative.isNative()) {
+        await scanNativeAndroidMedia(false, true);
+        return;
+      }
       if (window.showDirectoryPicker) {
         try {
           const dirHandle = await window.showDirectoryPicker({ mode: 'read' });
@@ -2574,9 +2615,10 @@
             <div class="flex-1 truncate">
               <h4 class="text-xs font-black text-gray-100 truncate group-hover:text-white leading-tight">${escapeHtml(item.name)}</h4>
               <div class="flex items-center space-x-2 text-[10px] text-gray-400 mt-1">
-                <span class="text-emerald-400 font-bold">${formatBytes(item.size)}</span>
+                <span class="text-emerald-400 font-bold">${item.size > 0 ? formatBytes(item.size) : 'Device'}</span>
                 <span>•</span>
                 <span class="text-gray-300">${mediaTypeLabel}</span>
+                ${item.folder ? `<span class="px-1.5 py-0.5 rounded bg-[#1f1f1f] border border-[#303030] text-[9px] text-gray-300 truncate max-w-[90px]">${escapeHtml(item.folder)}</span>` : ''}
               </div>
             </div>
           </div>
@@ -2592,6 +2634,7 @@
         }
 
         card.addEventListener('click', () => {
+          state.playlist = [...videos];
           switchToPlayerView();
           playTrackAtIndex(idx);
         });
@@ -3099,7 +3142,7 @@
       }
 
       video.disablePictureInPicture = false;
-      const isLocalCors = (!item.isRemoteStream || item.isLocalBlob) && /^(blob:|data:|\/)/i.test(item.url || '');
+      const isLocalCors = !item.isNativeFile && (!item.isRemoteStream || item.isLocalBlob) && /^(blob:|data:|\/)/i.test(item.url || '');
       if (isLocalCors) { video.crossOrigin = 'anonymous'; if (state.audioBoost > 100 || state.eqPreset !== 'standard') initWebAudio(); } else { video.removeAttribute('crossorigin'); }
       const itemThumb = item.ytThumb || (item.ytVid ? `https://i.ytimg.com/vi/${item.ytVid}/hqdefault.jpg` : null);
       if (typeof syncMediaSession === 'function') syncMediaSession({ title: item.name || 'Bunny Player', artist: item.artist || 'Bunny Player Pro Engine', artworkUrl: itemThumb, duration: 0, position: customSeekTime || 0, playbackRate: state.playbackSpeed || 1, playing: true });
@@ -4013,6 +4056,9 @@
       resetNavTabButtons();
       tabFoldersBtn.className = "h-full px-1 text-xs font-bold text-white border-b-2 border-[#ff0022] pb-1 transition flex items-center space-x-1 shrink-0";
       foldersView.classList.remove('hidden');
+      if (window.__bunnyNative && window.__bunnyNative.isNative() && !state.nativeScanDone && !state.nativeScanInProgress) {
+        scanNativeAndroidMedia(false, false);
+      }
     }
 
     function switchToHistoryView() {
@@ -6382,9 +6428,23 @@
     }
     window.addEventListener('resize', () => { if (audioEditorModal && !audioEditorModal.classList.contains('hidden')) drawWaveform(); });
 
-    // Boot & Splash Fade-Out
+    // Boot, Native Bridge Hook & Splash Fade-Out
     updateHistoryUI();
     (() => {
+      const tryNativeAutoScan = () => {
+        if (window.__bunnyNative && window.__bunnyNative.isNative()) {
+          const scanLabel = document.querySelector('[data-i18n="mediaFoldersSub"]');
+          if (scanLabel) scanLabel.textContent = 'Direct Android storage scan (Movies, Download, DCIM, Videos, Music)';
+          if (selectFolderBtn) {
+            const labelEl = selectFolderBtn.querySelector('span');
+            if (labelEl) labelEl.textContent = '🔄 Scan Device';
+          }
+          scanNativeAndroidMedia(true, false);
+        }
+      };
+      if (window.__bunnyNative) tryNativeAutoScan();
+      else window.addEventListener('bunny-native-ready', tryNativeAutoScan, { once: true });
+
       const sp = document.getElementById('appSplashScreen');
       if (!sp) return;
       const dismiss = () => {
@@ -6398,5 +6458,6 @@
       }
     })();
   </script>
+  <script type="module" src="/src/capacitor-bridge.ts"></script>
 </body>
 </html>
