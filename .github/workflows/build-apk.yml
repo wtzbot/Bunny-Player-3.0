@@ -354,14 +354,15 @@ jobs:
                   public void setOrientationMode(final String mode) {
                       runOnUiThread(() -> {
                           try {
-                              if ("sensor".equalsIgnoreCase(mode)) {
-                                  setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR);
-                              } else if ("landscape".equalsIgnoreCase(mode)) {
+                              if ("landscape".equalsIgnoreCase(mode) || "sensor_landscape".equalsIgnoreCase(mode)) {
                                   setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
-                              } else if ("portrait".equalsIgnoreCase(mode)) {
+                              } else if ("portrait".equalsIgnoreCase(mode) || "sensor_portrait".equalsIgnoreCase(mode)) {
                                   setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
-                              } else {
+                              } else if ("unspecified".equalsIgnoreCase(mode)) {
                                   setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                              } else {
+                                  // Default smart lock: never flip unexpectedly between portrait and landscape
+                                  setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
                               }
                           } catch (Exception ignored) {}
                       });

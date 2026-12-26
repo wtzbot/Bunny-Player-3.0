@@ -14,6 +14,10 @@ export interface NativeMediaFile {
   isNativeFile: true;
   isHidden?: boolean;
   isVaultFile?: boolean;
+  isBinFile?: boolean;
+  storedName?: string;
+  originalRelPath?: string;
+  deletedAt?: string;
   handle: null;
   file: null;
 }
@@ -59,7 +63,7 @@ interface AndroidDeviceBridge {
   setBrightness?: (level: number) => void;
   resetBrightness?: () => void;
   getBrightness?: () => number;
-  setOrientationMode?: (mode: 'sensor' | 'landscape' | 'portrait' | 'unspecified') => void;
+  setOrientationMode?: (mode: 'portrait' | 'landscape' | 'sensor_portrait' | 'sensor_landscape' | 'unspecified') => void;
 }
 
 interface BunnyNativeBridge {
@@ -75,15 +79,22 @@ interface BunnyNativeBridge {
     includeHidden?: boolean;
   }) => Promise<NativeScanResult>;
   deleteDeviceFile: (file: { relPath?: string; uri?: string }) => Promise<NativeDeleteResult>;
+  moveToRecycleBin: (file: { relPath?: string; uri?: string; name?: string }) => Promise<NativeVaultMoveResult>;
+  listRecycleBinMedia: () => Promise<NativeVaultListResult>;
+  restoreFromRecycleBin: (file: { relPath?: string; name?: string; originalRelPath?: string }) => Promise<NativeVaultMoveResult>;
+  deleteFromRecycleBin: (file: { relPath?: string; uri?: string; name?: string }) => Promise<NativeDeleteResult>;
+  emptyRecycleBin: () => Promise<{ ok: boolean; deletedCount: number; error?: string }>;
   moveToPrivateVault: (file: { relPath?: string; uri?: string; name?: string }) => Promise<NativeVaultMoveResult>;
   listVaultMedia: () => Promise<NativeVaultListResult>;
-  restoreFromPrivateVault: (file: { relPath?: string; name?: string }) => Promise<NativeVaultMoveResult>;
+  restoreFromPrivateVault: (file: { relPath?: string; name?: string; storedName?: string }) => Promise<NativeVaultMoveResult>;
+  prepareVaultPlayback: (file: { relPath?: string; uri?: string; name?: string }) => Promise<{ ok: boolean; url?: string; error?: string }>;
+  cleanupVaultPlaybackCache: () => Promise<void>;
   enterFullscreenImmersive: () => Promise<void>;
   exitFullscreenImmersive: () => Promise<void>;
   setScreenBrightness: (level01: number) => boolean;
   getScreenBrightness: () => number | null;
   resetScreenBrightness: () => void;
-  setOrientationMode: (mode: 'sensor' | 'landscape' | 'portrait' | 'unspecified') => void;
+  setOrientationMode: (mode: 'portrait' | 'landscape' | 'sensor_portrait' | 'sensor_landscape' | 'unspecified') => void;
 }
 
 declare global {
@@ -96,7 +107,12 @@ declare global {
   }
 }
 
-const VAULT_DIR = '.BunnyVault';
+const VAULT_DIR = 'Documents/BunnyVault';
+const LEGACY_VAULT_DIR = '.BunnyVault';
+const VAULT_EXT = '.bvault';
+const VAULT_PLAY_CACHE_DIR = 'bunny_vault_play';
+const BIN_DIR = '.BunnyBin';
+const BIN_META_KEY = 'bunny_bin_native_meta';
 const RESTORE_DIR = 'Movies';
 const FALLBACK_ROOT_FOLDERS = ['Movies', 'Download', 'DCIM', 'Videos', 'Music', 'Documents'];
 const PERM_REQUESTED_KEY = 'bunny_native_storage_requested';
@@ -137,22 +153,57 @@ function getMimeType(fileName: string): string | null {
   return VIDEO_MIME[ext] || AUDIO_MIME[ext] || null;
 }
 
-function isProtectedVaultPath(name: string, relPath: string): boolean {
+function isProtectedSpecialDir(dirName: string, name: string, relPath: string): boolean {
+  const target = dirName.toLowerCase();
   const lowerName = (name || '').toLowerCase();
   const lowerPath = (relPath || '').toLowerCase();
   return (
-    lowerName === VAULT_DIR.toLowerCase() ||
-    lowerPath === VAULT_DIR.toLowerCase() ||
-    lowerPath.startsWith(`${VAULT_DIR.toLowerCase()}/`) ||
-    lowerPath.includes(`/${VAULT_DIR.toLowerCase()}/`) ||
-    lowerPath.endsWith(`/${VAULT_DIR.toLowerCase()}`)
+    lowerName === target ||
+    lowerPath === target ||
+    lowerPath.startsWith(`${target}/`) ||
+    lowerPath.includes(`/${target}/`) ||
+    lowerPath.endsWith(`/${target}`)
   );
+}
+
+function stripVaultExt(fileName: string): string {
+  if (!fileName) return '';
+  return fileName.toLowerCase().endsWith(VAULT_EXT)
+    ? fileName.slice(0, -VAULT_EXT.length)
+    : fileName;
+}
+
+function ensureVaultExt(fileName: string): string {
+  const clean = sanitizeFileName(stripVaultExt(fileName));
+  return `${clean}${VAULT_EXT}`;
+}
+
+function isProtectedVaultPath(name: string, relPath: string): boolean {
+  const lowerPath = (relPath || '').replace(/\\/g, '/').replace(/^\/+/, '').toLowerCase();
+  const vaultLower = VAULT_DIR.toLowerCase();
+  if (
+    lowerPath === vaultLower ||
+    lowerPath.startsWith(`${vaultLower}/`) ||
+    lowerPath.includes(`/${vaultLower}/`) ||
+    lowerPath.endsWith(`/${vaultLower}`)
+  ) {
+    return true;
+  }
+  return isProtectedSpecialDir(LEGACY_VAULT_DIR, name, relPath);
+}
+
+function isProtectedBinPath(name: string, relPath: string): boolean {
+  return isProtectedSpecialDir(BIN_DIR, name, relPath);
+}
+
+function isProtectedAppDir(name: string, relPath: string): boolean {
+  return isProtectedVaultPath(name, relPath) || isProtectedBinPath(name, relPath);
 }
 
 function shouldSkipDir(name: string, relPath: string, includeHidden: boolean): boolean {
   if (!name) return true;
-  // ALWAYS exclude .BunnyVault regardless of Show Hidden Files toggle
-  if (isProtectedVaultPath(name, relPath)) return true;
+  // ALWAYS exclude .BunnyVault and .BunnyBin regardless of Show Hidden Files toggle
+  if (isProtectedAppDir(name, relPath)) return true;
 
   const normalized = relPath.toLowerCase();
   // Android 11+ restricts Android/data and Android/obb at OS level
@@ -233,6 +284,59 @@ async function resolveUniqueTargetPath(dir: string, fileName: string): Promise<{
   return { name: suffixed, relPath: candidate };
 }
 
+function normalizeExternalRelPath(rawRelPath?: string, rawUri?: string): string {
+  const tryClean = (input: string): string => {
+    if (!input) return '';
+    let s = input.trim();
+    if (!s) return '';
+    // Strip Capacitor WebView HTTP prefix if ever passed
+    s = s.replace(/^https?:\/\/localhost(?::\d+)?\/_capacitor_file_/i, '');
+    // Strip file:// scheme
+    s = s.replace(/^file:\/\//i, '');
+    // Safely decode percent-encoding (e.g. %20 -> space)
+    try {
+      s = decodeURIComponent(s);
+    } catch {
+      // Keep raw string if malformed percent sequence
+    }
+    // Strip common Android external storage absolute prefixes
+    s = s.replace(/^\/+storage\/emulated\/(?:0|legacy)\/?/i, '');
+    s = s.replace(/^\/+sdcard\/?/i, '');
+    s = s.replace(/^\/+mnt\/sdcard\/?/i, '');
+    s = s.replace(/^\/+/, '');
+    s = s.replace(/\/+/g, '/');
+    return s;
+  };
+
+  const fromRel = tryClean(rawRelPath || '');
+  if (fromRel && isSafeRelPath(fromRel)) return fromRel;
+
+  const fromUri = tryClean(rawUri || '');
+  if (fromUri && isSafeRelPath(fromUri)) return fromUri;
+
+  return fromRel || fromUri;
+}
+
+function getBinMetaMap(): Record<string, { originalRelPath?: string; deletedAt?: string }> {
+  try {
+    const raw = localStorage.getItem(BIN_META_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function setBinMetaEntry(name: string, meta: { originalRelPath?: string; deletedAt?: string } | null): void {
+  try {
+    const map = getBinMetaMap();
+    if (meta) map[name] = meta;
+    else delete map[name];
+    localStorage.setItem(BIN_META_KEY, JSON.stringify(map));
+  } catch {}
+}
+
 async function ensureDirectoryExists(dir: string): Promise<void> {
   try {
     await Filesystem.mkdir({
@@ -245,9 +349,9 @@ async function ensureDirectoryExists(dir: string): Promise<void> {
   }
 }
 
-async function ensureVaultDir(): Promise<void> {
-  await ensureDirectoryExists(VAULT_DIR);
-  const nomediaPath = `${VAULT_DIR}/.nomedia`;
+async function ensureHiddenAppDir(dir: string): Promise<void> {
+  await ensureDirectoryExists(dir);
+  const nomediaPath = `${dir}/.nomedia`;
   if (!(await fileExistsInExternal(nomediaPath))) {
     try {
       await Filesystem.writeFile({
@@ -257,9 +361,99 @@ async function ensureVaultDir(): Promise<void> {
         encoding: Encoding.UTF8,
       });
     } catch (err) {
-      console.warn('[BunnyVault] Could not create .nomedia:', err);
+      console.warn(`[BunnyStorage] Could not create ${dir}/.nomedia:`, err);
     }
   }
+}
+
+async function resolveUniqueVaultTargetPath(dir: string, cleanMediaName: string): Promise<{ displayName: string; storedName: string; relPath: string }> {
+  const cleanBase = sanitizeFileName(stripVaultExt(cleanMediaName));
+  let storedName = ensureVaultExt(cleanBase);
+  let candidate = `${dir}/${storedName}`;
+  if (!(await fileExistsInExternal(candidate))) {
+    return { displayName: cleanBase, storedName, relPath: candidate };
+  }
+  const suffixedBase = withTimestampSuffix(cleanBase);
+  storedName = ensureVaultExt(suffixedBase);
+  candidate = `${dir}/${storedName}`;
+  return { displayName: suffixedBase, storedName, relPath: candidate };
+}
+
+async function migrateLegacyVaultIfPresent(): Promise<void> {
+  try {
+    const legacy = await Filesystem.readdir({
+      directory: Directory.ExternalStorage,
+      path: LEGACY_VAULT_DIR,
+    });
+    const entries = legacy.files || [];
+    for (const entry of entries) {
+      const name = entry.name || '';
+      if (!name || name === '.nomedia' || entry.type === 'directory') continue;
+      const fromPath = `${LEGACY_VAULT_DIR}/${name}`;
+      const target = await resolveUniqueVaultTargetPath(VAULT_DIR, name);
+      try {
+        await moveFileExternal(fromPath, target.relPath);
+      } catch (err) {
+        console.warn('[BunnyVault] Legacy migration skipped for', name, err);
+      }
+    }
+  } catch {
+    // Legacy .BunnyVault does not exist — nothing to migrate
+  }
+}
+
+async function ensureVaultDir(): Promise<void> {
+  await ensureHiddenAppDir(VAULT_DIR);
+}
+
+async function ensureBinDir(): Promise<void> {
+  await ensureHiddenAppDir(BIN_DIR);
+}
+
+async function deleteExternalFileRobust(rawRelPath?: string, rawUri?: string): Promise<NativeDeleteResult> {
+  const cleanRel = normalizeExternalRelPath(rawRelPath, rawUri);
+  let lastError = 'Unable to delete file from device storage.';
+
+  if (cleanRel && isSafeRelPath(cleanRel)) {
+    try {
+      await Filesystem.deleteFile({ directory: Directory.ExternalStorage, path: cleanRel });
+      return { ok: true };
+    } catch (err) {
+      lastError = err instanceof Error ? err.message : String(err);
+    }
+  }
+
+  // Fallback with raw relPath (in case of unusual encoding)
+  const rawRelTrim = (rawRelPath || '').replace(/^\/+/, '').trim();
+  if (rawRelTrim && rawRelTrim !== cleanRel && isSafeRelPath(rawRelTrim)) {
+    try {
+      await Filesystem.deleteFile({ directory: Directory.ExternalStorage, path: rawRelTrim });
+      return { ok: true };
+    } catch (err) {
+      lastError = err instanceof Error ? err.message : String(err);
+    }
+  }
+
+  // Fallback with absolute file:// URI
+  if (rawUri && rawUri.trim()) {
+    const uriStr = rawUri.trim();
+    try {
+      await Filesystem.deleteFile({ path: uriStr });
+      return { ok: true };
+    } catch (err) {
+      lastError = err instanceof Error ? err.message : String(err);
+    }
+    if (!uriStr.startsWith('file://') && cleanRel) {
+      try {
+        await Filesystem.deleteFile({ path: `file:///storage/emulated/0/${cleanRel}` });
+        return { ok: true };
+      } catch (err) {
+        lastError = err instanceof Error ? err.message : String(err);
+      }
+    }
+  }
+
+  return { ok: false, error: lastError };
 }
 
 async function moveFileExternal(fromPath: string, toPath: string): Promise<void> {
@@ -365,7 +559,7 @@ async function scanDirectory(
   out: NativeMediaFile[]
 ): Promise<boolean> {
   if (depth > MAX_SCAN_DEPTH) return false;
-  if (relPath && isProtectedVaultPath('', relPath)) return false;
+  if (relPath && isProtectedAppDir('', relPath)) return false;
 
   const dirKey = relPath.toLowerCase();
   if (seenDirs.has(dirKey)) return false;
@@ -393,8 +587,8 @@ async function scanDirectory(
 
     const childPath = relPath ? `${relPath}/${name}` : name;
 
-    // Never expose .BunnyVault in normal scans
-    if (isProtectedVaultPath(name, childPath)) continue;
+    // Never expose .BunnyVault or .BunnyBin in normal scans
+    if (isProtectedAppDir(name, childPath)) continue;
 
     if (entry.type === 'directory') {
       if (shouldSkipDir(name, childPath, includeHidden)) continue;
@@ -496,31 +690,160 @@ const bridge: BunnyNativeBridge = {
     if (!Capacitor.isNativePlatform()) {
       return { ok: false, error: 'Not running on native Android' };
     }
-
     const relPath = typeof file?.relPath === 'string' ? file.relPath.trim() : '';
     const uri = typeof file?.uri === 'string' ? file.uri.trim() : '';
     if (!relPath && !uri) return { ok: false, error: 'Missing file path' };
+    return deleteExternalFileRobust(relPath, uri);
+  },
 
-    let lastError = 'Unable to delete file from device storage.';
-    if (relPath && isSafeRelPath(relPath)) {
-      try {
-        await Filesystem.deleteFile({ directory: Directory.ExternalStorage, path: relPath });
-        return { ok: true };
-      } catch (err) {
-        lastError = err instanceof Error ? err.message : String(err);
-      }
+  moveToRecycleBin: async (file): Promise<NativeVaultMoveResult> => {
+    if (!Capacitor.isNativePlatform()) {
+      return { ok: false, error: 'Not running on native Android' };
     }
-
-    if (uri) {
-      try {
-        await Filesystem.deleteFile({ path: uri });
-        return { ok: true };
-      } catch (err) {
-        lastError = err instanceof Error ? err.message : String(err);
-      }
+    const cleanFrom = normalizeExternalRelPath(file?.relPath, file?.uri);
+    const fileName = sanitizeFileName(file?.name || cleanFrom || 'media.mp4');
+    if (!cleanFrom || !isSafeRelPath(cleanFrom)) {
+      return { ok: false, error: 'Invalid source file path' };
     }
+    try {
+      await ensureBinDir();
+      const target = await resolveUniqueTargetPath(BIN_DIR, fileName);
+      await moveFileExternal(cleanFrom, target.relPath);
+      setBinMetaEntry(target.name, {
+        originalRelPath: cleanFrom,
+        deletedAt: new Date().toLocaleDateString(),
+      });
+      return { ok: true, name: target.name, path: target.relPath };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn('[BunnyBin] moveToRecycleBin failed:', msg);
+      return { ok: false, error: msg };
+    }
+  },
 
-    return { ok: false, error: lastError };
+  listRecycleBinMedia: async (): Promise<NativeVaultListResult> => {
+    if (!Capacitor.isNativePlatform()) {
+      return { ok: false, files: [], error: 'Not running on native Android' };
+    }
+    try {
+      await ensureBinDir();
+      const metaMap = getBinMetaMap();
+      const res = await Filesystem.readdir({
+        directory: Directory.ExternalStorage,
+        path: BIN_DIR,
+      });
+      const files: NativeMediaFile[] = [];
+      for (const entry of res.files || []) {
+        const name = entry.name || '';
+        if (!name || name === '.nomedia' || entry.type === 'directory') continue;
+        const mime = getMimeType(name);
+        if (!mime) continue;
+        const childPath = `${BIN_DIR}/${name}`;
+        let uri = entry.uri || '';
+        if (!uri) {
+          try {
+            const uriRes = await Filesystem.getUri({ directory: Directory.ExternalStorage, path: childPath });
+            uri = uriRes.uri || '';
+          } catch {
+            continue;
+          }
+        }
+        if (!uri) continue;
+        const m = metaMap[name] || {};
+        files.push({
+          name,
+          size: typeof entry.size === 'number' ? entry.size : 0,
+          mtime: normalizeMtime(entry.mtime),
+          type: mime,
+          folder: 'Recycle Bin',
+          relPath: childPath,
+          uri,
+          url: Capacitor.convertFileSrc(uri),
+          isNativeFile: true,
+          isHidden: true,
+          isBinFile: true,
+          originalRelPath: m.originalRelPath,
+          deletedAt: m.deletedAt || (entry.mtime ? new Date(normalizeMtime(entry.mtime)).toLocaleDateString() : ''),
+          handle: null,
+          file: null,
+        });
+      }
+      files.sort((a, b) => b.mtime - a.mtime);
+      return { ok: true, files };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn('[BunnyBin] listRecycleBinMedia failed:', msg);
+      return { ok: false, files: [], error: msg };
+    }
+  },
+
+  restoreFromRecycleBin: async (file): Promise<NativeVaultMoveResult> => {
+    if (!Capacitor.isNativePlatform()) {
+      return { ok: false, error: 'Not running on native Android' };
+    }
+    const name = sanitizeFileName(file?.name || '');
+    const fromPath = normalizeExternalRelPath(file?.relPath) || `${BIN_DIR}/${name}`;
+    if (!isProtectedBinPath('', fromPath)) {
+      return { ok: false, error: 'Invalid Recycle Bin file path' };
+    }
+    try {
+      const meta = getBinMetaMap()[name];
+      const origRel = normalizeExternalRelPath(file?.originalRelPath || meta?.originalRelPath);
+      const lastSlash = origRel.lastIndexOf('/');
+      const targetDir = lastSlash > 0 ? origRel.slice(0, lastSlash) : RESTORE_DIR;
+      await ensureDirectoryExists(targetDir);
+      const target = await resolveUniqueTargetPath(targetDir, name);
+      await moveFileExternal(fromPath, target.relPath);
+      setBinMetaEntry(name, null);
+      return { ok: true, name: target.name, path: target.relPath };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn('[BunnyBin] restoreFromRecycleBin failed:', msg);
+      return { ok: false, error: msg };
+    }
+  },
+
+  deleteFromRecycleBin: async (file): Promise<NativeDeleteResult> => {
+    if (!Capacitor.isNativePlatform()) {
+      return { ok: false, error: 'Not running on native Android' };
+    }
+    const name = sanitizeFileName(file?.name || '');
+    const fromPath = normalizeExternalRelPath(file?.relPath, file?.uri) || `${BIN_DIR}/${name}`;
+    if (!isProtectedBinPath('', fromPath)) {
+      return { ok: false, error: 'Invalid Recycle Bin file path' };
+    }
+    const res = await deleteExternalFileRobust(fromPath, file?.uri);
+    if (res.ok && name) {
+      setBinMetaEntry(name, null);
+    }
+    return res;
+  },
+
+  emptyRecycleBin: async (): Promise<{ ok: boolean; deletedCount: number; error?: string }> => {
+    if (!Capacitor.isNativePlatform()) {
+      return { ok: false, deletedCount: 0, error: 'Not running on native Android' };
+    }
+    try {
+      await ensureBinDir();
+      const res = await Filesystem.readdir({
+        directory: Directory.ExternalStorage,
+        path: BIN_DIR,
+      });
+      let deletedCount = 0;
+      for (const entry of res.files || []) {
+        const name = entry.name || '';
+        if (!name || name === '.nomedia' || entry.type === 'directory') continue;
+        const del = await deleteExternalFileRobust(`${BIN_DIR}/${name}`, entry.uri);
+        if (del.ok) {
+          deletedCount++;
+          setBinMetaEntry(name, null);
+        }
+      }
+      return { ok: true, deletedCount };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      return { ok: false, deletedCount: 0, error: msg };
+    }
   },
 
   moveToPrivateVault: async (file): Promise<NativeVaultMoveResult> => {
@@ -528,17 +851,18 @@ const bridge: BunnyNativeBridge = {
       return { ok: false, error: 'Not running on native Android' };
     }
 
-    const relPath = typeof file?.relPath === 'string' ? file.relPath.trim() : '';
-    const fileName = sanitizeFileName(file?.name || relPath || 'media.mp4');
+    const relPath = normalizeExternalRelPath(file?.relPath, file?.uri);
+    const rawName = sanitizeFileName(file?.name || relPath || 'media.mp4');
     if (!relPath || !isSafeRelPath(relPath)) {
       return { ok: false, error: 'Invalid source file path' };
     }
 
     try {
       await ensureVaultDir();
-      const target = await resolveUniqueTargetPath(VAULT_DIR, fileName);
+      // Store inside Documents/BunnyVault/ with .bvault extension masking
+      const target = await resolveUniqueVaultTargetPath(VAULT_DIR, rawName);
       await moveFileExternal(relPath, target.relPath);
-      return { ok: true, name: target.name, path: target.relPath };
+      return { ok: true, name: target.displayName, path: target.relPath };
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       console.warn('[BunnyVault] moveToPrivateVault failed:', msg);
@@ -553,6 +877,8 @@ const bridge: BunnyNativeBridge = {
 
     try {
       await ensureVaultDir();
+      await migrateLegacyVaultIfPresent();
+
       const res = await Filesystem.readdir({
         directory: Directory.ExternalStorage,
         path: VAULT_DIR,
@@ -560,12 +886,14 @@ const bridge: BunnyNativeBridge = {
 
       const files: NativeMediaFile[] = [];
       for (const entry of res.files || []) {
-        const name = entry.name || '';
-        if (!name || name === '.nomedia' || entry.type === 'directory') continue;
-        const mime = getMimeType(name);
+        const storedName = entry.name || '';
+        if (!storedName || storedName === '.nomedia' || entry.type === 'directory') continue;
+
+        const displayName = stripVaultExt(storedName);
+        const mime = getMimeType(displayName);
         if (!mime) continue;
 
-        const childPath = `${VAULT_DIR}/${name}`;
+        const childPath = `${VAULT_DIR}/${storedName}`;
         let uri = entry.uri || '';
         if (!uri) {
           try {
@@ -578,7 +906,8 @@ const bridge: BunnyNativeBridge = {
         if (!uri) continue;
 
         files.push({
-          name,
+          name: displayName,
+          storedName,
           size: typeof entry.size === 'number' ? entry.size : 0,
           mtime: normalizeMtime(entry.mtime),
           type: mime,
@@ -608,15 +937,17 @@ const bridge: BunnyNativeBridge = {
       return { ok: false, error: 'Not running on native Android' };
     }
 
-    const name = sanitizeFileName(file?.name || '');
-    const fromPath = file?.relPath && isSafeRelPath(file.relPath) ? file.relPath : `${VAULT_DIR}/${name}`;
+    const storedHint = sanitizeFileName(file?.storedName || file?.name || '');
+    const fromPath = normalizeExternalRelPath(file?.relPath) || `${VAULT_DIR}/${ensureVaultExt(storedHint)}`;
     if (!isProtectedVaultPath('', fromPath)) {
       return { ok: false, error: 'Invalid vault file path' };
     }
 
+    // Strip .bvault extension cleanly when restoring to Movies/
+    const cleanRestoreName = sanitizeFileName(stripVaultExt(file?.name || storedHint || 'media.mp4'));
     try {
       await ensureDirectoryExists(RESTORE_DIR);
-      const target = await resolveUniqueTargetPath(RESTORE_DIR, name);
+      const target = await resolveUniqueTargetPath(RESTORE_DIR, cleanRestoreName);
       await moveFileExternal(fromPath, target.relPath);
       return { ok: true, name: target.name, path: target.relPath };
     } catch (err) {
@@ -624,6 +955,60 @@ const bridge: BunnyNativeBridge = {
       console.warn('[BunnyVault] restoreFromPrivateVault failed:', msg);
       return { ok: false, error: msg };
     }
+  },
+
+  prepareVaultPlayback: async (file): Promise<{ ok: boolean; url?: string; error?: string }> => {
+    if (!Capacitor.isNativePlatform()) {
+      return { ok: false, error: 'Not running on native Android' };
+    }
+    const fromPath = normalizeExternalRelPath(file?.relPath);
+    if (!fromPath || !isProtectedVaultPath('', fromPath)) {
+      return { ok: false, error: 'Invalid vault file path' };
+    }
+    const cleanName = sanitizeFileName(stripVaultExt(file?.name || fromPath.split('/').pop() || 'media.mp4'));
+    const cachePath = `${VAULT_PLAY_CACHE_DIR}/${cleanName}`;
+    try {
+      try {
+        await Filesystem.mkdir({
+          directory: Directory.Cache,
+          path: VAULT_PLAY_CACHE_DIR,
+          recursive: true,
+        });
+      } catch {}
+      try {
+        await Filesystem.deleteFile({
+          directory: Directory.Cache,
+          path: cachePath,
+        });
+      } catch {}
+      await Filesystem.copy({
+        directory: Directory.ExternalStorage,
+        from: fromPath,
+        toDirectory: Directory.Cache,
+        to: cachePath,
+      });
+      const uriRes = await Filesystem.getUri({
+        directory: Directory.Cache,
+        path: cachePath,
+      });
+      if (!uriRes?.uri) return { ok: false, error: 'Could not resolve temporary playback URI' };
+      return { ok: true, url: Capacitor.convertFileSrc(uriRes.uri) };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn('[BunnyVault] prepareVaultPlayback failed:', msg);
+      return { ok: false, error: msg };
+    }
+  },
+
+  cleanupVaultPlaybackCache: async (): Promise<void> => {
+    if (!Capacitor.isNativePlatform()) return;
+    try {
+      await Filesystem.rmdir({
+        directory: Directory.Cache,
+        path: VAULT_PLAY_CACHE_DIR,
+        recursive: true,
+      });
+    } catch {}
   },
 
   enterFullscreenImmersive: async (): Promise<void> => {
@@ -675,7 +1060,7 @@ const bridge: BunnyNativeBridge = {
     } catch {}
   },
 
-  setOrientationMode: (mode: 'sensor' | 'landscape' | 'portrait' | 'unspecified'): void => {
+  setOrientationMode: (mode: 'portrait' | 'landscape' | 'sensor_portrait' | 'sensor_landscape' | 'unspecified'): void => {
     if (!Capacitor.isNativePlatform()) return;
     try {
       window.AndroidBridge?.setOrientationMode?.(mode);

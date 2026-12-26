@@ -49,8 +49,9 @@
 
   <style>
     :root{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-    html,body{background:#0a0a0a!important;color:#fff;overflow-x:hidden;width:100%;height:100%;min-height:100dvh;margin:0;padding:0;touch-action:pan-y;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+    html,body{background:#0a0a0a!important;color:#fff;overflow-x:hidden;width:100%;height:100dvh;min-height:100dvh;margin:0;padding:0;touch-action:pan-y;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
     .safe-pt{padding-top:env(safe-area-inset-top,0px)}.safe-pb{padding-bottom:env(safe-area-inset-bottom,0px)}
+    @media (max-width:379px){.hide-under-380{display:none!important}}
     input[type=range]{-webkit-appearance:none;background:#2e2e2e;height:6px;border-radius:9999px;outline:none;transition:height .2s cubic-bezier(.4,0,.2,1)}
     input[type=range]:hover{height:8px}
     input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;height:18px;width:18px;border-radius:50%;background:#ff0022;box-shadow:0 0 12px rgba(255,0,34,.9);cursor:pointer;border:2px solid #fff;transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s ease}
@@ -59,9 +60,9 @@
     input[type=range]::-moz-range-thumb{height:18px;width:18px;border-radius:50%;background:#ff0022;box-shadow:0 0 12px rgba(255,0,34,.9);cursor:pointer;border:2px solid #fff;transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s ease}
     input[type=range]:hover::-moz-range-thumb{transform:scale(1.18);box-shadow:0 0 16px rgba(255,0,34,1)}
     input[type=range]:active::-moz-range-thumb{transform:scale(1.38);box-shadow:0 0 24px rgba(255,0,34,1)}
-    .fs-portrait,.fs-rotated-180{position:fixed!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;z-index:9999!important;background:#000!important;transform-origin:center center!important;margin:0!important}
+    .fs-portrait,.fs-rotated-180{position:fixed!important;top:0!important;left:0!important;width:100vw!important;height:100dvh!important;z-index:9999!important;background:#000!important;transform-origin:center center!important;margin:0!important}
     .fs-portrait{transform:rotate(0deg)!important}.fs-rotated-180{transform:rotate(180deg)!important}
-    .fs-rotated-90,.fs-rotated-270{position:fixed!important;top:50%!important;left:50%!important;width:100vh!important;height:100vw!important;margin-top:-50vw!important;margin-left:-50vh!important;z-index:9999!important;background:#000!important;transform-origin:center center!important}
+    .fs-rotated-90,.fs-rotated-270{position:fixed!important;top:50%!important;left:50%!important;width:100dvh!important;height:100vw!important;margin-top:-50vw!important;margin-left:-50dvh!important;z-index:9999!important;background:#000!important;transform-origin:center center!important}
     .fs-rotated-90{transform:rotate(90deg)!important}.fs-rotated-270{transform:rotate(270deg)!important}
     @keyframes pulseRed{0%,100%{box-shadow:0 0 15px rgba(255,0,34,.35)}50%{box-shadow:0 0 28px rgba(255,0,34,.8)}}
     .pulse-brand{animation:pulseRed 2.2s infinite}
@@ -76,16 +77,28 @@
     @keyframes vinyl-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
     .vinyl-spinning{animation:vinyl-spin 5s linear infinite}
     .vinyl-paused{animation-play-state:paused!important}
-    @keyframes fabBounceIn{0%{opacity:0;transform:translateY(22px) scale(.65)}70%{opacity:1;transform:translateY(-3px) scale(1.06)}100%{opacity:1;transform:translateY(0) scale(1)}}
-    .fab-bounce-cluster>button{animation:fabBounceIn .52s cubic-bezier(.34,1.56,.64,1) backwards}
-    .fab-bounce-cluster>button:nth-child(1){animation-delay:.06s}
-    .fab-bounce-cluster>button:nth-child(2){animation-delay:.14s}
-    .fab-bounce-cluster>button:nth-child(3){animation-delay:.22s}
-    @media (prefers-reduced-motion:reduce){.fab-bounce-cluster>button{animation:none}.controls-fade.controls-fade,.controls-fade.controls-fade *{transition-duration:.01ms!important}}
+    /* Expandable Speed-Dial Floating Action Menu */
+    .speed-dial-menu{pointer-events:none}
+    .speed-dial-open .speed-dial-menu{pointer-events:auto}
+    .speed-dial-item{opacity:0;transform:translateY(16px) scale(.6);pointer-events:none;transition:opacity .2s ease,transform .28s cubic-bezier(.34,1.56,.64,1)}
+    .speed-dial-open .speed-dial-item{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+    .speed-dial-open .speed-dial-item:nth-child(4){transition-delay:.02s}
+    .speed-dial-open .speed-dial-item:nth-child(3){transition-delay:.06s}
+    .speed-dial-open .speed-dial-item:nth-child(2){transition-delay:.10s}
+    .speed-dial-open .speed-dial-item:nth-child(1){transition-delay:.14s}
+    .speed-dial-item:nth-child(1){transition-delay:0s}
+    .speed-dial-item:nth-child(2){transition-delay:.02s}
+    .speed-dial-item:nth-child(3){transition-delay:.04s}
+    .speed-dial-item:nth-child(4){transition-delay:.06s}
+    #speedDialToggleIcon{transition:transform .28s cubic-bezier(.34,1.56,.64,1)}
+    .speed-dial-open #speedDialToggleIcon{transform:rotate(45deg)}
+    .speed-dial-open #speedDialToggleBtn{background:#181818!important;border-color:rgba(255,0,34,.7)!important;box-shadow:0 0 20px rgba(255,0,34,.45)!important}
+    .speed-dial-backdrop-open{opacity:1!important;pointer-events:auto!important}
+    @media (prefers-reduced-motion:reduce){.speed-dial-item,#speedDialToggleIcon{transition:none}.controls-fade.controls-fade,.controls-fade.controls-fade *{transition-duration:.01ms!important}}
     .no-scroll::-webkit-scrollbar{display:none}.no-scroll{-ms-overflow-style:none;scrollbar-width:none}
   </style>
 </head>
-<body class="bg-[#090909] text-white flex flex-col h-full overflow-hidden select-none">
+<body class="bg-[#090909] text-white flex flex-col h-[100dvh] min-h-[100dvh] overflow-hidden select-none">
 
   <!-- Official Cyber-Bunny Splash / Loading Screen -->
   <div id="appSplashScreen" class="fixed inset-0 z-[10000] bg-[#090909] flex flex-col items-center justify-center transition-opacity duration-500 ease-out">
@@ -102,50 +115,50 @@
   <!-- ========================================== -->
   <!-- 1. MOBILE APP HEADER: UNIFIED SLEEK TABS   -->
   <!-- ========================================== -->
-  <header class="w-full bg-[#0d0d0d] border-b border-[#1f1f1f] px-3.5 sm:px-4 safe-pt flex items-center justify-between z-30 shrink-0 h-14">
-    <div class="flex items-center space-x-2">
+  <header class="w-full bg-[#0d0d0d] border-b border-[#1f1f1f] px-3 sm:px-4 safe-pt flex items-center justify-between gap-2 z-30 shrink-0 min-h-[56px]">
+    <div class="flex items-center space-x-2 min-w-0 shrink">
       <!-- Bunny Player Official Cyber-Bunny Logo -->
-      <div class="w-[38px] h-[38px] rounded-[10px] bg-[#090909] border border-[#FF1744]/40 flex items-center justify-center shadow-[0_0_12px_rgba(255,23,68,0.4)] overflow-hidden shrink-0">
+      <div class="w-9 h-9 sm:w-[38px] sm:h-[38px] rounded-[10px] bg-[#090909] border border-[#FF1744]/40 flex items-center justify-center shadow-[0_0_12px_rgba(255,23,68,0.4)] overflow-hidden shrink-0">
         <img src="/assets/aistudio/IMG-20261226-WA0004_85e00627.jpg" alt="Bunny Player" class="w-full h-full object-contain bg-[#090909] p-0.5" />
       </div>
-      <div class="flex flex-col justify-center">
-        <h1 class="text-xs sm:text-sm font-black tracking-wider flex items-center leading-none">
+      <div class="flex flex-col justify-center min-w-0">
+        <h1 class="text-xs sm:text-sm font-black tracking-wider flex items-center leading-none whitespace-nowrap">
           BUNNY<span class="text-[#FF1744] ml-0.5 drop-shadow-[0_0_8px_rgba(255,23,68,0.65)]">PLAYER</span>
         </h1>
-        <span class="text-[8px] sm:text-[9px] text-gray-400 font-semibold tracking-tight uppercase leading-none mt-0.5" data-i18n="engineSub">Pro Engine</span>
+        <span class="hide-under-380 text-[8px] sm:text-[9px] text-gray-400 font-semibold tracking-tight uppercase leading-none mt-0.5 whitespace-nowrap" data-i18n="engineSub">Pro Engine</span>
       </div>
     </div>
 
-    <!-- Header Navigation: Folders (default), Player, History + Vault Lock -->
-    <div class="flex items-center space-x-3 sm:space-x-4 h-full pt-1">
-      <button id="pwaInstallBtn" class="hidden text-[11px] bg-[#ff0022]/20 text-[#ff0022] border border-[#ff0022]/40 px-2 py-0.5 rounded-full font-semibold items-center space-x-1 active:scale-95 transition">
+    <!-- Compact Icon-Only Header Navigation: Folders, History, Settings -->
+    <div class="flex items-center space-x-2 shrink-0 py-2">
+      <button id="pwaInstallBtn" class="hidden text-[10px] bg-[#ff0022]/20 text-[#ff0022] border border-[#ff0022]/40 px-2 py-1 rounded-full font-semibold items-center space-x-1 active:scale-95 transition shrink-0">
         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
         </svg>
-        <span data-i18n="install">Install</span>
+        <span class="hide-under-380" data-i18n="install">Install</span>
       </button>
 
-      <!-- 1. Folders Tab Button (Active default - KM Player home) -->
-      <button id="tabFoldersBtn" class="h-full px-1 text-xs font-bold text-white border-b-2 border-[#ff0022] pb-1 transition flex items-center space-x-1 shrink-0">
-        <span data-i18n="tabFolders">Folders</span>
-        <span id="foldersCountBadge" class="hidden bg-[#ff0022] text-[9px] text-white font-black px-1.5 py-0.2 rounded-full min-w-[14px] text-center">0</span>
+      <!-- 1. Folders Icon Button (Active default - KM Player home) -->
+      <button id="tabFoldersBtn" type="button" title="Folders & Library" aria-label="Folders and Library" class="relative w-9 h-9 rounded-xl bg-[#ff0022]/15 border border-[#ff0022]/60 text-[#ff0022] flex items-center justify-center transition active:scale-95 shrink-0">
+        <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+        </svg>
+        <span id="foldersCountBadge" class="hidden absolute -top-1.5 -right-1.5 bg-[#ff0022] text-[9px] text-white font-black leading-none px-1 py-0.5 rounded-full min-w-[16px] text-center border border-[#0d0d0d] shadow">0</span>
       </button>
 
-      <!-- 2. Player Tab Button -->
-      <button id="tabPlayerBtn" class="h-full px-1 text-xs font-medium text-gray-400 hover:text-white border-b-2 border-transparent pb-1 transition flex items-center space-x-1 shrink-0">
-        <span data-i18n="tabPlayer">Player</span>
+      <!-- 2. Watch History Icon Button -->
+      <button id="tabHistoryBtn" type="button" title="Watch History" aria-label="Watch History" class="relative w-9 h-9 rounded-xl bg-[#161616] hover:bg-[#1f1f1f] border border-[#2a2a2a] text-gray-300 hover:text-white flex items-center justify-center transition active:scale-95 shrink-0">
+        <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span id="historyBadge" class="absolute -top-1.5 -right-1.5 bg-[#ff0022] text-[9px] text-white font-black leading-none px-1 py-0.5 rounded-full min-w-[16px] text-center border border-[#0d0d0d] shadow">0</span>
       </button>
 
-      <!-- 3. Watch History Tab Button -->
-      <button id="tabHistoryBtn" class="h-full px-1 text-xs font-medium text-gray-400 hover:text-white border-b-2 border-transparent pb-1 transition flex items-center space-x-1 shrink-0">
-        <span data-i18n="tabHistory">History</span>
-        <span id="historyBadge" class="bg-[#ff0022] text-[9px] text-white font-black px-1.5 py-0.2 rounded-full min-w-[14px] text-center">0</span>
-      </button>
-
-      <!-- Private Vault Lock Button -->
-      <button id="vaultLockBtn" type="button" title="Private Vault" aria-label="Open Private Vault" class="mb-1 w-8 h-8 rounded-xl bg-[#161616] hover:bg-[#ff0022]/20 border border-[#2a2a2a] hover:border-[#ff0022]/50 text-gray-300 hover:text-[#ff0022] flex items-center justify-center transition active:scale-95 shrink-0">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+      <!-- 3. App Settings Gear Button -->
+      <button id="headerSettingsBtn" type="button" title="App Settings" aria-label="Open App Settings" class="w-9 h-9 rounded-xl bg-[#161616] hover:bg-[#ff0022]/20 border border-[#2a2a2a] hover:border-[#ff0022]/50 text-gray-300 hover:text-[#ff0022] flex items-center justify-center transition active:scale-95 shrink-0">
+        <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
         </svg>
       </button>
     </div>
@@ -154,7 +167,7 @@
   <!-- ========================================== -->
   <!-- 2. MAIN VIEW CONTAINER                     -->
   <!-- ========================================== -->
-  <main class="flex-1 relative overflow-y-auto overflow-x-hidden no-scroll flex flex-col bg-[#0a0a0a] safe-pb">
+  <main class="flex-1 relative overflow-y-auto overflow-x-hidden no-scroll flex flex-col bg-[#0a0a0a] safe-pb pb-24">
     
     <!-- ========================================== -->
     <!-- TAB A: PLAYER VIEW                         -->
@@ -318,19 +331,19 @@
         <!-- ============================================================== -->
         <!-- LARGE MOBILE CONTROLS OVERLAY (≥44px HITBOXES, 2s SMOOTH FADE) -->
         <!-- ============================================================== -->
-        <div id="playerOverlay" class="controls-fade absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/80 flex flex-col justify-between p-3 sm:p-5 z-30">
+        <div id="playerOverlay" class="controls-fade absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/80 flex flex-col justify-between p-2 sm:p-5 z-30">
           
           <!-- CONSOLIDATED TOP CONTROL RAIL: Matte Glass Rail (ⓘ, FIT, Orientation, Settings) -->
-          <div class="flex items-center justify-between space-x-2">
+          <div class="flex items-center justify-between gap-1.5 sm:gap-2 min-w-0 max-w-full">
             <!-- Left: Video title in subtle matte glass pill -->
-            <div class="flex items-center space-x-2 truncate min-w-0 bg-black/30 backdrop-blur-md border border-white/10 rounded-full px-3 py-1 max-w-[50%] sm:max-w-[60%] shadow-lg">
+            <div class="flex items-center space-x-1.5 sm:space-x-2 truncate min-w-0 bg-black/30 backdrop-blur-md border border-white/10 rounded-full px-2.5 sm:px-3 py-1 max-w-[36%] sm:max-w-[55%] shadow-lg shrink">
               <span class="w-2 h-2 rounded-full bg-[#ff0022] animate-ping shrink-0"></span>
-              <span id="currentVideoTitle" class="font-bold text-xs sm:text-sm truncate text-gray-100">No Video Loaded</span>
+              <span id="currentVideoTitle" class="font-bold text-[11px] sm:text-sm truncate text-gray-100">No Video Loaded</span>
               <span id="playlistBadge" class="hidden text-[10px] bg-[#ff0022]/20 text-[#ff0022] border border-[#ff0022]/40 px-1.5 py-0.2 rounded-md font-mono shrink-0">1/1</span>
             </div>
 
             <!-- Right: Single consolidated horizontal control bar pinned cleanly -->
-            <div class="flex items-center space-x-0.5 bg-black/30 backdrop-blur-md border border-white/10 rounded-full p-1 shrink-0 shadow-lg">
+            <div class="flex items-center space-x-0.5 bg-black/30 backdrop-blur-md border border-white/10 rounded-full p-0.5 sm:p-1 min-w-0 max-w-full overflow-x-auto no-scroll shadow-lg">
               <!-- Live Synchronized Current Time Clock + Sleep Timer Trigger -->
               <button id="sleepTimerBtn" type="button" title="Sleep Timer" class="h-8 sm:h-9 px-2 rounded-full hover:bg-white/10 flex items-center space-x-1 text-white text-xs font-mono whitespace-nowrap select-none shrink-0 active:scale-95 transition"><span id="liveClockDisplay">--:-- --</span><span class="text-[11px]">⏳</span><span id="sleepTimerBadge" class="hidden text-[9px] font-black px-1.5 py-0.5 rounded-full bg-[#ff0022] text-white">00:00</span></button>
               <!-- Live Battery Status Indicator -->
@@ -397,58 +410,58 @@
           </div>
 
           <!-- CENTER CONTROLS: Consolidated Matte Glass Playback Rail -->
-          <div class="flex items-center justify-center space-x-1 sm:space-x-3 bg-black/30 backdrop-blur-md border border-white/10 rounded-full px-2.5 sm:px-3 py-1.5 self-center shadow-2xl">
-            <button id="prevVideoBtn" title="Previous Video" class="w-9 h-9 sm:w-10 sm:h-10 min-w-[38px] sm:min-w-[44px] min-h-[38px] sm:min-h-[44px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center active:scale-90 transition disabled:opacity-20 disabled:pointer-events-none">
-              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+          <div class="flex items-center justify-center space-x-0.5 sm:space-x-3 bg-black/30 backdrop-blur-md border border-white/10 rounded-full px-1.5 sm:px-3 py-1 sm:py-1.5 self-center max-w-full shadow-2xl">
+            <button id="prevVideoBtn" title="Previous Video" class="w-8 h-8 sm:w-10 sm:h-10 min-w-[32px] sm:min-w-[44px] min-h-[32px] sm:min-h-[44px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center active:scale-90 transition disabled:opacity-20 disabled:pointer-events-none shrink-0">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5 fill-current" viewBox="0 0 24 24">
                 <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
               </svg>
             </button>
 
-            <button id="skipBack10Btn" title="-10 Seconds" class="w-9 h-9 sm:w-10 sm:h-10 min-w-[38px] sm:min-w-[44px] min-h-[38px] sm:min-h-[44px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center active:scale-90 transition">
+            <button id="skipBack10Btn" title="-10 Seconds" class="w-8 h-8 sm:w-10 sm:h-10 min-w-[32px] sm:min-w-[44px] min-h-[32px] sm:min-h-[44px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center active:scale-90 transition shrink-0">
               <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12.5 3C17.15 3 21 6.85 21 11.5C21 16.15 17.15 20 12.5 20C7.85 20 4 16.15 4 11.5H1L4.85 7.65L8.7 11.5H6C6 15.09 8.91 18 12.5 18C16.09 18 19 15.09 19 11.5C19 7.91 16.09 5 12.5 5C10.74 5 9.14 5.7 7.97 6.84L6.55 5.42C8.08 3.92 10.18 3 12.5 3ZM10 10V16H11.5V11.5H13V10H10ZM14.5 10C13.67 10 13 10.67 13 11.5V14.5C13 15.33 13.67 16 14.5 16H16C16.83 16 17.5 15.33 17.5 14.5V11.5C17.5 10.67 16.83 10 16 10H14.5ZM14.5 11.5H16V14.5H14.5V11.5Z"/>
               </svg>
             </button>
 
-            <button id="frameBackBtn" title="Previous Frame (-1 Frame)" aria-label="Previous Frame" class="w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] sm:min-w-[42px] min-h-[36px] sm:min-h-[42px] rounded-full hover:bg-white/10 text-gray-200 hover:text-[#ff0022] flex items-center justify-center active:scale-90 transition">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+            <button id="frameBackBtn" title="Previous Frame (-1 Frame)" aria-label="Previous Frame" class="w-8 h-8 sm:w-10 sm:h-10 min-w-[30px] sm:min-w-[42px] min-h-[30px] sm:min-h-[42px] rounded-full hover:bg-white/10 text-gray-200 hover:text-[#ff0022] flex items-center justify-center active:scale-90 transition shrink-0">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="currentColor">
                 <rect x="6" y="6" width="2" height="12" rx="0.5"/>
                 <path d="M18 6l-8 6 8 6V6z"/>
               </svg>
             </button>
 
             <!-- Main Play/Pause (Iconic Electric Red Button) -->
-            <button id="centerPlayPauseBtn" title="Play / Pause" class="w-14 h-14 sm:w-16 sm:h-16 min-w-[56px] min-h-[56px] rounded-full bg-[#ff0022] text-white flex items-center justify-center shadow-lg shadow-[#ff0022]/40 hover:scale-105 active:scale-95 transition mx-0.5 sm:mx-1">
-              <svg id="centerPlayIcon" class="w-7 h-7 sm:w-8 sm:h-8 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+            <button id="centerPlayPauseBtn" title="Play / Pause" class="w-12 h-12 sm:w-16 sm:h-16 min-w-[48px] min-h-[48px] sm:min-w-[56px] sm:min-h-[56px] rounded-full bg-[#ff0022] text-white flex items-center justify-center shadow-lg shadow-[#ff0022]/40 hover:scale-105 active:scale-95 transition mx-0.5 sm:mx-1 shrink-0">
+              <svg id="centerPlayIcon" class="w-6 h-6 sm:w-8 sm:h-8 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M8 5v14l11-7z"/>
               </svg>
-              <svg id="centerPauseIcon" class="w-7 h-7 sm:w-8 sm:h-8 hidden" fill="currentColor" viewBox="0 0 24 24">
+              <svg id="centerPauseIcon" class="w-6 h-6 sm:w-8 sm:h-8 hidden" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
               </svg>
             </button>
 
-            <button id="frameFwdBtn" title="Next Frame (+1 Frame)" aria-label="Next Frame" class="w-9 h-9 sm:w-10 sm:h-10 min-w-[36px] sm:min-w-[42px] min-h-[36px] sm:min-h-[42px] rounded-full hover:bg-white/10 text-gray-200 hover:text-[#ff0022] flex items-center justify-center active:scale-90 transition">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+            <button id="frameFwdBtn" title="Next Frame (+1 Frame)" aria-label="Next Frame" class="w-8 h-8 sm:w-10 sm:h-10 min-w-[30px] sm:min-w-[42px] min-h-[30px] sm:min-h-[42px] rounded-full hover:bg-white/10 text-gray-200 hover:text-[#ff0022] flex items-center justify-center active:scale-90 transition shrink-0">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M6 6l8 6-8 6V6z"/>
                 <rect x="16" y="6" width="2" height="12" rx="0.5"/>
               </svg>
             </button>
 
-            <button id="skipFwd10Btn" title="+10 Seconds" class="w-9 h-9 sm:w-10 sm:h-10 min-w-[38px] sm:min-w-[44px] min-h-[38px] sm:min-h-[44px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center active:scale-90 transition">
+            <button id="skipFwd10Btn" title="+10 Seconds" class="w-8 h-8 sm:w-10 sm:h-10 min-w-[32px] sm:min-w-[44px] min-h-[32px] sm:min-h-[44px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center active:scale-90 transition shrink-0">
               <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M11.5 3C6.85 3 3 6.85 3 11.5C3 16.15 6.85 20 11.5 20C16.15 20 20 16.15 20 11.5H23L19.15 7.65L15.3 11.5H18C18 15.09 15.09 18 11.5 18C7.91 18 5 15.09 5 11.5C5 7.91 7.91 5 11.5 5C13.26 5 14.86 5.7 16.03 6.84L17.45 5.42C15.92 3.92 13.82 3 11.5 3ZM10 10V16H11.5V11.5H13V10H10ZM14.5 10C13.67 10 13 10.67 13 11.5V14.5C13 15.33 13.67 16 14.5 16H16C16.83 16 17.5 15.33 17.5 14.5V11.5C17.5 10.67 16.83 10 16 10H14.5ZM14.5 11.5H16V14.5H14.5V11.5Z"/>
               </svg>
             </button>
 
-            <button id="nextVideoBtn" title="Next Video" class="w-9 h-9 sm:w-10 sm:h-10 min-w-[38px] sm:min-w-[44px] min-h-[38px] sm:min-h-[44px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center active:scale-90 transition disabled:opacity-20 disabled:pointer-events-none">
-              <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+            <button id="nextVideoBtn" title="Next Video" class="w-8 h-8 sm:w-10 sm:h-10 min-w-[32px] sm:min-w-[44px] min-h-[32px] sm:min-h-[44px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center active:scale-90 transition disabled:opacity-20 disabled:pointer-events-none shrink-0">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5 fill-current" viewBox="0 0 24 24">
                 <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
               </svg>
             </button>
           </div>
 
           <!-- BOTTOM BAR: Timeline Slider, Timestamps, Mute, PiP, Fullscreen -->
-          <div class="space-y-1.5">
+          <div class="space-y-1.5 min-w-0">
             <div id="timeSliderWrap" class="relative flex items-center py-1 touch-none">
               <div id="sliderHoverBadge" class="bg-black/80 text-white text-xs rounded px-2 py-1 absolute -top-8 left-0 backdrop-blur-sm transform -translate-x-1/2 font-mono pointer-events-none hidden opacity-0 transition-opacity duration-200 border border-white/15 shadow-lg whitespace-nowrap z-40">00:00</div>
               <input 
@@ -461,15 +474,15 @@
                 class="w-full cursor-pointer accent-[#ff0022] touch-none">
             </div>
 
-            <div class="flex items-center justify-between text-xs sm:text-sm font-mono text-gray-200">
-              <div class="bg-black/30 backdrop-blur-md border border-white/10 rounded-full px-3 py-1 flex items-center space-x-1.5 shadow-lg">
-                <span id="currentTimeDisplay" class="text-white font-black text-xs sm:text-sm">00:00</span>
-                <span class="text-gray-500 font-bold text-xs">/</span>
-                <span id="durationDisplay" class="text-gray-400 font-medium text-xs">00:00</span>
+            <div class="flex items-center justify-between gap-1.5 text-xs sm:text-sm font-mono text-gray-200 min-w-0">
+              <div class="bg-black/30 backdrop-blur-md border border-white/10 rounded-full px-2 sm:px-3 py-1 flex items-center space-x-1 sm:space-x-1.5 shadow-lg shrink-0">
+                <span id="currentTimeDisplay" class="text-white font-black text-[11px] sm:text-sm">00:00</span>
+                <span class="text-gray-500 font-bold text-[10px] sm:text-xs">/</span>
+                <span id="durationDisplay" class="text-gray-400 font-medium text-[11px] sm:text-xs">00:00</span>
               </div>
 
               <!-- Bottom Right Control Rail (A-B Loop, Audio Only, Mute, PiP, Fullscreen) -->
-              <div class="flex items-center space-x-0.5 bg-black/30 backdrop-blur-md border border-white/10 rounded-full p-1 shrink-0 shadow-lg">
+              <div class="flex items-center space-x-0.5 bg-black/30 backdrop-blur-md border border-white/10 rounded-full p-0.5 sm:p-1 min-w-0 overflow-x-auto no-scroll shadow-lg">
                 <button id="abLoopBtn" type="button" title="A-B Loop Repeater" class="h-8 sm:h-9 px-2 min-w-[36px] rounded-full hover:bg-white/10 flex items-center justify-center text-[10px] font-black text-gray-200 hover:text-white active:scale-90 transition">A-B</button>
                 <button id="audioOnlyBtn" type="button" title="Audio-Only Saver Mode" class="w-8 h-8 sm:w-9 sm:h-9 min-w-[34px] rounded-full hover:bg-white/10 flex items-center justify-center text-xs text-gray-200 hover:text-[#ff0022] active:scale-90 transition">🎵</button>
                 <button id="muteToggleBtn" title="Mute / Unmute" class="w-8 h-8 sm:w-9 sm:h-9 min-w-[36px] min-h-[36px] rounded-full hover:bg-white/10 flex items-center justify-center text-gray-200 hover:text-[#ff0022] active:scale-90 transition">
@@ -505,7 +518,7 @@
         <!-- ============================================================== -->
         <div id="settingsBackdrop" class="fixed inset-0 bg-black/70 backdrop-blur-md z-[10000] hidden opacity-0 transition-opacity duration-300 flex flex-col justify-end pointer-events-auto">
           
-          <div id="settingsSheet" class="w-full bg-[#141414] border-t border-[#2a2a2a] rounded-t-3xl min-h-[75vh] max-h-[85vh] overflow-y-auto flex flex-col transform translate-y-full transition-transform duration-300 safe-pb shadow-2xl">
+          <div id="settingsSheet" class="w-full bg-[#141414] border-t border-[#2a2a2a] rounded-t-3xl min-h-[70dvh] max-h-[85dvh] overflow-y-auto flex flex-col transform translate-y-full transition-transform duration-300 safe-pb shadow-2xl">
             
             <!-- Drag Handle & Header -->
             <div class="px-5 pt-3.5 pb-2.5 flex items-center justify-between border-b border-[#222222] shrink-0">
@@ -554,6 +567,18 @@
                       සිංහල (Sinhala)
                     </button>
                   </div>
+                </div>
+
+                <!-- SHOW HIDDEN DEVICE FILES (Synced with Folders Toggle) -->
+                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <span class="text-gray-200 font-bold block">Show Hidden Files</span>
+                    <span class="text-[10px] text-gray-400">Show dot-prefixed folders (Private Vault & Recycle Bin stay hidden)</span>
+                  </div>
+                  <label for="settingsShowHiddenToggle" class="relative inline-flex items-center cursor-pointer shrink-0">
+                    <input id="settingsShowHiddenToggle" type="checkbox" class="sr-only peer">
+                    <span class="block relative w-9 h-5 bg-[#2a2a2a] rounded-full peer peer-checked:bg-[#ff0022] transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:shadow-sm after:transition-transform peer-checked:after:translate-x-4"></span>
+                  </label>
                 </div>
 
                 <!-- SMART ROTATION LOCK (Portrait vs Landscape vs Auto-Rotate) -->
@@ -1057,7 +1082,7 @@
               class="w-full bg-[#141414] border border-[#2a2a2a] rounded-xl pl-9 pr-20 py-2 text-xs text-white placeholder-gray-500 focus:border-[#ff0022] outline-none">
             <span id="folderVideosCountLabel" class="absolute right-3 top-2 text-[10px] text-gray-400 font-mono">0 items</span>
           </div>
-          <select id="folderSortSelect" aria-label="Sort media" class="bg-[#141414] border border-[#2a2a2a] rounded-xl px-3 py-2 text-xs font-bold text-gray-200 focus:border-[#ff0022] outline-none shrink-0">
+          <select id="folderSortSelect" aria-label="Sort media" class="w-full sm:w-auto bg-[#141414] border border-[#2a2a2a] rounded-xl px-3 py-2 text-xs font-bold text-gray-200 focus:border-[#ff0022] outline-none shrink-0">
             <option value="name-asc">Sort: Name (A-Z)</option>
             <option value="name-desc">Sort: Name (Z-A)</option>
             <option value="date-desc">Sort: Date (Newest)</option>
@@ -1174,10 +1199,10 @@
   </main>
 
   <!-- ================================================== -->
-  <!-- PERMANENT DELETE CONFIRMATION MODAL                -->
+  <!-- DUAL-OPTION DELETE CONFIRMATION MODAL              -->
   <!-- ================================================== -->
   <div id="deleteConfirmModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[70] hidden items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-[#121212] border border-[#ff0022]/40 rounded-2xl p-5 shadow-2xl space-y-4">
+    <div class="w-[92vw] max-w-md max-h-[85dvh] overflow-y-auto bg-[#121212] border border-[#ff0022]/40 rounded-2xl p-5 shadow-2xl space-y-4">
       <div class="flex items-start space-x-3">
         <div class="w-10 h-10 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center text-red-400 shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1185,20 +1210,29 @@
           </svg>
         </div>
         <div class="min-w-0 flex-1">
-          <h3 class="text-sm font-black text-white leading-snug">Permanently delete this file from device storage?</h3>
+          <h3 id="deleteModalTitle" class="text-sm font-black text-white leading-snug">What would you like to do with this file?</h3>
           <p id="deleteModalFileName" class="text-xs font-bold text-gray-200 truncate mt-1.5">—</p>
           <p id="deleteModalFileMeta" class="text-[10px] text-gray-400 mt-0.5">—</p>
         </div>
       </div>
       <p id="deleteModalWarning" class="text-[11px] text-gray-400 leading-relaxed bg-[#1a1a1a] border border-[#2a2a2a] rounded-xl px-3 py-2">
-        This action cannot be undone. The file will be permanently deleted from both Bunny Player and your phone's File Manager / Gallery.
+        Move it to Bunny Player's Recycle Bin to restore later, or delete it permanently from device storage.
       </p>
-      <div class="flex items-center justify-end space-x-2 pt-1">
-        <button id="cancelDeleteBtn" type="button" class="px-4 py-2 rounded-xl bg-[#1f1f1f] hover:bg-[#2a2a2a] border border-[#333333] text-xs font-bold text-gray-200 transition active:scale-95">
-          Cancel
+      <div class="flex flex-col space-y-2 pt-1">
+        <button id="moveToBinBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-[#222222] hover:bg-[#2c2c2c] border border-amber-500/40 text-xs font-black text-amber-300 transition active:scale-[0.98] flex items-center justify-center space-x-2">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          <span>Move to Recycle Bin</span>
         </button>
-        <button id="confirmDeleteBtn" type="button" class="px-4 py-2 rounded-xl bg-[#ff0022] hover:bg-[#d9001d] text-xs font-black text-white shadow-lg shadow-[#ff0022]/30 transition active:scale-95">
-          Delete Permanently
+        <button id="confirmDeleteBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-[#ff0022] hover:bg-[#d9001d] text-xs font-black text-white shadow-lg shadow-[#ff0022]/30 transition active:scale-[0.98] flex items-center justify-center space-x-2">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+          </svg>
+          <span>Delete Permanently</span>
+        </button>
+        <button id="cancelDeleteBtn" type="button" class="w-full py-2 rounded-xl bg-transparent hover:bg-white/5 text-xs font-bold text-gray-400 hover:text-white transition active:scale-[0.98]">
+          Cancel
         </button>
       </div>
     </div>
@@ -1207,8 +1241,8 @@
   <!-- ================================================== -->
   <!-- FULL-SCREEN FLOATING AUDIO EDITOR OVERLAY MODAL    -->
   <!-- ================================================== -->
-  <div id="audioEditorModal" class="fixed inset-0 bg-black/90 backdrop-blur-xl z-50 hidden flex flex-col justify-start overflow-y-auto no-scroll p-3 sm:p-6 transition-all duration-300">
-    <div class="max-w-3xl w-full mx-auto bg-[#101216] border border-cyan-500/30 rounded-3xl p-4 sm:p-6 shadow-2xl flex flex-col space-y-4 my-auto">
+  <div id="audioEditorModal" class="fixed inset-0 bg-black/90 backdrop-blur-xl z-50 hidden flex flex-col justify-start overflow-y-auto no-scroll p-2 sm:p-6 transition-all duration-300">
+    <div class="w-[96vw] max-w-3xl max-h-[90dvh] overflow-y-auto no-scroll mx-auto bg-[#101216] border border-cyan-500/30 rounded-3xl p-3.5 sm:p-6 shadow-2xl flex flex-col space-y-4 my-auto">
       
       <!-- Modal Header with Title & Custom ✕ Close Icon -->
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
@@ -1403,7 +1437,7 @@
   <!-- 3. VIDEO METADATA VIEWER OVERLAY MODAL     -->
   <!-- ========================================== -->
   <div id="metaViewerModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-[#141414] border border-[#ff0022]/40 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+    <div class="bg-[#141414] border border-[#ff0022]/40 rounded-2xl w-[92vw] max-w-md max-h-[85dvh] overflow-y-auto p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between border-b border-[#222222] pb-3">
         <div class="flex items-center space-x-2">
           <div class="w-8 h-8 rounded-lg bg-[#ff0022]/20 border border-[#ff0022]/40 flex items-center justify-center text-[#ff0022]">
@@ -1453,7 +1487,7 @@
 
   <!-- iOS PWA Install Guide Modal -->
   <div id="iosInstallModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-[#141414] border border-[#2a2a2a] rounded-2xl max-w-sm w-full p-4 space-y-3.5 shadow-2xl">
+    <div class="bg-[#141414] border border-[#2a2a2a] rounded-2xl w-[92vw] max-w-md max-h-[85dvh] overflow-y-auto p-4 space-y-3.5 shadow-2xl">
       <div class="flex items-center space-x-3">
         <div class="w-9 h-9 rounded-xl bg-[#ff0022]/20 border border-[#ff0022]/40 flex items-center justify-center text-[#ff0022]">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1487,7 +1521,7 @@
 
   <!-- Premium Matte Black Access Request Popup Modal -->
   <div id="dirPermissionModal" data-modal="access-modal" style="display: none;" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-neutral-900/90 border border-white/10 text-white rounded-2xl p-6 max-w-sm w-full space-y-4 shadow-2xl backdrop-blur-md text-center transform transition-all">
+    <div class="bg-neutral-900/90 border border-white/10 text-white rounded-2xl p-6 w-[92vw] max-w-md max-h-[85dvh] overflow-y-auto space-y-4 shadow-2xl backdrop-blur-md text-center transform transition-all">
       <div class="w-12 h-12 rounded-full bg-[#ff0022]/20 border border-[#ff0022]/40 text-[#ff0022] flex items-center justify-center mx-auto text-xl shadow-lg shadow-[#ff0022]/20">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
@@ -1512,7 +1546,7 @@
 
   <!-- Private Vault Modal (4-Digit PIN Setup / Unlock / .BunnyVault Manager) -->
   <div id="privateVaultModal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-[65] hidden items-center justify-center p-4">
-    <div class="w-full max-w-md max-h-[90vh] bg-[#101010] border border-[#ff0022]/35 rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+    <div class="w-[92vw] max-w-md max-h-[85dvh] bg-[#101010] border border-[#ff0022]/35 rounded-3xl shadow-2xl overflow-y-auto flex flex-col">
       <!-- Modal Header -->
       <div class="flex items-center justify-between px-5 py-4 border-b border-[#222222] shrink-0">
         <div class="flex items-center space-x-2.5 min-w-0">
@@ -1523,7 +1557,7 @@
           </div>
           <div class="min-w-0">
             <h3 id="vaultModalTitle" class="text-sm font-black text-white truncate">Private Vault</h3>
-            <p id="vaultModalSubtitle" class="text-[10px] text-gray-400 truncate">Protected .BunnyVault storage</p>
+            <p id="vaultModalSubtitle" class="text-[10px] text-gray-400 truncate">Cleaner-safe Documents/BunnyVault storage</p>
           </div>
         </div>
         <button id="closeVaultModalBtn" type="button" class="w-8 h-8 rounded-xl bg-[#1a1a1a] hover:bg-[#262626] text-gray-400 hover:text-white flex items-center justify-center transition">✕</button>
@@ -1561,7 +1595,7 @@
         </div>
 
         <p class="text-[10px] text-gray-500 text-center max-w-xs leading-relaxed">
-          Vault files stay in <span class="font-mono text-gray-400">.BunnyVault/</span> with a <span class="font-mono text-gray-400">.nomedia</span> shield so they stay hidden from Gallery and survive app uninstalls.
+          Vault files stay in <span class="font-mono text-gray-400">Documents/BunnyVault/</span> with <span class="font-mono text-gray-400">.bvault</span> masking and <span class="font-mono text-gray-400">.nomedia</span> so cleaners won't delete them and Gallery can't see them.
         </p>
       </div>
 
@@ -1580,7 +1614,7 @@
         </div>
 
         <div id="vaultNativeNotice" class="hidden mx-4 mt-3 p-3 rounded-xl bg-amber-950/30 border border-amber-500/30 text-[11px] text-amber-200 leading-relaxed">
-          Persistent uninstall-safe <span class="font-mono">.BunnyVault/</span> storage runs inside the Bunny Player Android APK. On web browsers, files cannot be moved to protected device folders.
+          Cleaner-safe <span class="font-mono">Documents/BunnyVault/</span> storage runs inside the Bunny Player Android APK. On web browsers, files cannot be moved to protected device folders.
         </div>
 
         <div id="vaultList" class="flex-1 overflow-y-auto no-scroll p-4 space-y-2.5"></div>
@@ -1588,13 +1622,56 @@
     </div>
   </div>
 
-  <!-- Unified Bottom-Right 2-FAB Cluster (Audio Editor + Media Upload) -->
-  <div class="fixed bottom-6 right-5 sm:bottom-8 sm:right-8 z-40 flex items-center gap-3 fab-bounce-cluster">
-    <button id="launchAudioEditorBtn" title="Launch Audio Editor" aria-label="Launch Audio Editor" class="bg-red-600 shadow-xl w-14 h-14 rounded-full flex items-center justify-center text-white z-40 hover:bg-[#ff0022] active:scale-90 transition-all duration-300 border border-white/20 hover:border-white/40 cursor-pointer focus:outline-none">
-      <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
-    </button>
-    <button id="chooseVideoBtn" title="Upload Media Files" aria-label="Upload Media Files" class="bg-red-600 hover:bg-[#ff0022] active:scale-90 shadow-lg shadow-red-600/50 w-14 h-14 rounded-full flex items-center justify-center font-bold text-white text-2xl z-40 transition-all duration-300 group border border-white/20 hover:border-white/40 cursor-pointer focus:outline-none">
-      <svg class="w-7 h-7 text-white group-hover:-translate-y-0.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+  <!-- Speed-Dial Backdrop (tap outside to collapse) -->
+  <div id="speedDialBackdrop" class="fixed inset-0 z-[38] bg-black/50 backdrop-blur-[2px] opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <!-- Animated Expandable Floating Action Menu (Speed-Dial FAB) -->
+  <div id="speedDialContainer" style="bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)); right: calc(1.25rem + env(safe-area-inset-right, 0px));" class="fixed z-40 flex flex-col items-end gap-3">
+    <div id="speedDialMenu" class="speed-dial-menu flex flex-col items-end gap-2.5 mb-0.5">
+      <!-- 1. Now Playing / Player -->
+      <div class="speed-dial-item flex items-center gap-2.5">
+        <span class="px-3 py-1 rounded-full bg-[#141414]/95 border border-[#ff0022]/40 text-xs font-bold text-white shadow-lg whitespace-nowrap">Now Playing</span>
+        <button id="fabPlayerBtn" type="button" title="Open Video Player" aria-label="Open Video Player" class="w-12 h-12 rounded-full bg-[#181818] hover:bg-[#ff0022] border border-[#ff0022]/55 text-[#ff0022] hover:text-white shadow-xl flex items-center justify-center active:scale-90 transition cursor-pointer focus:outline-none">
+          <svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 2. Audio Editor / Cutter -->
+      <div class="speed-dial-item flex items-center gap-2.5">
+        <span class="px-3 py-1 rounded-full bg-[#141414]/95 border border-white/15 text-xs font-bold text-white shadow-lg whitespace-nowrap">Audio Editor</span>
+        <button id="launchAudioEditorBtn" type="button" title="Launch Audio Editor" aria-label="Launch Audio Editor" class="w-12 h-12 rounded-full bg-[#181818] hover:bg-[#ff0022] border border-white/20 text-white shadow-xl flex items-center justify-center active:scale-90 transition cursor-pointer focus:outline-none">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+        </button>
+      </div>
+
+      <!-- 3. Private Vault -->
+      <div class="speed-dial-item flex items-center gap-2.5">
+        <span class="px-3 py-1 rounded-full bg-[#141414]/95 border border-white/15 text-xs font-bold text-white shadow-lg whitespace-nowrap">Private Vault</span>
+        <button id="vaultLockBtn" type="button" title="Private Vault" aria-label="Open Private Vault" class="w-12 h-12 rounded-full bg-[#181818] hover:bg-[#ff0022] border border-[#ff0022]/55 text-[#ff0022] hover:text-white shadow-xl flex items-center justify-center active:scale-90 transition cursor-pointer focus:outline-none">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 4. Open External File -->
+      <div class="speed-dial-item flex items-center gap-2.5">
+        <span class="px-3 py-1 rounded-full bg-[#141414]/95 border border-white/15 text-xs font-bold text-white shadow-lg whitespace-nowrap">Open File</span>
+        <button id="chooseVideoBtn" type="button" title="Open External File" aria-label="Open External File" class="w-12 h-12 rounded-full bg-[#181818] hover:bg-[#ff0022] border border-white/20 text-white shadow-xl flex items-center justify-center active:scale-90 transition cursor-pointer focus:outline-none">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Master Speed-Dial Toggle Button -->
+    <button id="speedDialToggleBtn" type="button" aria-expanded="false" aria-controls="speedDialMenu" title="Quick Actions" aria-label="Toggle Quick Actions Menu" class="w-14 h-14 rounded-full bg-[#ff0022] hover:bg-[#e0001e] border border-white/25 text-white shadow-[0_0_24px_rgba(255,0,34,0.65)] flex items-center justify-center active:scale-90 transition-all duration-200 cursor-pointer focus:outline-none">
+      <svg id="speedDialToggleIcon" class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M12 5v14m7-7H5"/>
+      </svg>
     </button>
   </div>
 
@@ -2422,9 +2499,12 @@
     const subText = document.getElementById('subText');
 
     // Navigation & Views
-    const tabPlayerBtn = document.getElementById('tabPlayerBtn');
     const tabFoldersBtn = document.getElementById('tabFoldersBtn');
     const tabHistoryBtn = document.getElementById('tabHistoryBtn');
+    const fabPlayerBtn = document.getElementById('fabPlayerBtn');
+    const speedDialContainer = document.getElementById('speedDialContainer');
+    const speedDialToggleBtn = document.getElementById('speedDialToggleBtn');
+    const speedDialBackdrop = document.getElementById('speedDialBackdrop');
     const playerView = document.getElementById('playerView');
     const foldersView = document.getElementById('foldersView');
     const historyView = document.getElementById('historyView');
@@ -2455,12 +2535,15 @@
     const emptyFolderNotice = document.getElementById('emptyFolderNotice');
     const playerDeleteBtn = document.getElementById('playerDeleteBtn');
     const deleteConfirmModal = document.getElementById('deleteConfirmModal');
+    const deleteModalTitle = document.getElementById('deleteModalTitle');
     const deleteModalFileName = document.getElementById('deleteModalFileName');
     const deleteModalFileMeta = document.getElementById('deleteModalFileMeta');
     const deleteModalWarning = document.getElementById('deleteModalWarning');
+    const moveToBinBtn = document.getElementById('moveToBinBtn');
     const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
     const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
     const vaultLockBtn = document.getElementById('vaultLockBtn');
+    const settingsShowHiddenToggle = document.getElementById('settingsShowHiddenToggle');
     const privateVaultModal = document.getElementById('privateVaultModal');
     const closeVaultModalBtn = document.getElementById('closeVaultModalBtn');
     const vaultModalTitle = document.getElementById('vaultModalTitle');
@@ -2510,7 +2593,7 @@
     const quickOrientVal = document.getElementById('quickOrientVal');
 
     // Settings
-    const headerSettingsBtn = null;
+    const headerSettingsBtn = document.getElementById('headerSettingsBtn');
     const playerSettingsBtn = document.getElementById('playerSettingsBtn');
     const settingsBackdrop = document.getElementById('settingsBackdrop');
     const settingsSheet = document.getElementById('settingsSheet');
@@ -2721,59 +2804,20 @@
       return a.name === b.name;
     }
 
-    function openDeleteConfirmModal(item) {
-      if (!item || !deleteConfirmModal) return;
-      pendingDeleteItem = item;
-      if (deleteModalFileName) deleteModalFileName.textContent = item.name || 'Media file';
-      const metaParts = [];
-      if (item.size > 0) metaParts.push(formatBytes(item.size));
-      if (item.folder) metaParts.push(item.folder);
-      const dt = formatMediaDate(item.mtime || item.file?.lastModified || 0);
-      if (dt) metaParts.push(dt);
-      if (deleteModalFileMeta) deleteModalFileMeta.textContent = metaParts.join(' • ') || (isAudioItem(item) ? 'Audio file' : 'Video file');
-      if (deleteModalWarning) {
-        deleteModalWarning.textContent = (item.isNativeFile && window.__bunnyNative?.isNative())
-          ? "This action cannot be undone. The file will be permanently deleted from both Bunny Player and your phone's File Manager / Gallery."
-          : 'This will remove the file from your Bunny Player library list. (Web browsers restrict direct permanent deletion from disk.)';
+    function setDeleteModalButtonsBusy(busy, action = '') {
+      if (moveToBinBtn) {
+        moveToBinBtn.disabled = busy;
+        const label = moveToBinBtn.querySelector('span');
+        if (label) label.textContent = (busy && action === 'bin') ? 'Moving...' : 'Move to Recycle Bin';
       }
       if (confirmDeleteBtn) {
-        confirmDeleteBtn.disabled = false;
-        confirmDeleteBtn.textContent = (item.isNativeFile && window.__bunnyNative?.isNative()) ? 'Delete Permanently' : 'Remove File';
+        confirmDeleteBtn.disabled = busy;
+        const label = confirmDeleteBtn.querySelector('span');
+        if (label) label.textContent = (busy && action === 'perm') ? 'Deleting...' : 'Delete Permanently';
       }
-      deleteConfirmModal.classList.remove('hidden');
-      deleteConfirmModal.classList.add('flex');
     }
 
-    function closeDeleteConfirmModal() {
-      pendingDeleteItem = null;
-      if (!deleteConfirmModal) return;
-      deleteConfirmModal.classList.add('hidden');
-      deleteConfirmModal.classList.remove('flex');
-    }
-
-    async function performConfirmedDelete() {
-      const item = pendingDeleteItem;
-      if (!item) return;
-
-      const isNativeTarget = !!(item.isNativeFile && window.__bunnyNative && window.__bunnyNative.isNative());
-      if (confirmDeleteBtn) {
-        confirmDeleteBtn.disabled = true;
-        confirmDeleteBtn.textContent = isNativeTarget ? 'Deleting...' : 'Removing...';
-      }
-
-      if (isNativeTarget) {
-        const res = await window.__bunnyNative.deleteDeviceFile({ relPath: item.relPath, uri: item.uri });
-        if (!res || !res.ok) {
-          showToast(res?.error ? `Delete failed: ${res.error}` : 'Unable to delete file from device storage.');
-          if (confirmDeleteBtn) {
-            confirmDeleteBtn.disabled = false;
-            confirmDeleteBtn.textContent = 'Delete Permanently';
-          }
-          return;
-        }
-      }
-
-      // Remove from memory lists & caches immediately
+    function removeItemFromClientState(item) {
       const wasPlaying = isSameMediaItem(state.currentVideo, item);
       state.folderVideos = state.folderVideos.filter(v => !isSameMediaItem(v, item));
       state.vaultFiles = (state.vaultFiles || []).filter(v => !isSameMediaItem(v, item));
@@ -2782,7 +2826,6 @@
         thumbnailMemoryCache.delete(item.name);
       }
 
-      // Remove from watch history if present
       try {
         const hist = JSON.parse(localStorage.getItem('bunny_watch_history') || '[]');
         const nextHist = hist.filter(h => h.name !== item.name);
@@ -2791,7 +2834,6 @@
         }
       } catch (_) {}
 
-      // Reset or advance active playback if the deleted file was playing
       if (wasPlaying) {
         try {
           video.pause();
@@ -2804,15 +2846,116 @@
         if (playlistBadge) playlistBadge.classList.add('hidden');
         if (typeof updatePlayPauseUI === 'function') updatePlayPauseUI();
       }
+    }
 
+    function openDeleteConfirmModal(item) {
+      if (!item || !deleteConfirmModal) return;
+      pendingDeleteItem = item;
+      const isNative = !!(item.isNativeFile && window.__bunnyNative?.isNative());
+      const canRecycle = !item.isBinFile && !item.isVaultFile;
+      if (deleteModalTitle) {
+        deleteModalTitle.textContent = canRecycle
+          ? 'Remove this file from your library?'
+          : 'Permanently delete this file from device storage?';
+      }
+      if (deleteModalFileName) deleteModalFileName.textContent = item.name || 'Media file';
+      const metaParts = [];
+      if (item.size > 0) metaParts.push(formatBytes(item.size));
+      if (item.folder) metaParts.push(item.folder);
+      const dt = formatMediaDate(item.mtime || item.file?.lastModified || 0);
+      if (dt) metaParts.push(dt);
+      if (deleteModalFileMeta) deleteModalFileMeta.textContent = metaParts.join(' • ') || (isAudioItem(item) ? 'Audio file' : 'Video file');
+      if (deleteModalWarning) {
+        if (!canRecycle) {
+          deleteModalWarning.textContent = isNative
+            ? "This action cannot be undone. The file will be permanently erased from device storage."
+            : 'This will permanently remove the file from Bunny Player.';
+        } else {
+          deleteModalWarning.textContent = isNative
+            ? "Move to Recycle Bin (.BunnyBin) to hide from Gallery and restore later, or delete permanently from device storage."
+            : "Move to Recycle Bin to restore later, or permanently remove this item from your library.";
+        }
+      }
+      if (moveToBinBtn) {
+        moveToBinBtn.classList.toggle('hidden', !canRecycle);
+      }
+      setDeleteModalButtonsBusy(false);
+      deleteConfirmModal.classList.remove('hidden');
+      deleteConfirmModal.classList.add('flex');
+    }
+
+    function closeDeleteConfirmModal() {
+      pendingDeleteItem = null;
+      if (!deleteConfirmModal) return;
+      deleteConfirmModal.classList.add('hidden');
+      deleteConfirmModal.classList.remove('flex');
+    }
+
+    async function performMoveToRecycleBin() {
+      const item = pendingDeleteItem;
+      if (!item) return;
+
+      const isNativeTarget = !!(item.isNativeFile && window.__bunnyNative && window.__bunnyNative.isNative());
+      setDeleteModalButtonsBusy(true, 'bin');
+
+      if (isNativeTarget && window.__bunnyNative.moveToRecycleBin) {
+        const res = await window.__bunnyNative.moveToRecycleBin({
+          relPath: item.relPath,
+          uri: item.uri,
+          name: item.name
+        });
+        if (!res || !res.ok) {
+          showToast(res?.error ? `Move to Recycle Bin failed: ${res.error}` : 'Unable to move file to Recycle Bin.');
+          setDeleteModalButtonsBusy(false);
+          return;
+        }
+      } else {
+        moveToRecycleBin({
+          name: item.name,
+          size: item.size || 0,
+          folder: item.folder || '',
+          type: item.type || ''
+        });
+      }
+
+      removeItemFromClientState(item);
+      updatePlayerDeleteBtn();
+      closeDeleteConfirmModal();
+      applyFolderFiltersAndRender();
+      if (typeof updateRecycleUI === 'function') updateRecycleUI();
+      if (typeof updateHistoryUI === 'function') updateHistoryUI();
+      showToast(`Moved "${item.name}" to Recycle Bin.`);
+    }
+
+    async function performConfirmedDelete() {
+      const item = pendingDeleteItem;
+      if (!item) return;
+
+      const isNativeTarget = !!(item.isNativeFile && window.__bunnyNative && window.__bunnyNative.isNative());
+      setDeleteModalButtonsBusy(true, 'perm');
+
+      if (isNativeTarget) {
+        const res = item.isBinFile && window.__bunnyNative.deleteFromRecycleBin
+          ? await window.__bunnyNative.deleteFromRecycleBin({ relPath: item.relPath, uri: item.uri, name: item.name })
+          : await window.__bunnyNative.deleteDeviceFile({ relPath: item.relPath, uri: item.uri });
+        if (!res || !res.ok) {
+          showToast(res?.error ? `Delete failed: ${res.error}` : 'Unable to delete file from device storage.');
+          setDeleteModalButtonsBusy(false);
+          return;
+        }
+      }
+
+      removeItemFromClientState(item);
       updatePlayerDeleteBtn();
       closeDeleteConfirmModal();
       applyFolderFiltersAndRender();
       if (item.isVaultFile && typeof renderVaultList === 'function') renderVaultList();
+      if (typeof updateRecycleUI === 'function') updateRecycleUI();
       if (typeof updateHistoryUI === 'function') updateHistoryUI();
-      showToast(isNativeTarget ? `Deleted "${item.name}" from device storage.` : `Removed "${item.name}" from library.`);
+      showToast(isNativeTarget ? `Permanently deleted "${item.name}" from device storage.` : `Removed "${item.name}" from library.`);
     }
 
+    if (moveToBinBtn) moveToBinBtn.addEventListener('click', performMoveToRecycleBin);
     if (cancelDeleteBtn) cancelDeleteBtn.addEventListener('click', closeDeleteConfirmModal);
     if (confirmDeleteBtn) confirmDeleteBtn.addEventListener('click', performConfirmedDelete);
     if (deleteConfirmModal) {
@@ -3077,8 +3220,16 @@
       return all.filter(item => {
         const rel = (item.relPath || '').toLowerCase();
         const fd = (item.folder || '').toLowerCase();
-        // Always exclude protected .BunnyVault from normal library listings
-        if (rel.includes('.bunnyvault') || fd === '.bunnyvault' || fd.includes('.bunnyvault')) return false;
+        // Always exclude protected Documents/BunnyVault, legacy .BunnyVault, and .BunnyBin from normal library listings
+        if (
+          rel.includes('documents/bunnyvault') ||
+          rel.includes('.bunnyvault') ||
+          rel.includes('.bunnybin') ||
+          fd === 'bunnyvault' ||
+          fd === '.bunnyvault' ||
+          fd.includes('.bunnyvault') ||
+          fd === '.bunnybin'
+        ) return false;
         if (!state.showHiddenFiles && isHiddenMediaItem(item)) return false;
         return true;
       });
@@ -3437,18 +3588,26 @@
       });
     }
 
+    const applyShowHiddenSetting = async (checked) => {
+      state.showHiddenFiles = !!checked;
+      if (showHiddenFilesToggle) showHiddenFilesToggle.checked = state.showHiddenFiles;
+      if (settingsShowHiddenToggle) settingsShowHiddenToggle.checked = state.showHiddenFiles;
+      try { localStorage.setItem('bunny_show_hidden', String(state.showHiddenFiles)); } catch (_) {}
+      showToast(state.showHiddenFiles ? 'Showing hidden device files (Vault & Bin stay hidden)' : 'Hidden files concealed');
+      if (window.__bunnyNative && window.__bunnyNative.isNative()) {
+        await scanNativeAndroidMedia(false, false, true);
+      } else {
+        applyFolderFiltersAndRender();
+      }
+    };
+
     if (showHiddenFilesToggle) {
       showHiddenFilesToggle.checked = !!state.showHiddenFiles;
-      showHiddenFilesToggle.addEventListener('change', async (e) => {
-        state.showHiddenFiles = !!e.target.checked;
-        try { localStorage.setItem('bunny_show_hidden', String(state.showHiddenFiles)); } catch (_) {}
-        showToast(state.showHiddenFiles ? 'Showing hidden device files (.BunnyVault stays protected)' : 'Hidden files concealed');
-        if (window.__bunnyNative && window.__bunnyNative.isNative()) {
-          await scanNativeAndroidMedia(false, false, true);
-        } else {
-          applyFolderFiltersAndRender();
-        }
-      });
+      showHiddenFilesToggle.addEventListener('change', (e) => applyShowHiddenSetting(e.target.checked));
+    }
+    if (settingsShowHiddenToggle) {
+      settingsShowHiddenToggle.checked = !!state.showHiddenFiles;
+      settingsShowHiddenToggle.addEventListener('change', (e) => applyShowHiddenSetting(e.target.checked));
     }
 
     folderSearchInput.addEventListener('input', () => {
@@ -3532,11 +3691,11 @@
       vaultPinMode = mode;
       vaultPinBuffer = '';
       if (vaultModalTitle) vaultModalTitle.textContent = 'Private Vault';
-      if (vaultModalSubtitle) vaultModalSubtitle.textContent = 'Protected .BunnyVault storage';
+      if (vaultModalSubtitle) vaultModalSubtitle.textContent = 'Cleaner-safe Documents/BunnyVault storage';
       if (mode === 'setup-new') {
         vaultPinDraft = '';
         if (vaultPinPrompt) vaultPinPrompt.textContent = 'Create 4-Digit Vault PIN';
-        if (vaultPinHint) vaultPinHint.textContent = 'Protects your uninstall-safe .BunnyVault folder';
+        if (vaultPinHint) vaultPinHint.textContent = 'Protects Documents/BunnyVault (.bvault masked)';
       } else if (mode === 'setup-confirm') {
         if (vaultPinPrompt) vaultPinPrompt.textContent = 'Confirm 4-Digit PIN';
         if (vaultPinHint) vaultPinHint.textContent = 'Re-enter your new PIN to save it';
@@ -3626,6 +3785,9 @@
     function lockPrivateVault() {
       state.vaultUnlocked = false;
       state.vaultFiles = [];
+      if (!state.currentVideo?.isVaultFile && window.__bunnyNative?.cleanupVaultPlaybackCache) {
+        window.__bunnyNative.cleanupVaultPlaybackCache().catch(() => {});
+      }
       setVaultPinScreenMode(getStoredVaultPinRecord() ? 'unlock' : 'setup-new');
       showToast('Private Vault locked');
     }
@@ -3639,21 +3801,21 @@
         renderVaultList();
         return;
       }
-      if (vaultCountLabel) vaultCountLabel.textContent = 'Scanning .BunnyVault...';
+      if (vaultCountLabel) vaultCountLabel.textContent = 'Scanning Private Vault...';
       try {
         const res = await bridge.listVaultMedia();
         state.vaultFiles = (res && res.ok && Array.isArray(res.files)) ? res.files : [];
         if (res && res.error) showToast(res.error);
       } catch (err) {
         state.vaultFiles = [];
-        showToast('Unable to read .BunnyVault');
+        showToast('Unable to read Documents/BunnyVault');
       }
       renderVaultList();
     }
 
     async function openUnlockedVaultView() {
       if (vaultModalTitle) vaultModalTitle.textContent = 'Private Vault (Unlocked)';
-      if (vaultModalSubtitle) vaultModalSubtitle.textContent = '.BunnyVault • Hidden from Gallery & History';
+      if (vaultModalSubtitle) vaultModalSubtitle.textContent = 'Documents/BunnyVault • .bvault Masked & Hidden';
       if (vaultPinScreen) vaultPinScreen.classList.add('hidden');
       if (vaultLibraryScreen) vaultLibraryScreen.classList.remove('hidden');
       await refreshVaultFiles();
@@ -3669,7 +3831,7 @@
         vaultList.innerHTML = `
           <div class="text-center py-12 space-y-2 text-gray-500 text-xs">
             <p class="font-bold text-gray-300">Private Vault is empty</p>
-            <p class="max-w-xs mx-auto text-[11px] text-gray-400">Tap the lock icon on any video or audio file in Folders to move it into <span class="font-mono">.BunnyVault/</span>.</p>
+            <p class="max-w-xs mx-auto text-[11px] text-gray-400">Tap the lock icon on any video or audio file in Folders to mask it as <span class="font-mono">.bvault</span> inside <span class="font-mono">Documents/BunnyVault/</span>.</p>
           </div>
         `;
         return;
@@ -3709,12 +3871,16 @@
           ev.stopPropagation();
           const bridge = window.__bunnyNative;
           if (!bridge || !bridge.restoreFromPrivateVault) return;
-          const res = await bridge.restoreFromPrivateVault({ relPath: item.relPath, name: item.name });
+          const res = await bridge.restoreFromPrivateVault({
+            relPath: item.relPath,
+            name: item.name,
+            storedName: item.storedName
+          });
           if (!res || !res.ok) {
             showToast(res?.error ? `Restore failed: ${res.error}` : 'Unable to restore file');
             return;
           }
-          showToast(`Restored "${item.name}" to Movies/`);
+          showToast(`Restored "${res.name || item.name}" to Movies/`);
           await refreshVaultFiles();
           if (bridge.isNative()) scanNativeAndroidMedia(true, false, true);
         });
@@ -3728,11 +3894,38 @@
       });
     }
 
+    // Automatic fallback for older Android WebViews that cannot sniff .bvault extensions directly
+    let vaultCacheFallbackInFlight = null;
+    if (video) {
+      video.addEventListener('error', async () => {
+        const cur = state.currentVideo;
+        if (!cur || !cur.isVaultFile || cur._vaultUnmaskedTried) return;
+        const bridge = window.__bunnyNative;
+        if (!bridge || !bridge.isNative() || !bridge.prepareVaultPlayback) return;
+        if (vaultCacheFallbackInFlight === cur.relPath) return;
+        vaultCacheFallbackInFlight = cur.relPath;
+        cur._vaultUnmaskedTried = true;
+        try {
+          const res = await bridge.prepareVaultPlayback({
+            relPath: cur.relPath,
+            uri: cur.uri,
+            name: cur.name
+          });
+          if (res && res.ok && res.url && state.currentVideo && state.currentVideo.relPath === cur.relPath) {
+            video.src = res.url;
+            video.play().catch(() => {});
+          }
+        } finally {
+          vaultCacheFallbackInFlight = null;
+        }
+      });
+    }
+
     async function moveItemToPrivateVault(item) {
       if (!item) return;
       const bridge = window.__bunnyNative;
       if (!bridge || !bridge.isNative() || !item.isNativeFile) {
-        showToast('Private Vault (.BunnyVault) is available inside the Bunny Player Android APK.');
+        showToast('Private Vault (Documents/BunnyVault) is available inside the Bunny Player Android APK.');
         return;
       }
       if (!getStoredVaultPinRecord()) {
@@ -4255,11 +4448,11 @@
         return;
       }
 
-      // Auto-Rotate Mode (native Android relies on physical phone sensor when fullscreen)
+      // Smart 180-Degree Mode on native Android: stay locked to SENSOR_PORTRAIT (or SENSOR_LANDSCAPE if user rotated manually)
       if (isNativeAndroidApp()) {
         setRotationClass(0);
         if (isFullscreen) {
-          window.__bunnyNative?.setOrientationMode?.('sensor');
+          window.__bunnyNative?.setOrientationMode?.(state.manualLandscapeActive ? 'landscape' : 'portrait');
         }
         return;
       }
@@ -4500,16 +4693,14 @@
         window.__bunnyNative.enterFullscreenImmersive();
       }
       try {
-        if (state.rotationLockMode === 'portrait') {
-          window.__bunnyNative?.setOrientationMode?.('portrait');
-          window.screen?.orientation?.lock?.('portrait').catch(() => {});
-        } else if (state.rotationLockMode === 'landscape') {
+        if (state.rotationLockMode === 'landscape' || state.manualLandscapeActive) {
+          // SENSOR_LANDSCAPE: flips only 180° left/right landscape, never accidentally drops to portrait
           window.__bunnyNative?.setOrientationMode?.('landscape');
           window.screen?.orientation?.lock?.('landscape').catch(() => {});
         } else {
-          // Auto mode: let physical device sensor rotate freely in fullscreen
-          window.__bunnyNative?.setOrientationMode?.('sensor');
-          window.screen?.orientation?.unlock?.();
+          // SENSOR_PORTRAIT: flips only 180° upright/upside-down portrait, never switches to landscape on slight tilts
+          window.__bunnyNative?.setOrientationMode?.('portrait');
+          window.screen?.orientation?.lock?.('portrait').catch(() => {});
         }
       } catch (e) {}
 
@@ -4520,6 +4711,7 @@
 
     function exitFullscreen() {
       isFullscreen = false;
+      state.manualLandscapeActive = false;
       fsExpandIcon.classList.remove('hidden');
       fsCompressIcon.classList.add('hidden');
       setRotationClass(0);
@@ -4529,7 +4721,7 @@
         window.__bunnyNative.exitFullscreenImmersive();
       }
       try {
-        window.__bunnyNative?.setOrientationMode?.('unspecified');
+        window.__bunnyNative?.setOrientationMode?.('portrait');
         if (window.screen && window.screen.orientation && window.screen.orientation.unlock) {
           window.screen.orientation.unlock();
         }
@@ -4581,9 +4773,32 @@
     }
 
     function cycleRotation() {
+      if (isNativeAndroidApp()) {
+        // Toggle strictly between SENSOR_PORTRAIT and SENSOR_LANDSCAPE (180° flip only)
+        state.manualLandscapeActive = !state.manualLandscapeActive;
+        if (state.manualLandscapeActive) {
+          state.rotationLockMode = 'landscape';
+          if (!isFullscreen) {
+            enterFullscreenWithRotation(0);
+          } else {
+            setRotationClass(0);
+            window.__bunnyNative?.setOrientationMode?.('landscape');
+          }
+          if (rotateDegreeText) rotateDegreeText.textContent = 'L';
+          showToast('Landscape Lock (180° Flip Only)');
+        } else {
+          state.rotationLockMode = 'portrait';
+          setRotationClass(0);
+          window.__bunnyNative?.setOrientationMode?.('portrait');
+          if (rotateDegreeText) rotateDegreeText.textContent = 'P';
+          showToast('Portrait Lock (180° Flip Only)');
+        }
+        return;
+      }
       const angles = [0, 90, 180, 270];
       const nextIdx = (angles.indexOf(state.rotationDeg) + 1) % angles.length;
       const nextDeg = angles[nextIdx];
+      state.manualLandscapeActive = (nextDeg === 90 || nextDeg === 270);
       if (!isFullscreen && nextDeg !== 0) {
         enterFullscreenWithRotation(nextDeg);
       } else {
@@ -5241,11 +5456,47 @@
     window.addEventListener('pagehide', () => saveWatchProgress());
     video.addEventListener('pause', () => saveWatchProgress());
 
-    // Navigation Switchers
-    function resetNavTabButtons() {
-      [tabPlayerBtn, tabFoldersBtn, tabHistoryBtn].forEach(btn => {
-        if (btn) btn.className = "h-full px-1 text-xs font-medium text-gray-400 hover:text-white border-b-2 border-transparent pb-1 transition flex items-center space-x-1 shrink-0";
+    // Navigation Switchers (Icon-Only Header + Speed-Dial FAB Menu)
+    const HEADER_ICON_INACTIVE = "relative w-9 h-9 rounded-xl bg-[#161616] hover:bg-[#1f1f1f] border border-[#2a2a2a] text-gray-300 hover:text-white flex items-center justify-center transition active:scale-95 shrink-0";
+    const HEADER_ICON_ACTIVE = "relative w-9 h-9 rounded-xl bg-[#ff0022]/15 border border-[#ff0022]/60 text-[#ff0022] flex items-center justify-center transition active:scale-95 shrink-0";
+    const FAB_PLAYER_INACTIVE = "w-12 h-12 rounded-full bg-[#181818] hover:bg-[#ff0022] border border-[#ff0022]/55 text-[#ff0022] hover:text-white shadow-xl flex items-center justify-center active:scale-90 transition cursor-pointer focus:outline-none";
+    const FAB_PLAYER_ACTIVE = "w-12 h-12 rounded-full bg-[#ff0022] border border-white/40 text-white shadow-[0_0_16px_rgba(255,0,34,0.6)] flex items-center justify-center active:scale-90 transition cursor-pointer focus:outline-none";
+
+    function setSpeedDialOpen(isOpen) {
+      if (!speedDialContainer || !speedDialToggleBtn) return;
+      speedDialContainer.classList.toggle('speed-dial-open', isOpen);
+      speedDialToggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      if (speedDialBackdrop) {
+        speedDialBackdrop.classList.toggle('speed-dial-backdrop-open', isOpen);
+      }
+    }
+
+    function toggleSpeedDial() {
+      if (!speedDialContainer) return;
+      setSpeedDialOpen(!speedDialContainer.classList.contains('speed-dial-open'));
+    }
+
+    if (speedDialToggleBtn) {
+      speedDialToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleSpeedDial();
       });
+    }
+    if (speedDialBackdrop) {
+      speedDialBackdrop.addEventListener('click', () => setSpeedDialOpen(false));
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setSpeedDialOpen(false);
+    });
+    [fabPlayerBtn, launchAudioEditorBtn, document.getElementById('vaultLockBtn'), document.getElementById('chooseVideoBtn')].forEach(el => {
+      if (el) el.addEventListener('click', () => setSpeedDialOpen(false));
+    });
+
+    function resetNavTabButtons() {
+      [tabFoldersBtn, tabHistoryBtn].forEach(btn => {
+        if (btn) btn.className = HEADER_ICON_INACTIVE;
+      });
+      if (fabPlayerBtn) fabPlayerBtn.className = FAB_PLAYER_INACTIVE;
       [playerView, foldersView, historyView].forEach(v => {
         if (v) v.classList.add('hidden');
       });
@@ -5254,16 +5505,16 @@
 
     function switchToPlayerView() {
       resetNavTabButtons();
-      tabPlayerBtn.className = "h-full px-1 text-xs font-bold text-white border-b-2 border-[#ff0022] pb-1 transition flex items-center space-x-1 shrink-0";
-      playerView.classList.remove('hidden');
+      if (fabPlayerBtn) fabPlayerBtn.className = FAB_PLAYER_ACTIVE;
+      if (playerView) playerView.classList.remove('hidden');
       if (typeof checkAudioEditorQuickImportState === 'function') checkAudioEditorQuickImportState();
       if (typeof updateFullscreenBackBtn === 'function') updateFullscreenBackBtn();
     }
 
     function switchToFoldersView() {
       resetNavTabButtons();
-      tabFoldersBtn.className = "h-full px-1 text-xs font-bold text-white border-b-2 border-[#ff0022] pb-1 transition flex items-center space-x-1 shrink-0";
-      foldersView.classList.remove('hidden');
+      if (tabFoldersBtn) tabFoldersBtn.className = HEADER_ICON_ACTIVE;
+      if (foldersView) foldersView.classList.remove('hidden');
       if (window.__bunnyNative && window.__bunnyNative.isNative()) {
         applyNativeFoldersUI(state.nativeScanInProgress);
         if (!state.nativeScanDone && !state.nativeScanInProgress) {
@@ -5274,14 +5525,14 @@
 
     function switchToHistoryView() {
       resetNavTabButtons();
-      tabHistoryBtn.className = "h-full px-1 text-xs font-bold text-white border-b-2 border-[#ff0022] pb-1 transition flex items-center space-x-1 shrink-0";
-      historyView.classList.remove('hidden');
+      if (tabHistoryBtn) tabHistoryBtn.className = HEADER_ICON_ACTIVE;
+      if (historyView) historyView.classList.remove('hidden');
       updateHistoryUI();
     }
 
-    tabPlayerBtn.addEventListener('click', switchToPlayerView);
-    tabFoldersBtn.addEventListener('click', switchToFoldersView);
-    tabHistoryBtn.addEventListener('click', switchToHistoryView);
+    if (fabPlayerBtn) fabPlayerBtn.addEventListener('click', switchToPlayerView);
+    if (tabFoldersBtn) tabFoldersBtn.addEventListener('click', switchToFoldersView);
+    if (tabHistoryBtn) tabHistoryBtn.addEventListener('click', switchToHistoryView);
 
     function getWatchDateGroupKey(item) {
       let date = null;
@@ -5967,15 +6218,12 @@
           window.__bunnyNative.enterFullscreenImmersive();
         }
         try {
-          if (state.rotationLockMode === 'portrait') {
-            window.__bunnyNative?.setOrientationMode?.('portrait');
-            window.screen?.orientation?.lock?.('portrait').catch(() => {});
-          } else if (state.rotationLockMode === 'landscape') {
+          if (state.rotationLockMode === 'landscape' || state.manualLandscapeActive) {
             window.__bunnyNative?.setOrientationMode?.('landscape');
             window.screen?.orientation?.lock?.('landscape').catch(() => {});
           } else {
-            window.__bunnyNative?.setOrientationMode?.('sensor');
-            window.screen?.orientation?.unlock?.();
+            window.__bunnyNative?.setOrientationMode?.('portrait');
+            window.screen?.orientation?.lock?.('portrait').catch(() => {});
           }
         } catch (e) {}
       } else {
@@ -6026,10 +6274,10 @@
       // Standardized Settings Panel Viewports (Fix Layout Clipping Block)
       if (isSide) {
         settingsBackdrop.className = "fixed inset-0 bg-black/75 backdrop-blur-md z-[10000] flex justify-end items-stretch pointer-events-auto transition-opacity duration-300 opacity-0";
-        settingsSheet.className = "w-full max-w-xs sm:max-w-sm md:max-w-md h-full min-h-[75vh] max-h-[100vh] bg-[#141414] border-l border-[#2a2a2a] rounded-none rounded-l-3xl flex flex-col transform translate-x-full transition-transform duration-300 safe-pb shadow-2xl overflow-y-auto";
+        settingsSheet.className = "w-full max-w-xs sm:max-w-sm md:max-w-md h-full min-h-[70dvh] max-h-[100dvh] bg-[#141414] border-l border-[#2a2a2a] rounded-none rounded-l-3xl flex flex-col transform translate-x-full transition-transform duration-300 safe-pb shadow-2xl overflow-y-auto";
       } else {
         settingsBackdrop.className = "fixed inset-0 bg-black/75 backdrop-blur-md z-[10000] flex flex-col justify-end items-stretch pointer-events-auto transition-opacity duration-300 opacity-0";
-        settingsSheet.className = "w-full bg-[#141414] border-t border-[#2a2a2a] rounded-t-3xl min-h-[75vh] max-h-[85vh] overflow-y-auto flex flex-col transform translate-y-full transition-transform duration-300 safe-pb shadow-2xl";
+        settingsSheet.className = "w-full bg-[#141414] border-t border-[#2a2a2a] rounded-t-3xl min-h-[70dvh] max-h-[85dvh] overflow-y-auto flex flex-col transform translate-y-full transition-transform duration-300 safe-pb shadow-2xl";
       }
 
       settingsBackdrop.classList.remove('hidden');
@@ -6063,8 +6311,8 @@
       }, 300);
       if (typeof cancelShortcutCapture === 'function') cancelShortcutCapture();
 
-      // 2. Playback State Synchronization on Settings Toggle (Auto-resume)
-      if ((wasPlayingBeforeSettings || state.currentVideo) && video.src && !video.ended) {
+      // 2. Playback State Synchronization on Settings Toggle (Auto-resume only if actively playing in Player view)
+      if (wasPlayingBeforeSettings && video.src && !video.ended && playerView && !playerView.classList.contains('hidden')) {
         const playPromise = video.play();
         if (playPromise !== undefined) {
           playPromise.then(() => {
@@ -6208,6 +6456,7 @@
       }
 
       if (mode === 'portrait') {
+        state.manualLandscapeActive = false;
         setRotationClass(0);
         try {
           window.__bunnyNative?.setOrientationMode?.('portrait');
@@ -6215,8 +6464,9 @@
             window.screen.orientation.lock('portrait').catch(() => {});
           }
         } catch (e) {}
-        if (!silent) showToast('Orientation Locked: 📱 Portrait');
+        if (!silent) showToast('Orientation Locked: 📱 Portrait (180°)');
       } else if (mode === 'landscape') {
+        state.manualLandscapeActive = true;
         if (!isNativeAndroidApp() && window.innerHeight > window.innerWidth) {
           enterFullscreenWithRotation(90);
         } else {
@@ -6228,16 +6478,17 @@
             window.screen.orientation.lock('landscape').catch(() => {});
           }
         } catch (e) {}
-        if (!silent) showToast('Orientation Locked: 🖥️ Landscape');
+        if (!silent) showToast('Orientation Locked: 🖥️ Landscape (180°)');
       } else {
+        // Smart Auto mode uses SENSOR_PORTRAIT unless landscape was chosen manually (never FULL_SENSOR)
         try {
-          window.__bunnyNative?.setOrientationMode?.(isFullscreen ? 'sensor' : 'unspecified');
+          window.__bunnyNative?.setOrientationMode?.(state.manualLandscapeActive ? 'landscape' : 'portrait');
           if (window.screen && window.screen.orientation && window.screen.orientation.unlock) {
             window.screen.orientation.unlock();
           }
         } catch (e) {}
         applyDynamicVideoOrientation();
-        if (!silent) showToast('Orientation: 🔄 Auto-Rotate');
+        if (!silent) showToast('Orientation: Smart Lock (180° Flip)');
       }
     }
 
@@ -6732,9 +6983,24 @@
       updateRecycleUI();
     }
 
-    function updateRecycleUI() {
+    async function updateRecycleUI() {
       const bin = getRecycleBin();
-      if (bin.length === 0) {
+      let nativeBinFiles = [];
+      if (isNativeAndroidApp() && window.__bunnyNative?.listRecycleBinMedia) {
+        try {
+          const res = await window.__bunnyNative.listRecycleBinMedia();
+          if (res && res.ok && Array.isArray(res.files)) {
+            nativeBinFiles = res.files;
+          }
+        } catch (_) {}
+      }
+
+      const combined = [
+        ...nativeBinFiles.map(f => ({ ...f, _isNativeBin: true })),
+        ...bin.map((f, idx) => ({ ...f, _isNativeBin: false, _localIdx: idx }))
+      ];
+
+      if (combined.length === 0) {
         emptyRecycleNotice.classList.remove('hidden');
         recycleList.innerHTML = '';
         recycleList.appendChild(emptyRecycleNotice);
@@ -6743,34 +7009,71 @@
       emptyRecycleNotice.classList.add('hidden');
       recycleList.innerHTML = '';
 
-      bin.forEach((item, idx) => {
+      combined.forEach((item) => {
         const row = document.createElement('div');
-        row.className = "bg-[#181818] border border-[#242424] p-2.5 rounded-xl flex items-center justify-between text-xs";
+        row.className = "bg-[#181818] border border-[#242424] p-2.5 rounded-xl flex items-center justify-between text-xs gap-2";
+        const metaParts = [];
+        if (item.size > 0) metaParts.push(formatBytes(item.size));
+        if (item.deletedAt) metaParts.push(`Deleted: ${item.deletedAt}`);
         row.innerHTML = `
           <div class="truncate flex-1 min-w-0">
-            <span class="font-bold text-gray-200 truncate block">${item.name}</span>
-            <span class="text-[9px] text-gray-500">Deleted: ${item.deletedAt}</span>
+            <span class="font-bold text-gray-200 truncate block">${escapeHtml(item.name || 'Media file')}</span>
+            <span class="text-[9px] text-gray-500">${escapeHtml(metaParts.join(' • ') || 'In Recycle Bin')}</span>
           </div>
-          <div class="flex items-center space-x-2 shrink-0 ml-2">
-            <button class="restore-btn text-emerald-400 font-bold hover:underline" data-idx="${idx}">Restore</button>
-            <button class="perm-del-btn text-red-500 font-bold hover:underline" data-idx="${idx}">Delete</button>
+          <div class="flex items-center space-x-2 shrink-0">
+            <button type="button" class="restore-btn text-emerald-400 font-bold hover:underline">Restore</button>
+            <button type="button" class="perm-del-btn text-red-500 font-bold hover:underline">Delete</button>
           </div>
         `;
 
-        row.querySelector('.restore-btn').addEventListener('click', () => {
+        row.querySelector('.restore-btn').addEventListener('click', async () => {
+          if (item._isNativeBin && window.__bunnyNative?.restoreFromRecycleBin) {
+            const res = await window.__bunnyNative.restoreFromRecycleBin({
+              relPath: item.relPath,
+              name: item.name,
+              originalRelPath: item.originalRelPath
+            });
+            if (!res || !res.ok) {
+              showToast(res?.error ? `Restore failed: ${res.error}` : 'Unable to restore file.');
+              return;
+            }
+            showToast(`Restored "${item.name}" to device storage.`);
+            await updateRecycleUI();
+            scanNativeAndroidMedia(true, false, true);
+            return;
+          }
           let history = getWatchHistory();
-          history.unshift(item);
+          const cleanCopy = { ...item };
+          delete cleanCopy._isNativeBin;
+          delete cleanCopy._localIdx;
+          history.unshift(cleanCopy);
           localStorage.setItem('bunny_watch_history', JSON.stringify(history));
-          bin.splice(idx, 1);
-          localStorage.setItem('bunny_recycle_bin', JSON.stringify(bin));
+          const latestBin = getRecycleBin();
+          latestBin.splice(item._localIdx, 1);
+          localStorage.setItem('bunny_recycle_bin', JSON.stringify(latestBin));
           updateRecycleUI();
           updateHistoryUI();
           showToast('Restored to History');
         });
 
-        row.querySelector('.perm-del-btn').addEventListener('click', () => {
-          bin.splice(idx, 1);
-          localStorage.setItem('bunny_recycle_bin', JSON.stringify(bin));
+        row.querySelector('.perm-del-btn').addEventListener('click', async () => {
+          if (item._isNativeBin && window.__bunnyNative?.deleteFromRecycleBin) {
+            const res = await window.__bunnyNative.deleteFromRecycleBin({
+              relPath: item.relPath,
+              uri: item.uri,
+              name: item.name
+            });
+            if (!res || !res.ok) {
+              showToast(res?.error ? `Delete failed: ${res.error}` : 'Unable to permanently delete file.');
+              return;
+            }
+            showToast(`Permanently deleted "${item.name}" from device storage.`);
+            await updateRecycleUI();
+            return;
+          }
+          const latestBin = getRecycleBin();
+          latestBin.splice(item._localIdx, 1);
+          localStorage.setItem('bunny_recycle_bin', JSON.stringify(latestBin));
           updateRecycleUI();
           showToast('Permanently Deleted');
         });
@@ -6779,7 +7082,14 @@
       });
     }
 
-    emptyRecycleBtn.addEventListener('click', () => {
+    emptyRecycleBtn.addEventListener('click', async () => {
+      if (isNativeAndroidApp() && window.__bunnyNative?.emptyRecycleBin) {
+        const res = await window.__bunnyNative.emptyRecycleBin();
+        localStorage.removeItem('bunny_recycle_bin');
+        await updateRecycleUI();
+        showToast(res && res.ok ? `Emptied Recycle Bin (${res.deletedCount} files deleted permanently)` : 'Recycle bin emptied');
+        return;
+      }
       localStorage.removeItem('bunny_recycle_bin');
       updateRecycleUI();
       showToast('Recycle bin emptied');
