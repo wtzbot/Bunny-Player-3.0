@@ -66,6 +66,13 @@ interface AndroidDeviceBridge {
   setOrientationMode?: (mode: 'portrait' | 'landscape' | 'sensor_portrait' | 'sensor_landscape' | 'unspecified') => void;
 }
 
+interface AndroidFileBridge {
+  deleteFile?: (filePath: string) => boolean;
+  moveFile?: (srcPath: string, destPath: string) => boolean;
+  isAllFilesAccessGranted?: () => boolean;
+  requestAllFilesAccess?: () => void;
+}
+
 interface BunnyNativeBridge {
   isNative: () => boolean;
   getPlatform: () => string;
@@ -104,6 +111,7 @@ declare global {
     BunnyImmersive?: BunnyImmersiveNative;
     BunnyPermissions?: BunnyPermissionsNative;
     AndroidBridge?: AndroidDeviceBridge;
+    AndroidFileBridge?: AndroidFileBridge;
   }
 }
 
@@ -410,9 +418,40 @@ async function ensureBinDir(): Promise<void> {
   await ensureHiddenAppDir(BIN_DIR);
 }
 
+function checkAndPromptAllFilesAccess(): boolean {
+  try {
+    const fb = window.AndroidFileBridge;
+    if (!fb || typeof fb.isAllFilesAccessGranted !== 'function') return true;
+    const granted = Boolean(fb.isAllFilesAccessGranted());
+    if (!granted && typeof fb.requestAllFilesAccess === 'function') {
+      fb.requestAllFilesAccess();
+    }
+    return granted;
+  } catch {
+    return true;
+  }
+}
+
 async function deleteExternalFileRobust(rawRelPath?: string, rawUri?: string): Promise<NativeDeleteResult> {
   const cleanRel = normalizeExternalRelPath(rawRelPath, rawUri);
   let lastError = 'Unable to delete file from device storage.';
+
+  // Primary path: native Java AndroidFileBridge (bypasses Scoped Storage on Android 11+ with MANAGE_EXTERNAL_STORAGE)
+  try {
+    if (window.AndroidFileBridge && typeof window.AndroidFileBridge.deleteFile === 'function') {
+      const target = cleanRel || rawRelPath || rawUri || '';
+      if (target) {
+        const ok = Boolean(window.AndroidFileBridge.deleteFile(target));
+        if (ok) return { ok: true };
+        if (typeof window.AndroidFileBridge.isAllFilesAccessGranted === 'function' && !window.AndroidFileBridge.isAllFilesAccessGranted()) {
+          window.AndroidFileBridge.requestAllFilesAccess?.();
+          return { ok: false, error: 'Enable "All files access" permission in Android Settings, then try again.' };
+        }
+      }
+    }
+  } catch (err) {
+    lastError = err instanceof Error ? err.message : String(err);
+  }
 
   if (cleanRel && isSafeRelPath(cleanRel)) {
     try {
@@ -457,6 +496,22 @@ async function deleteExternalFileRobust(rawRelPath?: string, rawUri?: string): P
 }
 
 async function moveFileExternal(fromPath: string, toPath: string): Promise<void> {
+  // Primary path: native Java AndroidFileBridge.moveFile (creates parent dirs, moves via File.renameTo / stream copy+delete, scans media)
+  try {
+    if (window.AndroidFileBridge && typeof window.AndroidFileBridge.moveFile === 'function') {
+      const ok = Boolean(window.AndroidFileBridge.moveFile(fromPath, toPath));
+      if (ok) return;
+      if (typeof window.AndroidFileBridge.isAllFilesAccessGranted === 'function' && !window.AndroidFileBridge.isAllFilesAccessGranted()) {
+        window.AndroidFileBridge.requestAllFilesAccess?.();
+        throw new Error('Enable "All files access" permission in Android Settings, then try again.');
+      }
+    }
+  } catch (err) {
+    if (err instanceof Error && err.message.includes('All files access')) {
+      throw err;
+    }
+  }
+
   try {
     await Filesystem.rename({
       directory: Directory.ExternalStorage,
@@ -465,16 +520,21 @@ async function moveFileExternal(fromPath: string, toPath: string): Promise<void>
       to: toPath,
     });
   } catch {
-    await Filesystem.copy({
-      directory: Directory.ExternalStorage,
-      from: fromPath,
-      toDirectory: Directory.ExternalStorage,
-      to: toPath,
-    });
-    await Filesystem.deleteFile({
-      directory: Directory.ExternalStorage,
-      path: fromPath,
-    });
+    try {
+      await Filesystem.copy({
+        directory: Directory.ExternalStorage,
+        from: fromPath,
+        toDirectory: Directory.ExternalStorage,
+        to: toPath,
+      });
+      await Filesystem.deleteFile({
+        directory: Directory.ExternalStorage,
+        path: fromPath,
+      });
+    } catch (fallbackErr) {
+      checkAndPromptAllFilesAccess();
+      throw fallbackErr;
+    }
   }
 }
 

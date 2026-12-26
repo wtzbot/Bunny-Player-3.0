@@ -98,7 +98,7 @@
     .no-scroll::-webkit-scrollbar{display:none}.no-scroll{-ms-overflow-style:none;scrollbar-width:none}
   </style>
 </head>
-<body class="bg-[#090909] text-white flex flex-col h-[100dvh] min-h-[100dvh] overflow-hidden select-none">
+<body class="bg-[#090909] text-white flex flex-col h-[100dvh] min-h-[100dvh] overflow-x-hidden select-none">
 
   <!-- Official Cyber-Bunny Splash / Loading Screen -->
   <div id="appSplashScreen" class="fixed inset-0 z-[10000] bg-[#090909] flex flex-col items-center justify-center transition-opacity duration-500 ease-out">
@@ -167,7 +167,7 @@
   <!-- ========================================== -->
   <!-- 2. MAIN VIEW CONTAINER                     -->
   <!-- ========================================== -->
-  <main class="flex-1 relative overflow-y-auto overflow-x-hidden no-scroll flex flex-col bg-[#0a0a0a] safe-pb pb-24">
+  <main class="flex-1 min-h-0 relative overflow-y-auto overflow-x-hidden overscroll-y-contain no-scroll flex flex-col bg-[#0a0a0a] safe-pb pb-28" style="-webkit-overflow-scrolling: touch;">
     
     <!-- ========================================== -->
     <!-- TAB A: PLAYER VIEW                         -->
@@ -1028,7 +1028,7 @@
     <!-- ============================================================== -->
     <!-- TAB B: FOLDERS TAB (KM Player-Style Media Library Home)        -->
     <!-- ============================================================== -->
-    <section id="foldersView" class="flex-1 p-4 flex flex-col space-y-3 bg-[#0a0a0a] pb-24">
+    <section id="foldersView" class="shrink-0 w-full p-4 flex flex-col space-y-3 bg-[#0a0a0a] pb-28">
       <input type="file" id="folderFileInput" webkitdirectory directory multiple class="hidden">
 
       <div class="flex items-center justify-between border-b border-[#222222] pb-3 gap-2">
@@ -1144,13 +1144,13 @@
           <span data-i18n="selectFolderBtn">Select Folder</span>
         </button>
       </div>
-      <div id="foldersVideosList" class="flex-1 space-y-2 overflow-y-auto no-scroll hidden"></div>
+      <div id="foldersVideosList" class="space-y-2 pb-4 hidden"></div>
     </section>
 
     <!-- ============================================================== -->
     <!-- TAB C: WATCH HISTORY VIEW (With True Smart Resume)             -->
     <!-- ============================================================== -->
-    <section id="historyView" class="hidden flex-1 p-4 flex flex-col space-y-3 bg-[#0a0a0a]">
+    <section id="historyView" class="hidden shrink-0 w-full p-4 flex flex-col space-y-3 bg-[#0a0a0a] pb-28">
       <div class="flex items-center justify-between border-b border-[#222222] pb-3">
         <div>
           <h2 class="text-sm font-black text-white flex items-center space-x-2">
@@ -1193,7 +1193,7 @@
       <div id="emptyHistoryNotice" class="text-center py-12 text-gray-500 text-xs" data-i18n="emptyHistory">
         No watch history yet. Select or play a video to start tracking!
       </div>
-      <div id="historyList" class="flex-1 space-y-2.5 overflow-y-auto no-scroll hidden"></div>
+      <div id="historyList" class="space-y-2.5 pb-4 hidden"></div>
     </section>
 
   </main>
