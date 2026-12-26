@@ -14,11 +14,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'npm'
+          node-version: '22'
 
       - name: Setup Java 17 (Temurin)
         uses: actions/setup-java@v4
@@ -27,7 +26,7 @@ jobs:
           java-version: '17'
 
       - name: Install dependencies
-        run: npm install
+        run: npm install --legacy-peer-deps
 
       - name: Build web app
         run: npm run build
@@ -69,6 +68,9 @@ jobs:
         run: |
           if [ -f "public/icon-512.png" ]; then
             for dir in android/app/src/main/res/mipmap-*; do
+              case "$dir" in
+                *anydpi*) continue ;;
+              esac
               if [ -d "$dir" ]; then
                 cp public/icon-512.png "$dir/ic_launcher.png"
                 cp public/icon-512.png "$dir/ic_launcher_round.png"
