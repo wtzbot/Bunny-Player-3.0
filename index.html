@@ -115,7 +115,7 @@
   <!-- ========================================== -->
   <!-- 1. MOBILE APP HEADER: UNIFIED SLEEK TABS   -->
   <!-- ========================================== -->
-  <header class="w-full bg-[#0d0d0d] border-b border-[#1f1f1f] px-3 sm:px-4 safe-pt flex items-center justify-between gap-2 z-30 shrink-0 min-h-[56px]">
+  <header class="w-full bg-[#0d0d0d] border-b border-[#1f1f1f] px-3 sm:px-4 pt-0 mt-0 flex items-center justify-between gap-2 z-30 shrink-0 h-14">
     <div class="flex items-center space-x-2 min-w-0 shrink">
       <!-- Bunny Player Official Cyber-Bunny Logo -->
       <div class="w-9 h-9 sm:w-[38px] sm:h-[38px] rounded-[10px] bg-[#090909] border border-[#FF1744]/40 flex items-center justify-center shadow-[0_0_12px_rgba(255,23,68,0.4)] overflow-hidden shrink-0">
@@ -2375,6 +2375,7 @@
       videoOrientationType: 'landscape',
       isCurrentAudio: false,
       rotationLockMode: localStorage.getItem('bunny_rotation_mode') || 'auto',
+      manualOrientationOverride: false,
       autoNext: localStorage.getItem('bunny_auto_next') !== 'false',
       repeatTrack: localStorage.getItem('bunny_repeat_track') === 'true',
       ambientGlow: localStorage.getItem('bunny_ambient_glow') !== 'false',
@@ -4241,7 +4242,10 @@
       if (accessModalEl) accessModalEl.style.display = 'none';
 
       setLanguage(currentLang);
-      applyRotationLockMode(state.rotationLockMode, true);
+      // Keep app UI in Portrait (180° flip only) on launch — orientation switches automatically when a video plays
+      if (isNativeAndroidApp()) {
+        window.__bunnyNative?.setOrientationMode?.('sensor_portrait');
+      }
 
       // Check for incoming video intent from File Manager, Android TWA, File Handling API, or Share Target
       const urlParams = new URLSearchParams(window.location.search);
@@ -4295,8 +4299,10 @@
 
       if (state.inboundVideoLoaded || state.launchQueuePending) return;
 
-      // 2. Instant Smart Auto-Resume on App Re-open (only if not an inbound intent)
-      await attemptInstantAutoResume();
+      // 2. Always open directly to Folders & Media Library on launch (never auto-play/auto-resume on startup)
+      //    Last watched video stays accessible via the "Continue Watching" card or History tab.
+      switchToFoldersView();
+      if (typeof refreshContinueWatchingCard === 'function') refreshContinueWatchingCard();
 
       // 3. Pre-warm demo video thumbnail in background
       getThumbnailFromDB('Big Buck Bunny (Sample HD)').then(cached => {
@@ -4424,15 +4430,54 @@
     function applyDynamicVideoOrientation() {
       if (state.isCurrentAudio) {
         setRotationClass(0);
+        if (isNativeAndroidApp()) {
+          state.manualLandscapeActive = false;
+          window.__bunnyNative?.setOrientationMode?.('sensor_portrait');
+        }
         return;
       }
       if (!video.videoWidth || !video.videoHeight) return;
 
-      const isLandscape = video.videoWidth >= video.videoHeight;
+      // Strict aspect-ratio rule: widescreen (width > height) => Landscape; vertical/square (height >= width) => Portrait
+      const isLandscape = video.videoWidth > video.videoHeight;
       state.isVideoVertical = !isLandscape;
       state.videoOrientationType = isLandscape ? 'landscape' : 'portrait';
 
-      // Manual Smart Rotation Lock rules (overriding physical gyroscope state)
+      // Respect manual Rotate override for the current video
+      if (state.manualOrientationOverride) {
+        if (isNativeAndroidApp()) {
+          setRotationClass(0);
+          window.__bunnyNative?.setOrientationMode?.(state.manualLandscapeActive ? 'sensor_landscape' : 'sensor_portrait');
+          if (rotateDegreeText) rotateDegreeText.textContent = state.manualLandscapeActive ? 'L' : 'P';
+        } else if (state.manualLandscapeActive) {
+          if (window.innerHeight > window.innerWidth && !isFullscreen) enterFullscreenWithRotation(90);
+          else if (window.innerHeight > window.innerWidth && isFullscreen && state.rotationDeg !== 90) setRotationClass(90);
+          else setRotationClass(0);
+        } else {
+          setRotationClass(0);
+        }
+        return;
+      }
+
+      // Smart Aspect-Ratio Auto-Orientation + 180° Sensor Lock on native Android
+      if (isNativeAndroidApp()) {
+        setRotationClass(0);
+        state.manualLandscapeActive = isLandscape;
+        if (isLandscape) {
+          window.__bunnyNative?.setOrientationMode?.('sensor_landscape');
+          window.screen?.orientation?.lock?.('landscape').catch(() => {});
+          if (rotateDegreeText) rotateDegreeText.textContent = 'L';
+          if (quickOrientVal) quickOrientVal.textContent = 'Landscape (180°)';
+        } else {
+          window.__bunnyNative?.setOrientationMode?.('sensor_portrait');
+          window.screen?.orientation?.lock?.('portrait').catch(() => {});
+          if (rotateDegreeText) rotateDegreeText.textContent = 'P';
+          if (quickOrientVal) quickOrientVal.textContent = 'Portrait (180°)';
+        }
+        return;
+      }
+
+      // Manual lock fallback on web browsers
       if (state.rotationLockMode === 'portrait') {
         setRotationClass(0);
         return;
@@ -4448,14 +4493,6 @@
         return;
       }
 
-      // Smart 180-Degree Mode on native Android: stay locked to SENSOR_PORTRAIT (or SENSOR_LANDSCAPE if user rotated manually)
-      if (isNativeAndroidApp()) {
-        setRotationClass(0);
-        if (isFullscreen) {
-          window.__bunnyNative?.setOrientationMode?.(state.manualLandscapeActive ? 'landscape' : 'portrait');
-        }
-        return;
-      }
       if (isLandscape) {
         if (window.innerHeight > window.innerWidth && !isFullscreen) {
           enterFullscreenWithRotation(90);
@@ -4476,6 +4513,7 @@
       if (typeof stopBgAudioHandoff === 'function') stopBgAudioHandoff(true);
       if (typeof primeBgAudio === 'function') primeBgAudio();
       state.userPaused = false;
+      state.manualOrientationOverride = false;
       state.currentIndex = index;
       const item = state.playlist[index];
       state.currentVideo = item;
@@ -4649,7 +4687,7 @@
     function isCurrentVideoLandscape() {
       if (state.isCurrentAudio) return false;
       if (video.videoWidth && video.videoHeight) {
-        return video.videoWidth >= video.videoHeight;
+        return video.videoWidth > video.videoHeight;
       }
       return !state.isVideoVertical;
     }
@@ -4693,13 +4731,16 @@
         window.__bunnyNative.enterFullscreenImmersive();
       }
       try {
-        if (state.rotationLockMode === 'landscape' || state.manualLandscapeActive) {
+        const useLandscape = state.manualOrientationOverride
+          ? state.manualLandscapeActive
+          : isCurrentVideoLandscape();
+        if (useLandscape) {
           // SENSOR_LANDSCAPE: flips only 180° left/right landscape, never accidentally drops to portrait
-          window.__bunnyNative?.setOrientationMode?.('landscape');
+          window.__bunnyNative?.setOrientationMode?.('sensor_landscape');
           window.screen?.orientation?.lock?.('landscape').catch(() => {});
         } else {
           // SENSOR_PORTRAIT: flips only 180° upright/upside-down portrait, never switches to landscape on slight tilts
-          window.__bunnyNative?.setOrientationMode?.('portrait');
+          window.__bunnyNative?.setOrientationMode?.('sensor_portrait');
           window.screen?.orientation?.lock?.('portrait').catch(() => {});
         }
       } catch (e) {}
@@ -4712,6 +4753,7 @@
     function exitFullscreen() {
       isFullscreen = false;
       state.manualLandscapeActive = false;
+      state.manualOrientationOverride = false;
       fsExpandIcon.classList.remove('hidden');
       fsCompressIcon.classList.add('hidden');
       setRotationClass(0);
@@ -4721,7 +4763,7 @@
         window.__bunnyNative.exitFullscreenImmersive();
       }
       try {
-        window.__bunnyNative?.setOrientationMode?.('portrait');
+        window.__bunnyNative?.setOrientationMode?.('sensor_portrait');
         if (window.screen && window.screen.orientation && window.screen.orientation.unlock) {
           window.screen.orientation.unlock();
         }
@@ -4773,6 +4815,7 @@
     }
 
     function cycleRotation() {
+      state.manualOrientationOverride = true;
       if (isNativeAndroidApp()) {
         // Toggle strictly between SENSOR_PORTRAIT and SENSOR_LANDSCAPE (180° flip only)
         state.manualLandscapeActive = !state.manualLandscapeActive;
@@ -4782,15 +4825,17 @@
             enterFullscreenWithRotation(0);
           } else {
             setRotationClass(0);
-            window.__bunnyNative?.setOrientationMode?.('landscape');
+            window.__bunnyNative?.setOrientationMode?.('sensor_landscape');
           }
           if (rotateDegreeText) rotateDegreeText.textContent = 'L';
+          if (quickOrientVal) quickOrientVal.textContent = 'Landscape (180°)';
           showToast('Landscape Lock (180° Flip Only)');
         } else {
           state.rotationLockMode = 'portrait';
           setRotationClass(0);
-          window.__bunnyNative?.setOrientationMode?.('portrait');
+          window.__bunnyNative?.setOrientationMode?.('sensor_portrait');
           if (rotateDegreeText) rotateDegreeText.textContent = 'P';
+          if (quickOrientVal) quickOrientVal.textContent = 'Portrait (180°)';
           showToast('Portrait Lock (180° Flip Only)');
         }
         return;
@@ -5515,6 +5560,11 @@
       resetNavTabButtons();
       if (tabFoldersBtn) tabFoldersBtn.className = HEADER_ICON_ACTIVE;
       if (foldersView) foldersView.classList.remove('hidden');
+      if (isNativeAndroidApp()) {
+        state.manualLandscapeActive = false;
+        state.manualOrientationOverride = false;
+        window.__bunnyNative?.setOrientationMode?.('sensor_portrait');
+      }
       if (window.__bunnyNative && window.__bunnyNative.isNative()) {
         applyNativeFoldersUI(state.nativeScanInProgress);
         if (!state.nativeScanDone && !state.nativeScanInProgress) {
@@ -5527,6 +5577,11 @@
       resetNavTabButtons();
       if (tabHistoryBtn) tabHistoryBtn.className = HEADER_ICON_ACTIVE;
       if (historyView) historyView.classList.remove('hidden');
+      if (isNativeAndroidApp()) {
+        state.manualLandscapeActive = false;
+        state.manualOrientationOverride = false;
+        window.__bunnyNative?.setOrientationMode?.('sensor_portrait');
+      }
       updateHistoryUI();
     }
 
@@ -6218,11 +6273,14 @@
           window.__bunnyNative.enterFullscreenImmersive();
         }
         try {
-          if (state.rotationLockMode === 'landscape' || state.manualLandscapeActive) {
-            window.__bunnyNative?.setOrientationMode?.('landscape');
+          const useLandscape = state.manualOrientationOverride
+            ? state.manualLandscapeActive
+            : isCurrentVideoLandscape();
+          if (useLandscape) {
+            window.__bunnyNative?.setOrientationMode?.('sensor_landscape');
             window.screen?.orientation?.lock?.('landscape').catch(() => {});
           } else {
-            window.__bunnyNative?.setOrientationMode?.('portrait');
+            window.__bunnyNative?.setOrientationMode?.('sensor_portrait');
             window.screen?.orientation?.lock?.('portrait').catch(() => {});
           }
         } catch (e) {}

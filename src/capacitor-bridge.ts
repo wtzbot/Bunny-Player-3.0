@@ -1020,7 +1020,7 @@ const bridge: BunnyNativeBridge = {
 
   exitFullscreenImmersive: async (): Promise<void> => {
     if (!Capacitor.isNativePlatform()) return;
-    try { window.AndroidBridge?.setOrientationMode?.('unspecified'); } catch {}
+    try { window.AndroidBridge?.setOrientationMode?.('sensor_portrait'); } catch {}
     try { window.BunnyImmersive?.exitImmersive?.(); } catch {}
     try { await StatusBar.setOverlaysWebView({ overlay: false }); } catch {}
     try { await StatusBar.setBackgroundColor({ color: '#090909' }); } catch {}
