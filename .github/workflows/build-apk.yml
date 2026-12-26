@@ -64,6 +64,9 @@ jobs:
             if (!xml.includes("android:requestLegacyExternalStorage")) {
               xml = xml.replace("<application", "<application\n        android:requestLegacyExternalStorage=\"true\"");
             }
+            if (!xml.includes("android:hardwareAccelerated")) {
+              xml = xml.replace("<application", "<application\n        android:hardwareAccelerated=\"true\"");
+            }
             fs.writeFileSync(manifestPath, xml, "utf8");
             console.log("Updated AndroidManifest.xml:\n" + xml);
           '
@@ -76,6 +79,7 @@ jobs:
 
           import android.Manifest;
           import android.content.Intent;
+          import android.content.pm.ActivityInfo;
           import android.content.pm.PackageManager;
           import android.graphics.Color;
           import android.net.Uri;
@@ -115,6 +119,7 @@ jobs:
                   if (this.bridge != null && this.bridge.getWebView() != null) {
                       this.bridge.getWebView().addJavascriptInterface(new ImmersiveBridge(), "BunnyImmersive");
                       this.bridge.getWebView().addJavascriptInterface(new PermissionsBridge(), "BunnyPermissions");
+                      this.bridge.getWebView().addJavascriptInterface(new DeviceBridge(), "AndroidBridge");
                   }
 
                   checkAndRequestMediaPermissionsOnLaunch();
@@ -306,6 +311,62 @@ jobs:
                       });
                   }
               }
+
+              private class DeviceBridge {
+                  @JavascriptInterface
+                  public void setBrightness(final float level) {
+                      runOnUiThread(() -> {
+                          try {
+                              float clamped = Math.max(0.01f, Math.min(1.0f, level));
+                              WindowManager.LayoutParams lp = getWindow().getAttributes();
+                              lp.screenBrightness = clamped;
+                              getWindow().setAttributes(lp);
+                          } catch (Exception ignored) {}
+                      });
+                  }
+
+                  @JavascriptInterface
+                  public void resetBrightness() {
+                      runOnUiThread(() -> {
+                          try {
+                              WindowManager.LayoutParams lp = getWindow().getAttributes();
+                              lp.screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+                              getWindow().setAttributes(lp);
+                          } catch (Exception ignored) {}
+                      });
+                  }
+
+                  @JavascriptInterface
+                  public float getBrightness() {
+                      try {
+                          WindowManager.LayoutParams lp = getWindow().getAttributes();
+                          if (lp.screenBrightness >= 0f) {
+                              return Math.max(0.01f, Math.min(1.0f, lp.screenBrightness));
+                          }
+                          int sys = Settings.System.getInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, 128);
+                          return Math.max(0.01f, Math.min(1.0f, sys / 255f));
+                      } catch (Exception ignored) {
+                          return 0.5f;
+                      }
+                  }
+
+                  @JavascriptInterface
+                  public void setOrientationMode(final String mode) {
+                      runOnUiThread(() -> {
+                          try {
+                              if ("sensor".equalsIgnoreCase(mode)) {
+                                  setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR);
+                              } else if ("landscape".equalsIgnoreCase(mode)) {
+                                  setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+                              } else if ("portrait".equalsIgnoreCase(mode)) {
+                                  setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
+                              } else {
+                                  setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+                              }
+                          } catch (Exception ignored) {}
+                      });
+                  }
+              }
           }
           JAVA
 
@@ -411,11 +472,70 @@ jobs:
           print("Generated 60%-scaled adaptive foreground icons, legacy icons, and adaptive XMLs on #090909.")
           PY
 
+      - name: Configure consistent APK signing keystore
+        env:
+          BUNNY_KEYSTORE_B64: ${{ secrets.BUNNY_KEYSTORE_B64 }}
+          BUNNY_KEYSTORE_PASS: ${{ secrets.BUNNY_KEYSTORE_PASS }}
+          BUNNY_KEY_ALIAS: ${{ secrets.BUNNY_KEY_ALIAS }}
+          BUNNY_KEY_PASS: ${{ secrets.BUNNY_KEY_PASS }}
+        run: |
+          if [ -n "$BUNNY_KEYSTORE_B64" ]; then
+            echo "$BUNNY_KEYSTORE_B64" | base64 -d > android/app/bunny-signing.keystore
+            echo "Using secret BUNNY_KEYSTORE_B64 for APK signing."
+          elif [ -f "android-signing/bunny-debug.keystore" ]; then
+            cp android-signing/bunny-debug.keystore android/app/bunny-signing.keystore
+            echo "Using persistent android-signing/bunny-debug.keystore for APK signing."
+          else
+            echo "Error: No signing keystore found (android-signing/bunny-debug.keystore missing)."
+            exit 1
+          fi
+          STORE_PASS="${BUNNY_KEYSTORE_PASS:-bunnyplayer}"
+          KEY_ALIAS="${BUNNY_KEY_ALIAS:-bunnyplayer}"
+          KEY_PASS="${BUNNY_KEY_PASS:-$STORE_PASS}"
+          export STORE_PASS KEY_ALIAS KEY_PASS
+          node -e '
+            const fs = require("fs");
+            const gradlePath = "android/app/build.gradle";
+            let gradle = fs.readFileSync(gradlePath, "utf8");
+            const signingBlock = `
+                signingConfigs {
+                    bunnyFixed {
+                        storeFile file("bunny-signing.keystore")
+                        storeType "PKCS12"
+                        storePassword "${process.env.STORE_PASS}"
+                        keyAlias "${process.env.KEY_ALIAS}"
+                        keyPassword "${process.env.KEY_PASS}"
+                        enableV1Signing true
+                        enableV2Signing true
+                    }
+                }
+            `;
+            if (!gradle.includes("bunnyFixed")) {
+              if (gradle.includes("buildTypes {")) {
+                gradle = gradle.replace("buildTypes {", signingBlock + "\n    buildTypes {");
+              } else {
+                gradle = gradle.replace("android {", "android {\n" + signingBlock);
+              }
+              gradle = gradle.replace(/buildTypes\s*\{/, (m) => m + "\n        debug {\n            signingConfig signingConfigs.bunnyFixed\n        }");
+            }
+            fs.writeFileSync(gradlePath, gradle, "utf8");
+            console.log("Configured fixed signingConfigs.bunnyFixed in android/app/build.gradle");
+          '
+
       - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+
+      - name: Verify APK signature fingerprint
+        run: |
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk
+          else
+            echo "apksigner not found in ANDROID_HOME/build-tools, skipping cert print."
+          fi
 
       - name: Upload Bunny Player APK artifact
         uses: actions/upload-artifact@v4

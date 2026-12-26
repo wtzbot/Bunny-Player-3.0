@@ -174,11 +174,12 @@
             x-webkit-airplay="allow"
             disableremoteplayback
             class="w-full h-full object-contain pointer-events-none transition-all duration-200"
-            preload="metadata">
+            style="transform: translateZ(0); will-change: transform; backface-visibility: hidden;"
+            preload="auto">
           </video>
 
-          <!-- Left-Swipe Screen Brightness Backdrop Filter Layer -->
-          <div id="brightnessBackdropOverlay" class="absolute inset-0 pointer-events-none z-20" style="backdrop-filter: brightness(1); -webkit-backdrop-filter: brightness(1);"></div>
+          <!-- Web Fallback Screen Dim Overlay (Zero color distortion; native Android uses hardware screenBrightness) -->
+          <div id="brightnessBackdropOverlay" class="absolute inset-0 pointer-events-none z-20" style="background-color: #000000; opacity: 0;"></div>
 
         <!-- Dedicated Audio Music Visualizer Overlay Layer (Hidden for video, shown for audio files) -->
         <div id="audioVisualizerWrapper" class="absolute inset-0 bg-gradient-to-b from-[#180306] via-[#0d0d0d] to-[#050505] hidden flex-col items-center justify-center pointer-events-none z-10 p-6 overflow-hidden">
@@ -618,7 +619,7 @@
                   </div>
                 </div>
 
-                <!-- VIDEO BRIGHTNESS ADJUSTMENT -->
+                <!-- SCREEN BRIGHTNESS ADJUSTMENT -->
                 <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2.5">
                   <div class="flex items-center justify-between">
                     <div class="flex items-center space-x-2">
@@ -626,19 +627,19 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
                       </svg>
                       <div>
-                        <span class="text-gray-200 font-bold block">Video Brightness</span>
-                        <span class="text-[10px] text-gray-400">Adjust CSS brightness (30% – 200%) for dark or bright viewing</span>
+                        <span class="text-gray-200 font-bold block">Screen Brightness</span>
+                        <span class="text-[10px] text-gray-400">Adjust device screen brightness (1% – 100%) without color distortion</span>
                       </div>
                     </div>
                     <div class="flex items-center space-x-1.5">
-                      <span id="videoBrightnessVal" class="text-xs font-mono font-bold text-[#ff0022] bg-[#ff0022]/15 border border-[#ff0022]/40 px-2 py-0.5 rounded-md">100%</span>
-                      <button id="resetBrightnessBtn" type="button" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#242424] hover:bg-[#303030] text-gray-300 hover:text-white border border-[#383838] active:scale-95 transition">Reset</button>
+                      <span id="videoBrightnessVal" class="text-xs font-mono font-bold text-[#ff0022] bg-[#ff0022]/15 border border-[#ff0022]/40 px-2 py-0.5 rounded-md">Auto</span>
+                      <button id="resetBrightnessBtn" type="button" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#242424] hover:bg-[#303030] text-gray-300 hover:text-white border border-[#383838] active:scale-95 transition">Auto</button>
                     </div>
                   </div>
                   <div class="flex items-center space-x-3 pt-1">
-                    <span class="text-[10px] text-gray-500 font-mono">30%</span>
-                    <input id="videoBrightnessSlider" type="range" min="30" max="200" step="5" value="100" aria-label="Video Brightness" class="w-full cursor-pointer">
-                    <span class="text-[10px] text-gray-500 font-mono">200%</span>
+                    <span class="text-[10px] text-gray-500 font-mono">1%</span>
+                    <input id="videoBrightnessSlider" type="range" min="1" max="100" step="1" value="100" aria-label="Screen Brightness" class="w-full cursor-pointer">
+                    <span class="text-[10px] text-gray-500 font-mono">100%</span>
                   </div>
                 </div>
 
@@ -1077,9 +1078,9 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
             </svg>
             <span class="text-[11px] font-bold text-gray-300 whitespace-nowrap">Show Hidden</span>
-            <span class="relative inline-flex items-center">
+            <span class="relative inline-flex items-center shrink-0">
               <input id="showHiddenFilesToggle" type="checkbox" class="sr-only peer">
-              <span class="w-8 h-4.5 bg-[#2a2a2a] rounded-full peer peer-checked:bg-[#ff0022] transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3.5 after:w-3.5 after:transition-transform peer-checked:after:translate-x-3.5"></span>
+              <span class="block relative w-9 h-5 bg-[#2a2a2a] rounded-full peer peer-checked:bg-[#ff0022] transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:shadow-sm after:transition-transform peer-checked:after:translate-x-4"></span>
             </span>
           </label>
         </div>
@@ -1779,6 +1780,21 @@
     let activeThumbWorkers = 0;
     const MAX_CONCURRENT_THUMB_WORKERS = 2;
 
+    let thumbResumeTimer = null;
+    function isVideoActivelyPlayingNow() {
+      return !!(
+        typeof video !== 'undefined' &&
+        video &&
+        !video.paused &&
+        !video.ended &&
+        typeof state !== 'undefined' &&
+        !state.isCurrentAudio &&
+        typeof playerView !== 'undefined' &&
+        playerView &&
+        !playerView.classList.contains('hidden')
+      );
+    }
+
     function enqueueThumbnailTask(task) {
       thumbQueue.push(task);
       processThumbQueue();
@@ -1786,6 +1802,11 @@
 
     async function processThumbQueue() {
       if (activeThumbWorkers >= MAX_CONCURRENT_THUMB_WORKERS || thumbQueue.length === 0) return;
+      if (isVideoActivelyPlayingNow()) {
+        clearTimeout(thumbResumeTimer);
+        thumbResumeTimer = setTimeout(processThumbQueue, 1200);
+        return;
+      }
       activeThumbWorkers++;
       const task = thumbQueue.shift();
       try {
@@ -1978,13 +1999,17 @@
       `;
     }
 
-    async function attachThumbnailLoader(container, item, isHistory = false) {
+    async function attachThumbnailLoader(container, item, isHistory = false, isFolder = false) {
       if (!container || !item) return;
       const isAudio = isAudioFileName(item.name) || (item.type && item.type.startsWith('audio/'));
       if (isAudio) return;
 
       const thumb = await resolveThumbnailForItem(item);
       if (thumb && container) {
+        if (isFolder) {
+          container.innerHTML = `<img src="${thumb}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover opacity-0 transition-opacity duration-300" onload="this.classList.remove('opacity-0')" loading="lazy" />`;
+          return;
+        }
         const ext = (item.name.split('.').pop() || '').toUpperCase();
         const badgeText = isHistory ? `${item.progress}%` : ext;
         const badgeColor = isHistory ? 'text-[#ff0022] border-[#ff0022]/30' : 'text-gray-200 border-white/10';
@@ -2566,8 +2591,9 @@
     // Premium Matte Black Directory Access Request Modal (Compact Single-Line Helpers)
     const dirPermissionModal=document.getElementById('dirPermissionModal')||document.getElementById('access-modal'),grantDirPermissionBtn=document.getElementById('grantDirPermissionBtn'),dismissDirPermissionBtn=document.getElementById('dismissDirPermissionBtn');let pendingDirHandleForPerm=null;
     const getAccessModalEl=()=>dirPermissionModal||document.getElementById('dirPermissionModal')||document.getElementById('access-modal');
-    const showDirPermissionModal=(h)=>{pendingDirHandleForPerm=h;const m=getAccessModalEl();if(m){m.classList.remove('hidden');m.style.display='flex';}};
+    const isNativeAndroidApp=()=>!!(window.__bunnyNative&&window.__bunnyNative.isNative&&window.__bunnyNative.isNative());
     const hideDirPermissionModal=()=>{const m=getAccessModalEl();if(m){m.style.display='none';m.classList.add('hidden');}pendingDirHandleForPerm=null;};
+    const showDirPermissionModal=(h)=>{if(isNativeAndroidApp()){hideDirPermissionModal();return;}pendingDirHandleForPerm=h;const m=getAccessModalEl();if(m){m.classList.remove('hidden');m.style.display='flex';}};
     if(grantDirPermissionBtn)grantDirPermissionBtn.addEventListener('click',async()=>{const h=pendingDirHandleForPerm;if(!h){hideDirPermissionModal();if(typeof selectFolderBtn!=='undefined'&&selectFolderBtn)selectFolderBtn.click();return;}try{const st=await h.requestPermission({mode:'read'});hideDirPermissionModal();if(st==='granted'){showToast('📂 Folder access granted!');await loadVideosFromDirHandle(h);}else showToast('Folder access not granted');}catch(e){console.warn('Directory permission request error:',e);hideDirPermissionModal();}});
     if(dismissDirPermissionBtn)dismissDirPermissionBtn.addEventListener('click',hideDirPermissionModal);
 
@@ -2866,7 +2892,12 @@
     async function scanNativeAndroidMedia(silent = false, forcePermission = false, skipPermissionRequest = false) {
       const bridge = window.__bunnyNative;
       if (!bridge || !bridge.isNative()) return false;
+      if (silent && isVideoActivelyPlayingNow()) {
+        state.pendingNativeScan = true;
+        return false;
+      }
       if (state.nativeScanInProgress) return false;
+      state.pendingNativeScan = false;
       state.nativeScanInProgress = true;
       applyNativeFoldersUI(true);
       try {
@@ -3237,11 +3268,11 @@
         card.type = 'button';
         card.className = 'w-full text-left bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/60 rounded-2xl p-3 flex items-center space-x-3 transition active:scale-[0.98] group shadow-md';
         const thumbHtml = group.previewItem && thumbnailMemoryCache.has(group.previewItem.name)
-          ? `<img src="${thumbnailMemoryCache.get(group.previewItem.name)}" alt="" class="w-full h-full object-cover"><span class="absolute inset-0 bg-black/30"></span><svg class="w-5 h-5 text-white drop-shadow absolute" fill="currentColor" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>`
+          ? `<img src="${thumbnailMemoryCache.get(group.previewItem.name)}" alt="" class="w-full h-full object-cover">`
           : `<svg class="w-8 h-8 text-[#ff0022]/90 group-hover:scale-105 transition-transform" fill="currentColor" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>`;
 
         card.innerHTML = `
-          <div class="folder-thumb-slot relative w-16 h-14 rounded-xl bg-[#0c0c0c] border border-[#262626] group-hover:border-[#ff0022]/50 overflow-hidden flex items-center justify-center shrink-0 transition">
+          <div class="folder-thumb-slot relative w-24 h-14 rounded-lg bg-[#0c0c0c] border border-[#262626] group-hover:border-[#ff0022]/50 overflow-hidden flex items-center justify-center shrink-0 transition">
             ${thumbHtml}
           </div>
           <div class="flex-1 min-w-0">
@@ -3261,7 +3292,7 @@
 
         if (group.previewItem && !thumbnailMemoryCache.has(group.previewItem.name)) {
           const slot = card.querySelector('.folder-thumb-slot');
-          enqueueThumbnailTask(() => attachThumbnailLoader(slot, group.previewItem, false));
+          enqueueThumbnailTask(() => attachThumbnailLoader(slot, group.previewItem, false, true));
         }
 
         card.addEventListener('click', () => {
@@ -4042,27 +4073,31 @@
       const cachedHandled = await checkInboundSharedMediaFromCache();
       if (cachedHandled || state.inboundVideoLoaded || state.launchQueuePending) return;
 
-      // 1. Robust Asynchronous IndexedDB FileSystemDirectoryHandle Verification (zero visual flicker)
-      try {
-        const storedFolderHandle = await getSavedDirHandleFromDB();
-        if (state.inboundVideoLoaded || state.launchQueuePending) return;
-        const isDirHandle = storedFolderHandle && typeof storedFolderHandle.queryPermission === 'function';
-        if (isDirHandle) {
-          const permStatus = await storedFolderHandle.queryPermission({ mode: 'read' });
+      // 1. Robust Asynchronous IndexedDB FileSystemDirectoryHandle Verification (Web only — native Android uses runtime storage permissions)
+      if (isNativeAndroidApp()) {
+        hideDirPermissionModal();
+      } else {
+        try {
+          const storedFolderHandle = await getSavedDirHandleFromDB();
           if (state.inboundVideoLoaded || state.launchQueuePending) return;
-          if (permStatus === 'granted' || permStatus === 'prompt') {
-            if (accessModalEl) accessModalEl.style.display = 'none';
-            pendingDirHandleForPerm = null;
-            loadVideosFromDirHandle(storedFolderHandle, true).catch((err) => console.warn('Background directory scan skipped:', err));
+          const isDirHandle = storedFolderHandle && typeof storedFolderHandle.queryPermission === 'function';
+          if (isDirHandle) {
+            const permStatus = await storedFolderHandle.queryPermission({ mode: 'read' });
+            if (state.inboundVideoLoaded || state.launchQueuePending) return;
+            if (permStatus === 'granted' || permStatus === 'prompt') {
+              if (accessModalEl) accessModalEl.style.display = 'none';
+              pendingDirHandleForPerm = null;
+              loadVideosFromDirHandle(storedFolderHandle, true).catch((err) => console.warn('Background directory scan skipped:', err));
+            } else {
+              showDirPermissionModal(storedFolderHandle);
+            }
           } else {
-            showDirPermissionModal(storedFolderHandle);
+            showDirPermissionModal(null);
           }
-        } else {
-          showDirPermissionModal(null);
+        } catch (err) {
+          console.warn('IndexedDB FileSystemDirectoryHandle verification error:', err);
+          if (accessModalEl) accessModalEl.style.display = 'none';
         }
-      } catch (err) {
-        console.warn('IndexedDB FileSystemDirectoryHandle verification error:', err);
-        if (accessModalEl) accessModalEl.style.display = 'none';
       }
 
       if (state.inboundVideoLoaded || state.launchQueuePending) return;
@@ -4220,9 +4255,15 @@
         return;
       }
 
-      // Auto-Rotate Mode (dynamically adapt to video aspect ratio and viewport):
+      // Auto-Rotate Mode (native Android relies on physical phone sensor when fullscreen)
+      if (isNativeAndroidApp()) {
+        setRotationClass(0);
+        if (isFullscreen) {
+          window.__bunnyNative?.setOrientationMode?.('sensor');
+        }
+        return;
+      }
       if (isLandscape) {
-        // Landscape Videos: Automatically apply 90-degree CSS transform orientation on mobile portrait viewports
         if (window.innerHeight > window.innerWidth && !isFullscreen) {
           enterFullscreenWithRotation(90);
           showToast('Landscape: Auto-Rotated 90°');
@@ -4230,8 +4271,6 @@
           setRotationClass(0);
         }
       } else {
-        // Vertical/Portrait Videos: Strictly BYPASS and DISABLE any 90-degree angle transforms.
-        // Container and overlay button arrays remain entirely upright at 0 degrees.
         setRotationClass(0);
       }
     }
@@ -4439,11 +4478,15 @@
       if (state.rotationLockMode === 'portrait') {
         deg = 0;
       } else if (state.rotationLockMode === 'landscape' && deg === 0 && window.innerHeight > window.innerWidth) {
-        deg = 90;
+        deg = isNativeAndroidApp() ? 0 : 90;
       } else if (state.rotationLockMode === 'auto') {
-        const isLandscape = isCurrentVideoLandscape();
-        if (!isLandscape && (deg === 90 || deg === 270)) {
+        if (isNativeAndroidApp()) {
           deg = 0;
+        } else {
+          const isLandscape = isCurrentVideoLandscape();
+          if (!isLandscape && (deg === 90 || deg === 270)) {
+            deg = 0;
+          }
         }
       }
 
@@ -4457,11 +4500,19 @@
         window.__bunnyNative.enterFullscreenImmersive();
       }
       try {
-        if (state.rotationLockMode !== 'portrait' && isCurrentVideoLandscape() && window.screen && window.screen.orientation && window.screen.orientation.lock) {
-          window.screen.orientation.lock('landscape').catch(() => {});
+        if (state.rotationLockMode === 'portrait') {
+          window.__bunnyNative?.setOrientationMode?.('portrait');
+          window.screen?.orientation?.lock?.('portrait').catch(() => {});
+        } else if (state.rotationLockMode === 'landscape') {
+          window.__bunnyNative?.setOrientationMode?.('landscape');
+          window.screen?.orientation?.lock?.('landscape').catch(() => {});
+        } else {
+          // Auto mode: let physical device sensor rotate freely in fullscreen
+          window.__bunnyNative?.setOrientationMode?.('sensor');
+          window.screen?.orientation?.unlock?.();
         }
       } catch (e) {}
-      
+
       if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
         document.documentElement.requestFullscreen().catch(() => {});
       }
@@ -4478,7 +4529,8 @@
         window.__bunnyNative.exitFullscreenImmersive();
       }
       try {
-        if (state.rotationLockMode === 'auto' && window.screen && window.screen.orientation && window.screen.orientation.unlock) {
+        window.__bunnyNative?.setOrientationMode?.('unspecified');
+        if (window.screen && window.screen.orientation && window.screen.orientation.unlock) {
           window.screen.orientation.unlock();
         }
       } catch (e) {}
@@ -4822,21 +4874,49 @@
     let pendingScrubDx = null;
     let pendingVolDy = null;
     let pendingBrightDy = null;
+    let volGestureStart = 1;
+    let brightGestureStart = 100;
+    let lastGestureVolPct = -1;
+    let lastGestureBrightPct = -1;
     let lastGestureRenderTime = 0;
     const brightLayer = document.getElementById('brightnessBackdropOverlay'), brightHud = document.getElementById('brightnessMinimalHUD'), brightFill = document.getElementById('brightnessMinimalFill'), brightText = document.getElementById('brightnessMinimalText');
-    const applySwipeBrightness = (pct) => { const c = Math.max(30, Math.min(200, Math.round(pct))); state.swipeBrightness = c; if (brightLayer) { const f = `brightness(${(c/100).toFixed(2)})`; brightLayer.style.backdropFilter = f; brightLayer.style.webkitBackdropFilter = f; } if (brightFill) brightFill.style.width = `${Math.round(((c-30)/170)*100)}%`; if (brightText) brightText.textContent = `${c}%`; if (brightHud) { brightHud.style.opacity = '1'; clearTimeout(state.brightnessHUDTimer); state.brightnessHUDTimer = setTimeout(() => { brightHud.style.opacity = '0'; }, 1000); } };
+    const applySwipeBrightness = (pct, showHud = true) => {
+      const c = Math.max(1, Math.min(100, Math.round(Number(pct) || 100)));
+      state.swipeBrightness = c;
+      if (video) video.style.filter = 'none';
+      const usedNative = !!(window.__bunnyNative && window.__bunnyNative.setScreenBrightness && window.__bunnyNative.setScreenBrightness(c / 100));
+      if (brightLayer) {
+        // Never use CSS backdrop-filter brightness (distorts video colors)
+        brightLayer.style.backdropFilter = 'none';
+        brightLayer.style.webkitBackdropFilter = 'none';
+        brightLayer.style.backgroundColor = '#000000';
+        brightLayer.style.opacity = usedNative ? '0' : ((100 - c) / 100 * 0.72).toFixed(3);
+      }
+      if (videoBrightnessSlider) videoBrightnessSlider.value = String(c);
+      if (videoBrightnessVal) videoBrightnessVal.textContent = `${c}%`;
+      if (brightFill) brightFill.style.width = `${c}%`;
+      if (brightText) brightText.textContent = `${c}%`;
+      if (showHud && brightHud) {
+        brightHud.style.opacity = '1';
+        clearTimeout(state.brightnessHUDTimer);
+        state.brightnessHUDTimer = setTimeout(() => { brightHud.style.opacity = '0'; }, 1000);
+      }
+    };
 
     function flushGestureUpdates() {
       gestureRafId = null;
       const now = performance.now();
-      if (now - lastGestureRenderTime < 14) {
+      if (now - lastGestureRenderTime < 16) {
         gestureRafId = requestAnimationFrame(flushGestureUpdates);
         return;
       }
       lastGestureRenderTime = now;
 
+      const dragSpan = Math.max(120, (touchStartHLocal || 300) * 0.9);
+      const sens = state.gestureSensitivity || 1.0;
+
       if (pendingScrubDx !== null && state.gestureHScrub && getActiveDur()) {
-        const dAct = getActiveDur(), sensitivity = 60 * (state.gestureSensitivity || 1.0);
+        const dAct = getActiveDur(), sensitivity = 60 * sens;
         const deltaSec = (pendingScrubDx / touchStartWLocal) * sensitivity;
         const targetSec = Math.max(0, Math.min(dAct, scrubInitialTime + deltaSec));
 
@@ -4849,28 +4929,34 @@
       }
 
       if (pendingVolDy !== null && state.gestureVVol) {
-        const volDelta = (-pendingVolDy / touchStartHLocal) * (state.gestureSensitivity || 1.0);
-        let newV = Math.max(0, Math.min(1, video.volume + volDelta));
-        video.volume = newV;
-        if (newV > 0 && video.muted) {
-          video.muted = false;
-          updateMuteUI();
+        const rawV = volGestureStart + (-pendingVolDy / dragSpan) * sens;
+        const newV = Math.max(0, Math.min(1, Math.round(rawV * 100) / 100));
+        const pct = Math.round(newV * 100);
+        if (pct !== lastGestureVolPct) {
+          lastGestureVolPct = pct;
+          video.volume = newV;
+          if (newV > 0 && video.muted) {
+            video.muted = false;
+            updateMuteUI();
+          }
+          volumeMinimalFill.style.width = `${pct}%`;
+          volumeMinimalText.textContent = `${pct}%`;
+          volumeMinimalHUD.style.opacity = '1';
+          clearTimeout(state.volumeHUDTimer);
+          state.volumeHUDTimer = setTimeout(() => {
+            volumeMinimalHUD.style.opacity = '0';
+          }, 1000);
         }
-
-        // Sleek Minimalist Top Pill Display (smooth 1s fade)
-        volumeMinimalFill.style.width = `${Math.round(newV * 100)}%`;
-        volumeMinimalText.textContent = `${Math.round(newV * 100)}%`;
-        volumeMinimalHUD.style.opacity = '1';
-        clearTimeout(state.volumeHUDTimer);
-        state.volumeHUDTimer = setTimeout(() => {
-          volumeMinimalHUD.style.opacity = '0';
-        }, 1000);
         pendingVolDy = null;
       }
 
       if (pendingBrightDy !== null) {
-        const bDelta = (-pendingBrightDy / touchStartHLocal) * 150 * (state.gestureSensitivity || 1.0);
-        applySwipeBrightness((state.swipeBrightness || 100) + bDelta);
+        const rawB = brightGestureStart + (-pendingBrightDy / dragSpan) * 100 * sens;
+        const bPct = Math.max(1, Math.min(100, Math.round(rawB)));
+        if (bPct !== lastGestureBrightPct) {
+          lastGestureBrightPct = bPct;
+          applySwipeBrightness(bPct, true);
+        }
         pendingBrightDy = null;
       }
     }
@@ -4883,7 +4969,7 @@
       const maxX = Math.max(0, ((z - 1) * w) / 2), maxY = Math.max(0, ((z - 1) * h) / 2);
       state.panX = z <= 1.01 ? 0 : Math.max(-maxX, Math.min(maxX, state.panX || 0));
       state.panY = z <= 1.01 ? 0 : Math.max(-maxY, Math.min(maxY, state.panY || 0));
-      const tx = z <= 1.01 ? '' : `translate3d(${state.panX.toFixed(1)}px, ${state.panY.toFixed(1)}px, 0) scale(${z.toFixed(3)})`;
+      const tx = z <= 1.01 ? 'translateZ(0)' : `translate3d(${state.panX.toFixed(1)}px, ${state.panY.toFixed(1)}px, 0) scale(${z.toFixed(3)})`;
       const tr = animate ? 'transform .22s cubic-bezier(.22,1,.36,1)' : 'none';
       if (video) { video.style.transition = tr; video.style.transform = tx; }
       if (resetZoomBtn) resetZoomBtn.classList.toggle('hidden', z <= 1.02);
@@ -4914,6 +5000,13 @@
       isSwiping = false; isPinching = false; isZoomPanning = false; swipeDirection = null;
       panLastPt = p;
       scrubInitialTime = video.currentTime;
+      volGestureStart = video.muted ? 0 : (isFinite(video.volume) ? video.volume : 1);
+      lastGestureVolPct = Math.round(volGestureStart * 100);
+      const nativeBright = window.__bunnyNative?.getScreenBrightness?.();
+      brightGestureStart = (typeof nativeBright === 'number' && isFinite(nativeBright))
+        ? Math.max(1, Math.min(100, Math.round(nativeBright * 100)))
+        : Math.max(1, Math.min(100, Math.round(state.swipeBrightness || 100)));
+      lastGestureBrightPct = brightGestureStart;
     }, { passive: true });
 
     videoContainer.addEventListener('touchmove', (e) => {
@@ -4940,7 +5033,7 @@
       const dx = p.localX - touchStartLocalX;
       const dy = p.localY - touchStartLocalY;
 
-      if (!isSwiping && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) {
+      if (!isSwiping && (Math.abs(dx) > 16 || Math.abs(dy) > 16)) {
         clearTimeout(singleTapTimeout);
         if (Math.abs(dx) > Math.abs(dy)) {
           if (state.gestureHScrub) { isSwiping = true; swipeDirection = 'h-scrub'; }
@@ -5874,8 +5967,15 @@
           window.__bunnyNative.enterFullscreenImmersive();
         }
         try {
-          if (state.rotationLockMode !== 'portrait' && isCurrentVideoLandscape() && window.screen && window.screen.orientation && window.screen.orientation.lock) {
-            window.screen.orientation.lock('landscape').catch(() => {});
+          if (state.rotationLockMode === 'portrait') {
+            window.__bunnyNative?.setOrientationMode?.('portrait');
+            window.screen?.orientation?.lock?.('portrait').catch(() => {});
+          } else if (state.rotationLockMode === 'landscape') {
+            window.__bunnyNative?.setOrientationMode?.('landscape');
+            window.screen?.orientation?.lock?.('landscape').catch(() => {});
+          } else {
+            window.__bunnyNative?.setOrientationMode?.('sensor');
+            window.screen?.orientation?.unlock?.();
           }
         } catch (e) {}
       } else {
@@ -6108,30 +6208,30 @@
       }
 
       if (mode === 'portrait') {
-        // Strictly lock to upright 0 degrees regardless of device physical gyroscope
         setRotationClass(0);
         try {
+          window.__bunnyNative?.setOrientationMode?.('portrait');
           if (window.screen && window.screen.orientation && window.screen.orientation.lock) {
             window.screen.orientation.lock('portrait').catch(() => {});
           }
         } catch (e) {}
         if (!silent) showToast('Orientation Locked: 📱 Portrait');
       } else if (mode === 'landscape') {
-        // Strictly lock to landscape orientation regardless of device physical gyroscope
-        if (window.innerHeight > window.innerWidth) {
+        if (!isNativeAndroidApp() && window.innerHeight > window.innerWidth) {
           enterFullscreenWithRotation(90);
         } else {
           enterFullscreenWithRotation(0);
         }
         try {
+          window.__bunnyNative?.setOrientationMode?.('landscape');
           if (window.screen && window.screen.orientation && window.screen.orientation.lock) {
             window.screen.orientation.lock('landscape').catch(() => {});
           }
         } catch (e) {}
         if (!silent) showToast('Orientation Locked: 🖥️ Landscape');
       } else {
-        // Auto-Rotate: release lock and adapt dynamically to video dimensions & device
         try {
+          window.__bunnyNative?.setOrientationMode?.(isFullscreen ? 'sensor' : 'unspecified');
           if (window.screen && window.screen.orientation && window.screen.orientation.unlock) {
             window.screen.orientation.unlock();
           }
@@ -6378,23 +6478,53 @@
       });
     }
 
-    // Video Brightness CSS Filter Controller
-    function applyVideoBrightness(rawVal, silent = true) {
-      const clamped = Math.max(30, Math.min(200, Math.round(Number(rawVal) || 100)));
+    // Real Hardware Screen Brightness Controller (Zero CSS color distortion)
+    function applyVideoBrightness(rawVal, silent = true, persist = true) {
+      if (video) video.style.filter = 'none';
+      const clamped = Math.max(1, Math.min(100, Math.round(Number(rawVal) || 100)));
       state.videoBrightness = clamped;
-      localStorage.setItem('bunny_video_brightness', String(clamped));
-      if (video) video.style.filter = `brightness(${(clamped / 100).toFixed(2)})`;
+      state.swipeBrightness = clamped;
+      if (persist) localStorage.setItem('bunny_video_brightness', String(clamped));
+      const usedNative = !!(window.__bunnyNative && window.__bunnyNative.setScreenBrightness && window.__bunnyNative.setScreenBrightness(clamped / 100));
+      if (brightLayer) {
+        brightLayer.style.backdropFilter = 'none';
+        brightLayer.style.webkitBackdropFilter = 'none';
+        brightLayer.style.backgroundColor = '#000000';
+        brightLayer.style.opacity = usedNative ? '0' : ((100 - clamped) / 100 * 0.72).toFixed(3);
+      }
       if (videoBrightnessSlider) videoBrightnessSlider.value = String(clamped);
       if (videoBrightnessVal) videoBrightnessVal.textContent = `${clamped}%`;
-      if (!silent) showToast(`Brightness: ${clamped}%`);
+      if (!silent) showToast(`Screen Brightness: ${clamped}%`);
     }
-    applyVideoBrightness(state.videoBrightness, true);
+    function resetScreenBrightnessToAuto(silent = false) {
+      if (video) video.style.filter = 'none';
+      state.videoBrightness = 100;
+      state.swipeBrightness = 100;
+      localStorage.removeItem('bunny_video_brightness');
+      if (window.__bunnyNative && window.__bunnyNative.resetScreenBrightness) {
+        window.__bunnyNative.resetScreenBrightness();
+      }
+      if (brightLayer) {
+        brightLayer.style.backdropFilter = 'none';
+        brightLayer.style.webkitBackdropFilter = 'none';
+        brightLayer.style.opacity = '0';
+      }
+      if (videoBrightnessSlider) videoBrightnessSlider.value = '100';
+      if (videoBrightnessVal) videoBrightnessVal.textContent = 'Auto';
+      if (!silent) showToast('Screen Brightness: Auto');
+    }
+    // Keep video colors undistorted on boot; apply saved manual brightness only if set below 100
+    if (localStorage.getItem('bunny_video_brightness') !== null) {
+      applyVideoBrightness(Math.max(1, Math.min(100, state.videoBrightness)), true, false);
+    } else {
+      resetScreenBrightnessToAuto(true);
+    }
     if (videoBrightnessSlider) {
       videoBrightnessSlider.addEventListener('input', (e) => applyVideoBrightness(e.target.value, true));
       videoBrightnessSlider.addEventListener('change', (e) => applyVideoBrightness(e.target.value, false));
     }
     if (resetBrightnessBtn) {
-      resetBrightnessBtn.addEventListener('click', () => applyVideoBrightness(100, false));
+      resetBrightnessBtn.addEventListener('click', () => resetScreenBrightnessToAuto(false));
     }
 
     // Top Player Rail Live Clock Loop (1s Interval) & Battery Status Indicator
@@ -6579,8 +6709,10 @@
     bgMediaAudio.addEventListener('play',()=>{if(!bgHandoffMode)return;state.isPlaying=true;state.userPaused=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='playing';updatePlayPauseUI();});
     bgMediaAudio.addEventListener('pause',()=>{if(!bgHandoffMode)return;state.isPlaying=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';updatePlayPauseUI();});
     bgMediaAudio.addEventListener('ended',()=>{if(!bgHandoffMode)return;if(state.repeatTrack){bgMediaAudio.currentTime=0;bgMediaAudio.play().catch(()=>{});return;}if(state.autoNext&&state.currentIndex<state.playlist.length-1){const ni=state.currentIndex+1,nx=state.playlist[ni],ns=nx&&(!nx.isMse?nx.url:null);if(document.hidden&&ns){state.currentIndex=ni;state.currentVideo=nx;if(currentVideoTitle)currentVideoTitle.textContent=nx.name;startBgAudioAt(ns,0,state.playbackSpeed||1,video.muted?0:video.volume,{title:nx.isVaultFile?'Private Media':nx.name,artist:nx.artist,artworkUrl:null,duration:0});return;}playTrackAtIndex(ni);return;}state.isPlaying=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';});
-    video.addEventListener('play',()=>{if(bgHandoffMode)return;state.userPaused=false;state.isPlaying=true;updatePlayPauseUI();const it=state.currentVideo;if(it)syncMediaSession({title:it.isVaultFile?'Private Media':it.name,artist:it.artist,artworkUrl:null,duration:isFinite(video.duration)?video.duration:0,position:video.currentTime||0,playbackRate:video.playbackRate||1,playing:true});});
-    video.addEventListener('pause',()=>{if(isInternalHandoffPause)return;if(document.visibilityState==='hidden'&&state.bgAudioEnabled&&!state.userPaused&&!video.ended&&state.currentVideo){if(triggerVideoBgHandoff())return;forceBgPlayLoop();return;}state.isPlaying=false;updatePlayPauseUI();if('mediaSession'in navigator&&!bgHandoffMode){navigator.mediaSession.playbackState='paused';setMediaPositionStateSafe(video.duration,video.playbackRate,video.currentTime);}});
+    const resumeBackgroundWorkIfIdle=()=>{window.__bunnyPlaybackActive=isVideoActivelyPlayingNow();if(!window.__bunnyPlaybackActive){processThumbQueue();if(state.pendingNativeScan&&isNativeAndroidApp()){scanNativeAndroidMedia(true,false,true);}}};
+    video.addEventListener('play',()=>{if(bgHandoffMode)return;window.__bunnyPlaybackActive=!state.isCurrentAudio;state.userPaused=false;state.isPlaying=true;updatePlayPauseUI();const it=state.currentVideo;if(it)syncMediaSession({title:it.isVaultFile?'Private Media':it.name,artist:it.artist,artworkUrl:null,duration:isFinite(video.duration)?video.duration:0,position:video.currentTime||0,playbackRate:video.playbackRate||1,playing:true});});
+    video.addEventListener('pause',()=>{if(isInternalHandoffPause)return;if(document.visibilityState==='hidden'&&state.bgAudioEnabled&&!state.userPaused&&!video.ended&&state.currentVideo){if(triggerVideoBgHandoff())return;forceBgPlayLoop();return;}state.isPlaying=false;resumeBackgroundWorkIfIdle();updatePlayPauseUI();if('mediaSession'in navigator&&!bgHandoffMode){navigator.mediaSession.playbackState='paused';setMediaPositionStateSafe(video.duration,video.playbackRate,video.currentTime);}});
+    video.addEventListener('ended',()=>{resumeBackgroundWorkIfIdle();});
     if(bgAudioToggle){bgAudioToggle.checked=state.bgAudioEnabled;bgAudioToggle.addEventListener('change',e=>{state.bgAudioEnabled=e.target.checked;localStorage.setItem('bunny_bg_audio',String(state.bgAudioEnabled));showToast(`Background audio ${state.bgAudioEnabled?'enabled':'disabled'}`);});}
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(!state.bgAudioEnabled){if(!video.paused)video.pause();return;}if((state.isPlaying||!video.paused)&&!state.userPaused&&!video.ended&&!triggerVideoBgHandoff())forceBgPlayLoop();}else{clearTimeout(bgForcePlayTimer);if(bgHandoffMode==='video'){const pos=bgMediaAudio.currentTime,sp=!bgMediaAudio.paused&&!state.userPaused;stopBgAudioHandoff(false);if(isFinite(pos)&&pos>=0)try{video.currentTime=pos;}catch(_){}if(sp)video.play().then(()=>{state.isPlaying=true;updatePlayPauseUI();}).catch(()=>{});else{state.isPlaying=false;updatePlayPauseUI();}}}});
 
@@ -6719,7 +6851,7 @@
     if(glowEl){glowEl.checked=state.ambientGlow;glowEl.onchange=e=>{state.ambientGlow=e.target.checked;localStorage.setItem('bunny_ambient_glow',String(state.ambientGlow));syncGlowStyle();showToast(state.ambientGlow?'Ambient Glow ON':'Ambient Glow OFF');};}
     syncGlowStyle();
     const ambCanvas=document.createElement('canvas');ambCanvas.width=8;ambCanvas.height=8;const ambCtx=ambCanvas.getContext('2d',{willReadFrequently:true});
-    setInterval(()=>{if(!state.ambientGlow||!glowBackdrop||video.paused||video.ended||video.readyState<2||state.isCurrentAudio||state.audioOnlyMode)return;try{ambCtx.drawImage(video,0,0,8,8);const d=ambCtx.getImageData(0,0,8,8).data;let r=0,g=0,b=0,n=d.length/4;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];}glowBackdrop.style.background=`radial-gradient(circle at 50% 50%, rgba(${Math.round(r/n)},${Math.round(g/n)},${Math.round(b/n)},0.85), rgba(10,10,10,0))`;}catch(_){glowBackdrop.style.background='radial-gradient(circle at 50% 50%, rgba(255,0,34,0.45), rgba(10,10,10,0))';}},260);
+    setInterval(()=>{if(!state.ambientGlow||!glowBackdrop||!playerView||playerView.classList.contains('hidden')||video.paused||video.ended||video.readyState<2||state.isCurrentAudio||state.audioOnlyMode)return;try{ambCtx.drawImage(video,0,0,8,8);const d=ambCtx.getImageData(0,0,8,8).data;let r=0,g=0,b=0,n=d.length/4;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];}glowBackdrop.style.background=`radial-gradient(circle at 50% 50%, rgba(${Math.round(r/n)},${Math.round(g/n)},${Math.round(b/n)},0.85), rgba(10,10,10,0))`;}catch(_){glowBackdrop.style.background='radial-gradient(circle at 50% 50%, rgba(255,0,34,0.45), rgba(10,10,10,0))';}},400);
 
     // Pro Features: Sleep Timer, A-B Loop Repeater & Audio-Only Mode
     const sleepBtn=document.getElementById('sleepTimerBtn'),sleepModal=document.getElementById('sleepTimerModal'),closeSleepBtn=document.getElementById('closeSleepModalBtn'),sleepBadge=document.getElementById('sleepTimerBadge'),setSleepBadge=document.getElementById('settingsSleepBadge'),sleepOptBtns=document.querySelectorAll('.sleep-opt-btn');
@@ -7440,6 +7572,7 @@
 
       const tryNativeAutoScan = () => {
         if (window.__bunnyNative && window.__bunnyNative.isNative()) {
+          hideDirPermissionModal();
           applyNativeFoldersUI(false);
           // Skip redundant JS popup on boot since MainActivity prompts immediately on launch
           scanNativeAndroidMedia(true, false, true);

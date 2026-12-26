@@ -55,6 +55,13 @@ interface BunnyPermissionsNative {
   openAppSettings?: () => void;
 }
 
+interface AndroidDeviceBridge {
+  setBrightness?: (level: number) => void;
+  resetBrightness?: () => void;
+  getBrightness?: () => number;
+  setOrientationMode?: (mode: 'sensor' | 'landscape' | 'portrait' | 'unspecified') => void;
+}
+
 interface BunnyNativeBridge {
   isNative: () => boolean;
   getPlatform: () => string;
@@ -73,13 +80,19 @@ interface BunnyNativeBridge {
   restoreFromPrivateVault: (file: { relPath?: string; name?: string }) => Promise<NativeVaultMoveResult>;
   enterFullscreenImmersive: () => Promise<void>;
   exitFullscreenImmersive: () => Promise<void>;
+  setScreenBrightness: (level01: number) => boolean;
+  getScreenBrightness: () => number | null;
+  resetScreenBrightness: () => void;
+  setOrientationMode: (mode: 'sensor' | 'landscape' | 'portrait' | 'unspecified') => void;
 }
 
 declare global {
   interface Window {
     __bunnyNative?: BunnyNativeBridge;
+    __bunnyPlaybackActive?: boolean;
     BunnyImmersive?: BunnyImmersiveNative;
     BunnyPermissions?: BunnyPermissionsNative;
+    AndroidBridge?: AndroidDeviceBridge;
   }
 }
 
@@ -370,6 +383,11 @@ async function scanDirectory(
   }
 
   for (const entry of entries) {
+    // Pause background I/O while a video is actively playing to prevent frame drops
+    while (window.__bunnyPlaybackActive) {
+      await new Promise((r) => setTimeout(r, 800));
+    }
+
     const name = entry.name || '';
     if (!name) continue;
 
@@ -617,11 +635,51 @@ const bridge: BunnyNativeBridge = {
 
   exitFullscreenImmersive: async (): Promise<void> => {
     if (!Capacitor.isNativePlatform()) return;
+    try { window.AndroidBridge?.setOrientationMode?.('unspecified'); } catch {}
     try { window.BunnyImmersive?.exitImmersive?.(); } catch {}
     try { await StatusBar.setOverlaysWebView({ overlay: false }); } catch {}
     try { await StatusBar.setBackgroundColor({ color: '#090909' }); } catch {}
     try { await StatusBar.setStyle({ style: Style.Dark }); } catch {}
     try { await StatusBar.show(); } catch {}
+  },
+
+  setScreenBrightness: (level01: number): boolean => {
+    if (!Capacitor.isNativePlatform()) return false;
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.setBrightness === 'function') {
+        const clamped = Math.max(0.01, Math.min(1, Number(level01) || 0.5));
+        window.AndroidBridge.setBrightness(clamped);
+        return true;
+      }
+    } catch {}
+    return false;
+  },
+
+  getScreenBrightness: (): number | null => {
+    if (!Capacitor.isNativePlatform()) return null;
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.getBrightness === 'function') {
+        const val = window.AndroidBridge.getBrightness();
+        if (typeof val === 'number' && Number.isFinite(val)) {
+          return Math.max(0.01, Math.min(1, val));
+        }
+      }
+    } catch {}
+    return null;
+  },
+
+  resetScreenBrightness: (): void => {
+    if (!Capacitor.isNativePlatform()) return;
+    try {
+      window.AndroidBridge?.resetBrightness?.();
+    } catch {}
+  },
+
+  setOrientationMode: (mode: 'sensor' | 'landscape' | 'portrait' | 'unspecified'): void => {
+    if (!Capacitor.isNativePlatform()) return;
+    try {
+      window.AndroidBridge?.setOrientationMode?.(mode);
+    } catch {}
   },
 };
 
