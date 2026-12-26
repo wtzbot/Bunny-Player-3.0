@@ -6,6 +6,9 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -29,6 +32,8 @@ jobs:
         run: npm install --legacy-peer-deps
 
       - name: Build web app
+        env:
+          VITE_APP_VERSION: 3.0.${{ github.run_number }}
         run: npm run build
 
       - name: Initialize and sync Capacitor Android platform
@@ -55,7 +60,8 @@ jobs:
               "android.permission.MANAGE_EXTERNAL_STORAGE",
               "android.permission.FOREGROUND_SERVICE",
               "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
-              "android.permission.POST_NOTIFICATIONS"
+              "android.permission.POST_NOTIFICATIONS",
+              "android.permission.REQUEST_INSTALL_PACKAGES"
             ];
             for (const p of perms) {
               if (!xml.includes(p)) {
@@ -99,9 +105,23 @@ jobs:
               const serviceTag = `        <service\n            android:name=".MediaPlaybackService"\n            android:enabled="true"\n            android:exported="false"\n            android:foregroundServiceType="mediaPlayback" />\n    </application>`;
               xml = xml.replace("</application>", serviceTag);
             }
+            // Ensure FileProvider is registered for OTA APK installation
+            if (!xml.includes("androidx.core.content.FileProvider")) {
+              const providerTag = `        <provider\n            android:name="androidx.core.content.FileProvider"\n            android:authorities="\${applicationId}.fileprovider"\n            android:exported="false"\n            android:grantUriPermissions="true">\n            <meta-data\n                android:name="android.support.FILE_PROVIDER_PATHS"\n                android:resource="@xml/file_paths" />\n        </provider>\n    </application>`;
+              xml = xml.replace("</application>", providerTag);
+            }
             fs.writeFileSync(manifestPath, xml, "utf8");
             console.log("Updated AndroidManifest.xml:\n" + xml);
           '
+          mkdir -p android/app/src/main/res/xml
+          cat <<'XML' > android/app/src/main/res/xml/file_paths.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <paths xmlns:android="http://schemas.android.com/apk/res/android">
+              <cache-path name="apk_cache" path="." />
+              <external-cache-path name="external_apk_cache" path="." />
+              <external-path name="external_files" path="." />
+          </paths>
+          XML
 
       - name: Configure Android immersive fullscreen (MainActivity.java & styles.xml)
         run: |
@@ -460,6 +480,7 @@ jobs:
           import android.content.Intent;
           import android.content.SharedPreferences;
           import android.content.pm.ActivityInfo;
+          import android.content.pm.PackageInfo;
           import android.content.pm.PackageManager;
           import android.content.res.Configuration;
           import android.graphics.Color;
@@ -476,12 +497,16 @@ jobs:
           import androidx.annotation.NonNull;
           import androidx.core.app.ActivityCompat;
           import androidx.core.content.ContextCompat;
+          import androidx.core.content.FileProvider;
           import com.getcapacitor.BridgeActivity;
+          import java.io.BufferedInputStream;
           import java.io.File;
           import java.io.FileInputStream;
           import java.io.FileOutputStream;
           import java.io.InputStream;
           import java.io.OutputStream;
+          import java.net.HttpURLConnection;
+          import java.net.URL;
           import java.net.URLDecoder;
           import java.util.ArrayList;
           import java.util.List;
@@ -498,6 +523,8 @@ jobs:
               private volatile boolean mediaIsAudio = false;
               private volatile int mediaVideoWidth = 16;
               private volatile int mediaVideoHeight = 9;
+              private volatile boolean apkDownloadInProgress = false;
+              private volatile File pendingApkInstallFile = null;
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
@@ -535,6 +562,13 @@ jobs:
                   } else if (hasAnyMediaPermission() && this.bridge != null && this.bridge.getWebView() != null) {
                       // Re-notify WebView if user enabled permission from App Settings and returned
                       notifyPermissionResult(true, false);
+                  }
+                  if (pendingApkInstallFile != null && pendingApkInstallFile.exists()) {
+                      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || getPackageManager().canRequestPackageInstalls()) {
+                          File apk = pendingApkInstallFile;
+                          pendingApkInstallFile = null;
+                          launchApkInstaller(apk);
+                      }
                   }
               }
 
@@ -942,6 +976,168 @@ jobs:
                           return false;
                       }
                   }
+
+                  @JavascriptInterface
+                  public String getAppVersion() {
+                      try {
+                          PackageInfo pInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
+                          return (pInfo != null && pInfo.versionName != null) ? pInfo.versionName : "3.0.0";
+                      } catch (Exception e) {
+                          return "3.0.0";
+                      }
+                  }
+
+                  @JavascriptInterface
+                  public void downloadAndInstallUpdate(final String apkUrl, final String fileName) {
+                      if (apkDownloadInProgress) return;
+                      if (apkUrl == null || !apkUrl.trim().startsWith("https://")) {
+                          dispatchApkEvent("apk-download-error", "'Invalid update URL'");
+                          return;
+                      }
+                      apkDownloadInProgress = true;
+                      new Thread(() -> {
+                          HttpURLConnection conn = null;
+                          InputStream in = null;
+                          FileOutputStream out = null;
+                          try {
+                              File cacheDir = getExternalCacheDir();
+                              if (cacheDir == null) cacheDir = getCacheDir();
+                              if (!cacheDir.exists()) cacheDir.mkdirs();
+
+                              deleteCachedApks(getExternalCacheDir());
+                              deleteCachedApks(getCacheDir());
+
+                              String safeName = (fileName == null || fileName.trim().isEmpty())
+                                  ? "Bunny-Player-update.apk"
+                                  : fileName.trim().replaceAll("[^a-zA-Z0-9._-]", "_");
+                              if (!safeName.toLowerCase().endsWith(".apk")) safeName += ".apk";
+
+                              File outFile = new File(cacheDir, safeName);
+                              if (outFile.exists()) outFile.delete();
+
+                              dispatchApkEvent("apk-download-progress", "0");
+
+                              String currentUrl = apkUrl.trim();
+                              int redirects = 0;
+                              while (redirects < 6) {
+                                  URL url = new URL(currentUrl);
+                                  conn = (HttpURLConnection) url.openConnection();
+                                  conn.setInstanceFollowRedirects(false);
+                                  conn.setConnectTimeout(15000);
+                                  conn.setReadTimeout(30000);
+                                  conn.setRequestProperty("User-Agent", "BunnyPlayer-Android-OTA");
+                                  conn.connect();
+                                  int code = conn.getResponseCode();
+                                  if (code == HttpURLConnection.HTTP_MOVED_PERM
+                                      || code == HttpURLConnection.HTTP_MOVED_TEMP
+                                      || code == HttpURLConnection.HTTP_SEE_OTHER
+                                      || code == 307
+                                      || code == 308) {
+                                      String loc = conn.getHeaderField("Location");
+                                      conn.disconnect();
+                                      if (loc == null || loc.isEmpty()) {
+                                          throw new Exception("Empty redirect location");
+                                      }
+                                      currentUrl = new URL(url, loc).toString();
+                                      redirects++;
+                                      continue;
+                                  }
+                                  if (code < 200 || code >= 300) {
+                                      throw new Exception("HTTP " + code);
+                                  }
+                                  break;
+                              }
+
+                              long total = conn.getContentLengthLong();
+                              in = new BufferedInputStream(conn.getInputStream());
+                              out = new FileOutputStream(outFile);
+                              byte[] buf = new byte[32768];
+                              long downloaded = 0L;
+                              int lastPct = -1;
+                              int read;
+                              while ((read = in.read(buf)) != -1) {
+                                  out.write(buf, 0, read);
+                                  downloaded += read;
+                                  if (total > 0) {
+                                      int pct = (int) Math.min(99L, (downloaded * 100L) / total);
+                                      if (pct != lastPct) {
+                                          lastPct = pct;
+                                          dispatchApkEvent("apk-download-progress", String.valueOf(pct));
+                                      }
+                                  }
+                              }
+                              out.flush();
+                              out.close();
+                              out = null;
+                              in.close();
+                              in = null;
+
+                              dispatchApkEvent("apk-download-progress", "100");
+                              launchApkInstaller(outFile);
+                          } catch (Exception e) {
+                              String msg = e.getMessage() != null ? e.getMessage().replace("'", "") : "Download failed";
+                              dispatchApkEvent("apk-download-error", "'" + msg + "'");
+                          } finally {
+                              apkDownloadInProgress = false;
+                              if (in != null) try { in.close(); } catch (Exception ignored) {}
+                              if (out != null) try { out.close(); } catch (Exception ignored) {}
+                              if (conn != null) try { conn.disconnect(); } catch (Exception ignored) {}
+                          }
+                      }).start();
+                  }
+              }
+
+              private void deleteCachedApks(File dir) {
+                  if (dir == null || !dir.exists() || !dir.isDirectory()) return;
+                  File[] files = dir.listFiles();
+                  if (files == null) return;
+                  for (File f : files) {
+                      if (f != null && f.isFile() && f.getName().toLowerCase().endsWith(".apk")) {
+                          try { f.delete(); } catch (Exception ignored) {}
+                      }
+                  }
+              }
+
+              private void dispatchApkEvent(final String eventName, final String detailExpr) {
+                  runOnUiThread(() -> {
+                      if (this.bridge != null && this.bridge.getWebView() != null) {
+                          String js = "window.dispatchEvent(new CustomEvent('" + eventName + "', { detail: " + detailExpr + " }));";
+                          this.bridge.getWebView().evaluateJavascript(js, null);
+                      }
+                  });
+              }
+
+              private void launchApkInstaller(final File apkFile) {
+                  if (apkFile == null || !apkFile.exists()) {
+                      dispatchApkEvent("apk-download-error", "'Downloaded APK not found'");
+                      return;
+                  }
+                  runOnUiThread(() -> {
+                      try {
+                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !getPackageManager().canRequestPackageInstalls()) {
+                              pendingApkInstallFile = apkFile;
+                              dispatchApkEvent("apk-download-state", "'permission_needed'");
+                              Intent permIntent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES);
+                              permIntent.setData(Uri.parse("package:" + getPackageName()));
+                              permIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                              startActivity(permIntent);
+                              return;
+                          }
+                          Uri apkUri = FileProvider.getUriForFile(
+                              MainActivity.this,
+                              getPackageName() + ".fileprovider",
+                              apkFile
+                          );
+                          Intent installIntent = new Intent(Intent.ACTION_VIEW);
+                          installIntent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+                          installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                          startActivity(installIntent);
+                          dispatchApkEvent("apk-download-state", "'installer_launched'");
+                      } catch (Exception e) {
+                          String msg = e.getMessage() != null ? e.getMessage().replace("'", "") : "Installer launch failed";
+                          dispatchApkEvent("apk-download-error", "'" + msg + "'");
+                      }
+                  });
               }
 
               private Rational buildSafePiPRational(int width, int height) {
@@ -1204,10 +1400,15 @@ jobs:
           KEY_ALIAS="${BUNNY_KEY_ALIAS:-bunnyplayer}"
           KEY_PASS="${BUNNY_KEY_PASS:-$STORE_PASS}"
           export STORE_PASS KEY_ALIAS KEY_PASS
+          APP_VERSION_CODE="${{ github.run_number }}"
+          APP_VERSION_NAME="3.0.${{ github.run_number }}"
+          export APP_VERSION_CODE APP_VERSION_NAME
           node -e '
             const fs = require("fs");
             const gradlePath = "android/app/build.gradle";
             let gradle = fs.readFileSync(gradlePath, "utf8");
+            gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${process.env.APP_VERSION_CODE}`);
+            gradle = gradle.replace(/versionName\s+"[^"]*"/, `versionName "${process.env.APP_VERSION_NAME}"`);
             const signingBlock = `
                 signingConfigs {
                     bunnyFixed {
@@ -1233,7 +1434,7 @@ jobs:
               gradle = gradle.replace(/dependencies\s*\{/, (m) => m + `\n    implementation "androidx.media:media:1.7.0"`);
             }
             fs.writeFileSync(gradlePath, gradle, "utf8");
-            console.log("Configured fixed signingConfigs.bunnyFixed and androidx.media:media:1.7.0 in android/app/build.gradle");
+            console.log(`Configured v${process.env.APP_VERSION_NAME} (code ${process.env.APP_VERSION_CODE}), signingConfigs.bunnyFixed, and androidx.media:media:1.7.0 in android/app/build.gradle`);
           '
 
       - name: Build Debug APK
@@ -1263,3 +1464,27 @@ jobs:
           name: Bunny-Player-v3.0.${{ github.run_number }}
           path: android/app/build/outputs/apk/debug/Bunny-Player-v3.0.${{ github.run_number }}.apk
           if-no-files-found: error
+
+      - name: Publish APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v3.0.${{ github.run_number }}
+          name: Bunny Player v3.0.${{ github.run_number }}
+          body: |
+            Bunny Player Android APK v3.0.${{ github.run_number }}.
+            Supports seamless in-app OTA updates with consistent signing.
+          files: android/app/build/outputs/apk/debug/Bunny-Player-v3.0.${{ github.run_number }}.apk
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Cleanup old GitHub Releases (keep 3 most recent)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release list --limit 100 --json tagName,createdAt --jq 'sort_by(.createdAt) | reverse | .[3:] | .[].tagName' | while read -r tag; do
+            if [ -n "$tag" ]; then
+              echo "Deleting old release and tag: $tag"
+              gh release delete "$tag" --cleanup-tag -y || true
+            fi
+          done

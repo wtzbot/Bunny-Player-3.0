@@ -71,6 +71,8 @@ interface AndroidFileBridge {
   moveFile?: (srcPath: string, destPath: string) => boolean;
   isAllFilesAccessGranted?: () => boolean;
   requestAllFilesAccess?: () => void;
+  getAppVersion?: () => string;
+  downloadAndInstallUpdate?: (apkUrl: string, fileName: string) => void;
 }
 
 interface AndroidMediaBridge {
@@ -128,6 +130,9 @@ interface BunnyNativeBridge {
     isAudio?: boolean;
   }) => void;
   stopNativeMediaSession: () => void;
+  appVersion: string;
+  getAppVersion: () => string;
+  downloadAndInstallUpdate: (apkUrl: string, fileName?: string) => boolean;
 }
 
 declare global {
@@ -142,6 +147,9 @@ declare global {
   }
 }
 
+const BUILD_APP_VERSION = (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_APP_VERSION)
+  ? String((import.meta as any).env.VITE_APP_VERSION).replace(/^v/i, '')
+  : '3.0.0';
 const VAULT_DIR = 'Documents/BunnyVault';
 const LEGACY_VAULT_DIR = '.BunnyVault';
 const VAULT_EXT = '.bvault';
@@ -1253,6 +1261,31 @@ const bridge: BunnyNativeBridge = {
     try {
       window.AndroidMediaBridge?.stopMediaSession?.();
     } catch {}
+  },
+
+  appVersion: BUILD_APP_VERSION,
+
+  getAppVersion: (): string => {
+    try {
+      if (Capacitor.isNativePlatform() && window.AndroidFileBridge && typeof window.AndroidFileBridge.getAppVersion === 'function') {
+        const nativeVer = window.AndroidFileBridge.getAppVersion();
+        if (nativeVer && String(nativeVer).trim()) {
+          return String(nativeVer).trim().replace(/^v/i, '');
+        }
+      }
+    } catch {}
+    return BUILD_APP_VERSION;
+  },
+
+  downloadAndInstallUpdate: (apkUrl: string, fileName = 'Bunny-Player-update.apk'): boolean => {
+    if (!Capacitor.isNativePlatform()) return false;
+    try {
+      if (window.AndroidFileBridge && typeof window.AndroidFileBridge.downloadAndInstallUpdate === 'function') {
+        window.AndroidFileBridge.downloadAndInstallUpdate(apkUrl, fileName);
+        return true;
+      }
+    } catch {}
+    return false;
   },
 };
 

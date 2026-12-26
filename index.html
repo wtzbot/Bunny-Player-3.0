@@ -97,8 +97,9 @@
     .speed-dial-open #speedDialToggleBtn{background:#181818!important;border-color:rgba(255,0,34,.7)!important;box-shadow:0 0 20px rgba(255,0,34,.45)!important}
     .speed-dial-backdrop-open{opacity:1!important;pointer-events:auto!important}
     @media (prefers-reduced-motion:reduce){.speed-dial-item,#speedDialToggleIcon{transition:none}.controls-fade.controls-fade,.controls-fade.controls-fade *{transition-duration:.01ms!important}}
-    body.in-fullscreen-player header,body.in-fullscreen-player #speedDialContainer,body.in-fullscreen-player #speedDialBackdrop{display:none!important}
-    body.in-pip-mode header,body.in-pip-mode #playerOverlay,body.in-pip-mode #speedDialContainer,body.in-pip-mode #speedDialBackdrop,body.in-pip-mode #toast,body.in-pip-mode #floatingBackBtn,body.in-pip-mode #autoResumeBanner,body.in-pip-mode #foldersView,body.in-pip-mode #historyView,body.in-pip-mode #playerView>div:last-child{display:none!important}
+    body.in-fullscreen-player header,body.in-fullscreen-player #speedDialContainer,body.in-fullscreen-player #speedDialBackdrop,body.in-fullscreen-player #floatingUpdatePill{display:none!important}
+    body.in-pip-mode header,body.in-pip-mode #playerOverlay,body.in-pip-mode #speedDialContainer,body.in-pip-mode #speedDialBackdrop,body.in-pip-mode #floatingUpdatePill,body.in-pip-mode #toast,body.in-pip-mode #floatingBackBtn,body.in-pip-mode #autoResumeBanner,body.in-pip-mode #foldersView,body.in-pip-mode #historyView,body.in-pip-mode #playerView>div:last-child{display:none!important}
+    #speedDialContainer.speed-dial-open ~ #floatingUpdatePill{opacity:0;pointer-events:none;transform:translateY(8px) scale(.95)}
     body.in-pip-mode #playerView{display:flex!important;position:fixed!important;inset:0!important;z-index:99990!important;background:#000!important}
     body.in-pip-mode #videoContainerWrapper{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;aspect-ratio:auto!important;z-index:99999!important;background:#000!important}
     body.in-pip-mode #mainVideo{width:100%!important;height:100%!important;object-fit:contain!important}
@@ -538,31 +539,28 @@
               </button>
             </div>
 
-            <!-- Settings Navigation Tabs (5 categories including 🕹️ Gestures) -->
+            <!-- Settings Navigation Tabs (4 clean categories) -->
             <div class="flex border-b border-[#222222] px-2 bg-[#101010] text-xs font-semibold overflow-x-auto no-scroll shrink-0">
-              <button id="setTabSubtitles" class="settings-tab-btn flex-1 py-3 text-center text-[#ff0022] border-b-2 border-[#ff0022] transition whitespace-nowrap px-2" data-i18n="tabSubtitles">
-                Playback & Subtitles
+              <button id="setTabGeneral" class="settings-tab-btn flex-1 py-3 text-center text-[#ff0022] border-b-2 border-[#ff0022] transition whitespace-nowrap px-2.5" data-i18n="tabGeneral">
+                General
               </button>
-              <button id="setTabGestures" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2" data-i18n="tabGestures">
-                🕹️ Gestures
+              <button id="setTabPlayerSubs" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2.5" data-i18n="tabPlayerSubs">
+                Player &amp; Subtitles
               </button>
-              <button id="setTabShortcuts" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2">
-                ⌨️ Shortcuts
+              <button id="setTabAudioGestures" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2.5" data-i18n="tabAudioGestures">
+                Audio &amp; Gestures
               </button>
-              <button id="setTabAudio" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2" data-i18n="tabAudio">
-                Audio Booster
-              </button>
-              <button id="setTabRecycle" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2" data-i18n="tabRecycle">
-                Recycle Bin
+              <button id="setTabAbout" class="settings-tab-btn flex-1 py-3 text-center text-gray-400 hover:text-white border-b-2 border-transparent transition whitespace-nowrap px-2.5" data-i18n="tabAbout">
+                About &amp; Updates
               </button>
             </div>
 
             <!-- Settings Tab Contents Scrollable Body -->
-            <div class="p-4 overflow-y-auto min-h-[55vh] max-h-[70vh] space-y-4 no-scroll text-xs flex-1">
+            <div class="p-4 overflow-y-auto min-h-[55vh] max-h-[75vh] space-y-4 no-scroll text-xs flex-1">
 
-              <!-- TAB 1: DISPLAY, SUBTITLES & MULTI-LANGUAGE TOGGLE -->
-              <div id="settingsContentSubtitles" class="settings-pane space-y-3.5">
-                
+              <!-- TAB 1: GENERAL -->
+              <div id="settingsContentGeneral" class="settings-pane space-y-3.5">
+
                 <!-- MULTI-LANGUAGE INTERFACE TOGGLE (English vs Sinhala) -->
                 <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2">
                   <span class="text-gray-200 font-bold block" data-i18n="appLanguage">App Language (භාෂාව)</span>
@@ -580,7 +578,7 @@
                 <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] flex items-center justify-between gap-3">
                   <div class="min-w-0">
                     <span class="text-gray-200 font-bold block">Show Hidden Files</span>
-                    <span class="text-[10px] text-gray-400">Show dot-prefixed folders (Private Vault & Recycle Bin stay hidden)</span>
+                    <span class="text-[10px] text-gray-400">Show dot-prefixed folders (Private Vault &amp; Recycle Bin stay hidden)</span>
                   </div>
                   <label for="settingsShowHiddenToggle" class="relative inline-flex items-center cursor-pointer shrink-0">
                     <input id="settingsShowHiddenToggle" type="checkbox" class="sr-only peer">
@@ -620,65 +618,15 @@
                   </div>
                 </div>
 
-                <!-- QUICK MEDIA TOOLS (Snapshot & Quick Share) -->
-                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2.5">
-                  <div class="flex items-center justify-between">
-                    <div class="flex items-center space-x-2">
-                      <svg class="w-4 h-4 text-[#ff0022]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
-                      </svg>
-                      <div>
-                        <span class="text-gray-200 font-bold block" data-i18n="quickToolsTitle">Quick Media Tools</span>
-                        <span class="text-[10px] text-gray-400" data-i18n="quickToolsDesc">Capture video moments or share instantly</span>
-                      </div>
-                    </div>
-                  </div>
+              </div>
 
-                  <div class="grid grid-cols-2 gap-2">
-                    <button id="drawerSnapshotBtn" class="py-2.5 px-3 bg-[#222222] hover:bg-[#2c2c2c] text-white rounded-lg font-bold text-center border border-[#333333] active:scale-95 transition flex items-center justify-center space-x-2">
-                      <svg class="w-4 h-4 text-[#ff0022]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
-                      </svg>
-                      <span data-i18n="takeSnapshot">📸 Snapshot</span>
-                    </button>
-                    <button id="drawerQuickShareBtn" class="py-2.5 px-3 bg-[#222222] hover:bg-[#2c2c2c] text-white rounded-lg font-bold text-center border border-[#333333] active:scale-95 transition flex items-center justify-center space-x-2">
-                      <svg class="w-4 h-4 text-[#ff0022]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
-                      </svg>
-                      <span data-i18n="quickShare">↗️ Quick Share</span>
-                    </button>
-                  </div>
-                </div>
-
-                <!-- SCREEN BRIGHTNESS ADJUSTMENT -->
-                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2.5">
-                  <div class="flex items-center justify-between">
-                    <div class="flex items-center space-x-2">
-                      <svg class="w-4 h-4 text-[#ff0022]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
-                      </svg>
-                      <div>
-                        <span class="text-gray-200 font-bold block">Screen Brightness</span>
-                        <span class="text-[10px] text-gray-400">Adjust device screen brightness (1% – 100%) without color distortion</span>
-                      </div>
-                    </div>
-                    <div class="flex items-center space-x-1.5">
-                      <span id="videoBrightnessVal" class="text-xs font-mono font-bold text-[#ff0022] bg-[#ff0022]/15 border border-[#ff0022]/40 px-2 py-0.5 rounded-md">Auto</span>
-                      <button id="resetBrightnessBtn" type="button" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-[#242424] hover:bg-[#303030] text-gray-300 hover:text-white border border-[#383838] active:scale-95 transition">Auto</button>
-                    </div>
-                  </div>
-                  <div class="flex items-center space-x-3 pt-1">
-                    <span class="text-[10px] text-gray-500 font-mono">1%</span>
-                    <input id="videoBrightnessSlider" type="range" min="1" max="100" step="1" value="100" aria-label="Screen Brightness" class="w-full cursor-pointer">
-                    <span class="text-[10px] text-gray-500 font-mono">100%</span>
-                  </div>
-                </div>
+              <!-- TAB 2: PLAYER & SUBTITLES -->
+              <div id="settingsContentPlayerSubs" class="settings-pane hidden space-y-3.5">
 
                 <!-- PLAYBACK SPEED MULTIPLIER (0.5x, 1.0x Normal, 1.25x, 1.5x, 2.0x) -->
                 <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2.5">
                   <div class="flex items-center justify-between">
-                    <span class="text-gray-200 font-bold block">🏃‍♂️ Playback Speed</span>
+                    <span class="text-gray-200 font-bold block" data-i18n="speedTitle">🏃‍♂️ Playback Speed</span>
                     <span id="currentSpeedBadge" class="text-xs font-mono font-bold text-[#ff0022] bg-[#ff0022]/15 border border-[#ff0022]/40 px-2 py-0.5 rounded-md">1.0x</span>
                   </div>
                   <div class="grid grid-cols-5 gap-1.5">
@@ -697,7 +645,7 @@
                     <label class="relative inline-flex items-center cursor-pointer shrink-0"><input type="checkbox" id="autoNextToggle" class="sr-only peer" checked><div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff0022]"></div></label>
                   </div>
                   <div class="flex items-center justify-between py-1 border-b border-[#242424]">
-                    <div><span class="text-gray-200 font-bold block text-xs">🔁 Repeat Track / Loop</span><span class="text-[10px] text-gray-400">Hard-reset & loop current track at 0:00 on end</span></div>
+                    <div><span class="text-gray-200 font-bold block text-xs">🔁 Repeat Track / Loop</span><span class="text-[10px] text-gray-400">Hard-reset &amp; loop current track at 0:00 on end</span></div>
                     <label class="relative inline-flex items-center cursor-pointer shrink-0"><input type="checkbox" id="repeatTrackToggle" class="sr-only peer"><div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff0022]"></div></label>
                   </div>
                   <div class="flex items-center justify-between pt-1">
@@ -706,15 +654,11 @@
                   </div>
                 </div>
 
-                <!-- PRO PLAYBACK SUITE: SLEEP TIMER, A-B LOOP & AUDIO-ONLY SAVER -->
+                <!-- SLEEP TIMER & AUDIO-ONLY SAVER -->
                 <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-3">
                   <div class="space-y-2 pb-2 border-b border-[#242424]">
                     <div class="flex items-center justify-between"><span class="text-gray-200 font-bold text-xs">⏳ Sleep Timer</span><span id="settingsSleepBadge" class="text-[11px] font-mono font-bold text-[#ff0022] bg-[#ff0022]/15 border border-[#ff0022]/40 px-2 py-0.5 rounded-md">Off</span></div>
                     <div class="grid grid-cols-5 gap-1.5"><button type="button" data-sleep-min="0" class="sleep-opt-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#ff0022] text-white border border-[#ff0022]">Off</button><button type="button" data-sleep-min="15" class="sleep-opt-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#222] text-gray-300 border border-[#333] hover:text-white">15 min</button><button type="button" data-sleep-min="30" class="sleep-opt-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#222] text-gray-300 border border-[#333] hover:text-white">30 min</button><button type="button" data-sleep-min="45" class="sleep-opt-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#222] text-gray-300 border border-[#333] hover:text-white">45 min</button><button type="button" data-sleep-min="60" class="sleep-opt-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#222] text-gray-300 border border-[#333] hover:text-white">60 min</button></div>
-                  </div>
-                  <div class="flex items-center justify-between py-1 border-b border-[#242424]">
-                    <div><span class="text-gray-200 font-bold block text-xs">🔁 A-B Loop Repeater</span><span id="settingsAbStatus" class="text-[10px] text-gray-400">Off • Tap to mark Point A → Point B → Clear</span></div>
-                    <button id="settingsAbLoopBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[#222] hover:bg-[#2c2c2c] border border-[#333] text-white font-mono text-[11px] font-bold active:scale-95 transition">A-B</button>
                   </div>
                   <div class="flex items-center justify-between pt-1">
                     <div><span class="text-gray-200 font-bold block text-xs">🎵 Audio-Only Mode</span><span class="text-[10px] text-gray-400">Hide video frame for data &amp; battery savings</span></div>
@@ -760,7 +704,7 @@
                 <!-- Subtitle Custom Styling Options -->
                 <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-3">
                   <span class="text-gray-200 font-bold block" data-i18n="subStylingTitle">Subtitle Custom Styling</span>
-                  
+
                   <div>
                     <span class="text-gray-400 text-[10px] block mb-1.5" data-i18n="textColor">Text Color</span>
                     <div class="flex items-center space-x-2">
@@ -780,114 +724,8 @@
                 </div>
               </div>
 
-              <!-- TAB 2: CUSTOM GESTURE TOGGLES -->
-              <div id="settingsContentGestures" class="settings-pane hidden space-y-3.5">
-                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-3">
-                  <div class="flex items-center space-x-2 border-b border-[#262626] pb-2">
-                    <span class="text-base">🕹️</span>
-                    <div>
-                      <h4 class="text-xs font-black text-white" data-i18n="gesturesTitle">Touch Gesture Controls</h4>
-                      <p class="text-[10px] text-gray-400">Configure active playback gesture behaviors</p>
-                    </div>
-                  </div>
-
-                  <!-- Toggle 1: Horizontal Scrubbing -->
-                  <div class="flex items-center justify-between py-1.5 border-b border-[#222222]">
-                    <div class="flex-1 pr-3">
-                      <span class="text-gray-200 font-bold block text-xs" data-i18n="gestureScrubTitle">Horizontal Timeline Scrubbing</span>
-                      <span class="text-[10px] text-gray-400 block" data-i18n="gestureScrubDesc">Swipe horizontally across the video to scrub timeline</span>
-                    </div>
-                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                      <input type="checkbox" id="gestureHScrubToggle" class="sr-only peer" checked>
-                      <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff0022]"></div>
-                    </label>
-                  </div>
-
-                  <!-- Toggle 2: Vertical Volume Scaling -->
-                  <div class="flex items-center justify-between py-1.5 border-b border-[#222222]">
-                    <div class="flex-1 pr-3">
-                      <span class="text-gray-200 font-bold block text-xs" data-i18n="gestureVolTitle">Vertical Volume Scaling</span>
-                      <span class="text-[10px] text-gray-400 block" data-i18n="gestureVolDesc">Swipe vertically on right half of screen to adjust sound</span>
-                    </div>
-                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                      <input type="checkbox" id="gestureVVolToggle" class="sr-only peer" checked>
-                      <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff0022]"></div>
-                    </label>
-                  </div>
-
-                  <!-- Toggle 3: Double-Tap Seeking -->
-                  <div class="flex items-center justify-between py-1.5 border-b border-[#222222]">
-                    <div class="flex-1 pr-3">
-                      <span class="text-gray-200 font-bold block text-xs" data-i18n="gestureDoubleTapTitle">Double-Tap Seeking (±5s)</span>
-                      <span class="text-[10px] text-gray-400 block" data-i18n="gestureDoubleTapDesc">Double-tap right for +5s, double-tap left for -5s</span>
-                    </div>
-                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                      <input type="checkbox" id="gestureDoubleTapToggle" class="sr-only peer" checked>
-                      <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff0022]"></div>
-                    </label>
-                  </div>
-                  <!-- Base Seek Interval Selector (5s / 10s / 15s) -->
-                  <div class="py-2 border-b border-[#222222] space-y-2"><div class="flex items-center justify-between"><span class="text-gray-200 font-bold text-xs">⏱ Base Seek Interval</span><span id="baseSeekIntervalBadge" class="text-[11px] font-mono font-bold text-[#ff0022] bg-[#ff0022]/15 border border-[#ff0022]/40 px-2 py-0.5 rounded-md">5s</span></div><div class="grid grid-cols-3 gap-2"><button type="button" data-seek-interval="5" class="seek-interval-btn py-1.5 px-2 rounded-lg text-xs font-bold text-center border transition bg-[#ff0022] text-white border-[#ff0022] shadow-md shadow-[#ff0022]/30 active:scale-95">5s</button><button type="button" data-seek-interval="10" class="seek-interval-btn py-1.5 px-2 rounded-lg text-xs font-bold text-center border transition bg-[#222222] text-gray-300 border-[#333333] hover:text-white active:scale-95">10s</button><button type="button" data-seek-interval="15" class="seek-interval-btn py-1.5 px-2 rounded-lg text-xs font-bold text-center border transition bg-[#222222] text-gray-300 border-[#333333] hover:text-white active:scale-95">15s</button></div></div>
-
-                  <!-- Slider: Gesture Sensitivity -->
-                  <div class="pt-2 space-y-2">
-                    <div class="flex items-center justify-between">
-                      <div>
-                        <span class="text-gray-200 font-bold block text-xs" data-i18n="gestureSensitivityTitle">Gesture Sensitivity</span>
-                        <span class="text-[10px] text-gray-400 block" data-i18n="gestureSensitivityDesc">Adjust responsiveness of timeline scrub & volume swipe</span>
-                      </div>
-                      <span id="gestureSensitivityVal" class="text-xs font-mono font-bold text-[#ff0022] bg-[#ff0022]/15 border border-[#ff0022]/40 px-2 py-0.5 rounded-md">1.0x</span>
-                    </div>
-                    <input type="range" id="gestureSensitivitySlider" min="0.5" max="2.0" step="0.1" value="1.0" class="w-full">
-                    <div class="flex justify-between text-[9px] text-gray-400 font-mono">
-                      <span>0.5x (Fine)</span>
-                      <span>1.0x (Normal)</span>
-                      <span>2.0x (Fast)</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- TAB 2B: KEYBOARD SHORTCUTS -->
-              <div id="settingsContentShortcuts" class="settings-pane hidden space-y-3.5">
-                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-3">
-                  <div class="flex items-center justify-between border-b border-[#262626] pb-2">
-                    <div class="flex items-center space-x-2">
-                      <span class="text-base">⌨️</span>
-                      <div>
-                        <h4 class="text-xs font-black text-white">Keyboard Shortcuts</h4>
-                        <p class="text-[10px] text-gray-400">Tap a key badge and press a new key to customize</p>
-                      </div>
-                    </div>
-                    <button id="resetShortcutsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#222222] hover:bg-[#2c2c2c] text-gray-300 hover:text-white border border-[#333333] text-[10px] font-bold active:scale-95 transition">Reset Defaults</button>
-                  </div>
-                  <div id="shortcutsListContainer" class="space-y-2">
-                    <div class="flex items-center justify-between py-1.5 border-b border-[#222222]">
-                      <div><span class="text-gray-200 font-bold block text-xs">Play / Pause</span><span class="text-[10px] text-gray-400">Toggle active video playback</span></div>
-                      <button type="button" data-shortcut-action="playPause" class="shortcut-bind-btn min-w-[84px] px-3 py-1.5 rounded-lg bg-[#222222] hover:bg-[#2c2c2c] border border-[#333333] text-white font-mono text-[11px] font-bold text-center active:scale-95 transition">Space</button>
-                    </div>
-                    <div class="flex items-center justify-between py-1.5 border-b border-[#222222]">
-                      <div><span class="text-gray-200 font-bold block text-xs">Seek Backward (-5s)</span><span class="text-[10px] text-gray-400">Rewind playback by 5 seconds</span></div>
-                      <button type="button" data-shortcut-action="seekBack" class="shortcut-bind-btn min-w-[84px] px-3 py-1.5 rounded-lg bg-[#222222] hover:bg-[#2c2c2c] border border-[#333333] text-white font-mono text-[11px] font-bold text-center active:scale-95 transition">ArrowLeft</button>
-                    </div>
-                    <div class="flex items-center justify-between py-1.5 border-b border-[#222222]">
-                      <div><span class="text-gray-200 font-bold block text-xs">Seek Forward (+5s)</span><span class="text-[10px] text-gray-400">Skip playback forward 5 seconds</span></div>
-                      <button type="button" data-shortcut-action="seekFwd" class="shortcut-bind-btn min-w-[84px] px-3 py-1.5 rounded-lg bg-[#222222] hover:bg-[#2c2c2c] border border-[#333333] text-white font-mono text-[11px] font-bold text-center active:scale-95 transition">ArrowRight</button>
-                    </div>
-                    <div class="flex items-center justify-between py-1.5 border-b border-[#222222]">
-                      <div><span class="text-gray-200 font-bold block text-xs">Mute / Unmute</span><span class="text-[10px] text-gray-400">Toggle audio mute state</span></div>
-                      <button type="button" data-shortcut-action="toggleMute" class="shortcut-bind-btn min-w-[84px] px-3 py-1.5 rounded-lg bg-[#222222] hover:bg-[#2c2c2c] border border-[#333333] text-white font-mono text-[11px] font-bold text-center active:scale-95 transition">M</button>
-                    </div>
-                    <div class="flex items-center justify-between py-1.5">
-                      <div><span class="text-gray-200 font-bold block text-xs">Toggle Fullscreen</span><span class="text-[10px] text-gray-400">Enter or exit fullscreen mode</span></div>
-                      <button type="button" data-shortcut-action="toggleFs" class="shortcut-bind-btn min-w-[84px] px-3 py-1.5 rounded-lg bg-[#222222] hover:bg-[#2c2c2c] border border-[#333333] text-white font-mono text-[11px] font-bold text-center active:scale-95 transition">F</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- TAB 3: AUDIO BOOSTER & EQUALIZER -->
-              <div id="settingsContentAudio" class="settings-pane hidden space-y-3.5">
+              <!-- TAB 3: AUDIO & GESTURES -->
+              <div id="settingsContentAudioGestures" class="settings-pane hidden space-y-3.5">
                 <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2">
                   <div class="flex items-center justify-between">
                     <div>
@@ -937,40 +775,141 @@
                     <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff0022]"></div>
                   </label>
                 </div>
-              </div>
 
-              <!-- TAB 5: RECYCLE BIN -->
-              <div id="settingsContentRecycle" class="settings-pane hidden space-y-3">
-                <div class="flex items-center justify-between border-b border-[#262626] pb-2">
-                  <div>
-                    <span class="text-gray-200 font-bold block" data-i18n="recycleTitle">Recycle Bin</span>
-                    <span class="text-gray-400 text-[10px]" data-i18n="recycleDesc">Restore or permanently clear media references</span>
+                <!-- TOUCH GESTURE CONTROLS -->
+                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-3">
+                  <div class="flex items-center space-x-2 border-b border-[#262626] pb-2">
+                    <span class="text-base">🕹️</span>
+                    <div>
+                      <h4 class="text-xs font-black text-white" data-i18n="gesturesTitle">Touch Gesture Controls</h4>
+                      <p class="text-[10px] text-gray-400">Configure active playback gesture behaviors</p>
+                    </div>
                   </div>
-                  <button id="emptyRecycleBtn" class="text-[11px] text-red-500 hover:text-red-400 font-bold" data-i18n="emptyAll">Empty All</button>
-                </div>
 
-                <div id="recycleList" class="space-y-2 max-h-44 overflow-y-auto no-scroll">
-                  <div id="emptyRecycleNotice" class="text-center py-6 text-gray-500 text-xs" data-i18n="recycleEmpty">
-                    Recycle bin is empty.
+                  <!-- Toggle 1: Horizontal Scrubbing -->
+                  <div class="flex items-center justify-between py-1.5 border-b border-[#222222]">
+                    <div class="flex-1 pr-3">
+                      <span class="text-gray-200 font-bold block text-xs" data-i18n="gestureScrubTitle">Horizontal Timeline Scrubbing</span>
+                      <span class="text-[10px] text-gray-400 block" data-i18n="gestureScrubDesc">Swipe horizontally across the video to scrub timeline</span>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                      <input type="checkbox" id="gestureHScrubToggle" class="sr-only peer" checked>
+                      <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff0022]"></div>
+                    </label>
+                  </div>
+
+                  <!-- Toggle 2: Vertical Volume Scaling -->
+                  <div class="flex items-center justify-between py-1.5 border-b border-[#222222]">
+                    <div class="flex-1 pr-3">
+                      <span class="text-gray-200 font-bold block text-xs" data-i18n="gestureVolTitle">Vertical Volume Scaling</span>
+                      <span class="text-[10px] text-gray-400 block" data-i18n="gestureVolDesc">Swipe vertically on right half of screen to adjust sound</span>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                      <input type="checkbox" id="gestureVVolToggle" class="sr-only peer" checked>
+                      <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff0022]"></div>
+                    </label>
+                  </div>
+
+                  <!-- Toggle 3: Double-Tap Seeking -->
+                  <div class="flex items-center justify-between py-1.5 border-b border-[#222222]">
+                    <div class="flex-1 pr-3">
+                      <span class="text-gray-200 font-bold block text-xs" data-i18n="gestureDoubleTapTitle">Double-Tap Seeking (±5s)</span>
+                      <span class="text-[10px] text-gray-400 block" data-i18n="gestureDoubleTapDesc">Double-tap right for +5s, double-tap left for -5s</span>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                      <input type="checkbox" id="gestureDoubleTapToggle" class="sr-only peer" checked>
+                      <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#ff0022]"></div>
+                    </label>
+                  </div>
+
+                  <!-- Base Seek Interval Selector (5s / 10s / 15s) -->
+                  <div class="py-2 border-b border-[#222222] space-y-2">
+                    <div class="flex items-center justify-between">
+                      <span class="text-gray-200 font-bold text-xs">⏱ Base Seek Interval</span>
+                      <span id="baseSeekIntervalBadge" class="text-[11px] font-mono font-bold text-[#ff0022] bg-[#ff0022]/15 border border-[#ff0022]/40 px-2 py-0.5 rounded-md">5s</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                      <button type="button" data-seek-interval="5" class="seek-interval-btn py-1.5 px-2 rounded-lg text-xs font-bold text-center border transition bg-[#ff0022] text-white border-[#ff0022] shadow-md shadow-[#ff0022]/30 active:scale-95">5s</button>
+                      <button type="button" data-seek-interval="10" class="seek-interval-btn py-1.5 px-2 rounded-lg text-xs font-bold text-center border transition bg-[#222222] text-gray-300 border-[#333333] hover:text-white active:scale-95">10s</button>
+                      <button type="button" data-seek-interval="15" class="seek-interval-btn py-1.5 px-2 rounded-lg text-xs font-bold text-center border transition bg-[#222222] text-gray-300 border-[#333333] hover:text-white active:scale-95">15s</button>
+                    </div>
+                  </div>
+
+                  <!-- Slider: Gesture Sensitivity -->
+                  <div class="pt-2 space-y-2">
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <span class="text-gray-200 font-bold block text-xs" data-i18n="gestureSensitivityTitle">Gesture Sensitivity</span>
+                        <span class="text-[10px] text-gray-400 block" data-i18n="gestureSensitivityDesc">Adjust responsiveness of timeline scrub &amp; volume swipe</span>
+                      </div>
+                      <span id="gestureSensitivityVal" class="text-xs font-mono font-bold text-[#ff0022] bg-[#ff0022]/15 border border-[#ff0022]/40 px-2 py-0.5 rounded-md">1.0x</span>
+                    </div>
+                    <input type="range" id="gestureSensitivitySlider" min="0.5" max="2.0" step="0.1" value="1.0" class="w-full">
+                    <div class="flex justify-between text-[9px] text-gray-400 font-mono">
+                      <span>0.5x (Fine)</span>
+                      <span>1.0x (Normal)</span>
+                      <span>2.0x (Fast)</span>
+                    </div>
                   </div>
                 </div>
               </div>
 
-            </div>
+              <!-- TAB 4: ABOUT & UPDATES -->
+              <div id="settingsContentAbout" class="settings-pane hidden space-y-3.5">
+                <div class="bg-[#1a1a1a] p-4 rounded-xl border border-[#262626] space-y-3">
+                  <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center space-x-3 min-w-0">
+                      <div class="w-11 h-11 rounded-xl bg-[#0d0d0d] border border-[#ff0022]/40 flex items-center justify-center overflow-hidden shrink-0 shadow-md shadow-[#ff0022]/20">
+                        <img src="/assets/aistudio/IMG-20261226-WA0004_85e00627.jpg" alt="Bunny Player" class="w-full h-full object-contain p-0.5" />
+                      </div>
+                      <div class="min-w-0">
+                        <h4 class="text-sm font-black text-white tracking-wide truncate">BUNNY PLAYER</h4>
+                        <p class="text-[10px] text-gray-400 truncate">Native Hardware Media Engine</p>
+                      </div>
+                    </div>
+                    <span id="aboutCurrentVersion" class="text-xs font-mono font-black text-[#ff0022] bg-[#ff0022]/15 border border-[#ff0022]/40 px-2.5 py-1 rounded-lg shrink-0">v3.0.0</span>
+                  </div>
 
-            <!-- Application Update & Cache Purge Layer -->
-            <div class="p-3 border-t border-[#222222] bg-[#101010] shrink-0">
-              <div class="bg-[#181818] p-2.5 rounded-xl border border-[#ff0022]/40 flex flex-col space-y-2">
-                <div class="grid grid-cols-2 gap-2">
-                  <button id="checkUpdateBtn" class="py-2 px-2.5 bg-white/5 hover:bg-white/15 text-white border border-white/15 rounded-lg text-[11px] font-bold active:scale-95 transition flex items-center justify-center space-x-1">
-                    <span>🔍 Check Update</span>
-                  </button>
-                  <button id="clearCacheUpdateBtn" class="py-2 px-2.5 bg-[#ff0022]/15 hover:bg-[#ff0022] text-[#ff0022] hover:text-white border border-[#ff0022]/40 rounded-lg text-[11px] font-black active:scale-95 transition flex items-center justify-center space-x-1 shadow-md shadow-[#ff0022]/10">
-                    <span>🔄 Force Reload</span>
+                  <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[#242424] text-[10px]">
+                    <div class="bg-[#131313] rounded-lg px-2.5 py-2 border border-[#222222]">
+                      <span class="text-gray-500 block uppercase tracking-wider font-bold text-[9px]">Update Channel</span>
+                      <span class="text-gray-200 font-semibold">GitHub Releases</span>
+                    </div>
+                    <div class="bg-[#131313] rounded-lg px-2.5 py-2 border border-[#222222]">
+                      <span class="text-gray-500 block uppercase tracking-wider font-bold text-[9px]">Auto Check</span>
+                      <span id="aboutLastCheckedText" class="text-gray-200 font-semibold truncate block">Every 24 hours</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- GitHub Releases OTA Updater Card -->
+                <div class="bg-[#1a1a1a] p-4 rounded-xl border border-[#ff0022]/35 space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <span class="text-gray-100 font-black text-xs block">App Software Update</span>
+                      <p id="otaUpdateStatusText" class="text-[11px] text-gray-400 mt-0.5 leading-relaxed">Tap Check for Updates to fetch the latest APK release from GitHub.</p>
+                    </div>
+                  </div>
+
+                  <p id="otaReleaseNotes" class="hidden text-[10px] text-gray-300 bg-[#121212] border border-[#242424] rounded-lg p-2.5 whitespace-pre-line max-h-24 overflow-y-auto no-scroll"></p>
+
+                  <!-- Live APK Download Progress Bar -->
+                  <div id="updateProgressWrap" class="hidden space-y-1.5">
+                    <div class="flex items-center justify-between text-[10px] font-mono">
+                      <span class="text-gray-300 font-bold">Downloading APK</span>
+                      <span id="updateProgressText" class="text-[#ff0022] font-black">0%</span>
+                    </div>
+                    <div class="w-full h-2 bg-[#101010] rounded-full overflow-hidden border border-[#2a2a2a]">
+                      <div id="updateProgressBar" class="h-full bg-[#ff0022] rounded-full transition-all duration-150" style="width: 0%;"></div>
+                    </div>
+                  </div>
+
+                  <button id="checkUpdateBtn" type="button" class="w-full py-2.5 px-4 bg-[#ff0022] hover:bg-[#e0001e] text-white rounded-xl text-xs font-black active:scale-[0.98] transition flex items-center justify-center space-x-2 shadow-lg shadow-[#ff0022]/25 cursor-pointer">
+                    <span>🔍 Check for Updates</span>
                   </button>
                 </div>
-                <p id="otaUpdateStatusText" class="text-[10px] text-gray-400 text-center leading-tight">Web updates sync automatically over the air from Vercel on launch while staying 100% offline-ready.</p>
               </div>
+
             </div>
           </div>
         </div>
@@ -1616,6 +1555,37 @@
     </div>
   </div>
 
+  <!-- Standalone Recycle Bin Modal (Decoupled from Settings) -->
+  <div id="recycleBinModal" class="hidden fixed inset-0 z-[65] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-[#111111] border border-[#2a2a2a] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85dvh]">
+      <div class="px-4 py-3.5 bg-[#161616] border-b border-[#252525] flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center space-x-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-[#ff0022]/15 border border-[#ff0022]/40 flex items-center justify-center text-[#ff0022] shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm font-black text-white tracking-wide truncate" data-i18n="recycleTitle">Recycle Bin</h3>
+            <p id="recycleBinCountLabel" class="text-[10px] text-gray-400 truncate">0 items in Recycle Bin</p>
+          </div>
+        </div>
+        <button id="closeRecycleBinBtn" type="button" class="w-8 h-8 rounded-lg bg-[#222222] hover:bg-[#2c2c2c] text-gray-300 hover:text-white flex items-center justify-center text-sm font-bold transition active:scale-95 shrink-0">✕</button>
+      </div>
+
+      <div class="px-4 py-2.5 bg-[#141414] border-b border-[#222222] flex items-center justify-between gap-2 shrink-0">
+        <span class="text-[10px] text-gray-400" data-i18n="recycleDesc">Restore deleted media back to device storage or remove permanently</span>
+        <button id="emptyRecycleBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#ff0022]/15 hover:bg-[#ff0022] border border-[#ff0022]/40 text-[10px] font-black text-[#ff445d] hover:text-white transition active:scale-95 shrink-0" data-i18n="emptyAll">Empty Bin</button>
+      </div>
+
+      <div id="recycleList" class="flex-1 overflow-y-auto no-scroll p-4 space-y-2.5">
+        <div id="emptyRecycleNotice" class="text-center py-8 text-gray-500 text-xs" data-i18n="recycleEmpty">
+          Recycle bin is empty.
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Speed-Dial Backdrop (tap outside to collapse) -->
   <div id="speedDialBackdrop" class="fixed inset-0 z-[38] bg-black/50 backdrop-blur-[2px] opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
@@ -1678,6 +1648,15 @@
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M12 5v14m7-7H5"/>
       </svg>
     </button>
+  </div>
+
+  <!-- Floating 24-Hour OTA Update Pill Notification (Bottom-Right beside '+' FAB) -->
+  <div id="floatingUpdatePill" style="bottom: calc(1.55rem + env(safe-area-inset-bottom, 0px)); right: calc(5.35rem + env(safe-area-inset-right, 0px));" class="hidden fixed z-40 flex items-center bg-[#141414]/95 border border-[#ff0022]/75 rounded-full pl-3 pr-1.5 py-1.5 shadow-[0_0_22px_rgba(255,0,34,0.45)] backdrop-blur-md transition-all duration-200 max-w-[calc(100vw-7rem)]">
+    <button id="floatingUpdateInstallBtn" type="button" class="flex items-center space-x-2 text-left active:scale-95 transition min-w-0 cursor-pointer">
+      <span class="w-2 h-2 rounded-full bg-[#ff0022] animate-pulse shrink-0"></span>
+      <span id="floatingUpdateLabel" class="text-[11px] font-black text-white whitespace-nowrap truncate">Update Now (v3.0.1)</span>
+    </button>
+    <button id="floatingUpdateDismissBtn" type="button" aria-label="Dismiss update notification" class="ml-1.5 w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-gray-300 hover:text-white text-[10px] font-bold flex items-center justify-center shrink-0 transition">✕</button>
   </div>
 
   <!-- Non-blocking OTA App Update Banner -->
@@ -2156,10 +2135,10 @@
         metaDuration: "Duration",
         close: "Close",
         settingsTitle: "Player Settings",
-        tabSubtitles: "Playback & Subtitles",
-        tabGestures: "🕹️ Gestures",
-        tabAudio: "Audio Booster",
-        tabRecycle: "Recycle Bin",
+        tabGeneral: "General",
+        tabPlayerSubs: "Player & Subtitles",
+        tabAudioGestures: "Audio & Gestures",
+        tabAbout: "About & Updates",
         gesturesTitle: "Touch Gesture Controls",
         gestureScrubTitle: "Horizontal Timeline Scrubbing",
         gestureScrubDesc: "Swipe horizontally across the video to scrub timeline",
@@ -2252,10 +2231,10 @@
         metaDuration: "කාලසීමාව",
         close: "වසන්න",
         settingsTitle: "ධාවක සැකසුම්",
-        tabSubtitles: "ධාවනය සහ උපසිරැසි",
-        tabGestures: "🕹️ ස්පර්ශ පාලක",
-        tabAudio: "ඕඩියෝ බූස්ටරය",
-        tabRecycle: "කසළ බඳුන",
+        tabGeneral: "සාමාන්‍ය (General)",
+        tabPlayerSubs: "ධාවකය සහ උපසිරැසි",
+        tabAudioGestures: "ශබ්දය සහ ස්පර්ශ පාලක",
+        tabAbout: "යාවත්කාලීන (Updates)",
         gesturesTitle: "ස්පර්ශ සංඥා පාලක (Gestures)",
         gestureScrubTitle: "තිරස් කාලරේඛා ස්වයිප් පාලනය",
         gestureScrubDesc: "වීඩියෝව ඉදිරියට හෝ පසුපසට ගෙන යාමට තිරස්ව ස්වයිප් කරන්න",
@@ -2370,10 +2349,6 @@
       gestureDoubleTap: localStorage.getItem('bunny_gesture_doubletap') !== 'false',
       seekInterval: parseInt(localStorage.getItem('bunny_seek_interval'), 10) || 5,
       gestureSensitivity: parseFloat(localStorage.getItem('bunny_gesture_sensitivity')) || 1.0,
-      shortcuts: (() => {
-        const defs = { playPause: 'Space', seekBack: 'ArrowLeft', seekFwd: 'ArrowRight', toggleMute: 'm', toggleFs: 'f' };
-        try { return { ...defs, ...JSON.parse(localStorage.getItem('bunny_keyboard_shortcuts') || '{}') }; } catch (_e) { return defs; }
-      })(),
       bgAudioEnabled: localStorage.getItem('bunny_bg_audio') !== 'false',
       userPaused: false,
       deferredPrompt: null,
@@ -2609,18 +2584,20 @@
     const settingsSheet = document.getElementById('settingsSheet');
     const closeSettingsBtn = document.getElementById('closeSettingsBtn');
 
-    const setTabSubtitles = document.getElementById('setTabSubtitles');
-    const setTabGestures = document.getElementById('setTabGestures');
-    const setTabShortcuts = document.getElementById('setTabShortcuts');
-    const setTabAudio = document.getElementById('setTabAudio');
-    const setTabRecycle = document.getElementById('setTabRecycle');
-    const settingsContentSubtitles = document.getElementById('settingsContentSubtitles');
-    const settingsContentGestures = document.getElementById('settingsContentGestures');
-    const settingsContentShortcuts = document.getElementById('settingsContentShortcuts');
-    const settingsContentAudio = document.getElementById('settingsContentAudio');
-    const settingsContentRecycle = document.getElementById('settingsContentRecycle');
+    const setTabGeneral = document.getElementById('setTabGeneral');
+    const setTabPlayerSubs = document.getElementById('setTabPlayerSubs');
+    const setTabAudioGestures = document.getElementById('setTabAudioGestures');
+    const setTabAbout = document.getElementById('setTabAbout');
+    const settingsContentGeneral = document.getElementById('settingsContentGeneral');
+    const settingsContentPlayerSubs = document.getElementById('settingsContentPlayerSubs');
+    const settingsContentAudioGestures = document.getElementById('settingsContentAudioGestures');
+    const settingsContentAbout = document.getElementById('settingsContentAbout');
     const settingsTabBtns = document.querySelectorAll('.settings-tab-btn');
     const settingsPanes = document.querySelectorAll('.settings-pane');
+
+    const recycleBinModal = document.getElementById('recycleBinModal');
+    const closeRecycleBinBtn = document.getElementById('closeRecycleBinBtn');
+    const recycleBinCountLabel = document.getElementById('recycleBinCountLabel');
 
     const gestureHScrubToggle = document.getElementById('gestureHScrubToggle');
     const gestureVVolToggle = document.getElementById('gestureVVolToggle');
@@ -2630,16 +2607,11 @@
     const gestureSensitivitySlider = document.getElementById('gestureSensitivitySlider');
     const gestureSensitivityVal = document.getElementById('gestureSensitivityVal');
 
-    // Smart Rotation & Quick Tools Drawer References
+    // Smart Rotation Drawer References
     const rotModePortraitBtn = document.getElementById('rotModePortraitBtn');
     const rotModeLandscapeBtn = document.getElementById('rotModeLandscapeBtn');
     const rotModeAutoBtn = document.getElementById('rotModeAutoBtn');
     const currentRotModeBadge = document.getElementById('currentRotModeBadge');
-    const drawerSnapshotBtn = document.getElementById('drawerSnapshotBtn');
-    const drawerQuickShareBtn = document.getElementById('drawerQuickShareBtn');
-    const videoBrightnessSlider = document.getElementById('videoBrightnessSlider');
-    const videoBrightnessVal = document.getElementById('videoBrightnessVal');
-    const resetBrightnessBtn = document.getElementById('resetBrightnessBtn');
 
     // Playback Speed & Subtitle Controls
     const currentSpeedBadge = document.getElementById('currentSpeedBadge');
@@ -5342,8 +5314,6 @@
         brightLayer.style.backgroundColor = '#000000';
         brightLayer.style.opacity = usedNative ? '0' : ((100 - c) / 100 * 0.72).toFixed(3);
       }
-      if (videoBrightnessSlider) videoBrightnessSlider.value = String(c);
-      if (videoBrightnessVal) videoBrightnessVal.textContent = `${c}%`;
       if (brightFill) brightFill.style.width = `${c}%`;
       if (brightText) brightText.textContent = `${c}%`;
       if (showHud && brightHud) {
@@ -6595,7 +6565,6 @@
       setTimeout(() => {
         settingsBackdrop.classList.add('hidden');
       }, 300);
-      if (typeof cancelShortcutCapture === 'function') cancelShortcutCapture();
 
       // 2. Playback State Synchronization on Settings Toggle (Auto-resume only if actively playing in Player view)
       if (wasPlayingBeforeSettings && video.src && !video.ended && playerView && !playerView.classList.contains('hidden')) {
@@ -6629,97 +6598,321 @@
       targetPane.classList.remove('hidden');
     }
 
-    setTabSubtitles.addEventListener('click', () => setSettingsTab(setTabSubtitles, settingsContentSubtitles));
-    setTabGestures.addEventListener('click', () => setSettingsTab(setTabGestures, settingsContentGestures));
-    if (setTabShortcuts && settingsContentShortcuts) setTabShortcuts.addEventListener('click', () => setSettingsTab(setTabShortcuts, settingsContentShortcuts));
-    setTabAudio.addEventListener('click', () => setSettingsTab(setTabAudio, settingsContentAudio));
-    setTabRecycle.addEventListener('click', () => {
-      setSettingsTab(setTabRecycle, settingsContentRecycle);
-      updateRecycleUI();
-    });
+    function openSettingsTab(tabKey) {
+      if (tabKey === 'playerSubs' && setTabPlayerSubs && settingsContentPlayerSubs) {
+        setSettingsTab(setTabPlayerSubs, settingsContentPlayerSubs);
+      } else if (tabKey === 'audioGestures' && setTabAudioGestures && settingsContentAudioGestures) {
+        setSettingsTab(setTabAudioGestures, settingsContentAudioGestures);
+      } else if (tabKey === 'about' && setTabAbout && settingsContentAbout) {
+        setSettingsTab(setTabAbout, settingsContentAbout);
+        refreshAboutVersionUI();
+      } else if (setTabGeneral && settingsContentGeneral) {
+        setSettingsTab(setTabGeneral, settingsContentGeneral);
+      }
+    }
+
+    if (setTabGeneral && settingsContentGeneral) setTabGeneral.addEventListener('click', () => openSettingsTab('general'));
+    if (setTabPlayerSubs && settingsContentPlayerSubs) setTabPlayerSubs.addEventListener('click', () => openSettingsTab('playerSubs'));
+    if (setTabAudioGestures && settingsContentAudioGestures) setTabAudioGestures.addEventListener('click', () => openSettingsTab('audioGestures'));
+    if (setTabAbout && settingsContentAbout) setTabAbout.addEventListener('click', () => openSettingsTab('about'));
+
+    function closeRecycleBin() {
+      if (recycleBinModal) recycleBinModal.classList.add('hidden');
+    }
 
     function openRecycleBin() {
-      openSettings();
-      setSettingsTab(setTabRecycle, settingsContentRecycle);
-      if (typeof setTabRecycle.scrollIntoView === 'function') {
-        try { setTabRecycle.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (_) {}
+      if (typeof setSpeedDialOpen === 'function') setSpeedDialOpen(false);
+      if (recycleBinModal) {
+        recycleBinModal.classList.remove('hidden');
       }
       updateRecycleUI();
     }
     if (fabRecycleBinBtn) fabRecycleBinBtn.addEventListener('click', openRecycleBin);
+    if (closeRecycleBinBtn) closeRecycleBinBtn.addEventListener('click', closeRecycleBin);
+    if (recycleBinModal) {
+      recycleBinModal.addEventListener('click', (e) => {
+        if (e.target === recycleBinModal) closeRecycleBin();
+      });
+    }
+
+    // GitHub Releases Native Android OTA Auto-Updater (Checked max once per 24h)
+    const GITHUB_LATEST_RELEASE_URL = 'https://api.github.com/repos/wtzbot/Bunny-Player-3.0/releases/latest';
+    const OTA_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
+    const LAST_OTA_CHECK_KEY = 'bunny_last_update_check';
 
     const checkUpdateBtn = document.getElementById('checkUpdateBtn');
-    const clearCacheUpdateBtn = document.getElementById('clearCacheUpdateBtn');
     const otaUpdateStatusText = document.getElementById('otaUpdateStatusText');
-    let forceReloadArmed = false, forceReloadTimer = null;
+    const otaReleaseNotes = document.getElementById('otaReleaseNotes');
+    const aboutCurrentVersion = document.getElementById('aboutCurrentVersion');
+    const aboutLastCheckedText = document.getElementById('aboutLastCheckedText');
+    const updateProgressWrap = document.getElementById('updateProgressWrap');
+    const updateProgressBar = document.getElementById('updateProgressBar');
+    const updateProgressText = document.getElementById('updateProgressText');
+    const floatingUpdatePill = document.getElementById('floatingUpdatePill');
+    const floatingUpdateInstallBtn = document.getElementById('floatingUpdateInstallBtn');
+    const floatingUpdateLabel = document.getElementById('floatingUpdateLabel');
+    const floatingUpdateDismissBtn = document.getElementById('floatingUpdateDismissBtn');
 
-    if (checkUpdateBtn) {
-      checkUpdateBtn.addEventListener('click', async () => {
-        if (!navigator.onLine) {
-          showToast('Offline — connect to check updates');
-          if (otaUpdateStatusText) otaUpdateStatusText.textContent = 'Offline right now. Running from local cache.';
-          return;
+    let pendingOtaUpdate = null; // { version, apkUrl, apkName, notes }
+    let otaDownloadBusy = false;
+    let otaPillDismissed = false;
+
+    function getInstalledAppVersion() {
+      try {
+        if (window.__bunnyNative && typeof window.__bunnyNative.getAppVersion === 'function') {
+          const ver = window.__bunnyNative.getAppVersion();
+          if (ver) return String(ver).replace(/^v/i, '').trim();
         }
+        if (window.__bunnyNative && window.__bunnyNative.appVersion) {
+          return String(window.__bunnyNative.appVersion).replace(/^v/i, '').trim();
+        }
+      } catch (_) {}
+      return '3.0.0';
+    }
+
+    function compareVersions(vA, vB) {
+      const aParts = String(vA || '').replace(/^v/i, '').split(/[^0-9]+/).filter(Boolean).map(Number);
+      const bParts = String(vB || '').replace(/^v/i, '').split(/[^0-9]+/).filter(Boolean).map(Number);
+      const len = Math.max(aParts.length, bParts.length);
+      for (let i = 0; i < len; i++) {
+        const a = aParts[i] || 0;
+        const b = bParts[i] || 0;
+        if (a > b) return 1;
+        if (a < b) return -1;
+      }
+      return 0;
+    }
+
+    function refreshAboutVersionUI() {
+      const ver = getInstalledAppVersion();
+      if (aboutCurrentVersion) aboutCurrentVersion.textContent = `v${ver}`;
+      const lastTs = parseInt(localStorage.getItem(LAST_OTA_CHECK_KEY) || '0', 10);
+      if (aboutLastCheckedText) {
+        if (lastTs > 0) {
+          const d = new Date(lastTs);
+          aboutLastCheckedText.textContent = d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        } else {
+          aboutLastCheckedText.textContent = 'Every 24 hours';
+        }
+      }
+      if (!otaDownloadBusy && checkUpdateBtn) {
+        if (pendingOtaUpdate) {
+          checkUpdateBtn.innerHTML = `<span>⬇ Download &amp; Install v${escapeHtml(pendingOtaUpdate.version)}</span>`;
+        } else {
+          checkUpdateBtn.innerHTML = '<span>🔍 Check for Updates</span>';
+        }
+      }
+    }
+
+    function triggerNativeOtaInstall() {
+      if (!pendingOtaUpdate || !pendingOtaUpdate.apkUrl) {
+        checkForAppUpdates(true);
+        return;
+      }
+      if (otaDownloadBusy) {
+        showToast('Download already in progress...');
+        return;
+      }
+      if (!isNativeAndroidApp() || !window.__bunnyNative?.downloadAndInstallUpdate) {
+        window.open(pendingOtaUpdate.apkUrl, '_blank', 'noopener');
+        return;
+      }
+      otaDownloadBusy = true;
+      if (updateProgressWrap) updateProgressWrap.classList.remove('hidden');
+      if (updateProgressBar) updateProgressBar.style.width = '0%';
+      if (updateProgressText) updateProgressText.textContent = '0%';
+      if (checkUpdateBtn) {
         checkUpdateBtn.disabled = true;
-        if (otaUpdateStatusText) otaUpdateStatusText.textContent = 'Checking Vercel for latest build...';
-        try {
-          if (window.__bunnySwReg) {
-            await window.__bunnySwReg.update();
-            const waiting = window.__bunnySwReg.waiting;
-            if (waiting) {
-              waiting.postMessage({ type: 'SKIP_WAITING' });
-              if (otaUpdateStatusText) otaUpdateStatusText.textContent = 'Applying update & reloading...';
-              showToast('🚀 Applying latest update...');
-              return;
+        checkUpdateBtn.innerHTML = '<span>⬇ Starting download...</span>';
+      }
+      if (otaUpdateStatusText) otaUpdateStatusText.textContent = `Downloading Bunny Player v${pendingOtaUpdate.version}...`;
+      if (floatingUpdateLabel) floatingUpdateLabel.textContent = `Downloading v${pendingOtaUpdate.version}...`;
+
+      const started = window.__bunnyNative.downloadAndInstallUpdate(pendingOtaUpdate.apkUrl, pendingOtaUpdate.apkName);
+      if (!started) {
+        otaDownloadBusy = false;
+        if (checkUpdateBtn) {
+          checkUpdateBtn.disabled = false;
+          checkUpdateBtn.innerHTML = `<span>⬇ Download &amp; Install v${escapeHtml(pendingOtaUpdate.version)}</span>`;
+        }
+        showToast('Native APK downloader unavailable');
+      }
+    }
+
+    async function checkForAppUpdates(isManual = false) {
+      if (!navigator.onLine) {
+        if (isManual) {
+          showToast('Offline — connect to internet to check updates');
+          if (otaUpdateStatusText) otaUpdateStatusText.textContent = 'Offline right now. Connect to Wi-Fi or mobile data to check GitHub Releases.';
+        }
+        return;
+      }
+
+      if (isManual && checkUpdateBtn) {
+        checkUpdateBtn.disabled = true;
+        checkUpdateBtn.innerHTML = '<span>⏳ Checking GitHub Releases...</span>';
+        if (otaUpdateStatusText) otaUpdateStatusText.textContent = 'Checking wtzbot/Bunny-Player-3.0 for newer releases...';
+      }
+
+      try {
+        const res = await fetch(GITHUB_LATEST_RELEASE_URL, {
+          headers: { 'Accept': 'application/vnd.github+json' },
+          cache: 'no-store'
+        });
+        if (!res.ok) {
+          throw new Error(`GitHub API ${res.status}`);
+        }
+        const release = await res.json();
+        localStorage.setItem(LAST_OTA_CHECK_KEY, String(Date.now()));
+
+        const remoteVer = String(release.tag_name || release.name || '').replace(/^v/i, '').trim();
+        const currentVer = getInstalledAppVersion();
+        const assets = Array.isArray(release.assets) ? release.assets : [];
+        const apkAsset = assets.find((a) =>
+          a && typeof a.name === 'string' &&
+          a.name.toLowerCase().endsWith('.apk') &&
+          typeof a.browser_download_url === 'string' &&
+          a.browser_download_url.startsWith('https://')
+        );
+
+        refreshAboutVersionUI();
+
+        if (remoteVer && compareVersions(remoteVer, currentVer) > 0 && apkAsset) {
+          pendingOtaUpdate = {
+            version: remoteVer,
+            apkUrl: apkAsset.browser_download_url,
+            apkName: apkAsset.name || `Bunny-Player-v${remoteVer}.apk`,
+            notes: typeof release.body === 'string' ? release.body.trim() : ''
+          };
+
+          if (otaUpdateStatusText) {
+            otaUpdateStatusText.textContent = `New update available: v${remoteVer} (Installed: v${currentVer}).`;
+          }
+          if (otaReleaseNotes) {
+            if (pendingOtaUpdate.notes) {
+              otaReleaseNotes.textContent = pendingOtaUpdate.notes;
+              otaReleaseNotes.classList.remove('hidden');
+            } else {
+              otaReleaseNotes.classList.add('hidden');
             }
           }
-          const nr = await fetch('/index.html?t=' + Date.now(), { cache: 'no-store' });
-          if (nr && nr.ok && 'caches' in window) {
-            const c = await caches.open('bunny-player-v14');
-            await Promise.all([c.put('/index.html', nr.clone()), c.put('/', nr.clone())]);
-            if (otaUpdateStatusText) otaUpdateStatusText.textContent = 'Synced latest build! Reloading...';
-            showToast('✅ Updated to latest build');
-            setTimeout(() => window.location.reload(), 450);
-            return;
+          if (checkUpdateBtn) {
+            checkUpdateBtn.disabled = false;
+            checkUpdateBtn.innerHTML = `<span>⬇ Download &amp; Install v${escapeHtml(remoteVer)}</span>`;
           }
-          if (otaUpdateStatusText) otaUpdateStatusText.textContent = 'Bunny Player is already up to date.';
-          showToast('✅ Already on latest build');
-        } catch (_) {
-          if (otaUpdateStatusText) otaUpdateStatusText.textContent = 'Update check failed. Try Force Reload.';
-          showToast('Could not reach server');
-        } finally {
+          if (floatingUpdatePill && !otaPillDismissed && isNativeAndroidApp()) {
+            if (floatingUpdateLabel) floatingUpdateLabel.textContent = `Update Now (v${remoteVer})`;
+            floatingUpdatePill.classList.remove('hidden');
+          }
+          if (isManual) showToast(`🚀 Update v${remoteVer} ready to install!`);
+        } else {
+          pendingOtaUpdate = null;
+          if (otaReleaseNotes) otaReleaseNotes.classList.add('hidden');
+          if (floatingUpdatePill) floatingUpdatePill.classList.add('hidden');
+          if (otaUpdateStatusText) {
+            otaUpdateStatusText.textContent = `You are on the latest version (v${currentVer}).`;
+          }
+          if (checkUpdateBtn) {
+            checkUpdateBtn.disabled = false;
+            checkUpdateBtn.innerHTML = '<span>🔍 Check for Updates</span>';
+          }
+          if (isManual) showToast(`✅ Already up to date (v${currentVer})`);
+        }
+      } catch (err) {
+        if (checkUpdateBtn) {
           checkUpdateBtn.disabled = false;
+          checkUpdateBtn.innerHTML = pendingOtaUpdate
+            ? `<span>⬇ Download &amp; Install v${escapeHtml(pendingOtaUpdate.version)}</span>`
+            : '<span>🔍 Check for Updates</span>';
+        }
+        if (isManual) {
+          if (otaUpdateStatusText) otaUpdateStatusText.textContent = 'Could not reach GitHub Releases right now. Please try again later.';
+          showToast('Update check failed');
+        }
+      }
+    }
+
+    function runDailyOtaCheckIfDue() {
+      if (!isNativeAndroidApp()) return;
+      const lastTs = parseInt(localStorage.getItem(LAST_OTA_CHECK_KEY) || '0', 10);
+      if (Date.now() - lastTs >= OTA_CHECK_INTERVAL_MS) {
+        setTimeout(() => checkForAppUpdates(false), 1800);
+      }
+    }
+
+    window.addEventListener('apk-download-progress', (ev) => {
+      const detail = (ev && ev.detail) || {};
+      const pct = Math.max(0, Math.min(100, Number(detail.percent) || 0));
+      if (updateProgressWrap) updateProgressWrap.classList.remove('hidden');
+      if (updateProgressBar) updateProgressBar.style.width = `${pct}%`;
+      if (updateProgressText) updateProgressText.textContent = `${pct}%`;
+      if (checkUpdateBtn && otaDownloadBusy) checkUpdateBtn.innerHTML = `<span>⬇ Downloading... ${pct}%</span>`;
+      if (floatingUpdateLabel && otaDownloadBusy) floatingUpdateLabel.textContent = `Downloading ${pct}%`;
+    });
+
+    window.addEventListener('apk-download-state', (ev) => {
+      const detail = (ev && ev.detail) || {};
+      const st = detail.state || '';
+      if (st === 'installing' || st === 'permission_required') {
+        otaDownloadBusy = false;
+        if (updateProgressBar) updateProgressBar.style.width = '100%';
+        if (updateProgressText) updateProgressText.textContent = '100%';
+        if (checkUpdateBtn) {
+          checkUpdateBtn.disabled = false;
+          checkUpdateBtn.innerHTML = pendingOtaUpdate
+            ? `<span>⬇ Download &amp; Install v${escapeHtml(pendingOtaUpdate.version)}</span>`
+            : '<span>🔍 Check for Updates</span>';
+        }
+        if (st === 'installing') {
+          if (otaUpdateStatusText) otaUpdateStatusText.textContent = 'Download complete! Opening Android installer...';
+          if (floatingUpdateLabel && pendingOtaUpdate) floatingUpdateLabel.textContent = `Install v${pendingOtaUpdate.version}`;
+          showToast('📦 Opening Android installer...');
+        } else {
+          if (otaUpdateStatusText) otaUpdateStatusText.textContent = 'Allow "Install unknown apps" permission in Android Settings — installer will resume automatically.';
+          showToast('Allow "Install unknown apps" permission to finish');
+        }
+      }
+    });
+
+    window.addEventListener('apk-download-error', (ev) => {
+      const detail = (ev && ev.detail) || {};
+      otaDownloadBusy = false;
+      if (checkUpdateBtn) {
+        checkUpdateBtn.disabled = false;
+        checkUpdateBtn.innerHTML = pendingOtaUpdate
+          ? `<span>⬇ Download &amp; Install v${escapeHtml(pendingOtaUpdate.version)}</span>`
+          : '<span>🔍 Check for Updates</span>';
+      }
+      if (otaUpdateStatusText) otaUpdateStatusText.textContent = detail.message || 'APK download failed. Please try again.';
+      if (floatingUpdateLabel && pendingOtaUpdate) floatingUpdateLabel.textContent = `Update Now (v${pendingOtaUpdate.version})`;
+      showToast(detail.message || 'APK download failed');
+    });
+
+    if (checkUpdateBtn) {
+      checkUpdateBtn.addEventListener('click', () => {
+        if (pendingOtaUpdate) {
+          triggerNativeOtaInstall();
+        } else {
+          checkForAppUpdates(true);
         }
       });
     }
 
-    if (clearCacheUpdateBtn) {
-      clearCacheUpdateBtn.addEventListener('click', async () => {
-        if (!forceReloadArmed) {
-          forceReloadArmed = true;
-          clearCacheUpdateBtn.innerHTML = '<span>⚠️ Tap Again to Reload</span>';
-          clearTimeout(forceReloadTimer);
-          forceReloadTimer = setTimeout(() => {
-            forceReloadArmed = false;
-            clearCacheUpdateBtn.innerHTML = '<span>🔄 Force Reload</span>';
-          }, 3500);
-          return;
-        }
-        clearTimeout(forceReloadTimer);
-        forceReloadArmed = false;
-        clearCacheUpdateBtn.innerHTML = '<span>⏳ Updating...</span>';
-        showToast('🔄 Clearing cache & reloading...');
-        if ('serviceWorker' in navigator) {
-          const registrations = await navigator.serviceWorker.getRegistrations();
-          for (let registration of registrations) { await registration.unregister(); }
-        }
-        if ('caches' in window) {
-          const cacheNames = await caches.keys();
-          await Promise.all(cacheNames.map(name => caches.delete(name)));
-        }
-        window.location.reload();
+    if (floatingUpdateInstallBtn) {
+      floatingUpdateInstallBtn.addEventListener('click', () => {
+        triggerNativeOtaInstall();
       });
     }
+
+    if (floatingUpdateDismissBtn) {
+      floatingUpdateDismissBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        otaPillDismissed = true;
+        if (floatingUpdatePill) floatingUpdatePill.classList.add('hidden');
+      });
+    }
+
+    refreshAboutVersionUI();
 
     // ==============================================================
     // SMART ROTATION LOCK ENGINE (PORTRAIT, LANDSCAPE, AUTO-ROTATE)
@@ -6957,20 +7150,8 @@
         takeSnapshot();
       });
     }
-    if (drawerSnapshotBtn) {
-      drawerSnapshotBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        takeSnapshot();
-      });
-    }
     if (quickShareBtn) {
       quickShareBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        quickShareMedia();
-      });
-    }
-    if (drawerQuickShareBtn) {
-      drawerQuickShareBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         quickShareMedia();
       });
@@ -7039,8 +7220,6 @@
         brightLayer.style.backgroundColor = '#000000';
         brightLayer.style.opacity = usedNative ? '0' : ((100 - clamped) / 100 * 0.72).toFixed(3);
       }
-      if (videoBrightnessSlider) videoBrightnessSlider.value = String(clamped);
-      if (videoBrightnessVal) videoBrightnessVal.textContent = `${clamped}%`;
       if (!silent) showToast(`Screen Brightness: ${clamped}%`);
     }
     function resetScreenBrightnessToAuto(silent = false) {
@@ -7056,8 +7235,6 @@
         brightLayer.style.webkitBackdropFilter = 'none';
         brightLayer.style.opacity = '0';
       }
-      if (videoBrightnessSlider) videoBrightnessSlider.value = '100';
-      if (videoBrightnessVal) videoBrightnessVal.textContent = 'Auto';
       if (!silent) showToast('Screen Brightness: Auto');
     }
     // Keep video colors undistorted on boot; apply saved manual brightness only if set below 100
@@ -7065,13 +7242,6 @@
       applyVideoBrightness(Math.max(1, Math.min(100, state.videoBrightness)), true, false);
     } else {
       resetScreenBrightnessToAuto(true);
-    }
-    if (videoBrightnessSlider) {
-      videoBrightnessSlider.addEventListener('input', (e) => applyVideoBrightness(e.target.value, true));
-      videoBrightnessSlider.addEventListener('change', (e) => applyVideoBrightness(e.target.value, false));
-    }
-    if (resetBrightnessBtn) {
-      resetBrightnessBtn.addEventListener('click', () => resetScreenBrightnessToAuto(false));
     }
 
     // Top Player Rail Live Clock Loop (1s Interval) & Battery Status Indicator
@@ -7384,6 +7554,14 @@
       ];
 
       updateRecycleBadgeUI(combined.length);
+      if (recycleBinCountLabel) {
+        recycleBinCountLabel.textContent = `${combined.length} item${combined.length === 1 ? '' : 's'} in Recycle Bin`;
+      }
+      if (emptyRecycleBtn) {
+        emptyRecycleBtn.disabled = combined.length === 0;
+        emptyRecycleBtn.classList.toggle('opacity-40', combined.length === 0);
+        emptyRecycleBtn.classList.toggle('pointer-events-none', combined.length === 0);
+      }
 
       if (combined.length === 0) {
         emptyRecycleNotice.classList.remove('hidden');
@@ -7558,12 +7736,11 @@
     if(sleepModal)sleepModal.addEventListener('click',e=>{if(e.target===sleepModal)sleepModal.classList.add('hidden');});
     sleepOptBtns.forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();setSleepTimer(parseInt(b.dataset.sleepMin,10)||0);sleepModal?.classList.add('hidden');}));
 
-    const abBtn=document.getElementById('abLoopBtn'),setAbBtn=document.getElementById('settingsAbLoopBtn'),setAbSt=document.getElementById('settingsAbStatus');
-    const renderAbUI=()=>{const{a,b}=state.abLoop,lbl=a===null?'A-B':(b===null?'A•':'A↔B');[abBtn,setAbBtn].forEach(el=>{if(!el)return;el.textContent=lbl;el.classList.toggle('bg-[#ff0022]',a!==null);el.classList.toggle('text-white',a!==null);});if(setAbSt)setAbSt.textContent=a===null?'Off • Tap to mark Point A → Point B → Clear':(b===null?`Point A set at ${formatTime(a)} • Tap again for B`:`Looping ${formatTime(a)} ↔ ${formatTime(b)}`);};
+    const abBtn=document.getElementById('abLoopBtn');
+    const renderAbUI=()=>{const{a,b}=state.abLoop,lbl=a===null?'A-B':(b===null?'A•':'A↔B');if(abBtn){abBtn.textContent=lbl;abBtn.classList.toggle('bg-[#ff0022]',a!==null);abBtn.classList.toggle('text-white',a!==null);}};
     function clearAbLoop(silent=false){state.abLoop={a:null,b:null};renderAbUI();if(!silent)showToast('🔁 A-B Loop cleared');}
     function toggleAbLoop(){const cur=bgHandoffMode==='video'?bgMediaAudio.currentTime:video.currentTime;if(!isFinite(cur))return;if(state.abLoop.a===null){state.abLoop.a=cur;showToast(`🔁 Point A set: ${formatTime(cur)}`);}else if(state.abLoop.b===null){if(Math.abs(cur-state.abLoop.a)<0.4){showToast('Move playhead slightly for Point B');return;}const s=Math.min(state.abLoop.a,cur),e=Math.max(state.abLoop.a,cur);state.abLoop={a:s,b:e};setActiveTime(s);showToast(`🔁 Looping ${formatTime(s)} → ${formatTime(e)}`);}else{state.abLoop={a:null,b:null};showToast('🔁 A-B Loop cleared');}renderAbUI();}
     if(abBtn)abBtn.addEventListener('click',e=>{e.stopPropagation();toggleAbLoop();});
-    if(setAbBtn)setAbBtn.addEventListener('click',e=>{e.stopPropagation();toggleAbLoop();});
     const enforceAbLoop=()=>{const{a,b}=state.abLoop;if(a===null||b===null)return;const cur=bgHandoffMode==='video'?bgMediaAudio.currentTime:video.currentTime;if(isFinite(cur)&&cur>=b){if(bgHandoffMode)bgMediaAudio.currentTime=a;else video.currentTime=a;}};
     video.addEventListener('timeupdate',enforceAbLoop);
     setInterval(enforceAbLoop,120);
@@ -8049,87 +8226,14 @@
     }
     if (launchAudioEditorBtn) launchAudioEditorBtn.addEventListener('click', openAudioEditorModal);
     if (closeAudioEditorBtn) closeAudioEditorBtn.addEventListener('click', closeAudioEditorModal);
-    const DEFAULT_SHORTCUTS = { playPause: 'Space', seekBack: 'ArrowLeft', seekFwd: 'ArrowRight', toggleMute: 'm', toggleFs: 'f' };
-    const shortcutBindBtns = document.querySelectorAll('.shortcut-bind-btn');
-    const resetShortcutsBtn = document.getElementById('resetShortcutsBtn');
-    let listeningShortcutAction = null;
-
-    function normalizeKeyToken(e) {
-      if (e.code === 'Space' || e.key === ' ') return 'Space';
-      if (e.key && e.key.length === 1) return e.key.toLowerCase();
-      return e.key || e.code || '';
-    }
-    function formatShortcutLabel(tok) {
-      if (!tok) return 'Unbound';
-      if (tok === 'Space') return 'Space';
-      if (tok === 'ArrowLeft') return '← Left';
-      if (tok === 'ArrowRight') return '→ Right';
-      if (tok === 'ArrowUp') return '↑ Up';
-      if (tok === 'ArrowDown') return '↓ Down';
-      return tok.length === 1 ? tok.toUpperCase() : tok;
-    }
-    function renderShortcutsUI() {
-      shortcutBindBtns.forEach((btn) => {
-        const act = btn.dataset.shortcutAction;
-        const isListening = listeningShortcutAction === act;
-        btn.textContent = isListening ? 'Press key...' : formatShortcutLabel(state.shortcuts[act]);
-        btn.className = isListening
-          ? 'shortcut-bind-btn min-w-[84px] px-3 py-1.5 rounded-lg bg-[#ff0022]/20 border border-[#ff0022] text-[#ff0022] font-mono text-[11px] font-black text-center animate-pulse transition'
-          : 'shortcut-bind-btn min-w-[84px] px-3 py-1.5 rounded-lg bg-[#222222] hover:bg-[#2c2c2c] border border-[#333333] text-white font-mono text-[11px] font-bold text-center active:scale-95 transition';
-      });
-    }
-    function cancelShortcutCapture() {
-      if (!listeningShortcutAction) return;
-      listeningShortcutAction = null;
-      renderShortcutsUI();
-    }
-    function saveShortcuts() {
-      localStorage.setItem('bunny_keyboard_shortcuts', JSON.stringify(state.shortcuts));
-    }
-    shortcutBindBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const act = btn.dataset.shortcutAction;
-        listeningShortcutAction = (listeningShortcutAction === act) ? null : act;
-        renderShortcutsUI();
-      });
-    });
-    if (resetShortcutsBtn) {
-      resetShortcutsBtn.addEventListener('click', () => {
-        listeningShortcutAction = null;
-        state.shortcuts = { ...DEFAULT_SHORTCUTS };
-        saveShortcuts();
-        renderShortcutsUI();
-        showToast('Keyboard shortcuts reset to defaults');
-      });
-    }
-    renderShortcutsUI();
-
     window.addEventListener('keydown', (e) => {
-      if (listeningShortcutAction) {
-        e.preventDefault();
-        e.stopPropagation();
-        if (e.key === 'Escape') {
-          cancelShortcutCapture();
-          return;
-        }
-        if (['Shift', 'Control', 'Alt', 'Meta', 'CapsLock'].includes(e.key)) return;
-        const newTok = normalizeKeyToken(e);
-        if (!newTok) return;
-        const oldTok = state.shortcuts[listeningShortcutAction];
-        for (const [k, v] of Object.entries(state.shortcuts)) {
-          if (k !== listeningShortcutAction && v === newTok) state.shortcuts[k] = oldTok;
-        }
-        state.shortcuts[listeningShortcutAction] = newTok;
-        saveShortcuts();
-        listeningShortcutAction = null;
-        renderShortcutsUI();
-        showToast(`Shortcut updated: ${formatShortcutLabel(newTok)}`);
-        return;
-      }
-
       if (e.key === 'Escape') {
         if (audioEditorModal && !audioEditorModal.classList.contains('hidden')) {
           closeAudioEditorModal();
+          return;
+        }
+        if (recycleBinModal && !recycleBinModal.classList.contains('hidden')) {
+          closeRecycleBin();
           return;
         }
         if (settingsBackdrop && !settingsBackdrop.classList.contains('hidden')) {
@@ -8142,24 +8246,25 @@
       if (el && (el.isContentEditable || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || (el.tagName === 'INPUT' && !['range', 'checkbox', 'button'].includes(el.type)))) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (audioEditorModal && !audioEditorModal.classList.contains('hidden')) return;
+      if (recycleBinModal && !recycleBinModal.classList.contains('hidden')) return;
       if (settingsBackdrop && !settingsBackdrop.classList.contains('hidden')) return;
       if (playerView && playerView.classList.contains('hidden')) return;
       if (state.isLocked || !video.src) return;
 
-      const pressed = normalizeKeyToken(e);
-      if (pressed === state.shortcuts.playPause) {
+      const pressed = e.code === 'Space' || e.key === ' ' ? 'Space' : (e.key && e.key.length === 1 ? e.key.toLowerCase() : e.key);
+      if (pressed === 'Space') {
         e.preventDefault();
         togglePlay();
-      } else if (pressed === state.shortcuts.seekBack) {
+      } else if (pressed === 'ArrowLeft') {
         e.preventDefault();
-        seekRelative(-5);
-      } else if (pressed === state.shortcuts.seekFwd) {
+        seekRelative(-(state.seekInterval || 5));
+      } else if (pressed === 'ArrowRight') {
         e.preventDefault();
-        seekRelative(5);
-      } else if (pressed === state.shortcuts.toggleMute) {
+        seekRelative(state.seekInterval || 5);
+      } else if (pressed === 'm') {
         e.preventDefault();
         toggleMute();
-      } else if (pressed === state.shortcuts.toggleFs) {
+      } else if (pressed === 'f') {
         e.preventDefault();
         toggleFullscreen();
       }
@@ -8275,6 +8380,8 @@
           // Skip redundant JS popup on boot since MainActivity prompts immediately on launch
           scanNativeAndroidMedia(true, false, true);
           if (typeof updateRecycleUI === 'function') updateRecycleUI();
+          refreshAboutVersionUI();
+          runDailyOtaCheckIfDue();
         }
       };
       if (window.__bunnyNative) tryNativeAutoScan();
