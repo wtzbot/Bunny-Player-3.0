@@ -976,6 +976,23 @@
       80%{transform:translateX(7px)}
     }
     .bunny-pin-shake{animation:bunnyPinShake 0.36s cubic-bezier(0.36,0.07,0.19,0.97)}
+    @keyframes bunnyLockFadeIn{
+      from{opacity:0}
+      to{opacity:1}
+    }
+    @keyframes bunnyLockPanelScaleIn{
+      from{opacity:0;transform:scale(0.90) translateY(10px)}
+      to{opacity:1;transform:scale(1) translateY(0)}
+    }
+    #bunnyAppLockOverlay:not(.hidden){
+      animation:bunnyLockFadeIn 0.28s cubic-bezier(0.22,1,0.36,1) both;
+      will-change:opacity;
+    }
+    #bunnyAppLockOverlay:not(.hidden) .lock-glass-panel{
+      animation:bunnyLockPanelScaleIn 0.32s cubic-bezier(0.22,1,0.36,1) both;
+      transform-origin:center center;
+      will-change:transform,opacity;
+    }
     #bunnyAppLockOverlay .lock-glass-panel{
       background:rgba(12,12,16,0.52);
       border:1px solid rgba(255,255,255,0.18);
@@ -1056,7 +1073,7 @@
       box-shadow:0 0 14px rgba(255,30,66,0.22);
     }
     @media (prefers-reduced-motion:reduce){
-      .bunny-pin-shake{animation:none}
+      .bunny-pin-shake,#bunnyAppLockOverlay:not(.hidden),#bunnyAppLockOverlay:not(.hidden) .lock-glass-panel{animation:none}
     }
 
     /* ============================================================== */
@@ -1522,6 +1539,656 @@
       border-color:rgba(244,63,94,0.45)!important;
       color:#fda4af!important;
     }
+
+    /* ============================================================== */
+    /* DYNAMIC WALLPAPER-ADAPTIVE ACCENT COLOR ENGINE                 */
+    /* Default: Signature Neon Red (#FF1E42)                          */
+    /* Brand logo & BUNNY PLAYER app name stay permanently #FF1E42    */
+    /* ============================================================== */
+    :root{
+      --bunny-brand-red:#FF1E42;
+      --bunny-brand-glow:rgba(255,23,68,0.65);
+
+      --accent-rgb:255,30,66;
+      --accent-primary:#FF1E42;
+      --accent-soft:#FF4D6D;
+      --accent-deep:#be123c;
+      --accent-on-light:#be123c;
+      --accent-on-dark:#FF4D6D;
+      --accent-on-solid:#ffffff;
+      --accent-muted:rgba(255,30,66,0.75);
+      --accent-glow:rgba(255,30,66,0.45);
+      --accent-glow-strong:rgba(255,30,66,0.68);
+      --accent-tint:rgba(255,30,66,0.14);
+      --accent-tint-light:rgba(255,30,66,0.10);
+      --accent-tint-dark:rgba(255,30,66,0.22);
+      --accent-border-light:rgba(255,30,66,0.35);
+      --accent-border-dark:rgba(255,30,66,0.45);
+      --accent-border:rgba(255,30,66,0.42);
+    }
+
+    /* Smooth transitions when accent color shifts */
+    header nav button,
+    #foldersVideosList .media-card-perf,
+    .history-card-glass,
+    .frosted-surface,
+    #speedDialToggleBtn,
+    .speed-dial-fab-btn,
+    .player-quick-pill,
+    .settings-glass-pill,
+    .settings-pill-active,
+    #audioMiniPlayerBar,
+    #apPlayOrbBtn .ap-orb-3d,
+    #apQueueSheetPanel,
+    #settingsSheet{
+      transition-property:background-color,border-color,color,box-shadow,transform,opacity;
+      transition-duration:.28s;
+      transition-timing-function:cubic-bezier(.22,1,.36,1);
+    }
+
+    /* --- STRICTLY PRESERVE SIGNATURE NEON RED BRAND IDENTITY --- */
+    .bunny-brand-logo-box{
+      border-color:rgba(255,30,66,0.50)!important;
+      box-shadow:0 0 14px rgba(255,23,68,0.45)!important;
+      background-color:#090909!important;
+    }
+    .bunny-brand-red,
+    header h1 .bunny-brand-red,
+    #appSplashScreen .bunny-brand-red,
+    #bunnyAppLockOverlay .bunny-brand-red,
+    #settingsSheet .bunny-brand-red{
+      color:#FF1E42!important;
+      text-shadow:0 0 10px rgba(255,23,68,0.70)!important;
+    }
+    #bunnyAppLockOverlay .bunny-brand-logo-box{
+      border-color:rgba(255,30,66,0.72)!important;
+      box-shadow:0 0 24px rgba(255,30,66,0.55)!important;
+    }
+
+    /* --- ACTIVE NAVIGATION TABS, BADGES & UNIFIED NEON ICONS --- */
+    body.theme-dark .header-nav-active,
+    body.theme-light .header-nav-active,
+    body.has-wallpaper.wp-header-dark .header-nav-active,
+    body.has-wallpaper.wp-header-light .header-nav-active{
+      background-color:rgba(var(--accent-rgb),0.20)!important;
+      border-color:rgba(var(--accent-rgb),0.68)!important;
+      color:var(--accent-primary)!important;
+      box-shadow:0 0 14px rgba(var(--accent-rgb),0.28)!important;
+    }
+    body.has-wallpaper.wp-header-light .header-nav-active{
+      background-color:rgba(var(--accent-rgb),0.16)!important;
+      color:var(--accent-on-light)!important;
+    }
+    header .rounded-full.bg-\[\#ff0022\],
+    #foldersCountBadge,
+    #newVideosCountBadge,
+    #bookmarksCountBadge,
+    #historyBadge,
+    #fabRecycleBadge,
+    #sleepTimerBadge,
+    #apRepeatOneBadge{
+      background-color:var(--accent-primary)!important;
+      color:var(--accent-on-solid)!important;
+      box-shadow:0 0 10px rgba(var(--accent-rgb),0.55)!important;
+    }
+    body.theme-light header .rounded-full.bg-\[\#ff0022\],
+    body.theme-light #foldersCountBadge,
+    body.theme-light #newVideosCountBadge,
+    body.theme-light #bookmarksCountBadge,
+    body.theme-light #historyBadge{
+      color:var(--accent-on-solid)!important;
+    }
+
+    /* Secondary / inactive icons adapt softly to --accent-soft */
+    header nav .header-nav-inactive svg,
+    #folderSearchBar button:not(#selectFolderBtn):not(.bg-\[\#ff0022\]) svg,
+    #collapsibleSearchWrap > div > svg,
+    #historyToolbar svg,
+    #mediaCardActionMenu button svg,
+    #mediaTypeDropdownMenu button svg,
+    #speedDialMenu .speed-dial-fab-btn:not(.speed-dial-fab-active) svg,
+    #settingsSheet .settings-tab-btn:not(.text-\[\#ff0022\]) svg,
+    #settingsSheet .bg-\[\#1a1a1a\] svg,
+    #bulkActionBar #bulkLockBtn svg,
+    #bulkActionBar #bulkPlaylistBtn svg,
+    #playerOverlay button:not(#centerPlayPauseBtn) svg,
+    .card-more-btn svg,
+    .delete-history-btn svg,
+    #emptyFolderNotice svg,
+    body.has-wallpaper.wp-bg-light .card-more-btn svg,
+    body.has-wallpaper.wp-bg-dark .card-more-btn svg,
+    body.has-wallpaper.wp-header-light .header-nav-inactive svg,
+    body.has-wallpaper.wp-header-dark .header-nav-inactive svg,
+    body.has-wallpaper.wp-bg-light #folderSearchBar button:not(#selectFolderBtn):not(.bg-\[\#ff0022\]) svg,
+    body.has-wallpaper.wp-bg-dark #folderSearchBar button:not(#selectFolderBtn):not(.bg-\[\#ff0022\]) svg,
+    body.has-wallpaper.wp-bg-light .speed-dial-fab-btn:not(.speed-dial-fab-active) svg,
+    body.has-wallpaper.wp-bg-dark .speed-dial-fab-btn:not(.speed-dial-fab-active) svg,
+    body.has-wallpaper.wp-bg-light #backToFoldersBtn:not(:hover) svg,
+    body.has-wallpaper.wp-bg-dark #backToFoldersBtn:not(:hover) svg{
+      color:var(--accent-soft)!important;
+      filter:drop-shadow(0 0 4px rgba(var(--accent-rgb),0.36))!important;
+    }
+    /* Active / primary icons glow with --accent-primary */
+    .neon-icon-active,
+    header nav .header-nav-active svg,
+    body.has-wallpaper.wp-header-light .header-nav-active svg,
+    body.has-wallpaper.wp-header-dark .header-nav-active svg,
+    #settingsSheet .settings-tab-btn.text-\[\#ff0022\] svg,
+    #mediaCardActionMenu button:hover svg,
+    #speedDialMenu .speed-dial-fab-btn:hover svg,
+    #playerOverlay button:hover:not(#centerPlayPauseBtn) svg,
+    #folderDetailHeader #backToFoldersBtn svg,
+    #mediaCardActionMenu #mediaCardFavBtn.text-amber-400 svg,
+    #audioEditorModal .studio-tab-active svg,
+    #privateVaultModal .rounded-xl svg,
+    #recycleBinModal .rounded-xl svg,
+    #metaViewerModal .rounded-lg svg,
+    #deleteConfirmModal .w-10 svg,
+    #playlistPickerModal .w-9 svg,
+    #playlistsContainer .playlist-icon-tile svg,
+    #foldersVideosList .folder-icon-tile svg,
+    .neon-svg-glow{
+      color:var(--accent-primary)!important;
+      filter:drop-shadow(0 0 6px rgba(var(--accent-rgb),0.60))!important;
+    }
+    #privateVaultModal svg,
+    #recycleBinModal svg{
+      stroke-width:2;
+    }
+    .neon-icon-soft{
+      color:var(--accent-soft)!important;
+    }
+    /* Protect solid accent button icons so contrast always stays crisp */
+    button.bg-\[\#ff0022\] svg,
+    button.bg-\[\#FF1E42\] svg,
+    #speedDialToggleBtn svg,
+    #centerPlayPauseBtn svg,
+    #selectFolderBtn svg,
+    #bulkDeleteBtn svg,
+    #mediaTypeDropdownBtn svg,
+    .video-thumb-preview .thumb-center-play svg,
+    .speed-dial-fab-btn.speed-dial-fab-active svg,
+    .speed-dial-fab-btn:hover svg,
+    #backToFoldersBtn:hover svg,
+    #toggleMultiSelectBtn.bg-\[\#ff0022\] svg,
+    #toggleSearchBarBtn.bg-\[\#ff0022\] svg,
+    #settingsSheet .settings-pill-active svg,
+    #settingsSheet .settings-pill-active span{
+      color:var(--accent-on-solid)!important;
+      stroke:var(--accent-on-solid)!important;
+      filter:none!important;
+    }
+
+    /* --- FOLDER & MEDIA CARD TRANSLUCENT ADAPTIVE GLASS --- */
+    body.theme-light #foldersVideosList .media-card-perf,
+    body.theme-light .history-card-glass,
+    body.theme-light .frosted-surface,
+    body.theme-light #folderDetailHeader,
+    body.theme-light #historyToolbar,
+    body.theme-light #multiSelectBar,
+    body.theme-light .player-quick-pill,
+    body.theme-light .player-queue-card,
+    body.theme-light.has-wallpaper #foldersVideosList .media-card-perf,
+    body.theme-light.has-wallpaper .history-card-glass,
+    body.theme-light.has-wallpaper .frosted-surface,
+    body.theme-light.has-wallpaper #folderDetailHeader,
+    body.theme-light.has-wallpaper #historyToolbar,
+    body.theme-light.has-wallpaper #multiSelectBar{
+      background-color:rgba(var(--accent-rgb),0.10)!important;
+      border-color:rgba(var(--accent-rgb),0.36)!important;
+      box-shadow:0 0 16px rgba(var(--accent-rgb),0.14)!important;
+    }
+    body.theme-light #foldersVideosList .media-card-perf:hover,
+    body.theme-light .history-card-glass:hover{
+      background-color:rgba(var(--accent-rgb),0.16)!important;
+      border-color:rgba(var(--accent-rgb),0.56)!important;
+    }
+    body.theme-dark #foldersVideosList .media-card-perf,
+    body.theme-dark .history-card-glass,
+    body.theme-dark .frosted-surface,
+    body.theme-dark #folderDetailHeader,
+    body.theme-dark #historyToolbar,
+    body.theme-dark #multiSelectBar,
+    body.theme-dark .player-quick-pill,
+    body.theme-dark .player-queue-card,
+    body.theme-dark.has-wallpaper #foldersVideosList .media-card-perf,
+    body.theme-dark.has-wallpaper .history-card-glass,
+    body.theme-dark.has-wallpaper .frosted-surface,
+    body.theme-dark.has-wallpaper #folderDetailHeader,
+    body.theme-dark.has-wallpaper #historyToolbar,
+    body.theme-dark.has-wallpaper #multiSelectBar{
+      background-color:rgba(var(--accent-rgb),0.14)!important;
+      border-color:rgba(var(--accent-rgb),0.44)!important;
+      box-shadow:0 0 18px rgba(var(--accent-rgb),0.20)!important;
+    }
+    body.theme-dark #foldersVideosList .media-card-perf:hover,
+    body.theme-dark .history-card-glass:hover{
+      background-color:rgba(var(--accent-rgb),0.22)!important;
+      border-color:rgba(var(--accent-rgb),0.72)!important;
+    }
+    body.theme-light #foldersVideosList .media-card-perf.media-card-selected,
+    body.theme-dark #foldersVideosList .media-card-perf.media-card-selected,
+    body.has-wallpaper #foldersVideosList .media-card-perf.media-card-selected{
+      background-color:rgba(var(--accent-rgb),0.24)!important;
+      border-color:var(--accent-primary)!important;
+      box-shadow:0 0 22px rgba(var(--accent-rgb),0.40)!important;
+    }
+
+    /* --- DYNAMIC PRIMARY BUTTONS, TEXT ACCENTS, SLIDERS & FAB --- */
+    button.bg-\[\#ff0022\],
+    button.bg-\[\#FF1E42\],
+    #selectFolderBtn,
+    #mediaTypeDropdownBtn,
+    #centerPlayPauseBtn,
+    #speedDialToggleBtn,
+    #exportAudioBtn,
+    #vcExportBtn,
+    #otaUpdateApplyBtn,
+    #settingsSheet .settings-pill-active,
+    #sleepTimerModal .sleep-opt-btn.settings-pill-active,
+    .speed-dial-fab-btn.speed-dial-fab-active,
+    #toggleMultiSelectBtn.bg-\[\#ff0022\],
+    #toggleSearchBarBtn.bg-\[\#ff0022\],
+    #toggleSortMenuBtn.bg-\[\#ff0022\],
+    #toggleViewLayoutBtn.bg-\[\#ff0022\]{
+      background-color:var(--accent-primary)!important;
+      border-color:rgba(var(--accent-rgb),0.65)!important;
+      color:var(--accent-on-solid)!important;
+      box-shadow:0 6px 22px rgba(var(--accent-rgb),0.45)!important;
+    }
+    body.theme-light button.bg-\[\#ff0022\],
+    body.theme-light button.bg-\[\#ff0022\] *,
+    body.theme-light .bg-\[\#ff0022\],
+    body.theme-light .bg-\[\#ff0022\] *,
+    body.theme-light button.bg-\[\#FF1E42\],
+    body.theme-light button.bg-\[\#FF1E42\] *,
+    body.theme-light .settings-pill-active,
+    body.theme-light .settings-pill-active *,
+    body.has-wallpaper button.bg-\[\#ff0022\],
+    body.has-wallpaper button.bg-\[\#ff0022\] *,
+    body.has-wallpaper .bg-\[\#ff0022\],
+    body.has-wallpaper .bg-\[\#ff0022\] *{
+      color:var(--accent-on-solid)!important;
+    }
+    .speed-dial-open #speedDialToggleBtn{
+      box-shadow:0 0 24px rgba(var(--accent-rgb),0.42)!important;
+      color:var(--accent-primary)!important;
+    }
+    body.theme-light .speed-dial-open #speedDialToggleBtn{
+      background-color:rgba(var(--accent-rgb),0.16)!important;
+      border-color:rgba(var(--accent-rgb),0.45)!important;
+    }
+    body.theme-dark .speed-dial-open #speedDialToggleBtn{
+      background-color:rgba(13,13,18,0.78)!important;
+      border-color:rgba(var(--accent-rgb),0.55)!important;
+    }
+    .speed-dial-open #speedDialToggleIcon{
+      stroke:var(--accent-primary)!important;
+      filter:drop-shadow(0 0 8px rgba(var(--accent-rgb),0.75))!important;
+    }
+    body.theme-dark .speed-dial-fab-btn.text-\[\#ff0022\],
+    body.theme-light .speed-dial-fab-btn.text-\[\#ff0022\],
+    body.has-wallpaper.wp-bg-dark .speed-dial-fab-btn.text-\[\#ff0022\],
+    body.has-wallpaper.wp-bg-light .speed-dial-fab-btn.text-\[\#ff0022\]{
+      color:var(--accent-primary)!important;
+      border-color:rgba(var(--accent-rgb),0.55)!important;
+    }
+    #floatingUpdatePill,
+    #bulkActionBar{
+      border-color:rgba(var(--accent-rgb),0.55)!important;
+      box-shadow:0 0 22px rgba(var(--accent-rgb),0.32)!important;
+    }
+
+    /* Range sliders & video/audio seek bars */
+    input[type=range]{
+      accent-color:var(--accent-primary)!important;
+    }
+    input[type=range]::-webkit-slider-thumb{
+      background:var(--accent-primary)!important;
+      box-shadow:0 0 12px rgba(var(--accent-rgb),0.90)!important;
+    }
+    input[type=range]:hover::-webkit-slider-thumb{
+      box-shadow:0 0 16px rgba(var(--accent-rgb),1)!important;
+    }
+    input[type=range]:active::-webkit-slider-thumb{
+      box-shadow:0 0 24px rgba(var(--accent-rgb),1)!important;
+    }
+    input[type=range]::-moz-range-thumb{
+      background:var(--accent-primary)!important;
+      box-shadow:0 0 12px rgba(var(--accent-rgb),0.90)!important;
+    }
+
+    /* Video player seek badges, scrub HUD, volume & brightness HUDs */
+    #seekRightBadge > div,
+    #seekLeftBadge > div,
+    #scrubHUD,
+    #volumeMinimalHUD,
+    #brightnessMinimalHUD,
+    #lockToast{
+      border-color:rgba(var(--accent-rgb),0.62)!important;
+      box-shadow:0 8px 28px rgba(0,0,0,0.45),0 0 18px rgba(var(--accent-rgb),0.26)!important;
+    }
+    #seekRightBadge > div,
+    #seekLeftBadge > div,
+    #scrubTargetTime,
+    #volumeMinimalHUD svg,
+    #brightnessMinimalHUD svg,
+    #lockToast,
+    #playlistBadge,
+    #wallpaperDimVal,
+    #gestureSensitivityVal,
+    #aboutCurrentVersion{
+      color:var(--accent-primary)!important;
+    }
+    #scrubProgressFill,
+    #volumeMinimalFill,
+    #brightnessMinimalFill,
+    #playerOverlay .animate-ping,
+    #vcProgressBar,
+    #updateProgressBar{
+      background-color:var(--accent-primary)!important;
+    }
+    #brightnessMinimalText{
+      color:var(--accent-soft)!important;
+    }
+    #playlistBadge,
+    #gestureSensitivityVal,
+    #aboutCurrentVersion,
+    #trimEndVal,
+    #pwaInstallBtn{
+      background-color:rgba(var(--accent-rgb),0.15)!important;
+      border-color:rgba(var(--accent-rgb),0.45)!important;
+      color:var(--accent-primary)!important;
+    }
+    body.theme-light #settingsSheet .text-\[\#ff0022\],
+    body.theme-light #settingsSheet .text-\[\#FF1E42\],
+    body.theme-light #settingsSheet .text-\[\#FF4D6D\]{
+      color:var(--accent-on-light)!important;
+    }
+    body.theme-dark #settingsSheet .text-\[\#ff0022\],
+    body.theme-dark #settingsSheet .text-\[\#FF1E42\],
+    body.theme-dark #settingsSheet .text-\[\#FF4D6D\]{
+      color:var(--accent-on-dark)!important;
+    }
+
+    /* PIN dots (App Lock) adapt to accent while logo stays Neon Red */
+    .pin-dot{
+      border-color:rgba(var(--accent-rgb),0.65)!important;
+    }
+    .pin-dot.filled{
+      background:var(--accent-primary)!important;
+      border-color:var(--accent-primary)!important;
+      box-shadow:0 0 12px rgba(var(--accent-rgb),0.85)!important;
+    }
+    #bunnyAppLockOverlay .lock-keypad-btn:active{
+      background:rgba(var(--accent-rgb),0.28)!important;
+      border-color:var(--accent-primary)!important;
+    }
+    #appLockClearBtn,
+    #appLockBackBtn{
+      color:var(--accent-primary)!important;
+    }
+
+    /* Curved-Arc Audio Player & Mini Player dynamic accent */
+    #bunnyAudioPlayerOverlay .ap-vortex-ring{
+      background:conic-gradient(from 0deg,rgba(var(--accent-rgb),0.96),rgba(var(--accent-rgb),0.22),rgba(var(--accent-rgb),0.72),rgba(var(--accent-rgb),0.96))!important;
+    }
+    #bunnyAudioPlayerOverlay .ap-orb-3d{
+      background:radial-gradient(circle at 32% 28%,var(--accent-soft) 0%,var(--accent-primary) 46%,rgba(var(--accent-rgb),0.65) 86%,#09090d 100%)!important;
+      box-shadow:
+        0 0 28px rgba(var(--accent-rgb),0.72),
+        0 10px 26px rgba(0,0,0,0.65),
+        inset 0 2px 6px rgba(255,255,255,0.42),
+        inset 0 -8px 16px rgba(0,0,0,0.65)!important;
+    }
+    #bunnyAudioPlayerOverlay .ap-arc-control-deck{
+      background:linear-gradient(180deg,rgba(16,16,24,0.88) 0%,rgba(10,10,16,0.95) 56%,#08080c 100%)!important;
+    }
+    #bunnyAudioPlayerOverlay .ap-glass-pill{
+      border-color:rgba(var(--accent-rgb),0.36)!important;
+    }
+    #bunnyAudioPlayerOverlay .ap-glass-pill:hover,
+    #bunnyAudioPlayerOverlay .ap-glass-pill.active{
+      background:rgba(var(--accent-rgb),0.24)!important;
+      border-color:var(--accent-primary)!important;
+    }
+    #bunnyAudioPlayerOverlay .ap-vis-bar{
+      background:linear-gradient(180deg,var(--accent-soft) 0%,var(--accent-primary) 65%,rgba(var(--accent-rgb),0.4) 100%)!important;
+      box-shadow:0 0 10px rgba(var(--accent-rgb),0.75)!important;
+    }
+    #bunnyAudioPlayerOverlay #apArtRing{
+      border-color:rgba(var(--accent-rgb),0.55)!important;
+      box-shadow:0 0 44px rgba(var(--accent-rgb),0.45)!important;
+    }
+    #bunnyAudioPlayerOverlay #apBackBtn,
+    #bunnyAudioPlayerOverlay #apQueueEqBtn,
+    #bunnyAudioPlayerOverlay #apBackBtn svg,
+    #bunnyAudioPlayerOverlay #apQueueEqBtn svg,
+    #bunnyAudioPlayerOverlay #apDefaultEmblem svg,
+    #bunnyAudioPlayerOverlay #apSheetBoostVal,
+    #bunnyAudioPlayerOverlay #apBoostVal,
+    #bunnyAudioPlayerOverlay #apQueueCountVal,
+    #bunnyAudioPlayerOverlay #apFormatPill{
+      color:var(--accent-primary)!important;
+    }
+    #bunnyAudioPlayerOverlay #apShuffleBtn,
+    #bunnyAudioPlayerOverlay #apFavBtn,
+    #bunnyAudioPlayerOverlay #apRepeatBtn,
+    #bunnyAudioPlayerOverlay #apPrevBtn,
+    #bunnyAudioPlayerOverlay #apRew10Btn,
+    #bunnyAudioPlayerOverlay #apFwd10Btn,
+    #bunnyAudioPlayerOverlay #apNextBtn,
+    #bunnyAudioPlayerOverlay #apCloseQueueSheetBtn,
+    #bunnyAudioPlayerOverlay #apCloseSleepSheetBtn{
+      color:var(--accent-soft)!important;
+      border-color:rgba(var(--accent-rgb),0.30)!important;
+    }
+    #bunnyAudioPlayerOverlay #apFavBtn,
+    #bunnyAudioPlayerOverlay #apFormatPill{
+      background-color:rgba(var(--accent-rgb),0.14)!important;
+      border-color:rgba(var(--accent-rgb),0.42)!important;
+    }
+    #bunnyAudioPlayerOverlay #apPlayOrbBtn svg{
+      color:var(--accent-on-solid)!important;
+      fill:var(--accent-on-solid)!important;
+    }
+    #audioMiniPlayerBar{
+      background:linear-gradient(90deg,rgba(13,13,18,0.88),rgba(13,13,18,0.92))!important;
+      background-image:linear-gradient(90deg,rgba(var(--accent-rgb),0.20),rgba(13,13,18,0.82))!important;
+      border-color:rgba(var(--accent-rgb),0.48)!important;
+      box-shadow:0 10px 30px rgba(0,0,0,0.42),0 0 18px rgba(var(--accent-rgb),0.24)!important;
+    }
+    .studio-tab-active{
+      background:rgba(var(--accent-rgb),0.18)!important;
+      border-color:rgba(var(--accent-rgb),0.65)!important;
+      color:var(--accent-primary)!important;
+      box-shadow:0 0 14px rgba(var(--accent-rgb),0.22)!important;
+    }
+    #mediaCardActionMenu #mediaCardFavBtn.text-amber-400,
+    body.theme-light #mediaCardActionMenu #mediaCardLockBtn,
+    body.theme-light #mediaCardActionMenu #mediaCardPlaylistBtn,
+    body.theme-light #mediaCardActionMenu #mediaCardDeleteBtn,
+    body.theme-light #mediaCardActionMenu #mediaCardFavBtn:not(.text-amber-400){
+      color:var(--accent-primary)!important;
+      background-color:rgba(var(--accent-rgb),0.12)!important;
+      border-color:rgba(var(--accent-rgb),0.38)!important;
+    }
+    .match-accent-toggle-track{
+      background-color:rgba(148,163,184,0.34);
+      border:1px solid rgba(148,163,184,0.45);
+      transition:background-color .22s ease,border-color .22s ease,box-shadow .22s ease;
+    }
+    .match-accent-toggle-track.is-on{
+      background-color:var(--accent-primary);
+      border-color:rgba(var(--accent-rgb),0.8);
+      box-shadow:0 0 12px rgba(var(--accent-rgb),0.45);
+    }
+    .match-accent-toggle-thumb{
+      transition:transform .22s cubic-bezier(.22,1,.36,1);
+    }
+    .match-accent-toggle-track.is-on .match-accent-toggle-thumb{
+      transform:translateX(18px);
+    }
+
+    /* ============================================================== */
+    /* UNIFIED TRANSLUCENT FROSTED GLASS STYLING FOR ALL MODALS       */
+    /* Covers: Settings, Sleep Timer, Media Studio, Metadata,         */
+    /* Delete Confirm, Install, Permissions, Private Vault, Recycle   */
+    /* Bin, Playlists, PIN Setup, Playing Queue, Audio Sleep, Menus   */
+    /* ============================================================== */
+    body.theme-light #settingsSheet,
+    body.theme-light #sleepTimerModal > div,
+    body.theme-light #audioEditorModal > div,
+    body.theme-light #metaViewerModal > div,
+    body.theme-light #deleteConfirmModal > div,
+    body.theme-light #iosInstallModal > div,
+    body.theme-light #dirPermissionModal > div,
+    body.theme-light #privateVaultModal > div,
+    body.theme-light #recycleBinModal > div,
+    body.theme-light #playlistPickerModal > div,
+    body.theme-light #playlistNameModal > div,
+    body.theme-light #appLockPinModal > div,
+    body.theme-light #apQueueSheetPanel,
+    body.theme-light #apSleepSheetBackdrop > div,
+    body.theme-light #otaUpdateBanner,
+    body.theme-light #mediaCardActionMenu,
+    body.theme-light #folderSortMenu,
+    body.theme-light #mediaTypeDropdownMenu,
+    body.theme-light.has-wallpaper #mediaCardActionMenu,
+    body.theme-light.has-wallpaper #folderSortMenu,
+    body.theme-light.has-wallpaper #mediaTypeDropdownMenu{
+      background-color:rgba(255,255,255,0.75)!important;
+      background-image:linear-gradient(145deg,rgba(var(--accent-rgb),0.10),rgba(255,255,255,0.32))!important;
+      backdrop-filter:blur(24px)!important;
+      -webkit-backdrop-filter:blur(24px)!important;
+      border-color:rgba(var(--accent-rgb),0.36)!important;
+      color:#0f172a!important;
+      box-shadow:0 24px 60px rgba(15,23,42,0.16),0 0 24px rgba(var(--accent-rgb),0.14)!important;
+    }
+
+    body.theme-dark #settingsSheet,
+    body.theme-dark #sleepTimerModal > div,
+    body.theme-dark #audioEditorModal > div,
+    body.theme-dark #metaViewerModal > div,
+    body.theme-dark #deleteConfirmModal > div,
+    body.theme-dark #iosInstallModal > div,
+    body.theme-dark #dirPermissionModal > div,
+    body.theme-dark #privateVaultModal > div,
+    body.theme-dark #recycleBinModal > div,
+    body.theme-dark #playlistPickerModal > div,
+    body.theme-dark #playlistNameModal > div,
+    body.theme-dark #appLockPinModal > div,
+    body.theme-dark #apQueueSheetPanel,
+    body.theme-dark #apSleepSheetBackdrop > div,
+    body.theme-dark #otaUpdateBanner,
+    body.theme-dark #mediaCardActionMenu,
+    body.theme-dark #folderSortMenu,
+    body.theme-dark #mediaTypeDropdownMenu,
+    body.theme-dark.has-wallpaper #mediaCardActionMenu,
+    body.theme-dark.has-wallpaper #folderSortMenu,
+    body.theme-dark.has-wallpaper #mediaTypeDropdownMenu{
+      background-color:rgba(13,13,18,0.80)!important;
+      background-image:linear-gradient(145deg,rgba(var(--accent-rgb),0.16),rgba(13,13,18,0.45))!important;
+      backdrop-filter:blur(24px)!important;
+      -webkit-backdrop-filter:blur(24px)!important;
+      border-color:rgba(var(--accent-rgb),0.46)!important;
+      color:#f8fafc!important;
+      box-shadow:0 24px 64px rgba(0,0,0,0.62),0 0 28px rgba(var(--accent-rgb),0.22)!important;
+    }
+
+    /* Unified translucent inner sub-surfaces (zero solid opaque boxes) */
+    body.theme-light :is(#settingsSheet,#sleepTimerModal,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#iosInstallModal,#dirPermissionModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#apQueueSheetPanel,#apSleepSheetBackdrop) :is(.bg-\[\#101010\],.bg-\[\#111111\],.bg-\[\#121212\],.bg-\[\#131313\],.bg-\[\#141414\],.bg-\[\#151515\],.bg-\[\#161616\],.bg-\[\#181818\],.bg-\[\#1a1a1a\],.bg-\[\#1c1c1c\],.bg-\[\#1e1e1e\],.bg-\[\#1e1e24\],.bg-\[\#222222\],.bg-\[\#090b0e\],.bg-\[\#06070a\],.bg-black\/40,.bg-black\/50,.bg-white\/5,.bg-white\/10,.bg-neutral-900\/90){
+      background-color:rgba(255,255,255,0.46)!important;
+      border-color:rgba(var(--accent-rgb),0.24)!important;
+      backdrop-filter:blur(12px);
+      -webkit-backdrop-filter:blur(12px);
+      color:#0f172a!important;
+    }
+    body.theme-dark :is(#settingsSheet,#sleepTimerModal,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#iosInstallModal,#dirPermissionModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#apQueueSheetPanel,#apSleepSheetBackdrop) :is(.bg-\[\#101010\],.bg-\[\#111111\],.bg-\[\#121212\],.bg-\[\#131313\],.bg-\[\#141414\],.bg-\[\#151515\],.bg-\[\#161616\],.bg-\[\#181818\],.bg-\[\#1a1a1a\],.bg-\[\#1c1c1c\],.bg-\[\#1e1e1e\],.bg-\[\#1e1e24\],.bg-\[\#222222\],.bg-\[\#090b0e\],.bg-\[\#06070a\],.bg-black\/40,.bg-black\/50,.bg-white\/5,.bg-white\/10,.bg-neutral-900\/90){
+      background-color:rgba(255,255,255,0.06)!important;
+      border-color:rgba(var(--accent-rgb),0.26)!important;
+      backdrop-filter:blur(12px);
+      -webkit-backdrop-filter:blur(12px);
+      color:#f8fafc!important;
+    }
+    /* High-contrast Light Mode text inside ALL modals & sheets */
+    body.theme-light :is(#settingsSheet,#sleepTimerModal,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#iosInstallModal,#dirPermissionModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#apQueueSheetPanel,#apSleepSheetBackdrop,#otaUpdateBanner) :is(h2,h3,h4,.text-white,.text-gray-100,.text-gray-200,.text-rose-100,.text-rose-200\/80){
+      color:#0f172a!important;
+    }
+    body.theme-light :is(#settingsSheet,#sleepTimerModal,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#iosInstallModal,#dirPermissionModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#apQueueSheetPanel,#apSleepSheetBackdrop,#otaUpdateBanner) :is(.text-gray-300,.text-gray-400,.text-gray-500){
+      color:#334155!important;
+    }
+    body.theme-light :is(#settingsSheet,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#apQueueSheetPanel) :is(.border-\[\#222222\],.border-\[\#242424\],.border-\[\#252525\],.border-\[\#262626\],.border-\[\#2a2a2a\],.border-white\/10,.border-white\/15){
+      border-color:rgba(var(--accent-rgb),0.20)!important;
+    }
+    body.theme-dark :is(#settingsSheet,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#apQueueSheetPanel) :is(.border-\[\#222222\],.border-\[\#242424\],.border-\[\#252525\],.border-\[\#262626\],.border-\[\#2a2a2a\],.border-white\/10,.border-white\/15){
+      border-color:rgba(var(--accent-rgb),0.24)!important;
+    }
+    /* Adaptive glass pill controls inside Settings & Sleep Timer */
+    body.theme-light #settingsSheet .settings-glass-pill,
+    body.theme-light #settingsSheet #loadSubFileBtn,
+    body.theme-light #settingsSheet #closeSettingsBtn,
+    body.theme-light #settingsSheet #removeWallpaperBtn,
+    body.theme-light #settingsSheet #appLockSetPinBtn,
+    body.theme-light #sleepTimerModal .sleep-opt-btn:not(.settings-pill-active),
+    body.theme-light #apSleepSheetBackdrop .ap-sleep-opt:not(.settings-pill-active),
+    body.theme-light #apQueueSheetPanel .ap-eq-chip:not(.settings-pill-active){
+      background-color:rgba(var(--accent-rgb),0.10)!important;
+      border-color:rgba(var(--accent-rgb),0.32)!important;
+      color:#0f172a!important;
+    }
+    body.theme-dark #settingsSheet .settings-glass-pill,
+    body.theme-dark #settingsSheet #loadSubFileBtn,
+    body.theme-dark #settingsSheet #closeSettingsBtn,
+    body.theme-dark #settingsSheet #removeWallpaperBtn,
+    body.theme-dark #settingsSheet #appLockSetPinBtn,
+    body.theme-dark #sleepTimerModal .sleep-opt-btn:not(.settings-pill-active),
+    body.theme-dark #apSleepSheetBackdrop .ap-sleep-opt:not(.settings-pill-active),
+    body.theme-dark #apQueueSheetPanel .ap-eq-chip:not(.settings-pill-active){
+      background-color:rgba(var(--accent-rgb),0.12)!important;
+      border-color:rgba(var(--accent-rgb),0.34)!important;
+      color:#f1f5f9!important;
+    }
+    body.theme-light #settingsSheet #appLockSetPinBtn{
+      color:var(--accent-on-light)!important;
+    }
+    body.theme-dark #settingsSheet #appLockSetPinBtn{
+      color:var(--accent-on-dark)!important;
+    }
+    body.theme-light #settingsSheet #clearSubBtn{
+      background-color:rgba(var(--accent-rgb),0.14)!important;
+      border-color:rgba(var(--accent-rgb),0.40)!important;
+      color:var(--accent-on-light)!important;
+    }
+    body.theme-dark #settingsSheet #clearSubBtn{
+      background-color:rgba(var(--accent-rgb),0.24)!important;
+      border-color:rgba(var(--accent-rgb),0.45)!important;
+      color:var(--accent-on-dark)!important;
+    }
+    /* Dropdown & action menu hover states use adaptive accent tint */
+    body.theme-dark #folderSortMenu .folder-sort-option:hover,
+    body.theme-dark #mediaTypeDropdownMenu button:hover,
+    body.theme-light #folderSortMenu .folder-sort-option:hover,
+    body.theme-light #mediaTypeDropdownMenu button:hover{
+      background-color:rgba(var(--accent-rgb),0.16)!important;
+    }
+    /* Keep inputs crisp and legible inside Light Mode modals */
+    body.theme-light :is(#playlistNameInput,#playlistQuickCreateInput,#settingsSheet input[type="text"],#settingsSheet input[type="number"],#settingsSheet select){
+      background-color:rgba(255,255,255,0.72)!important;
+      border-color:rgba(var(--accent-rgb),0.32)!important;
+      color:#0f172a!important;
+    }
+    body.theme-dark :is(#playlistNameInput,#playlistQuickCreateInput,#settingsSheet input[type="text"],#settingsSheet input[type="number"],#settingsSheet select){
+      background-color:rgba(255,255,255,0.08)!important;
+      border-color:rgba(var(--accent-rgb),0.34)!important;
+      color:#f8fafc!important;
+    }
+    /* Preserve Bunny Player brand logo badge solid dark backdrop inside modals */
+    body.theme-light #settingsSheet .bunny-brand-logo-box,
+    body.theme-dark #settingsSheet .bunny-brand-logo-box{
+      background-color:#090909!important;
+      border-color:rgba(255,30,66,0.52)!important;
+    }
   </style>
 </head>
 <body class="theme-light bg-[#f3f4f6] text-slate-900 flex flex-col h-[100dvh] min-h-[100dvh] overflow-x-hidden select-none relative">
@@ -1550,6 +2217,30 @@
             document.body.classList.toggle('wp-bg-dark',bDark);
             document.body.classList.toggle('wp-bg-light',!bDark);
           }
+          var matchAccent=localStorage.getItem('bunny_match_wp_accent')!=='0';
+          var rawAccent=localStorage.getItem('bunny_wp_accent_rgb');
+          if(matchAccent&&rawAccent){
+            var ac=JSON.parse(rawAccent);
+            if(ac&&isFinite(ac.r)&&isFinite(ac.g)&&isFinite(ac.b)&&ac.hex){
+              var root=document.documentElement.style;
+              root.setProperty('--accent-rgb',ac.r+','+ac.g+','+ac.b);
+              root.setProperty('--accent-primary',ac.hex);
+              if(ac.soft)root.setProperty('--accent-soft',ac.soft);
+              if(ac.deep)root.setProperty('--accent-deep',ac.deep);
+              if(ac.onLight)root.setProperty('--accent-on-light',ac.onLight);
+              if(ac.onDark)root.setProperty('--accent-on-dark',ac.onDark);
+              if(ac.onSolid)root.setProperty('--accent-on-solid',ac.onSolid);
+              root.setProperty('--accent-glow','rgba('+ac.r+','+ac.g+','+ac.b+',0.45)');
+              root.setProperty('--accent-glow-strong','rgba('+ac.r+','+ac.g+','+ac.b+',0.68)');
+              root.setProperty('--accent-tint','rgba('+ac.r+','+ac.g+','+ac.b+',0.14)');
+              root.setProperty('--accent-tint-light','rgba('+ac.r+','+ac.g+','+ac.b+',0.10)');
+              root.setProperty('--accent-tint-dark','rgba('+ac.r+','+ac.g+','+ac.b+',0.22)');
+              root.setProperty('--accent-border','rgba('+ac.r+','+ac.g+','+ac.b+',0.42)');
+              root.setProperty('--accent-border-light','rgba('+ac.r+','+ac.g+','+ac.b+',0.35)');
+              root.setProperty('--accent-border-dark','rgba('+ac.r+','+ac.g+','+ac.b+',0.45)');
+              document.body.setAttribute('data-accent-adaptive','1');
+            }
+          }
         }
       }catch(e){}
     })();
@@ -1564,7 +2255,7 @@
     <img src="/assets/aistudio/IMG-20261226-WA0004_85e00627.jpg" alt="Bunny Player" class="w-40 h-40 sm:w-48 sm:h-48 object-contain bg-[#090909]" />
     <div class="mt-4 flex flex-col items-center">
       <span class="text-lg font-black tracking-widest text-white leading-none">
-        BUNNY<span class="text-[#FF1744] ml-1 drop-shadow-[0_0_10px_rgba(255,23,68,0.7)]">PLAYER</span>
+        BUNNY<span class="bunny-brand-red text-[#FF1744] ml-1 drop-shadow-[0_0_10px_rgba(255,23,68,0.7)]">PLAYER</span>
       </span>
       <span class="text-[10px] text-gray-500 font-semibold uppercase tracking-[0.25em] mt-1.5">Pro Engine</span>
     </div>
@@ -1594,12 +2285,12 @@
     <!-- Row 1: Clean Brand Header Only -->
     <div class="px-3 sm:px-4 py-2 flex items-center justify-between gap-2">
       <div class="flex items-center space-x-2.5 min-w-0 shrink">
-        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-[10px] bg-[#090909] border border-[#FF1744]/40 flex items-center justify-center shadow-[0_0_12px_rgba(255,23,68,0.4)] overflow-hidden shrink-0">
+        <div class="bunny-brand-logo-box w-8 h-8 sm:w-9 sm:h-9 rounded-[10px] bg-[#090909] border border-[#FF1744]/40 flex items-center justify-center shadow-[0_0_12px_rgba(255,23,68,0.4)] overflow-hidden shrink-0">
           <img src="/assets/aistudio/IMG-20261226-WA0004_85e00627.jpg" alt="Bunny Player" class="w-full h-full object-contain bg-[#090909] p-0.5" />
         </div>
         <div class="flex flex-col justify-center min-w-0">
           <h1 class="text-sm sm:text-base font-black tracking-wider flex items-center leading-none whitespace-nowrap">
-            BUNNY<span class="text-[#FF1744] ml-1 drop-shadow-[0_0_8px_rgba(255,23,68,0.65)]">PLAYER</span>
+            BUNNY<span class="bunny-brand-red text-[#FF1744] ml-1 drop-shadow-[0_0_8px_rgba(255,23,68,0.65)]">PLAYER</span>
           </h1>
           <span class="text-[9px] text-gray-400 font-semibold tracking-tight uppercase leading-none mt-0.5 whitespace-nowrap" data-i18n="engineSub">Pro Engine</span>
         </div>
@@ -1693,11 +2384,12 @@
           <!-- Video Element -->
           <video 
             id="mainVideo" 
+            poster="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
             playsinline 
             webkit-playsinline 
             x-webkit-airplay="allow"
             disableremoteplayback
-            class="w-full h-full object-contain pointer-events-none transition-all duration-200"
+            class="hidden w-full h-full object-contain pointer-events-none transition-all duration-200"
             style="transform: translateZ(0); will-change: transform; backface-visibility: hidden;"
             preload="auto">
           </video>
@@ -2493,6 +3185,23 @@
                     </div>
                   </div>
                 </div>
+
+                <!-- Dynamic Wallpaper-Adaptive Accent Color Toggle -->
+                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] flex items-center justify-between gap-3">
+                  <div class="min-w-0 flex-1 space-y-0.5">
+                    <div class="flex items-center gap-2">
+                      <span class="text-gray-200 font-bold text-xs">Match Accent Color to Wallpaper</span>
+                      <span id="accentPreviewChip" class="inline-flex items-center gap-1 text-[10px] font-mono font-bold">
+                        <span id="accentPreviewDot" class="w-2.5 h-2.5 rounded-full inline-block border border-white/40" style="background-color:#FF1E42;"></span>
+                        <span id="accentPreviewHex">#FF1E42</span>
+                      </span>
+                    </div>
+                    <span class="text-[10px] text-gray-400 block leading-snug">Adapts icons, glass tint, sliders &amp; players to your wallpaper. Brand logo stays Neon Red.</span>
+                  </div>
+                  <button id="matchWallpaperAccentToggle" type="button" role="switch" aria-checked="true" aria-label="Match Accent Color to Wallpaper" class="match-accent-toggle-track is-on relative w-11 h-6 rounded-full shrink-0 cursor-pointer flex items-center p-0.5 focus:outline-none">
+                    <span class="match-accent-toggle-thumb w-[18px] h-[18px] rounded-full bg-white shadow-md block"></span>
+                  </button>
+                </div>
               </div>
 
               <!-- TAB 5: ABOUT & UPDATES -->
@@ -2500,11 +3209,11 @@
                 <div class="bg-[#1a1a1a] p-4 rounded-xl border border-[#262626] space-y-3">
                   <div class="flex items-center justify-between gap-3">
                     <div class="flex items-center space-x-3 min-w-0">
-                      <div class="w-11 h-11 rounded-xl bg-[#0d0d0d] border border-[#ff0022]/40 flex items-center justify-center overflow-hidden shrink-0 shadow-md shadow-[#ff0022]/20">
+                      <div class="bunny-brand-logo-box w-11 h-11 rounded-xl bg-[#0d0d0d] border border-[#ff0022]/40 flex items-center justify-center overflow-hidden shrink-0 shadow-md shadow-[#ff0022]/20">
                         <img src="/assets/aistudio/IMG-20261226-WA0004_85e00627.jpg" alt="Bunny Player" class="w-full h-full object-contain p-0.5" />
                       </div>
                       <div class="min-w-0">
-                        <h4 class="text-sm font-black text-white tracking-wide truncate">BUNNY PLAYER</h4>
+                        <h4 class="text-sm font-black text-white tracking-wide truncate">BUNNY <span class="bunny-brand-red text-[#FF1E42]">PLAYER</span></h4>
                         <p class="text-[10px] text-gray-400 truncate">Native Hardware Media Engine</p>
                       </div>
                     </div>
@@ -3700,12 +4409,12 @@
     <div class="lock-glass-panel relative z-10 w-full max-w-[330px] rounded-[28px] px-6 py-6 flex flex-col items-center space-y-4">
       <!-- Glowing Bunny Player Logo -->
       <div class="flex flex-col items-center space-y-2">
-        <div class="w-16 h-16 rounded-2xl bg-[#090909] border-2 border-[#FF1E42]/70 shadow-[0_0_24px_rgba(255,30,66,0.55)] overflow-hidden flex items-center justify-center">
+        <div class="bunny-brand-logo-box w-16 h-16 rounded-2xl bg-[#090909] border-2 border-[#FF1E42]/70 shadow-[0_0_24px_rgba(255,30,66,0.55)] overflow-hidden flex items-center justify-center">
           <img src="/assets/aistudio/IMG-20261226-WA0004_85e00627.jpg" alt="Bunny Player" class="w-full h-full object-contain bg-[#090909] p-1">
         </div>
         <div class="text-center">
           <h2 class="text-base font-black tracking-widest leading-none">
-            BUNNY<span class="text-[#FF1E42] ml-1 drop-shadow-[0_0_8px_rgba(255,30,66,0.75)]">PLAYER</span>
+            BUNNY<span class="bunny-brand-red text-[#FF1E42] ml-1 drop-shadow-[0_0_8px_rgba(255,30,66,0.75)]">PLAYER</span>
           </h2>
           <p id="appLockMessage" class="lock-muted-text text-[11px] font-semibold mt-1.5">Enter your 4-digit PIN to unlock</p>
         </div>
@@ -3755,8 +4464,8 @@
     <!-- UPPER 56%: FULL-BLEED BLURRED ALBUM ART / WALLPAPER & VISUALIZER CANVAS -->
     <div class="relative flex-1 min-h-0 overflow-hidden flex flex-col justify-between">
       <!-- Backdrop Layers -->
-      <div id="apBackdropArt" class="absolute inset-0 bg-cover bg-center scale-110 transition-all duration-500" style="filter: blur(26px) saturate(1.35) brightness(0.55); background-image: radial-gradient(circle at 50% 35%, #FF1E42 0%, #5e091b 45%, #120307 100%);"></div>
-      <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-[#180308]/35 to-[#2a0812]/95 pointer-events-none"></div>
+      <div id="apBackdropArt" class="absolute inset-0 bg-cover bg-center scale-110 transition-all duration-500" style="filter: blur(26px) saturate(1.35) brightness(0.55); background-image: radial-gradient(circle at 50% 35%, var(--accent-primary) 0%, rgba(var(--accent-rgb), 0.38) 45%, #0c0c12 100%);"></div>
+      <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-[#0c0c12]/35 to-[#101018]/95 pointer-events-none"></div>
 
       <!-- Top Floating Header -->
       <div class="relative z-20 flex items-center justify-between gap-3 px-4 pb-2" style="padding-top: calc(0.85rem + env(safe-area-inset-top, 0px));">
@@ -3810,8 +4519,8 @@
         <svg id="apArcSvg" viewBox="0 0 400 112" class="w-full h-[108px] sm:h-[120px] block overflow-visible touch-none" aria-label="Curved Seek Bar">
           <defs>
             <linearGradient id="apDeckCurveFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#2a0812" stop-opacity="0.96"/>
-              <stop offset="100%" stop-color="#23060f" stop-opacity="0.98"/>
+              <stop offset="0%" stop-color="#101018" stop-opacity="0.92"/>
+              <stop offset="100%" stop-color="#0b0b12" stop-opacity="0.96"/>
             </linearGradient>
             <filter id="apArcGlow" x="-30%" y="-60%" width="160%" height="220%">
               <feGaussianBlur stdDeviation="3.2" result="blur"/>
@@ -3823,7 +4532,7 @@
           </defs>
           <!-- Sweeping upward arch fill that seamlessly connects to #apControlDeck -->
           <path d="M 0 112 L 0 88 Q 200 -4 400 88 L 400 112 Z" fill="url(#apDeckCurveFill)"/>
-          <path d="M 0 88 Q 200 -4 400 88" fill="none" stroke="rgba(255,30,66,0.28)" stroke-width="1.2"/>
+          <path id="apDeckTopEdgePath" d="M 0 88 Q 200 -4 400 88" fill="none" stroke="rgba(255,30,66,0.28)" stroke-width="1.2"/>
 
           <!-- Track Background Arc -->
           <path id="apArcTrackPath" d="M 32 90 Q 200 16 368 90" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="4.5" stroke-linecap="round"/>
@@ -8347,6 +9056,10 @@
         if (subOverlay) subOverlay.classList.remove('hidden');
       }
 
+      if (video) {
+        const posterUrl = (!isAudio && (item.artworkUrl || item.thumbUrl)) || 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+        video.setAttribute('poster', posterUrl);
+      }
       video.src = item.url;
       video.load();
 
@@ -8721,10 +9434,25 @@
       }
     }
 
+    const BLACK_POSTER_FALLBACK = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
     function syncVideoIdleState() {
       const idleEl = document.getElementById('videoIdlePlaceholder');
       const centerCtrl = document.getElementById('playerCenterControls');
       const hasMedia = !!(state.currentVideo || (video && video.getAttribute('src')));
+      if (video) {
+        if (!hasMedia) {
+          video.classList.add('hidden');
+          video.setAttribute('poster', BLACK_POSTER_FALLBACK);
+        } else if (!state.isCurrentAudio && !state.audioOnlyMode) {
+          video.classList.remove('hidden');
+          if (!video.getAttribute('poster')) {
+            video.setAttribute('poster', BLACK_POSTER_FALLBACK);
+          }
+        } else if (state.isCurrentAudio) {
+          video.classList.add('hidden');
+          video.setAttribute('poster', BLACK_POSTER_FALLBACK);
+        }
+      }
       if (idleEl) idleEl.classList.toggle('hidden', hasMedia || !!state.isCurrentAudio);
       if (centerCtrl) centerCtrl.classList.toggle('hidden', !hasMedia);
     }
@@ -10409,6 +11137,17 @@
     const WALLPAPER_FLAG_KEY = 'bunny_has_wallpaper';
     const WALLPAPER_FALLBACK_KEY = 'bunny_wallpaper_fast';
     const WALLPAPER_LUMA_KEY = 'bunny_wp_luma';
+    const WALLPAPER_ACCENT_KEY = 'bunny_wp_accent_rgb';
+    const ACCENT_MATCH_KEY = 'bunny_match_wp_accent';
+    const DEFAULT_ACCENT = {
+      r: 255, g: 30, b: 66,
+      hex: '#FF1E42',
+      soft: '#FF4D6D',
+      deep: '#be123c',
+      onLight: '#be123c',
+      onDark: '#FF4D6D',
+      onSolid: '#ffffff'
+    };
     const WALLPAPER_BRIGHTNESS_THRESHOLD = 135;
     const THEME_DB_NAME = 'BunnyThemesDB';
     const THEME_STORE = 'settings';
@@ -10425,6 +11164,9 @@
     const wallpaperPreviewImg = document.getElementById('wallpaperPreviewImg');
     const wallpaperDimSlider = document.getElementById('wallpaperDimSlider');
     const wallpaperDimVal = document.getElementById('wallpaperDimVal');
+    const matchWallpaperAccentToggle = document.getElementById('matchWallpaperAccentToggle');
+    const accentPreviewDot = document.getElementById('accentPreviewDot');
+    const accentPreviewHex = document.getElementById('accentPreviewHex');
 
     const storedThemeMode = localStorage.getItem(THEME_MODE_KEY);
     let activeThemeMode = (storedThemeMode === 'light' || storedThemeMode === 'dark' || storedThemeMode === 'system')
@@ -10436,6 +11178,17 @@
       ? Math.min(90, Math.max(0, Number(rawStoredDim)))
       : 0;
     let activeWallpaperUrl = localStorage.getItem(WALLPAPER_FALLBACK_KEY) || '';
+    let matchWallpaperAccent = localStorage.getItem(ACCENT_MATCH_KEY) !== '0';
+    let activeWallpaperAccent = null;
+    try {
+      const rawAccent = localStorage.getItem(WALLPAPER_ACCENT_KEY);
+      if (rawAccent) {
+        const parsed = JSON.parse(rawAccent);
+        if (parsed && Number.isFinite(Number(parsed.r)) && Number.isFinite(Number(parsed.g)) && Number.isFinite(Number(parsed.b)) && parsed.hex) {
+          activeWallpaperAccent = parsed;
+        }
+      }
+    } catch (_) {}
     let activeWallpaperLuma = null; // { header: 0..255, overall: 0..255 }
     try {
       const rawLuma = localStorage.getItem(WALLPAPER_LUMA_KEY);
@@ -10529,6 +11282,188 @@
           localStorage.removeItem(WALLPAPER_LUMA_KEY);
         }
       } catch (_) {}
+    }
+
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0;
+      const l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+        else if (max === g) h = ((b - r) / d + 2) / 6;
+        else h = ((r - g) / d + 4) / 6;
+      }
+      return { h: h * 360, s, l };
+    }
+
+    function hslToRgb(h, s, l) {
+      h = ((h % 360) + 360) % 360;
+      const c = (1 - Math.abs(2 * l - 1)) * s;
+      const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+      const m = l - c / 2;
+      let r1 = 0, g1 = 0, b1 = 0;
+      if (h < 60) { r1 = c; g1 = x; }
+      else if (h < 120) { r1 = x; g1 = c; }
+      else if (h < 180) { g1 = c; b1 = x; }
+      else if (h < 240) { g1 = x; b1 = c; }
+      else if (h < 300) { r1 = x; b1 = c; }
+      else { r1 = c; b1 = x; }
+      return {
+        r: Math.round((r1 + m) * 255),
+        g: Math.round((g1 + m) * 255),
+        b: Math.round((b1 + m) * 255)
+      };
+    }
+
+    function rgbToHex(r, g, b) {
+      const toHex = (n) => Math.min(255, Math.max(0, Math.round(n))).toString(16).padStart(2, '0');
+      return `#${toHex(r)}${toHex(g)}${toHex(b)}`.toUpperCase();
+    }
+
+    function buildAccentPaletteFromRgb(r, g, b) {
+      const hsl = rgbToHsl(r, g, b);
+      // Normalize into a rich, vivid neon accent band that holds contrast everywhere
+      const normS = Math.min(0.94, Math.max(0.74, hsl.s));
+      const normL = Math.min(0.56, Math.max(0.46, hsl.l));
+      const primaryRgb = hslToRgb(hsl.h, normS, normL);
+      const softRgb = hslToRgb(hsl.h, Math.min(0.95, normS), Math.min(0.72, normL + 0.14));
+      const deepRgb = hslToRgb(hsl.h, Math.min(0.92, normS), Math.max(0.30, normL - 0.15));
+      const onLightRgb = hslToRgb(hsl.h, Math.min(0.90, normS), Math.min(0.38, Math.max(0.28, normL - 0.14)));
+      const onDarkRgb = hslToRgb(hsl.h, Math.min(0.96, normS), Math.max(0.66, normL + 0.14));
+      const toLin = (c) => {
+        const s = c / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      };
+      const relLuma = 0.2126 * toLin(primaryRgb.r) + 0.7152 * toLin(primaryRgb.g) + 0.0722 * toLin(primaryRgb.b);
+      return {
+        r: primaryRgb.r,
+        g: primaryRgb.g,
+        b: primaryRgb.b,
+        hex: rgbToHex(primaryRgb.r, primaryRgb.g, primaryRgb.b),
+        soft: rgbToHex(softRgb.r, softRgb.g, softRgb.b),
+        deep: rgbToHex(deepRgb.r, deepRgb.g, deepRgb.b),
+        onLight: rgbToHex(onLightRgb.r, onLightRgb.g, onLightRgb.b),
+        onDark: rgbToHex(onDarkRgb.r, onDarkRgb.g, onDarkRgb.b),
+        onSolid: relLuma > 0.34 ? '#0f172a' : '#ffffff'
+      };
+    }
+
+    function extractWallpaperAccentColor(dataUrl) {
+      if (!dataUrl) return Promise.resolve(null);
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const size = 64;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            if (!ctx) { resolve(null); return; }
+            ctx.drawImage(img, 0, 0, size, size);
+            const data = ctx.getImageData(0, 0, size, size).data;
+
+            const bucketCount = 24;
+            const buckets = Array.from({ length: bucketCount }, () => ({ weight: 0, rSum: 0, gSum: 0, bSum: 0 }));
+
+            for (let i = 0; i < data.length; i += 4) {
+              if (data[i + 3] < 128) continue;
+              const r = data[i], g = data[i + 1], b = data[i + 2];
+              const { h, s, l } = rgbToHsl(r, g, b);
+              // Filter out pure black, pure white, and dull greys
+              if (l < 0.14 || l > 0.88 || s < 0.24) continue;
+              const vibrancy = (s * s) * Math.max(0.15, 1 - Math.abs(l - 0.52) * 1.45);
+              const idx = Math.floor(h / (360 / bucketCount)) % bucketCount;
+              const bucket = buckets[idx];
+              bucket.weight += vibrancy;
+              bucket.rSum += r * vibrancy;
+              bucket.gSum += g * vibrancy;
+              bucket.bSum += b * vibrancy;
+            }
+
+            let best = null;
+            for (let i = 0; i < bucketCount; i++) {
+              if (buckets[i].weight > 0 && (!best || buckets[i].weight > best.weight)) {
+                best = buckets[i];
+              }
+            }
+            if (!best || best.weight <= 0) {
+              // Monochrome / grayscale wallpaper gracefully falls back to signature Neon Red
+              resolve(null);
+              return;
+            }
+            const avgR = best.rSum / best.weight;
+            const avgG = best.gSum / best.weight;
+            const avgB = best.bSum / best.weight;
+            resolve(buildAccentPaletteFromRgb(avgR, avgG, avgB));
+          } catch (_) {
+            resolve(null);
+          }
+        };
+        img.onerror = () => resolve(null);
+        img.src = dataUrl;
+      });
+    }
+
+    function persistWallpaperAccent(accent) {
+      activeWallpaperAccent = accent || null;
+      try {
+        if (activeWallpaperAccent) {
+          localStorage.setItem(WALLPAPER_ACCENT_KEY, JSON.stringify(activeWallpaperAccent));
+        } else {
+          localStorage.removeItem(WALLPAPER_ACCENT_KEY);
+        }
+      } catch (_) {}
+    }
+
+    function applyDynamicAccentColor() {
+      const useAdaptive = Boolean(matchWallpaperAccent && activeWallpaperUrl && activeWallpaperAccent);
+      const ac = useAdaptive ? activeWallpaperAccent : DEFAULT_ACCENT;
+      const root = document.documentElement.style;
+      root.setProperty('--accent-rgb', `${ac.r},${ac.g},${ac.b}`);
+      root.setProperty('--accent-primary', ac.hex);
+      root.setProperty('--accent-soft', ac.soft || DEFAULT_ACCENT.soft);
+      root.setProperty('--accent-deep', ac.deep || DEFAULT_ACCENT.deep);
+      root.setProperty('--accent-on-light', ac.onLight || DEFAULT_ACCENT.onLight);
+      root.setProperty('--accent-on-dark', ac.onDark || DEFAULT_ACCENT.onDark);
+      root.setProperty('--accent-on-solid', ac.onSolid || '#ffffff');
+      root.setProperty('--accent-muted', `rgba(${ac.r},${ac.g},${ac.b},0.75)`);
+      root.setProperty('--accent-glow', `rgba(${ac.r},${ac.g},${ac.b},0.45)`);
+      root.setProperty('--accent-glow-strong', `rgba(${ac.r},${ac.g},${ac.b},0.68)`);
+      root.setProperty('--accent-tint', `rgba(${ac.r},${ac.g},${ac.b},0.14)`);
+      root.setProperty('--accent-tint-light', `rgba(${ac.r},${ac.g},${ac.b},0.10)`);
+      root.setProperty('--accent-tint-dark', `rgba(${ac.r},${ac.g},${ac.b},0.22)`);
+      root.setProperty('--accent-border', `rgba(${ac.r},${ac.g},${ac.b},0.42)`);
+      root.setProperty('--accent-border-light', `rgba(${ac.r},${ac.g},${ac.b},0.35)`);
+      root.setProperty('--accent-border-dark', `rgba(${ac.r},${ac.g},${ac.b},0.45)`);
+      document.body.setAttribute('data-accent-adaptive', useAdaptive ? '1' : '0');
+
+      // Keep Curved-Arc Audio Player SVG strokes & default backdrop in sync
+      const arcProg = document.getElementById('apArcProgressPath');
+      const arcThumb = document.getElementById('apArcThumb');
+      const arcHalo = document.getElementById('apArcThumbHalo');
+      const deckEdge = document.getElementById('apDeckTopEdgePath');
+      const apBackdrop = document.getElementById('apBackdropArt');
+      if (arcProg) arcProg.setAttribute('stroke', ac.hex);
+      if (arcThumb) arcThumb.setAttribute('stroke', ac.hex);
+      if (arcHalo) arcHalo.setAttribute('fill', `rgba(${ac.r},${ac.g},${ac.b},0.28)`);
+      if (deckEdge) deckEdge.setAttribute('stroke', `rgba(${ac.r},${ac.g},${ac.b},0.32)`);
+      if (apBackdrop) {
+        const bgImg = apBackdrop.style.backgroundImage || '';
+        if (!bgImg || bgImg.includes('radial-gradient')) {
+          apBackdrop.style.backgroundImage = `radial-gradient(circle at 50% 35%, ${ac.hex} 0%, rgba(${ac.r},${ac.g},${ac.b},0.38) 45%, #0c0c12 100%)`;
+        }
+      }
+
+      if (matchWallpaperAccentToggle) {
+        matchWallpaperAccentToggle.setAttribute('aria-checked', matchWallpaperAccent ? 'true' : 'false');
+        matchWallpaperAccentToggle.classList.toggle('is-on', matchWallpaperAccent);
+      }
+      if (accentPreviewDot) accentPreviewDot.style.backgroundColor = ac.hex;
+      if (accentPreviewHex) accentPreviewHex.textContent = ac.hex;
     }
 
     function openThemesDB() {
@@ -10649,6 +11584,7 @@
       }
       if (wallpaperDimSlider) wallpaperDimSlider.value = String(activeWallpaperDim);
       if (wallpaperDimVal) wallpaperDimVal.textContent = `${activeWallpaperDim}%`;
+      applyDynamicAccentColor();
     }
 
     async function processGalleryWallpaperFile(file) {
@@ -10724,20 +11660,41 @@
         if (localStorage.getItem(WALLPAPER_DIM_KEY) === null) {
           activeWallpaperDim = 0;
         }
-        const analyzed = await analyzeWallpaperLuminance(encoded);
+        const [analyzed, accent] = await Promise.all([
+          analyzeWallpaperLuminance(encoded),
+          extractWallpaperAccentColor(encoded)
+        ]);
         persistWallpaperLuma(analyzed);
+        persistWallpaperAccent(accent);
         await saveWallpaperToDB(encoded);
         applyThemeAndWallpaper();
-        showToast('Wallpaper applied with auto contrast!');
+        showToast(accent && matchWallpaperAccent
+          ? `Wallpaper applied · Accent ${accent.hex}`
+          : 'Wallpaper applied with auto contrast!');
       });
     }
     if (removeWallpaperBtn) {
       removeWallpaperBtn.addEventListener('click', async () => {
         activeWallpaperUrl = '';
         persistWallpaperLuma(null);
+        persistWallpaperAccent(null);
         await saveWallpaperToDB('');
         applyThemeAndWallpaper();
-        showToast('Wallpaper removed');
+        showToast('Wallpaper removed · Accent reset to Neon Red');
+      });
+    }
+    if (matchWallpaperAccentToggle) {
+      matchWallpaperAccentToggle.addEventListener('click', async () => {
+        matchWallpaperAccent = !matchWallpaperAccent;
+        try { localStorage.setItem(ACCENT_MATCH_KEY, matchWallpaperAccent ? '1' : '0'); } catch (_) {}
+        if (matchWallpaperAccent && activeWallpaperUrl && !activeWallpaperAccent) {
+          const accent = await extractWallpaperAccentColor(activeWallpaperUrl);
+          persistWallpaperAccent(accent);
+        }
+        applyDynamicAccentColor();
+        showToast(matchWallpaperAccent
+          ? (activeWallpaperAccent ? `Accent matched to wallpaper (${activeWallpaperAccent.hex})` : 'Accent matching enabled')
+          : 'Accent reverted to Neon Red (#FF1E42)');
       });
     }
     if (wallpaperDimSlider) {
@@ -10749,21 +11706,26 @@
     }
 
     applyThemeAndWallpaper();
-    if (activeWallpaperUrl && !activeWallpaperLuma) {
-      analyzeWallpaperLuminance(activeWallpaperUrl).then((analyzed) => {
-        if (analyzed && activeWallpaperUrl) {
-          persistWallpaperLuma(analyzed);
-          applyThemeAndWallpaper();
-        }
+    if (activeWallpaperUrl && (!activeWallpaperLuma || !activeWallpaperAccent)) {
+      Promise.all([
+        !activeWallpaperLuma ? analyzeWallpaperLuminance(activeWallpaperUrl) : Promise.resolve(activeWallpaperLuma),
+        !activeWallpaperAccent ? extractWallpaperAccentColor(activeWallpaperUrl) : Promise.resolve(activeWallpaperAccent)
+      ]).then(([analyzed, accent]) => {
+        if (!activeWallpaperUrl) return;
+        if (analyzed) persistWallpaperLuma(analyzed);
+        if (accent) persistWallpaperAccent(accent);
+        applyThemeAndWallpaper();
       });
     } else if (!activeWallpaperUrl && localStorage.getItem(WALLPAPER_FLAG_KEY) === '1') {
       loadWallpaperFromDB().then(async (storedUrl) => {
         if (storedUrl) {
           activeWallpaperUrl = storedUrl;
-          if (!activeWallpaperLuma) {
-            const analyzed = await analyzeWallpaperLuminance(storedUrl);
-            persistWallpaperLuma(analyzed);
-          }
+          const [analyzed, accent] = await Promise.all([
+            !activeWallpaperLuma ? analyzeWallpaperLuminance(storedUrl) : Promise.resolve(activeWallpaperLuma),
+            !activeWallpaperAccent ? extractWallpaperAccentColor(storedUrl) : Promise.resolve(activeWallpaperAccent)
+          ]);
+          if (analyzed) persistWallpaperLuma(analyzed);
+          if (accent) persistWallpaperAccent(accent);
           applyThemeAndWallpaper();
         }
       });
@@ -14057,7 +15019,7 @@
         if (apAlbumArtImg) apAlbumArtImg.classList.add('hidden');
         if (apDefaultEmblem) apDefaultEmblem.classList.remove('hidden');
       } else {
-        apBackdropArt.style.backgroundImage = 'radial-gradient(circle at 50% 35%, #FF1E42 0%, #5e091b 45%, #120307 100%)';
+        apBackdropArt.style.backgroundImage = 'radial-gradient(circle at 50% 35%, var(--accent-primary) 0%, rgba(var(--accent-rgb), 0.38) 45%, #0c0c12 100%)';
         if (apAlbumArtImg) apAlbumArtImg.classList.add('hidden');
         if (apDefaultEmblem) apDefaultEmblem.classList.remove('hidden');
       }
