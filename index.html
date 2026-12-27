@@ -398,66 +398,373 @@
     body.theme-light .bg-\[\#ff0022\] *{
       color:#ffffff!important;
     }
-    /* Light Mode + Full-Screen Wallpaper: Ultra-Clear Translucent Glass */
-    body.theme-light.has-wallpaper header h1{
-      text-shadow:0 1px 8px rgba(255,255,255,0.75);
+    /* ============================================================== */
+    /* SOLID HIGH-CONTRAST DROPDOWN & ACTION MENUS (ZERO OVERLAP)     */
+    /* ============================================================== */
+    #mediaCardActionMenu,
+    #folderSortMenu,
+    #mediaTypeDropdownMenu{
+      backdrop-filter:blur(16px);
+      -webkit-backdrop-filter:blur(16px);
     }
-    body.theme-light.has-wallpaper header [data-i18n="engineSub"]{
-      color:#1e293b!important;
-      text-shadow:0 1px 6px rgba(255,255,255,0.75);
+    body.theme-dark #mediaCardActionMenu,
+    body.theme-dark #folderSortMenu,
+    body.theme-dark #mediaTypeDropdownMenu,
+    body.theme-dark.has-wallpaper #mediaCardActionMenu,
+    body.theme-dark.has-wallpaper #folderSortMenu,
+    body.theme-dark.has-wallpaper #mediaTypeDropdownMenu{
+      background-color:rgba(24,24,27,0.96)!important;
+      border-color:rgba(255,255,255,0.16)!important;
+      color:#ffffff!important;
+      box-shadow:0 16px 38px rgba(0,0,0,0.68)!important;
     }
-    body.theme-light.has-wallpaper .header-nav-inactive{
-      background-color:rgba(255,255,255,0.44)!important;
-      border-color:rgba(255,255,255,0.55)!important;
+    body.theme-dark #folderSortMenu .folder-sort-option:hover,
+    body.theme-dark #mediaTypeDropdownMenu button:hover{
+      background-color:rgba(255,255,255,0.1)!important;
     }
-    body.theme-light.has-wallpaper #folderDetailHeader,
-    body.theme-light.has-wallpaper #historyToolbar,
-    body.theme-light.has-wallpaper #multiSelectBar,
+    body.theme-light #mediaCardActionMenu,
+    body.theme-light #folderSortMenu,
+    body.theme-light #mediaTypeDropdownMenu,
     body.theme-light.has-wallpaper #mediaCardActionMenu,
     body.theme-light.has-wallpaper #folderSortMenu,
-    body.theme-light.has-wallpaper #mediaTypeDropdownMenu,
-    body.theme-light.has-wallpaper #floatingUpdatePill,
-    body.theme-light.has-wallpaper #bulkActionBar{
-      background-color:rgba(255,255,255,0.44)!important;
-      border-color:rgba(255,255,255,0.55)!important;
-      backdrop-filter:blur(12px);
-      -webkit-backdrop-filter:blur(12px);
+    body.theme-light.has-wallpaper #mediaTypeDropdownMenu{
+      background-color:rgba(255,255,255,0.96)!important;
+      border-color:rgba(24,24,27,0.14)!important;
+      color:#18181b!important;
+      box-shadow:0 16px 38px rgba(15,23,42,0.22)!important;
     }
-    body.theme-light.has-wallpaper #foldersVideosList .media-card-perf,
-    body.theme-light.has-wallpaper .history-card-glass,
-    body.theme-light.has-wallpaper .frosted-surface{
-      background-color:rgba(255,255,255,0.28)!important;
-      border-color:rgba(255,255,255,0.45)!important;
-      backdrop-filter:blur(8px);
-      -webkit-backdrop-filter:blur(8px);
-      box-shadow:0 4px 16px rgba(15,23,42,0.08);
+    body.theme-light #folderSortMenu .folder-sort-option,
+    body.theme-light #mediaTypeDropdownMenu button{
+      color:#18181b!important;
     }
-    body.theme-light.has-wallpaper #foldersVideosList .media-card-perf.media-card-selected{
-      background-color:rgba(255,0,34,0.18)!important;
-      border-color:#ff0022!important;
+    body.theme-light #folderSortMenu .folder-sort-option:hover,
+    body.theme-light #mediaTypeDropdownMenu button:hover{
+      background-color:rgba(24,24,27,0.07)!important;
     }
-    body.theme-light.has-wallpaper #foldersVideosList .media-card-perf h4,
-    body.theme-light.has-wallpaper #foldersVideosList .media-card-perf p,
-    body.theme-light.has-wallpaper .history-card-glass h4,
-    body.theme-light.has-wallpaper #lastScanStatusRow{
-      text-shadow:0 1px 2px rgba(255,255,255,0.55);
+    body.theme-light #mediaCardActionMenu #mediaCardFavBtn:not(.text-amber-400){
+      color:#3f3f46!important;
+      background-color:rgba(24,24,27,0.05)!important;
     }
-    body.theme-light.has-wallpaper .folder-icon-tile{
-      background-color:rgba(255,255,255,0.26)!important;
-      border-color:rgba(255,255,255,0.45)!important;
+    body.theme-light #mediaCardActionMenu #mediaCardLockBtn{
+      color:#d97706!important;
+      background-color:rgba(245,158,11,0.1)!important;
     }
-    body.theme-light.has-wallpaper .folder-tag-badge{
-      background-color:rgba(255,255,255,0.45)!important;
-      border-color:rgba(255,255,255,0.58)!important;
+    body.theme-light #mediaCardActionMenu #mediaCardDeleteBtn{
+      color:#dc2626!important;
+      background-color:rgba(239,68,68,0.08)!important;
+    }
+    body.theme-dark #mediaCardActionMenu button{
+      background-color:rgba(255,255,255,0.06);
+    }
+
+    /* ============================================================== */
+    /* SMART WALLPAPER LUMINANCE ADAPTIVE CONTRAST                    */
+    /* Overrides Light/Dark surface text automatically based on image */
+    /* brightness so text & icons stay 100% crisp on any wallpaper.   */
+    /* ============================================================== */
+
+    /* Header region: DARK wallpaper (brightness < 135) -> crisp white */
+    body.has-wallpaper.wp-header-dark header h1{
+      color:#ffffff!important;
+      text-shadow:0 1px 6px rgba(0,0,0,0.8),0 2px 12px rgba(0,0,0,0.55)!important;
+    }
+    body.has-wallpaper.wp-header-dark header [data-i18n="engineSub"]{
+      color:#e2e8f0!important;
+      text-shadow:0 1px 5px rgba(0,0,0,0.85)!important;
+    }
+    body.has-wallpaper.wp-header-dark .header-nav-inactive{
+      background-color:rgba(0,0,0,0.45)!important;
+      border-color:rgba(255,255,255,0.22)!important;
+      color:#f8fafc!important;
+      backdrop-filter:blur(10px);
+      -webkit-backdrop-filter:blur(10px);
+    }
+    body.has-wallpaper.wp-header-dark .header-nav-inactive:hover{
+      background-color:rgba(0,0,0,0.62)!important;
+      color:#ffffff!important;
+    }
+    body.has-wallpaper.wp-header-dark .header-nav-active{
+      background-color:rgba(255,0,34,0.28)!important;
+      border-color:rgba(255,0,34,0.75)!important;
+      color:#ff334f!important;
+    }
+    body.has-wallpaper.wp-header-dark header .rounded-full.bg-\[\#ff0022\]{
+      border-color:rgba(0,0,0,0.65)!important;
+    }
+
+    /* Header region: BRIGHT wallpaper (brightness >= 135) -> deep dark */
+    body.has-wallpaper.wp-header-light header h1{
+      color:#0f172a!important;
+      text-shadow:0 1px 4px rgba(255,255,255,0.88),0 0 10px rgba(255,255,255,0.6)!important;
+    }
+    body.has-wallpaper.wp-header-light header [data-i18n="engineSub"]{
+      color:#1e293b!important;
+      text-shadow:0 1px 4px rgba(255,255,255,0.88)!important;
+    }
+    body.has-wallpaper.wp-header-light .header-nav-inactive{
+      background-color:rgba(255,255,255,0.48)!important;
+      border-color:rgba(15,23,42,0.16)!important;
+      color:#0f172a!important;
+      backdrop-filter:blur(10px);
+      -webkit-backdrop-filter:blur(10px);
+    }
+    body.has-wallpaper.wp-header-light .header-nav-inactive:hover{
+      background-color:rgba(255,255,255,0.72)!important;
       color:#0f172a!important;
     }
-    body.theme-light.has-wallpaper .history-group-header{
-      background-color:rgba(255,255,255,0.34)!important;
+    body.has-wallpaper.wp-header-light .header-nav-active{
+      background-color:rgba(255,0,34,0.16)!important;
+      border-color:rgba(255,0,34,0.68)!important;
+      color:#e11d48!important;
+    }
+    body.has-wallpaper.wp-header-light header .rounded-full.bg-\[\#ff0022\]{
+      border-color:rgba(255,255,255,0.9)!important;
+    }
+
+    /* Overall body: DARK wallpaper (brightness < 135) -> black/45 glass & crisp light text */
+    body.has-wallpaper.wp-bg-dark #foldersVideosList .media-card-perf,
+    body.has-wallpaper.wp-bg-dark .history-card-glass,
+    body.has-wallpaper.wp-bg-dark .frosted-surface{
+      background-color:rgba(0,0,0,0.45)!important;
+      border-color:rgba(255,255,255,0.18)!important;
+      backdrop-filter:blur(8px);
+      -webkit-backdrop-filter:blur(8px);
+      box-shadow:0 4px 16px rgba(0,0,0,0.28);
+      color:#f8fafc!important;
+    }
+    body.has-wallpaper.wp-bg-dark #foldersVideosList .media-card-perf.media-card-selected{
+      background-color:rgba(255,0,34,0.24)!important;
+      border-color:#ff0022!important;
+    }
+    body.has-wallpaper.wp-bg-dark #folderDetailHeader,
+    body.has-wallpaper.wp-bg-dark #historyToolbar,
+    body.has-wallpaper.wp-bg-dark #multiSelectBar,
+    body.has-wallpaper.wp-bg-dark #floatingUpdatePill,
+    body.has-wallpaper.wp-bg-dark #bulkActionBar{
+      background-color:rgba(0,0,0,0.48)!important;
+      border-color:rgba(255,255,255,0.18)!important;
+      backdrop-filter:blur(12px);
+      -webkit-backdrop-filter:blur(12px);
+      color:#f8fafc!important;
+    }
+    body.has-wallpaper.wp-bg-dark .folder-icon-tile{
+      background-color:rgba(0,0,0,0.36)!important;
+      border-color:rgba(255,255,255,0.15)!important;
+    }
+    body.has-wallpaper.wp-bg-dark .history-group-header{
+      background-color:rgba(0,0,0,0.45)!important;
       backdrop-filter:blur(10px);
       -webkit-backdrop-filter:blur(10px);
       border-radius:12px;
       padding-left:8px;
       padding-right:8px;
+    }
+    body.has-wallpaper.wp-bg-dark #foldersView h3,
+    body.has-wallpaper.wp-bg-dark #foldersView h4,
+    body.has-wallpaper.wp-bg-dark #foldersView .text-white,
+    body.has-wallpaper.wp-bg-dark #foldersView .text-gray-100,
+    body.has-wallpaper.wp-bg-dark #foldersView .text-gray-200,
+    body.has-wallpaper.wp-bg-dark #historyView h4,
+    body.has-wallpaper.wp-bg-dark #historyView .text-white,
+    body.has-wallpaper.wp-bg-dark #historyView .text-gray-100,
+    body.has-wallpaper.wp-bg-dark #historyView .text-gray-200,
+    body.has-wallpaper.wp-bg-dark #playerView > div:last-child .text-white,
+    body.has-wallpaper.wp-bg-dark #playerView > div:last-child .text-gray-100,
+    body.has-wallpaper.wp-bg-dark #playerView > div:last-child .text-gray-200,
+    body.has-wallpaper.wp-bg-dark #floatingUpdateLabel{
+      color:#ffffff!important;
+      text-shadow:0 1px 4px rgba(0,0,0,0.75);
+    }
+    body.has-wallpaper.wp-bg-dark #foldersView .text-gray-300,
+    body.has-wallpaper.wp-bg-dark #foldersView .text-gray-400,
+    body.has-wallpaper.wp-bg-dark #foldersView .text-gray-500,
+    body.has-wallpaper.wp-bg-dark #historyView .text-gray-300,
+    body.has-wallpaper.wp-bg-dark #historyView .text-gray-400,
+    body.has-wallpaper.wp-bg-dark #historyView .text-gray-500,
+    body.has-wallpaper.wp-bg-dark #playerView > div:last-child .text-gray-300,
+    body.has-wallpaper.wp-bg-dark #playerView > div:last-child .text-gray-400,
+    body.has-wallpaper.wp-bg-dark #lastScanStatusRow,
+    body.has-wallpaper.wp-bg-dark #lastScanTimestampLabel,
+    body.has-wallpaper.wp-bg-dark #folderToolbarCountSummary,
+    body.has-wallpaper.wp-bg-dark #folderDetailMeta,
+    body.has-wallpaper.wp-bg-dark #floatingUpdateDismissBtn{
+      color:#e2e8f0!important;
+      text-shadow:0 1px 4px rgba(0,0,0,0.72);
+    }
+    body.has-wallpaper.wp-bg-dark .text-emerald-400{
+      color:#6ee7b7!important;
+      text-shadow:0 1px 3px rgba(0,0,0,0.65);
+    }
+    body.has-wallpaper.wp-bg-dark #folderSearchInput,
+    body.has-wallpaper.wp-bg-dark #historySortSelect,
+    body.has-wallpaper.wp-bg-dark #historyItemCountBadge,
+    body.has-wallpaper.wp-bg-dark #toggleSearchBarBtn:not(.bg-\[\#ff0022\]),
+    body.has-wallpaper.wp-bg-dark #toggleSortMenuBtn:not(.bg-\[\#ff0022\]),
+    body.has-wallpaper.wp-bg-dark #toggleViewLayoutBtn:not(.bg-\[\#ff0022\]),
+    body.has-wallpaper.wp-bg-dark #toggleMultiSelectBtn:not(.bg-\[\#ff0022\]),
+    body.has-wallpaper.wp-bg-dark #backToFoldersBtn,
+    body.has-wallpaper.wp-bg-dark .delete-history-btn,
+    body.has-wallpaper.wp-bg-dark .history-group-header .rounded-full:not(.bg-\[\#ff0022\]){
+      background-color:rgba(0,0,0,0.48)!important;
+      border-color:rgba(255,255,255,0.2)!important;
+      color:#f8fafc!important;
+      backdrop-filter:blur(10px);
+      -webkit-backdrop-filter:blur(10px);
+    }
+    body.has-wallpaper.wp-bg-dark .card-more-btn,
+    body.has-wallpaper.wp-bg-dark .thumb-format-badge,
+    body.has-wallpaper.wp-bg-dark .folder-tag-badge{
+      background-color:rgba(0,0,0,0.48)!important;
+      border-color:rgba(255,255,255,0.2)!important;
+      color:#ffffff!important;
+      backdrop-filter:blur(8px);
+      -webkit-backdrop-filter:blur(8px);
+    }
+    body.has-wallpaper.wp-bg-dark .speed-dial-label,
+    body.has-wallpaper.wp-bg-dark .speed-dial-fab-btn{
+      background-color:rgba(0,0,0,0.52)!important;
+      border-color:rgba(255,255,255,0.22)!important;
+      color:#ffffff!important;
+      backdrop-filter:blur(12px);
+      -webkit-backdrop-filter:blur(12px);
+    }
+    body.has-wallpaper.wp-bg-dark .speed-dial-fab-btn.text-\[\#ff0022\]{
+      color:#ff334f!important;
+      border-color:rgba(255,0,34,0.6)!important;
+    }
+    body.has-wallpaper.wp-bg-dark .speed-dial-fab-btn.speed-dial-fab-active{
+      background-color:#ff0022!important;
+      border-color:rgba(255,255,255,0.5)!important;
+      color:#ffffff!important;
+    }
+
+    /* Overall body: BRIGHT wallpaper (brightness >= 135) -> white/40 glass & deep dark text */
+    body.has-wallpaper.wp-bg-light #foldersVideosList .media-card-perf,
+    body.has-wallpaper.wp-bg-light .history-card-glass,
+    body.has-wallpaper.wp-bg-light .frosted-surface{
+      background-color:rgba(255,255,255,0.40)!important;
+      border-color:rgba(255,255,255,0.58)!important;
+      backdrop-filter:blur(8px);
+      -webkit-backdrop-filter:blur(8px);
+      box-shadow:0 4px 16px rgba(15,23,42,0.10);
+      color:#0f172a!important;
+    }
+    body.has-wallpaper.wp-bg-light #foldersVideosList .media-card-perf.media-card-selected{
+      background-color:rgba(255,0,34,0.18)!important;
+      border-color:#ff0022!important;
+    }
+    body.has-wallpaper.wp-bg-light #folderDetailHeader,
+    body.has-wallpaper.wp-bg-light #historyToolbar,
+    body.has-wallpaper.wp-bg-light #multiSelectBar,
+    body.has-wallpaper.wp-bg-light #floatingUpdatePill,
+    body.has-wallpaper.wp-bg-light #bulkActionBar{
+      background-color:rgba(255,255,255,0.48)!important;
+      border-color:rgba(255,255,255,0.62)!important;
+      backdrop-filter:blur(12px);
+      -webkit-backdrop-filter:blur(12px);
+      color:#0f172a!important;
+    }
+    body.has-wallpaper.wp-bg-light .folder-icon-tile{
+      background-color:rgba(255,255,255,0.36)!important;
+      border-color:rgba(255,255,255,0.58)!important;
+    }
+    body.has-wallpaper.wp-bg-light .history-group-header{
+      background-color:rgba(255,255,255,0.42)!important;
+      backdrop-filter:blur(10px);
+      -webkit-backdrop-filter:blur(10px);
+      border-radius:12px;
+      padding-left:8px;
+      padding-right:8px;
+    }
+    body.has-wallpaper.wp-bg-light #foldersView h3,
+    body.has-wallpaper.wp-bg-light #foldersView h4,
+    body.has-wallpaper.wp-bg-light #foldersView .text-white,
+    body.has-wallpaper.wp-bg-light #foldersView .text-gray-100,
+    body.has-wallpaper.wp-bg-light #foldersView .text-gray-200,
+    body.has-wallpaper.wp-bg-light #historyView h4,
+    body.has-wallpaper.wp-bg-light #historyView .text-white,
+    body.has-wallpaper.wp-bg-light #historyView .text-gray-100,
+    body.has-wallpaper.wp-bg-light #historyView .text-gray-200,
+    body.has-wallpaper.wp-bg-light #playerView > div:last-child .text-white,
+    body.has-wallpaper.wp-bg-light #playerView > div:last-child .text-gray-100,
+    body.has-wallpaper.wp-bg-light #playerView > div:last-child .text-gray-200,
+    body.has-wallpaper.wp-bg-light #floatingUpdateLabel{
+      color:#0f172a!important;
+      text-shadow:0 1px 3px rgba(255,255,255,0.68);
+    }
+    body.has-wallpaper.wp-bg-light #foldersView .text-gray-300,
+    body.has-wallpaper.wp-bg-light #foldersView .text-gray-400,
+    body.has-wallpaper.wp-bg-light #foldersView .text-gray-500,
+    body.has-wallpaper.wp-bg-light #historyView .text-gray-300,
+    body.has-wallpaper.wp-bg-light #historyView .text-gray-400,
+    body.has-wallpaper.wp-bg-light #historyView .text-gray-500,
+    body.has-wallpaper.wp-bg-light #playerView > div:last-child .text-gray-300,
+    body.has-wallpaper.wp-bg-light #playerView > div:last-child .text-gray-400,
+    body.has-wallpaper.wp-bg-light #lastScanStatusRow,
+    body.has-wallpaper.wp-bg-light #lastScanTimestampLabel,
+    body.has-wallpaper.wp-bg-light #folderToolbarCountSummary,
+    body.has-wallpaper.wp-bg-light #folderDetailMeta,
+    body.has-wallpaper.wp-bg-light #floatingUpdateDismissBtn{
+      color:#1e293b!important;
+      text-shadow:0 1px 3px rgba(255,255,255,0.72);
+    }
+    body.has-wallpaper.wp-bg-light .text-emerald-400{
+      color:#047857!important;
+      text-shadow:0 1px 2px rgba(255,255,255,0.55);
+    }
+    body.has-wallpaper.wp-bg-light #folderSearchInput,
+    body.has-wallpaper.wp-bg-light #historySortSelect,
+    body.has-wallpaper.wp-bg-light #historyItemCountBadge,
+    body.has-wallpaper.wp-bg-light #toggleSearchBarBtn:not(.bg-\[\#ff0022\]),
+    body.has-wallpaper.wp-bg-light #toggleSortMenuBtn:not(.bg-\[\#ff0022\]),
+    body.has-wallpaper.wp-bg-light #toggleViewLayoutBtn:not(.bg-\[\#ff0022\]),
+    body.has-wallpaper.wp-bg-light #toggleMultiSelectBtn:not(.bg-\[\#ff0022\]),
+    body.has-wallpaper.wp-bg-light #backToFoldersBtn,
+    body.has-wallpaper.wp-bg-light .delete-history-btn,
+    body.has-wallpaper.wp-bg-light .history-group-header .rounded-full:not(.bg-\[\#ff0022\]){
+      background-color:rgba(255,255,255,0.56)!important;
+      border-color:rgba(15,23,42,0.16)!important;
+      color:#0f172a!important;
+      backdrop-filter:blur(10px);
+      -webkit-backdrop-filter:blur(10px);
+    }
+    body.has-wallpaper.wp-bg-light .card-more-btn,
+    body.has-wallpaper.wp-bg-light .thumb-format-badge,
+    body.has-wallpaper.wp-bg-light .folder-tag-badge{
+      background-color:rgba(255,255,255,0.55)!important;
+      border-color:rgba(255,255,255,0.72)!important;
+      color:#0f172a!important;
+      backdrop-filter:blur(8px);
+      -webkit-backdrop-filter:blur(8px);
+      box-shadow:0 2px 8px rgba(15,23,42,0.12);
+    }
+    body.has-wallpaper.wp-bg-light .speed-dial-label,
+    body.has-wallpaper.wp-bg-light .speed-dial-fab-btn{
+      background-color:rgba(255,255,255,0.58)!important;
+      border-color:rgba(255,255,255,0.74)!important;
+      color:#0f172a!important;
+      backdrop-filter:blur(12px);
+      -webkit-backdrop-filter:blur(12px);
+      box-shadow:0 6px 20px rgba(15,23,42,0.14);
+    }
+    body.has-wallpaper.wp-bg-light .speed-dial-fab-btn.text-\[\#ff0022\]{
+      color:#ff0022!important;
+      border-color:rgba(255,0,34,0.45)!important;
+    }
+    body.has-wallpaper.wp-bg-light .speed-dial-fab-btn.speed-dial-fab-active{
+      background-color:#ff0022!important;
+      border-color:rgba(255,255,255,0.7)!important;
+      color:#ffffff!important;
+    }
+    /* Always protect white text inside video thumbnails & primary red CTAs */
+    body.has-wallpaper .video-thumb-preview,
+    body.has-wallpaper .video-thumb-preview *:not(.card-more-btn):not(.card-more-btn *):not(.thumb-format-badge):not(.thumb-format-badge *),
+    body.has-wallpaper button.bg-\[\#ff0022\],
+    body.has-wallpaper button.bg-\[\#ff0022\] *,
+    body.has-wallpaper .bg-\[\#ff0022\],
+    body.has-wallpaper .bg-\[\#ff0022\] *{
+      color:#ffffff!important;
+      text-shadow:none!important;
     }
   </style>
 </head>
@@ -474,8 +781,19 @@
           document.body.classList.remove('bg-[#f3f4f6]','text-slate-900');
           document.body.classList.add('bg-[#090909]','text-white');
         }
-        if(localStorage.getItem('bunny_has_wallpaper')==='1'||localStorage.getItem('bunny_wallpaper_fast')){
+        var hasWp=localStorage.getItem('bunny_has_wallpaper')==='1'||!!localStorage.getItem('bunny_wallpaper_fast');
+        if(hasWp){
           document.body.classList.add('has-wallpaper');
+          var rawLuma=localStorage.getItem('bunny_wp_luma');
+          if(rawLuma){
+            var parsed=JSON.parse(rawLuma);
+            var hDark=Number(parsed.header)<135;
+            var bDark=Number(parsed.overall)<135;
+            document.body.classList.toggle('wp-header-dark',hDark);
+            document.body.classList.toggle('wp-header-light',!hDark);
+            document.body.classList.toggle('wp-bg-dark',bDark);
+            document.body.classList.toggle('wp-bg-light',!bDark);
+          }
         }
       }catch(e){}
     })();
@@ -8492,12 +8810,14 @@
     refreshSettingsTabTitle();
 
     // ==============================================================
-    // THEME ENGINE: LIGHT / DARK / SYSTEM + FULL-SCREEN WALLPAPER
+    // THEME ENGINE: LIGHT / DARK / SYSTEM + SMART WALLPAPER CONTRAST
     // ==============================================================
     const THEME_MODE_KEY = 'bunny_theme_mode';
     const WALLPAPER_DIM_KEY = 'bunny_wallpaper_dim';
     const WALLPAPER_FLAG_KEY = 'bunny_has_wallpaper';
     const WALLPAPER_FALLBACK_KEY = 'bunny_wallpaper_fast';
+    const WALLPAPER_LUMA_KEY = 'bunny_wp_luma';
+    const WALLPAPER_BRIGHTNESS_THRESHOLD = 135;
     const THEME_DB_NAME = 'BunnyThemesDB';
     const THEME_STORE = 'settings';
 
@@ -8524,6 +8844,17 @@
       ? Math.min(90, Math.max(0, Number(rawStoredDim)))
       : 0;
     let activeWallpaperUrl = localStorage.getItem(WALLPAPER_FALLBACK_KEY) || '';
+    let activeWallpaperLuma = null; // { header: 0..255, overall: 0..255 }
+    try {
+      const rawLuma = localStorage.getItem(WALLPAPER_LUMA_KEY);
+      if (rawLuma) {
+        const parsed = JSON.parse(rawLuma);
+        if (parsed && Number.isFinite(Number(parsed.header)) && Number.isFinite(Number(parsed.overall))) {
+          activeWallpaperLuma = { header: Number(parsed.header), overall: Number(parsed.overall) };
+        }
+      }
+    } catch (_) {}
+
     const systemColorSchemeMql = typeof window.matchMedia === 'function'
       ? window.matchMedia('(prefers-color-scheme: dark)')
       : null;
@@ -8532,6 +8863,80 @@
       if (activeThemeMode === 'light') return true;
       if (activeThemeMode === 'dark') return false;
       return !(systemColorSchemeMql && systemColorSchemeMql.matches);
+    }
+
+    function getEffectiveRegionBrightness(rawBrightness, isLightTint) {
+      const alpha = Math.min(0.9, Math.max(0, activeWallpaperDim / 100));
+      const tintLuma = isLightTint ? 249.2 : 0;
+      return rawBrightness * (1 - alpha) + tintLuma * alpha;
+    }
+
+    function isEffectiveLightStatusBar() {
+      const isLight = isEffectiveLightTheme();
+      if (activeWallpaperUrl && activeWallpaperLuma) {
+        const effHeader = getEffectiveRegionBrightness(activeWallpaperLuma.header, isLight);
+        return effHeader >= WALLPAPER_BRIGHTNESS_THRESHOLD;
+      }
+      return isLight;
+    }
+
+    function analyzeWallpaperLuminance(dataUrl) {
+      if (!dataUrl) return Promise.resolve(null);
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const size = 32;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            if (!ctx) {
+              resolve(null);
+              return;
+            }
+            ctx.drawImage(img, 0, 0, size, size);
+            const data = ctx.getImageData(0, 0, size, size).data;
+            const headerRows = 7; // Top ~22% covering Android status bar + 2-row app header
+            let totalSum = 0;
+            let totalCount = 0;
+            let headerSum = 0;
+            let headerCount = 0;
+            for (let y = 0; y < size; y++) {
+              for (let x = 0; x < size; x++) {
+                const i = (y * size + x) * 4;
+                const luma = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+                totalSum += luma;
+                totalCount++;
+                if (y < headerRows) {
+                  headerSum += luma;
+                  headerCount++;
+                }
+              }
+            }
+            const result = {
+              header: headerCount > 0 ? Math.round(headerSum / headerCount) : 128,
+              overall: totalCount > 0 ? Math.round(totalSum / totalCount) : 128
+            };
+            resolve(result);
+          } catch (_) {
+            resolve(null);
+          }
+        };
+        img.onerror = () => resolve(null);
+        img.src = dataUrl;
+      });
+    }
+
+    function persistWallpaperLuma(luma) {
+      activeWallpaperLuma = luma || null;
+      try {
+        if (activeWallpaperLuma) {
+          localStorage.setItem(WALLPAPER_LUMA_KEY, JSON.stringify(activeWallpaperLuma));
+        } else {
+          localStorage.removeItem(WALLPAPER_LUMA_KEY);
+        }
+      } catch (_) {}
     }
 
     function openThemesDB() {
@@ -8590,20 +8995,34 @@
       const isLight = isEffectiveLightTheme();
       const hasWp = !!activeWallpaperUrl;
 
+      let useDarkHeaderText = isLight;
+      let useDarkBodyText = isLight;
+      if (hasWp && activeWallpaperLuma) {
+        const effHeader = getEffectiveRegionBrightness(activeWallpaperLuma.header, isLight);
+        const effOverall = getEffectiveRegionBrightness(activeWallpaperLuma.overall, isLight);
+        useDarkHeaderText = effHeader >= WALLPAPER_BRIGHTNESS_THRESHOLD;
+        useDarkBodyText = effOverall >= WALLPAPER_BRIGHTNESS_THRESHOLD;
+      }
+
       document.documentElement.classList.toggle('dark', !isLight);
       document.body.classList.toggle('theme-light', isLight);
       document.body.classList.toggle('theme-dark', !isLight);
       document.body.classList.toggle('has-wallpaper', hasWp);
+      document.body.classList.toggle('wp-header-dark', hasWp && !useDarkHeaderText);
+      document.body.classList.toggle('wp-header-light', hasWp && useDarkHeaderText);
+      document.body.classList.toggle('wp-bg-dark', hasWp && !useDarkBodyText);
+      document.body.classList.toggle('wp-bg-light', hasWp && useDarkBodyText);
       document.body.classList.toggle('bg-[#f3f4f6]', isLight);
       document.body.classList.toggle('text-slate-900', isLight);
       document.body.classList.toggle('bg-[#090909]', !isLight);
       document.body.classList.toggle('text-white', !isLight);
 
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', isLight ? '#f3f4f6' : '#090909');
+      if (metaTheme) metaTheme.setAttribute('content', useDarkHeaderText ? '#f3f4f6' : '#090909');
 
+      // true = dark icons for bright header/status bar, false = white icons for dark header/status bar
       try {
-        window.__bunnyNative?.setStatusBarAppearance?.(isLight);
+        window.__bunnyNative?.setStatusBarAppearance?.(useDarkHeaderText);
       } catch (_) {}
 
       if (appWallpaperLayer && appWallpaperTintLayer) {
@@ -8714,14 +9133,17 @@
         if (localStorage.getItem(WALLPAPER_DIM_KEY) === null) {
           activeWallpaperDim = 0;
         }
+        const analyzed = await analyzeWallpaperLuminance(encoded);
+        persistWallpaperLuma(analyzed);
         await saveWallpaperToDB(encoded);
         applyThemeAndWallpaper();
-        showToast('Wallpaper applied across app!');
+        showToast('Wallpaper applied with auto contrast!');
       });
     }
     if (removeWallpaperBtn) {
       removeWallpaperBtn.addEventListener('click', async () => {
         activeWallpaperUrl = '';
+        persistWallpaperLuma(null);
         await saveWallpaperToDB('');
         applyThemeAndWallpaper();
         showToast('Wallpaper removed');
@@ -8736,10 +9158,21 @@
     }
 
     applyThemeAndWallpaper();
-    if (!activeWallpaperUrl && localStorage.getItem(WALLPAPER_FLAG_KEY) === '1') {
-      loadWallpaperFromDB().then((storedUrl) => {
+    if (activeWallpaperUrl && !activeWallpaperLuma) {
+      analyzeWallpaperLuminance(activeWallpaperUrl).then((analyzed) => {
+        if (analyzed && activeWallpaperUrl) {
+          persistWallpaperLuma(analyzed);
+          applyThemeAndWallpaper();
+        }
+      });
+    } else if (!activeWallpaperUrl && localStorage.getItem(WALLPAPER_FLAG_KEY) === '1') {
+      loadWallpaperFromDB().then(async (storedUrl) => {
         if (storedUrl) {
           activeWallpaperUrl = storedUrl;
+          if (!activeWallpaperLuma) {
+            const analyzed = await analyzeWallpaperLuminance(storedUrl);
+            persistWallpaperLuma(analyzed);
+          }
           applyThemeAndWallpaper();
         }
       });
@@ -10584,7 +11017,7 @@
 
       const tryNativeAutoScan = async () => {
         if (window.__bunnyNative && window.__bunnyNative.isNative()) {
-          try { window.__bunnyNative.setStatusBarAppearance?.(isEffectiveLightTheme()); } catch (_) {}
+          try { window.__bunnyNative.setStatusBarAppearance?.(isEffectiveLightStatusBar()); } catch (_) {}
           hideDirPermissionModal();
           const initialExternal = window.__bunnyNative.getInitialExternalMedia?.();
           if (initialExternal) {
