@@ -146,32 +146,32 @@ jobs:
           export STORE_PASS KEY_ALIAS KEY_PASS
           node scripts/configure-android.js --gradle
 
-      - name: Build Debug APK
+      - name: Build Minified Release APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
 
       - name: Verify APK signature fingerprint
         run: |
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
           if [ -n "$APKSIGNER" ]; then
-            "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk
+            "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/release/app-release.apk
           else
             echo "apksigner not found in ANDROID_HOME/build-tools, skipping cert print."
           fi
 
       - name: Version output APK filename
         run: |
-          VERSIONED_APK="android/app/build/outputs/apk/debug/Bunny-Player-v3.0.${{ github.run_number }}.apk"
-          cp android/app/build/outputs/apk/debug/app-debug.apk "$VERSIONED_APK"
+          VERSIONED_APK="android/app/build/outputs/apk/release/Bunny-Player-v3.0.${{ github.run_number }}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$VERSIONED_APK"
           ls -lh "$VERSIONED_APK"
 
       - name: Upload Bunny Player APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Bunny-Player-v3.0.${{ github.run_number }}
-          path: android/app/build/outputs/apk/debug/Bunny-Player-v3.0.${{ github.run_number }}.apk
+          path: android/app/build/outputs/apk/release/Bunny-Player-v3.0.${{ github.run_number }}.apk
           if-no-files-found: error
 
       - name: Publish APK to GitHub Releases
@@ -181,8 +181,8 @@ jobs:
           name: Bunny Player v3.0.${{ github.run_number }}
           body: |
             Bunny Player Android APK v3.0.${{ github.run_number }}.
-            Supports seamless in-app OTA updates with consistent signing.
-          files: android/app/build/outputs/apk/debug/Bunny-Player-v3.0.${{ github.run_number }}.apk
+            Minified R8 release build supporting seamless in-app OTA updates.
+          files: android/app/build/outputs/apk/release/Bunny-Player-v3.0.${{ github.run_number }}.apk
           draft: false
           prerelease: false
           make_latest: true

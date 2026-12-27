@@ -2014,6 +2014,34 @@ function configureGradle(rootDir) {
     );
   }
 
+  // Enable R8 code shrinking, resource shrinking & consistent signing on release APK
+  if (/release\s*\{[\s\S]*?\}/.test(gradle)) {
+    gradle = gradle.replace(/release\s*\{([\s\S]*?)\}/, (full, body) => {
+      let nextBody = body;
+      if (/minifyEnabled\s+\w+/.test(nextBody)) {
+        nextBody = nextBody.replace(/minifyEnabled\s+\w+/, "minifyEnabled true");
+      } else {
+        nextBody = `\n            minifyEnabled true${nextBody}`;
+      }
+      if (/shrinkResources\s+\w+/.test(nextBody)) {
+        nextBody = nextBody.replace(/shrinkResources\s+\w+/, "shrinkResources true");
+      } else {
+        nextBody = nextBody.replace(/minifyEnabled\s+true/, "minifyEnabled true\n            shrinkResources true");
+      }
+      nextBody = nextBody.replace("proguard-android.txt", "proguard-android-optimize.txt");
+      if (!/signingConfig\s+signingConfigs\.bunnyFixed/.test(nextBody)) {
+        nextBody = `${nextBody.trimEnd()}\n            signingConfig signingConfigs.bunnyFixed\n        `;
+      }
+      return `release {${nextBody}}`;
+    });
+  } else {
+    gradle = gradle.replace(
+      /buildTypes\s*\{/,
+      (m) =>
+        `${m}\n        release {\n            minifyEnabled true\n            shrinkResources true\n            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'\n            signingConfig signingConfigs.bunnyFixed\n        }`
+    );
+  }
+
   if (!gradle.includes("androidx.media:media:")) {
     gradle = gradle.replace(
       /dependencies\s*\{/,
@@ -2022,8 +2050,24 @@ function configureGradle(rootDir) {
   }
 
   fs.writeFileSync(gradlePath, gradle, "utf8");
+
+  // Preserve @JavascriptInterface bridges & Bunny Player Java classes during R8 minification
+  const proguardPath = path.join(rootDir, "android/app/proguard-rules.pro");
+  const proguardRules = [
+    "-keepattributes JavascriptInterface,Annotation,Signature,InnerClasses,EnclosingMethod",
+    "-keepclassmembers class * {",
+    "    @android.webkit.JavascriptInterface <methods>;",
+    "}",
+    "-keep class com.bunnyplayer.pro.** { *; }",
+    "-keep class com.getcapacitor.** { *; }",
+    "-dontwarn javax.annotation.**",
+    "-dontwarn org.codehaus.mojo.animal_sniffer.**",
+    ""
+  ].join("\n");
+  fs.writeFileSync(proguardPath, proguardRules, "utf8");
+
   console.log(
-    `Configured v${versionName} (code ${versionCode}), signingConfigs.bunnyFixed, and androidx.media:media:1.7.0 in android/app/build.gradle.`
+    `Configured v${versionName} (code ${versionCode}), R8 minifyEnabled+shrinkResources, signingConfigs.bunnyFixed, and androidx.media:media:1.7.0.`
   );
 }
 

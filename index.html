@@ -107,9 +107,202 @@
     .no-scroll::-webkit-scrollbar{display:none}.no-scroll{-ms-overflow-style:none;scrollbar-width:none}
     .media-card-perf{contain:layout style paint}
     .crimson-folder-aura{background:radial-gradient(circle,rgba(255,23,68,0.22) 0%,rgba(255,23,68,0.06) 55%,transparent 75%)}
+
+    /* ============================================================== */
+    /* ADAPTIVE THEMES: DARK / LIGHT + FULL-SCREEN WALLPAPER GLASS    */
+    /* ============================================================== */
+    html,body{transition:background-color .22s ease,color .22s ease}
+    body.has-wallpaper{background-color:#090909!important}
+    body.theme-light.has-wallpaper{background-color:#f3f4f6!important}
+    body.has-wallpaper main,
+    body.has-wallpaper #foldersView,
+    body.has-wallpaper #historyView,
+    body.has-wallpaper #playerView > div:last-child{
+      background-color:transparent!important;
+    }
+
+    /* Dark Mode + Full-Screen Wallpaper: Translucent Frosted Glass Cards & Bars */
+    body.theme-dark.has-wallpaper header,
+    body.theme-dark.has-wallpaper #folderDetailHeader,
+    body.theme-dark.has-wallpaper #historyToolbar,
+    body.theme-dark.has-wallpaper #multiSelectBar,
+    body.theme-dark.has-wallpaper #mediaCardActionMenu,
+    body.theme-dark.has-wallpaper #folderSortMenu,
+    body.theme-dark.has-wallpaper #mediaTypeDropdownMenu{
+      background-color:rgba(0,0,0,0.48)!important;
+      border-color:rgba(255,255,255,0.16)!important;
+      backdrop-filter:blur(12px);
+      -webkit-backdrop-filter:blur(12px);
+    }
+    body.theme-dark.has-wallpaper #foldersVideosList .media-card-perf,
+    body.theme-dark.has-wallpaper .history-card-glass,
+    body.theme-dark.has-wallpaper .frosted-surface{
+      background-color:rgba(0,0,0,0.45)!important;
+      border-color:rgba(255,255,255,0.15)!important;
+    }
+    body.theme-dark.has-wallpaper .history-group-header{
+      background-color:rgba(0,0,0,0.42)!important;
+      backdrop-filter:blur(10px);
+      -webkit-backdrop-filter:blur(10px);
+      border-radius:12px;
+      padding-left:8px;
+      padding-right:8px;
+    }
+
+    /* Light Mode Core Palette */
+    body.theme-light{
+      background-color:#f3f4f6!important;
+      color:#0f172a!important;
+    }
+    body.theme-light main,
+    body.theme-light #foldersView,
+    body.theme-light #historyView,
+    body.theme-light #playerView > div:last-child,
+    body.theme-light #playerView{
+      background-color:#f3f4f6!important;
+      color:#0f172a!important;
+    }
+    body.theme-light.has-wallpaper,
+    body.theme-light.has-wallpaper main,
+    body.theme-light.has-wallpaper #foldersView,
+    body.theme-light.has-wallpaper #historyView,
+    body.theme-light.has-wallpaper #playerView > div:last-child{
+      background-color:transparent!important;
+    }
+    body.theme-light header{
+      background-color:rgba(255,255,255,0.9)!important;
+      border-color:rgba(15,23,42,0.1)!important;
+      color:#0f172a!important;
+    }
+    body.theme-light #foldersVideosList .media-card-perf,
+    body.theme-light .history-card-glass,
+    body.theme-light .frosted-surface,
+    body.theme-light #folderDetailHeader,
+    body.theme-light #historyToolbar,
+    body.theme-light #multiSelectBar,
+    body.theme-light #emptyFolderNotice,
+    body.theme-light #mediaCardActionMenu,
+    body.theme-light #folderSortMenu,
+    body.theme-light #mediaTypeDropdownMenu,
+    body.theme-light #settingsSheet,
+    body.theme-light #settingsSheet .bg-\[\#101010\],
+    body.theme-light #settingsSheet .bg-\[\#1a1a1a\],
+    body.theme-light #settingsSheet .bg-\[\#131313\],
+    body.theme-light #settingsSheet .bg-\[\#121212\],
+    body.theme-light #settingsSheet .bg-\[\#222222\]{
+      background-color:#ffffff!important;
+      border-color:rgba(15,23,42,0.12)!important;
+      color:#0f172a!important;
+    }
+    body.theme-light #settingsSheet .bg-\[\#ff0022\]{
+      background-color:#ff0022!important;
+      color:#ffffff!important;
+      border-color:#ff0022!important;
+    }
+    body.theme-light #folderSearchInput,
+    body.theme-light #historySortSelect,
+    body.theme-light #historyItemCountBadge,
+    body.theme-light #toggleSearchBarBtn,
+    body.theme-light #toggleSortMenuBtn,
+    body.theme-light #toggleViewLayoutBtn,
+    body.theme-light #toggleMultiSelectBtn,
+    body.theme-light #backToFoldersBtn{
+      background-color:rgba(255,255,255,0.88)!important;
+      border-color:rgba(15,23,42,0.14)!important;
+      color:#0f172a!important;
+    }
+    body.theme-light .header-nav-inactive{
+      background-color:rgba(15,23,42,0.06)!important;
+      border-color:rgba(15,23,42,0.12)!important;
+      color:#334155!important;
+    }
+    body.theme-light .header-nav-inactive:hover{
+      background-color:rgba(15,23,42,0.12)!important;
+      color:#0f172a!important;
+    }
+    body.theme-light .history-group-header{
+      background-color:rgba(243,244,246,0.9)!important;
+    }
+    body.theme-light .folder-icon-tile{
+      background-color:rgba(255,23,68,0.08)!important;
+      border-color:rgba(255,23,68,0.22)!important;
+    }
+    /* Light Mode Text Mappings (outside dark media players & red CTAs) */
+    body.theme-light header h1,
+    body.theme-light #foldersView .text-white,
+    body.theme-light #foldersView .text-gray-100,
+    body.theme-light #foldersView .text-gray-200,
+    body.theme-light #historyView .text-white,
+    body.theme-light #historyView .text-gray-100,
+    body.theme-light #historyView .text-gray-200,
+    body.theme-light #playerView > div:last-child .text-white,
+    body.theme-light #playerView > div:last-child .text-gray-100,
+    body.theme-light #playerView > div:last-child .text-gray-200,
+    body.theme-light #settingsSheet .text-white,
+    body.theme-light #settingsSheet .text-gray-100,
+    body.theme-light #settingsSheet .text-gray-200,
+    body.theme-light #mediaCardActionMenu .text-gray-200,
+    body.theme-light #folderSortMenu .text-gray-200{
+      color:#0f172a!important;
+    }
+    body.theme-light #foldersView .text-gray-300,
+    body.theme-light #foldersView .text-gray-400,
+    body.theme-light #historyView .text-gray-300,
+    body.theme-light #historyView .text-gray-400,
+    body.theme-light #playerView > div:last-child .text-gray-300,
+    body.theme-light #playerView > div:last-child .text-gray-400,
+    body.theme-light #settingsSheet .text-gray-300,
+    body.theme-light #settingsSheet .text-gray-400{
+      color:#475569!important;
+    }
+    body.theme-light #foldersView .text-gray-500,
+    body.theme-light #historyView .text-gray-500,
+    body.theme-light #settingsSheet .text-gray-500{
+      color:#64748b!important;
+    }
+    /* Preserve white text on video thumbnails, badges, and primary red buttons */
+    body.theme-light .video-thumb-preview,
+    body.theme-light .video-thumb-preview *,
+    body.theme-light button.bg-\[\#ff0022\],
+    body.theme-light button.bg-\[\#ff0022\] *,
+    body.theme-light .bg-\[\#ff0022\],
+    body.theme-light .bg-\[\#ff0022\] *{
+      color:#ffffff!important;
+    }
+    /* Light Mode + Full-Screen Wallpaper: Translucent Frosted Glass */
+    body.theme-light.has-wallpaper header,
+    body.theme-light.has-wallpaper #folderDetailHeader,
+    body.theme-light.has-wallpaper #historyToolbar,
+    body.theme-light.has-wallpaper #multiSelectBar,
+    body.theme-light.has-wallpaper #mediaCardActionMenu,
+    body.theme-light.has-wallpaper #folderSortMenu,
+    body.theme-light.has-wallpaper #mediaTypeDropdownMenu{
+      background-color:rgba(255,255,255,0.68)!important;
+      border-color:rgba(15,23,42,0.14)!important;
+      backdrop-filter:blur(12px);
+      -webkit-backdrop-filter:blur(12px);
+    }
+    body.theme-light.has-wallpaper #foldersVideosList .media-card-perf,
+    body.theme-light.has-wallpaper .history-card-glass,
+    body.theme-light.has-wallpaper .frosted-surface{
+      background-color:rgba(255,255,255,0.65)!important;
+      border-color:rgba(15,23,42,0.13)!important;
+    }
+    body.theme-light.has-wallpaper .history-group-header{
+      background-color:rgba(255,255,255,0.65)!important;
+      backdrop-filter:blur(10px);
+      -webkit-backdrop-filter:blur(10px);
+      border-radius:12px;
+      padding-left:8px;
+      padding-right:8px;
+    }
   </style>
 </head>
-<body class="bg-[#090909] text-white flex flex-col h-[100dvh] min-h-[100dvh] overflow-x-hidden select-none">
+<body class="theme-dark bg-[#090909] text-white flex flex-col h-[100dvh] min-h-[100dvh] overflow-x-hidden select-none relative">
+
+  <!-- Full-Screen Custom Wallpaper Layer & Adaptive Readability Tint Layer -->
+  <div id="appWallpaperLayer" class="hidden fixed inset-0 z-0 pointer-events-none bg-cover bg-center bg-no-repeat" style="transform: translateZ(0);"></div>
+  <div id="appWallpaperTintLayer" class="hidden fixed inset-0 z-0 pointer-events-none transition-colors duration-200"></div>
 
   <!-- Official Cyber-Bunny Splash / Loading Screen -->
   <div id="appSplashScreen" class="fixed inset-0 z-[10000] bg-[#090909] flex flex-col items-center justify-center transition-opacity duration-500 ease-out">
@@ -124,69 +317,79 @@
 
   <!-- ========================================== -->
   <!-- ========================================== -->
-  <!-- 1. MOBILE APP HEADER: UNIFIED SLEEK TABS   -->
+  <!-- 1. 2-ROW APP HEADER: BRAND + 5 NAV ICONS   -->
   <!-- ========================================== -->
-  <header class="w-full bg-[#0d0d0d] border-b border-[#1f1f1f] px-3 sm:px-4 pt-0 mt-0 flex items-center justify-between gap-2 z-30 shrink-0 h-14">
-    <div class="flex items-center space-x-2 min-w-0 shrink">
-      <!-- Bunny Player Official Cyber-Bunny Logo -->
-      <div class="w-9 h-9 sm:w-[38px] sm:h-[38px] rounded-[10px] bg-[#090909] border border-[#FF1744]/40 flex items-center justify-center shadow-[0_0_12px_rgba(255,23,68,0.4)] overflow-hidden shrink-0">
-        <img src="/assets/aistudio/IMG-20261226-WA0004_85e00627.jpg" alt="Bunny Player" class="w-full h-full object-contain bg-[#090909] p-0.5" />
+  <header class="w-full relative z-30 shrink-0 bg-[#0d0d0d] border-b border-[#1f1f1f] flex flex-col">
+    <!-- Row 1: Clean Brand Header Only -->
+    <div class="px-3 sm:px-4 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center space-x-2.5 min-w-0 shrink">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-[10px] bg-[#090909] border border-[#FF1744]/40 flex items-center justify-center shadow-[0_0_12px_rgba(255,23,68,0.4)] overflow-hidden shrink-0">
+          <img src="/assets/aistudio/IMG-20261226-WA0004_85e00627.jpg" alt="Bunny Player" class="w-full h-full object-contain bg-[#090909] p-0.5" />
+        </div>
+        <div class="flex flex-col justify-center min-w-0">
+          <h1 class="text-sm sm:text-base font-black tracking-wider flex items-center leading-none whitespace-nowrap">
+            BUNNY<span class="text-[#FF1744] ml-1 drop-shadow-[0_0_8px_rgba(255,23,68,0.65)]">PLAYER</span>
+          </h1>
+          <span class="text-[9px] text-gray-400 font-semibold tracking-tight uppercase leading-none mt-0.5 whitespace-nowrap" data-i18n="engineSub">Pro Engine</span>
+        </div>
       </div>
-      <div class="flex flex-col justify-center min-w-0">
-        <h1 class="text-xs sm:text-sm font-black tracking-wider flex items-center leading-none whitespace-nowrap">
-          BUNNY<span class="text-[#FF1744] ml-0.5 drop-shadow-[0_0_8px_rgba(255,23,68,0.65)]">PLAYER</span>
-        </h1>
-        <span class="hide-under-380 text-[8px] sm:text-[9px] text-gray-400 font-semibold tracking-tight uppercase leading-none mt-0.5 whitespace-nowrap" data-i18n="engineSub">Pro Engine</span>
-      </div>
-    </div>
 
-    <!-- Compact Icon-Only Header Navigation: Folders, History, Settings -->
-    <div class="flex items-center space-x-2 shrink-0 py-2">
-      <button id="pwaInstallBtn" class="hidden text-[10px] bg-[#ff0022]/20 text-[#ff0022] border border-[#ff0022]/40 px-2 py-1 rounded-full font-semibold items-center space-x-1 active:scale-95 transition shrink-0">
+      <button id="pwaInstallBtn" class="hidden text-[10px] bg-[#ff0022]/20 text-[#ff0022] border border-[#ff0022]/40 px-2.5 py-1 rounded-full font-semibold items-center space-x-1 active:scale-95 transition shrink-0">
         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
         </svg>
-        <span class="hide-under-380" data-i18n="install">Install</span>
+        <span data-i18n="install">Install</span>
       </button>
+    </div>
 
-      <!-- 1. Folders Icon Button (Active default - KM Player home) -->
-      <button id="tabFoldersBtn" type="button" title="Folders & Library" aria-label="Folders and Library" class="relative w-9 h-9 rounded-xl bg-[#ff0022]/15 border border-[#ff0022]/60 text-[#ff0022] flex items-center justify-center transition active:scale-95 shrink-0">
+    <!-- Row 2: Evenly Spaced 5-Icon Navigation Bar -->
+    <nav aria-label="Primary Navigation" class="px-3 pb-2 pt-1 grid grid-cols-5 gap-2 border-t border-white/5">
+      <!-- 1. Folders / Library -->
+      <button id="tabFoldersBtn" type="button" title="Folders & Library" aria-label="Folders and Library" class="relative h-9 rounded-xl bg-[#ff0022]/15 border border-[#ff0022]/60 text-[#ff0022] flex items-center justify-center transition active:scale-95">
         <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
         </svg>
-        <span id="foldersCountBadge" class="hidden absolute -top-1.5 -right-1.5 bg-[#ff0022] text-[9px] text-white font-black leading-none px-1 py-0.5 rounded-full min-w-[16px] text-center border border-[#0d0d0d] shadow">0</span>
+        <span id="foldersCountBadge" class="hidden absolute -top-1 right-1 bg-[#ff0022] text-[9px] text-white font-black leading-none px-1 py-0.5 rounded-full min-w-[16px] text-center border border-[#0d0d0d] shadow">0</span>
       </button>
 
-      <!-- 2. Favorites / Bookmarks Icon Button -->
-      <button id="tabBookmarksBtn" type="button" title="Favorites & Bookmarks" aria-label="Favorites and Bookmarks" class="relative w-9 h-9 rounded-xl bg-[#161616] hover:bg-[#1f1f1f] border border-[#2a2a2a] text-gray-300 hover:text-amber-300 flex items-center justify-center transition active:scale-95 shrink-0">
+      <!-- 2. New Videos (Last 7 Days / Newest First) -->
+      <button id="tabNewVideosBtn" type="button" title="New Videos (Last 7 Days)" aria-label="New Videos" class="header-nav-inactive relative h-9 rounded-xl bg-[#161616] hover:bg-[#1f1f1f] border border-[#2a2a2a] text-gray-300 hover:text-white flex items-center justify-center transition active:scale-95">
+        <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+        </svg>
+        <span id="newVideosCountBadge" class="hidden absolute -top-1 right-1 bg-[#ff0022] text-[9px] text-white font-black leading-none px-1 py-0.5 rounded-full min-w-[16px] text-center border border-[#0d0d0d] shadow">0</span>
+      </button>
+
+      <!-- 3. Favorites / Bookmarks -->
+      <button id="tabBookmarksBtn" type="button" title="Favorites & Bookmarks" aria-label="Favorites and Bookmarks" class="header-nav-inactive relative h-9 rounded-xl bg-[#161616] hover:bg-[#1f1f1f] border border-[#2a2a2a] text-gray-300 hover:text-amber-300 flex items-center justify-center transition active:scale-95">
         <svg class="w-[18px] h-[18px]" fill="currentColor" viewBox="0 0 24 24">
           <path d="M12 2l2.92 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.08-1.01L12 2z"/>
         </svg>
-        <span id="bookmarksCountBadge" class="hidden absolute -top-1.5 -right-1.5 bg-[#ff0022] text-[9px] text-white font-black leading-none px-1 py-0.5 rounded-full min-w-[16px] text-center border border-[#0d0d0d] shadow">0</span>
+        <span id="bookmarksCountBadge" class="hidden absolute -top-1 right-1 bg-[#ff0022] text-[9px] text-white font-black leading-none px-1 py-0.5 rounded-full min-w-[16px] text-center border border-[#0d0d0d] shadow">0</span>
       </button>
 
-      <!-- 3. Watch History Icon Button -->
-      <button id="tabHistoryBtn" type="button" title="Watch History" aria-label="Watch History" class="relative w-9 h-9 rounded-xl bg-[#161616] hover:bg-[#1f1f1f] border border-[#2a2a2a] text-gray-300 hover:text-white flex items-center justify-center transition active:scale-95 shrink-0">
+      <!-- 4. Watch History -->
+      <button id="tabHistoryBtn" type="button" title="Watch History" aria-label="Watch History" class="header-nav-inactive relative h-9 rounded-xl bg-[#161616] hover:bg-[#1f1f1f] border border-[#2a2a2a] text-gray-300 hover:text-white flex items-center justify-center transition active:scale-95">
         <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
         </svg>
-        <span id="historyBadge" class="absolute -top-1.5 -right-1.5 bg-[#ff0022] text-[9px] text-white font-black leading-none px-1 py-0.5 rounded-full min-w-[16px] text-center border border-[#0d0d0d] shadow">0</span>
+        <span id="historyBadge" class="absolute -top-1 right-1 bg-[#ff0022] text-[9px] text-white font-black leading-none px-1 py-0.5 rounded-full min-w-[16px] text-center border border-[#0d0d0d] shadow">0</span>
       </button>
 
-      <!-- 3. App Settings Gear Button -->
-      <button id="headerSettingsBtn" type="button" title="App Settings" aria-label="Open App Settings" class="w-9 h-9 rounded-xl bg-[#161616] hover:bg-[#ff0022]/20 border border-[#2a2a2a] hover:border-[#ff0022]/50 text-gray-300 hover:text-[#ff0022] flex items-center justify-center transition active:scale-95 shrink-0">
+      <!-- 5. App Settings -->
+      <button id="headerSettingsBtn" type="button" title="App Settings" aria-label="Open App Settings" class="header-nav-inactive relative h-9 rounded-xl bg-[#161616] hover:bg-[#ff0022]/20 border border-[#2a2a2a] hover:border-[#ff0022]/50 text-gray-300 hover:text-[#ff0022] flex items-center justify-center transition active:scale-95">
         <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
         </svg>
       </button>
-    </div>
+    </nav>
   </header>
 
   <!-- ========================================== -->
   <!-- 2. MAIN VIEW CONTAINER                     -->
   <!-- ========================================== -->
-  <main class="flex-1 min-h-0 relative overflow-y-auto overflow-x-hidden overscroll-y-contain no-scroll flex flex-col bg-[#0a0a0a] safe-pb pb-28" style="-webkit-overflow-scrolling: touch;">
+  <main class="flex-1 min-h-0 relative z-10 overflow-y-auto overflow-x-hidden overscroll-y-contain no-scroll flex flex-col bg-[#0a0a0a] safe-pb pb-28" style="-webkit-overflow-scrolling: touch;">
     
     <!-- ========================================== -->
     <!-- TAB A: PLAYER VIEW                         -->
@@ -557,8 +760,8 @@
               </button>
             </div>
 
-            <!-- Settings Navigation Tabs (4 clean icon-only categories) -->
-            <div class="grid grid-cols-4 border-b border-[#222222] px-2 bg-[#101010] shrink-0">
+            <!-- Settings Navigation Tabs (5 clean icon-only categories: General, Player/Subs, Audio/Gestures, Themes, About) -->
+            <div class="grid grid-cols-5 border-b border-[#222222] px-2 bg-[#101010] shrink-0">
               <button id="setTabGeneral" type="button" data-tab-key="general" title="General" aria-label="General" class="settings-tab-btn py-3 flex items-center justify-center text-[#ff0022] border-b-2 border-[#ff0022] transition">
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
@@ -572,6 +775,11 @@
               <button id="setTabAudioGestures" type="button" data-tab-key="audioGestures" title="Audio & Gestures" aria-label="Audio & Gestures" class="settings-tab-btn py-3 flex items-center justify-center text-gray-400 hover:text-white border-b-2 border-transparent transition">
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                </svg>
+              </button>
+              <button id="setTabThemes" type="button" data-tab-key="themes" title="Themes & Wallpaper" aria-label="Themes and Wallpaper" class="settings-tab-btn py-3 flex items-center justify-center text-gray-400 hover:text-white border-b-2 border-transparent transition">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>
                 </svg>
               </button>
               <button id="setTabAbout" type="button" data-tab-key="about" title="About & Updates" aria-label="About & Updates" class="settings-tab-btn py-3 flex items-center justify-center text-gray-400 hover:text-white border-b-2 border-transparent transition">
@@ -886,7 +1094,78 @@
                 </div>
               </div>
 
-              <!-- TAB 4: ABOUT & UPDATES -->
+              <!-- TAB 4: THEMES & FULL-SCREEN WALLPAPER -->
+              <div id="settingsContentThemes" class="settings-pane hidden space-y-3.5">
+                <!-- Dark / Light Appearance Toggle -->
+                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2.5">
+                  <div>
+                    <span class="text-gray-200 font-bold block" data-i18n="themeModeTitle">Appearance Mode</span>
+                    <span class="text-[10px] text-gray-400" data-i18n="themeModeDesc">Switch smoothly between Dark and Light mode across all screens</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button id="themeDarkBtn" type="button" class="py-2.5 px-3 rounded-xl font-bold text-center border transition flex items-center justify-center space-x-2 bg-[#ff0022] text-white border-[#ff0022]">
+                      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                      </svg>
+                      <span>Dark Mode</span>
+                    </button>
+                    <button id="themeLightBtn" type="button" class="py-2.5 px-3 rounded-xl font-bold text-center border transition flex items-center justify-center space-x-2 bg-[#222222] text-gray-300 border-[#333333] hover:text-white">
+                      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                      </svg>
+                      <span>Light Mode</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Custom Full-Screen Gallery Background Wallpaper -->
+                <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <span class="text-gray-200 font-bold block" data-i18n="wallpaperTitle">Full-Screen Custom Wallpaper</span>
+                      <span class="text-[10px] text-gray-400" data-i18n="wallpaperDesc">Displays behind the entire app with translucent frosted glass cards</span>
+                    </div>
+                  </div>
+
+                  <input type="file" id="wallpaperFileInput" accept="image/*" class="hidden">
+
+                  <div id="wallpaperPreviewWrap" class="hidden flex items-center gap-3 p-2 rounded-xl bg-[#131313] border border-[#2a2a2a]">
+                    <img id="wallpaperPreviewImg" src="" alt="Wallpaper preview" class="w-16 h-11 rounded-lg object-cover border border-white/15 shrink-0" />
+                    <div class="min-w-0 flex-1">
+                      <p class="text-[11px] font-bold text-gray-200 truncate">Custom Gallery Wallpaper Active</p>
+                      <p class="text-[10px] text-gray-400 truncate">Frosted glass cards enabled</p>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-2">
+                    <button id="chooseWallpaperBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-[#ff0022] hover:bg-[#e0001e] text-white text-xs font-black flex items-center justify-center space-x-1.5 shadow-md shadow-[#ff0022]/25 active:scale-95 transition">
+                      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                      </svg>
+                      <span>Choose Wallpaper from Gallery</span>
+                    </button>
+                    <button id="removeWallpaperBtn" type="button" class="hidden py-2.5 px-3 rounded-xl bg-[#222222] hover:bg-red-500/20 border border-[#333333] hover:border-red-500/40 text-gray-300 hover:text-red-400 text-xs font-bold active:scale-95 transition shrink-0">
+                      Remove Wallpaper
+                    </button>
+                  </div>
+
+                  <!-- Adaptive Readability Background Dim / Tint Overlay Slider -->
+                  <div class="pt-2 border-t border-[#262626] space-y-1.5">
+                    <div class="flex items-center justify-between">
+                      <span class="text-gray-200 font-bold" data-i18n="wallpaperTintTitle">Background Dim / Tint Overlay</span>
+                      <span id="wallpaperDimVal" class="text-xs font-mono font-black text-[#ff0022]">45%</span>
+                    </div>
+                    <input type="range" id="wallpaperDimSlider" min="0" max="90" step="2" value="45" class="w-full">
+                    <div class="flex justify-between text-[9px] text-gray-400 font-mono">
+                      <span>0% (Vivid)</span>
+                      <span>45% (Balanced)</span>
+                      <span>90% (High Contrast)</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 5: ABOUT & UPDATES -->
               <div id="settingsContentAbout" class="settings-pane hidden space-y-3.5">
                 <div class="bg-[#1a1a1a] p-4 rounded-xl border border-[#262626] space-y-3">
                   <div class="flex items-center justify-between gap-3">
@@ -952,7 +1231,7 @@
       <!-- Action Panel Below Player -->
       <div class="px-4 py-3 flex flex-col space-y-3 bg-[#0a0a0a]">
         <input type="file" id="videoFileInput" accept="video/*,audio/*,.mp4,.mkv,.webm,.mov,.m4v,.ts,.mp3,.wav,.m4a,.flac" class="hidden" multiple>
-        <button id="continueWatchingCard" type="button" class="hidden w-full text-left flex items-center justify-between bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/60 px-3.5 py-2.5 rounded-2xl shadow-md active:scale-[0.99] transition group">
+        <button id="continueWatchingCard" type="button" class="frosted-surface hidden w-full text-left flex items-center justify-between bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/60 px-3.5 py-2.5 rounded-2xl shadow-md active:scale-[0.99] transition group">
           <div class="flex items-center space-x-3 min-w-0 flex-1">
             <div class="w-9 h-9 rounded-full bg-[#ff0022] flex items-center justify-center text-white shrink-0 shadow-md shadow-[#ff0022]/30 group-hover:scale-105 transition">
               <svg class="w-4 h-4 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
@@ -968,29 +1247,29 @@
 
         <!-- Quick Status -->
         <div class="grid grid-cols-4 gap-2 text-center">
-          <div class="bg-[#141414] border border-[#242424] p-2 rounded-xl flex flex-col items-center">
+          <div class="frosted-surface bg-[#141414] border border-[#242424] p-2 rounded-xl flex flex-col items-center">
             <span class="text-[9px] text-gray-400 uppercase font-semibold" data-i18n="audioBoost">Audio Boost</span>
             <span id="quickBoostVal" class="text-xs font-bold text-[#ff0022] mt-0.5">100%</span>
           </div>
 
-          <div class="bg-[#141414] border border-[#242424] p-2 rounded-xl flex flex-col items-center">
+          <div class="frosted-surface bg-[#141414] border border-[#242424] p-2 rounded-xl flex flex-col items-center">
             <span class="text-[9px] text-gray-400 uppercase font-semibold" data-i18n="eqPreset">EQ Preset</span>
             <span id="quickEqVal" class="text-xs font-bold text-gray-200 mt-0.5">Standard</span>
           </div>
 
-          <div class="bg-[#141414] border border-[#242424] p-2 rounded-xl flex flex-col items-center">
+          <div class="frosted-surface bg-[#141414] border border-[#242424] p-2 rounded-xl flex flex-col items-center">
             <span class="text-[9px] text-gray-400 uppercase font-semibold" data-i18n="subtitles">Subtitles</span>
             <span id="quickSubVal" class="text-xs font-bold text-gray-200 mt-0.5">Off</span>
           </div>
 
-          <div class="bg-[#141414] border border-[#242424] p-2 rounded-xl flex flex-col items-center">
+          <div class="frosted-surface bg-[#141414] border border-[#242424] p-2 rounded-xl flex flex-col items-center">
             <span class="text-[9px] text-gray-400 uppercase font-semibold" data-i18n="orientation">Orientation</span>
             <span id="quickOrientVal" class="text-xs font-bold text-gray-200 mt-0.5">0°</span>
           </div>
         </div>
 
         <!-- Active Playing Queue -->
-        <div id="playlistContainer" class="hidden bg-[#141414] border border-[#242424] rounded-2xl p-3 text-xs space-y-2">
+        <div id="playlistContainer" class="frosted-surface hidden bg-[#141414] border border-[#242424] rounded-2xl p-3 text-xs space-y-2">
           <div class="flex items-center justify-between text-gray-300 font-bold border-b border-[#222222] pb-1.5">
             <span class="text-white flex items-center space-x-1.5">
               <span class="w-2 h-2 rounded-full bg-[#ff0022]"></span>
@@ -1127,14 +1406,13 @@
         </div>
       </div>
 
-      <!-- Folder Drill-Down Back Header -->
+      <!-- Folder Drill-Down Back Header (Compact Icon-Only Back Button) -->
       <div id="folderDetailHeader" class="hidden flex items-center justify-between bg-[#141414] border border-[#262626] rounded-2xl px-3 py-2.5 gap-2">
         <div class="flex items-center space-x-2.5 min-w-0">
-          <button id="backToFoldersBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-[#1e1e1e] hover:bg-[#ff0022] border border-[#333333] text-gray-100 text-[11px] font-bold flex items-center space-x-1 transition active:scale-95 shrink-0">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/>
+          <button id="backToFoldersBtn" type="button" title="Back to Folders" aria-label="Back to Folders" class="w-9 h-9 rounded-xl bg-[#1e1e1e] hover:bg-[#ff0022] border border-[#333333] text-gray-100 hover:text-white flex items-center justify-center transition active:scale-95 shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
             </svg>
-            <span>Folders</span>
           </button>
           <div class="min-w-0">
             <h3 id="folderDetailTitle" class="text-xs sm:text-sm font-black text-white truncate">Folder</h3>
@@ -1144,7 +1422,7 @@
       </div>
 
       <!-- Empty Library Notice -->
-      <div id="emptyFolderNotice" class="text-center py-16 text-gray-500 text-xs space-y-3">
+      <div id="emptyFolderNotice" class="text-center py-16 text-gray-500 text-xs space-y-3 rounded-2xl">
         <div class="w-16 h-16 rounded-2xl bg-[#141414] border border-[#242424] flex items-center justify-center mx-auto text-gray-600">
           <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
@@ -1163,19 +1441,22 @@
       <div id="foldersVideosList" class="space-y-2 pb-4 hidden"></div>
     </section>
 
-    <!-- Shared Floating Three-Dots Media Card Action Menu (Fixed positioning avoids card overflow clipping) -->
-    <div id="mediaCardActionMenu" class="hidden fixed z-[70] w-48 bg-[#161616] border border-[#2e2e2e] rounded-2xl p-1.5 shadow-2xl space-y-0.5">
-      <button id="mediaCardLockBtn" type="button" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-gray-200 hover:bg-amber-500/15 hover:text-amber-300 flex items-center space-x-2.5 transition">
-        <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <!-- Compact Icon-Only Three-Dots Media Card Action Popover (Favorite, Lock, Delete) -->
+    <div id="mediaCardActionMenu" class="hidden fixed z-[70] bg-[#161616] border border-[#2e2e2e] rounded-2xl p-1.5 shadow-2xl flex items-center gap-1">
+      <button id="mediaCardFavBtn" type="button" title="Favorite / Bookmark" aria-label="Favorite or Bookmark" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-amber-500/20 border border-transparent hover:border-amber-400/50 text-gray-300 hover:text-amber-400 flex items-center justify-center transition active:scale-90">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+        </svg>
+      </button>
+      <button id="mediaCardLockBtn" type="button" title="Move to Private Vault" aria-label="Move to Private Vault" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-amber-500/20 border border-transparent hover:border-amber-400/50 text-amber-400 flex items-center justify-center transition active:scale-90">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
         </svg>
-        <span id="mediaCardLockLabel">Move to Private Vault</span>
       </button>
-      <button id="mediaCardDeleteBtn" type="button" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-gray-200 hover:bg-red-500/15 hover:text-red-400 flex items-center space-x-2.5 transition">
-        <svg class="w-4 h-4 text-red-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <button id="mediaCardDeleteBtn" type="button" title="Delete" aria-label="Delete" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-red-500/20 border border-transparent hover:border-red-500/50 text-red-400 flex items-center justify-center transition active:scale-90">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
         </svg>
-        <span>Delete</span>
       </button>
     </div>
 
@@ -1681,9 +1962,9 @@
   <!-- Speed-Dial Backdrop (tap outside to collapse) -->
   <div id="speedDialBackdrop" class="fixed inset-0 z-[38] bg-black/50 backdrop-blur-[2px] opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
-  <!-- Animated Expandable Floating Action Menu (Speed-Dial FAB) -->
-  <div id="speedDialContainer" style="bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)); right: calc(1.25rem + env(safe-area-inset-right, 0px));" class="fixed z-40 flex flex-col items-end gap-3">
-    <div id="speedDialMenu" class="speed-dial-menu flex flex-col items-end gap-2.5 mb-0.5">
+  <!-- Animated Expandable Floating Action Menu (Speed-Dial FAB: pointer-events-none wrapper prevents right-edge scroll blocking) -->
+  <div id="speedDialContainer" style="bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)); right: calc(1.25rem + env(safe-area-inset-right, 0px));" class="fixed z-40 flex flex-col items-end gap-3 pointer-events-none">
+    <div id="speedDialMenu" class="speed-dial-menu flex flex-col items-end gap-2.5 mb-0.5 pointer-events-none">
       <!-- 1. Now Playing / Player -->
       <div class="speed-dial-item flex items-center gap-2.5">
         <span class="px-3 py-1 rounded-full bg-[#141414]/95 border border-[#ff0022]/40 text-xs font-bold text-white shadow-lg whitespace-nowrap">Now Playing</span>
@@ -1734,8 +2015,8 @@
       </div>
     </div>
 
-    <!-- Master Speed-Dial Toggle Button -->
-    <button id="speedDialToggleBtn" type="button" aria-expanded="false" aria-controls="speedDialMenu" title="Quick Actions" aria-label="Toggle Quick Actions Menu" class="w-14 h-14 rounded-full bg-[#ff0022] hover:bg-[#e0001e] border border-white/25 text-white shadow-[0_0_24px_rgba(255,0,34,0.65)] flex items-center justify-center active:scale-90 transition-all duration-200 cursor-pointer focus:outline-none">
+    <!-- Master Speed-Dial Toggle Button (strictly pointer-events-auto) -->
+    <button id="speedDialToggleBtn" type="button" aria-expanded="false" aria-controls="speedDialMenu" title="Quick Actions" aria-label="Toggle Quick Actions Menu" class="pointer-events-auto w-14 h-14 rounded-full bg-[#ff0022] hover:bg-[#e0001e] border border-white/25 text-white shadow-[0_0_24px_rgba(255,0,34,0.65)] flex items-center justify-center active:scale-90 transition-all duration-200 cursor-pointer focus:outline-none">
       <svg id="speedDialToggleIcon" class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M12 5v14m7-7H5"/>
       </svg>
@@ -2353,7 +2634,13 @@
         tabGeneral: "General",
         tabPlayerSubs: "Player & Subtitles",
         tabAudioGestures: "Audio & Gestures",
+        tabThemes: "Themes & Wallpaper",
         tabAbout: "About & Updates",
+        themeModeTitle: "Appearance Mode",
+        themeModeDesc: "Switch smoothly between Dark and Light mode across all screens",
+        wallpaperTitle: "Full-Screen Custom Wallpaper",
+        wallpaperDesc: "Displays behind the entire app with translucent frosted glass cards",
+        wallpaperTintTitle: "Background Dim / Tint Overlay",
         gesturesTitle: "Touch Gesture Controls",
         gestureScrubTitle: "Horizontal Timeline Scrubbing",
         gestureScrubDesc: "Swipe horizontally across the video to scrub timeline",
@@ -2449,7 +2736,13 @@
         tabGeneral: "සාමාන්‍ය (General)",
         tabPlayerSubs: "ධාවකය සහ උපසිරැසි",
         tabAudioGestures: "ශබ්දය සහ ස්පර්ශ පාලක",
+        tabThemes: "තේමා සහ පසුබිම (Themes)",
         tabAbout: "යාවත්කාලීන (Updates)",
+        themeModeTitle: "පෙනුම (Appearance Mode)",
+        themeModeDesc: "අඳුරු (Dark) හෝ ආලෝක (Light) තේමාව තෝරන්න",
+        wallpaperTitle: "පූර්ණ-තිර පසුබිම් රූපය (Wallpaper)",
+        wallpaperDesc: "යෙදුම පුරාම පසුබිම් රූපය සමඟ වීදුරු කාඩ්පත් පෙනුම ලබාදෙයි",
+        wallpaperTintTitle: "පසුබිම් අඳුරු/ආලෝක පාලනය (Tint)",
         gesturesTitle: "ස්පර්ශ සංඥා පාලක (Gestures)",
         gestureScrubTitle: "තිරස් කාලරේඛා ස්වයිප් පාලනය",
         gestureScrubDesc: "වීඩියෝව ඉදිරියට හෝ පසුපසට ගෙන යාමට තිරස්ව ස්වයිප් කරන්න",
@@ -2706,6 +2999,7 @@
 
     // Navigation & Views
     const tabFoldersBtn = document.getElementById('tabFoldersBtn');
+    const tabNewVideosBtn = document.getElementById('tabNewVideosBtn');
     const tabBookmarksBtn = document.getElementById('tabBookmarksBtn');
     const tabHistoryBtn = document.getElementById('tabHistoryBtn');
     const fabPlayerBtn = document.getElementById('fabPlayerBtn');
@@ -2718,11 +3012,12 @@
     const foldersView = document.getElementById('foldersView');
     const historyView = document.getElementById('historyView');
     const foldersCountBadge = document.getElementById('foldersCountBadge');
+    const newVideosCountBadge = document.getElementById('newVideosCountBadge');
     const bookmarksCountBadge = document.getElementById('bookmarksCountBadge');
     const historyBadge = document.getElementById('historyBadge');
     const mediaCardActionMenu = document.getElementById('mediaCardActionMenu');
+    const mediaCardFavBtn = document.getElementById('mediaCardFavBtn');
     const mediaCardLockBtn = document.getElementById('mediaCardLockBtn');
-    const mediaCardLockLabel = document.getElementById('mediaCardLockLabel');
     const mediaCardDeleteBtn = document.getElementById('mediaCardDeleteBtn');
     const launchAudioEditorBtn = document.getElementById('launchAudioEditorBtn');
     const audioEditorModal = document.getElementById('audioEditorModal');
@@ -2836,10 +3131,12 @@
     const setTabGeneral = document.getElementById('setTabGeneral');
     const setTabPlayerSubs = document.getElementById('setTabPlayerSubs');
     const setTabAudioGestures = document.getElementById('setTabAudioGestures');
+    const setTabThemes = document.getElementById('setTabThemes');
     const setTabAbout = document.getElementById('setTabAbout');
     const settingsContentGeneral = document.getElementById('settingsContentGeneral');
     const settingsContentPlayerSubs = document.getElementById('settingsContentPlayerSubs');
     const settingsContentAudioGestures = document.getElementById('settingsContentAudioGestures');
+    const settingsContentThemes = document.getElementById('settingsContentThemes');
     const settingsContentAbout = document.getElementById('settingsContentAbout');
     const settingsTabBtns = document.querySelectorAll('.settings-tab-btn');
     const settingsPanes = document.querySelectorAll('.settings-pane');
@@ -2992,11 +3289,35 @@
     const ALL_VIDEOS_TAB = '__ALL_VIDEOS__';
     const ALL_AUDIO_TAB = '__ALL_AUDIO__';
     const ALL_BOOKMARKS_TAB = '__BOOKMARKS__';
+    const ALL_NEW_VIDEOS_TAB = '__NEW_VIDEOS__';
+    const NEW_VIDEOS_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
     const BOOKMARKS_STORAGE_KEY = 'bunny_bookmarks';
     const LAYOUT_STORAGE_KEY = 'bunny_library_layout';
     let pendingDeleteItem = null;
     let pendingDeleteItems = [];
     let bookmarksCache = null;
+
+    function getNewVideosLast7Days() {
+      const cutoff = Date.now() - NEW_VIDEOS_WINDOW_MS;
+      return getVisibleLibraryVideos()
+        .filter(item => {
+          if (isAudioItem(item)) return false;
+          const mt = Number(item.mtime || item.file?.lastModified) || 0;
+          return mt >= cutoff;
+        })
+        .sort((a, b) => (Number(b.mtime || b.file?.lastModified) || 0) - (Number(a.mtime || a.file?.lastModified) || 0));
+    }
+
+    function updateHeaderNewVideosBadge() {
+      if (!newVideosCountBadge) return;
+      const count = getNewVideosLast7Days().length;
+      newVideosCountBadge.textContent = count;
+      newVideosCountBadge.classList.toggle('hidden', count === 0);
+      if (state.folderViewMode === 'new-videos' && folderTabsBar) {
+        const dropCountEl = document.getElementById('mediaTypeDropdownActiveCount');
+        if (dropCountEl) dropCountEl.textContent = String(count);
+      }
+    }
 
     function loadBookmarks() {
       if (Array.isArray(bookmarksCache)) return bookmarksCache;
@@ -3063,24 +3384,18 @@
       if (!foldersVideosList || !item) return;
       const targetKey = getMediaItemKey(item);
       if (!targetKey) return;
-      const cards = foldersVideosList.querySelectorAll('[data-item-key]');
-      cards.forEach(card => {
-        if (card.getAttribute('data-item-key') !== targetKey) return;
-        if (state.folderViewMode === 'bookmarks' && !added) {
-          card.remove();
-          return;
-        }
-        const btn = card.querySelector('.bookmark-media-btn');
-        if (btn) applyBookmarkButtonVisual(btn, added);
-      });
       if (state.folderViewMode === 'bookmarks' && !added) {
+        const cards = foldersVideosList.querySelectorAll('[data-item-key]');
+        cards.forEach(card => {
+          if (card.getAttribute('data-item-key') === targetKey) card.remove();
+        });
         currentDisplayedMediaList = currentDisplayedMediaList.filter(v => getMediaItemKey(v) !== targetKey);
         state.playlist = [...currentDisplayedMediaList];
         const remaining = currentDisplayedMediaList.length;
         if (folderVideosCountLabel) folderVideosCountLabel.textContent = `${remaining} items`;
         if (folderToolbarCountSummary) folderToolbarCountSummary.textContent = `${remaining} item${remaining === 1 ? '' : 's'}`;
         if (remaining === 0) {
-          foldersVideosList.innerHTML = `<div class="text-center py-10 text-gray-500 text-xs">No favorite videos or audio yet. Tap the ★ star icon on any thumbnail or inside the player.</div>`;
+          foldersVideosList.innerHTML = `<div class="text-center py-10 text-gray-500 text-xs">No favorite videos or audio yet. Tap ⋮ on any item and press ★ to save it here.</div>`;
         }
       }
     }
@@ -4072,9 +4387,11 @@
 
     function renderFolderTabs() {
       updateHeaderFavoritesBadge();
+      updateHeaderNewVideosBadge();
       if (!folderTabsBar) return;
       const visible = getVisibleLibraryVideos();
       const bookmarkCount = getBookmarkedMediaItems().length;
+      const newVideosCount = getNewVideosLast7Days().length;
       if (visible.length === 0 && (state.folderVideos || []).length === 0 && bookmarkCount === 0) {
         folderTabsBar.classList.add('hidden');
         folderTabsBar.innerHTML = '';
@@ -4112,6 +4429,7 @@
       ];
 
       const isFavMode = state.folderViewMode === 'bookmarks';
+      const isNewMode = state.folderViewMode === 'new-videos';
       const activeOpt = isFavMode
         ? {
             mode: 'bookmarks',
@@ -4120,7 +4438,15 @@
             count: bookmarkCount,
             pillIcon: '<svg class="w-3.5 h-3.5 shrink-0 text-amber-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.92 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.08-1.01L12 2z"/></svg>'
           }
-        : (options.find(o => o.mode === state.folderViewMode || (o.mode === 'folders' && state.folderViewMode === 'folder-detail')) || options[0]);
+        : isNewMode
+          ? {
+              mode: 'new-videos',
+              label: 'New Videos',
+              title: `New Videos (${newVideosCount})`,
+              count: newVideosCount,
+              pillIcon: '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>'
+            }
+          : (options.find(o => o.mode === state.folderViewMode || (o.mode === 'folders' && state.folderViewMode === 'folder-detail')) || options[0]);
 
       folderTabsBar.innerHTML = '';
 
@@ -4145,7 +4471,7 @@
       menu.className = 'hidden absolute left-0 top-10 z-50 w-44 bg-[#161616] border border-[#2e2e2e] rounded-2xl p-1.5 shadow-2xl space-y-0.5';
 
       options.forEach(opt => {
-        const isCurrent = !isFavMode && (state.folderViewMode === opt.mode || (opt.mode === 'folders' && state.folderViewMode === 'folder-detail'));
+        const isCurrent = !isFavMode && !isNewMode && (state.folderViewMode === opt.mode || (opt.mode === 'folders' && state.folderViewMode === 'folder-detail'));
         const optBtn = document.createElement('button');
         optBtn.type = 'button';
         optBtn.className = isCurrent
@@ -4167,8 +4493,9 @@
           state.selectedFolderTab = opt.mode === 'folders'
             ? ALL_FOLDERS_TAB
             : (opt.mode === 'all-audio' ? ALL_AUDIO_TAB : ALL_VIDEOS_TAB);
+          resetNavTabButtons();
           if (tabFoldersBtn) tabFoldersBtn.className = HEADER_ICON_ACTIVE;
-          if (tabBookmarksBtn) tabBookmarksBtn.className = HEADER_ICON_INACTIVE;
+          if (foldersView) foldersView.classList.remove('hidden');
           applyFolderFiltersAndRender();
         });
         menu.appendChild(optBtn);
@@ -4191,6 +4518,8 @@
       let list;
       if (mode === 'bookmarks') {
         list = getBookmarkedMediaItems();
+      } else if (mode === 'new-videos') {
+        list = getNewVideosLast7Days();
       } else {
         const visible = getVisibleLibraryVideos();
         list = visible.filter(item => {
@@ -4210,7 +4539,7 @@
         );
       }
 
-      const sortMode = state.folderSortMode || 'date-desc';
+      const sortMode = mode === 'new-videos' ? 'date-desc' : (state.folderSortMode || 'date-desc');
       list = [...list].sort((a, b) => {
         if (sortMode === 'name-asc') return (a.name || '').localeCompare(b.name || '', undefined, { numeric: true, sensitivity: 'base' });
         if (sortMode === 'name-desc') return (b.name || '').localeCompare(a.name || '', undefined, { numeric: true, sensitivity: 'base' });
@@ -4507,7 +4836,7 @@
       foldersVideosList.innerHTML = '';
       const grid = document.createElement('div');
       grid.className = isGrid
-        ? 'grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5'
+        ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3'
         : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5';
       foldersVideosList.appendChild(grid);
 
@@ -4523,21 +4852,21 @@
         card.type = 'button';
 
         if (isGrid) {
-          card.className = 'media-card-perf w-full text-center bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/60 rounded-2xl p-2.5 flex flex-col items-center justify-between transition active:scale-[0.97] group shadow-md';
+          card.className = 'media-card-perf w-full text-center bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/60 rounded-2xl p-3 flex flex-col items-center justify-between transition active:scale-[0.97] group shadow-md';
           card.innerHTML = `
-            <div class="w-full h-14 rounded-xl bg-[#100a0b] border border-[#2a171b] group-hover:border-[#ff0022]/50 overflow-hidden flex items-center justify-center relative">
+            <div class="folder-icon-tile w-full h-16 rounded-xl bg-[#100a0b] border border-[#2a171b] group-hover:border-[#ff0022]/50 overflow-hidden flex items-center justify-center relative">
               ${renderCrimsonFolderIconMarkup(true)}
               ${group.isHidden ? '<span class="absolute top-1 right-1 px-1 py-0.2 rounded bg-amber-500/20 border border-amber-500/40 text-[7px] font-black text-amber-300 uppercase">H</span>' : ''}
             </div>
             <div class="w-full mt-2 min-w-0">
-              <h4 class="text-[11px] font-black text-gray-100 group-hover:text-white leading-tight line-clamp-2 break-words">${escapeHtml(group.name)}</h4>
-              <p class="text-[9px] text-gray-400 font-bold mt-0.5 truncate">${group.items.length} item${group.items.length === 1 ? '' : 's'}</p>
+              <h4 class="text-xs font-black text-gray-100 group-hover:text-white leading-tight line-clamp-2 break-words">${escapeHtml(group.name)}</h4>
+              <p class="text-[10px] text-gray-400 font-bold mt-0.5 truncate">${group.items.length} item${group.items.length === 1 ? '' : 's'}${group.totalSize > 0 ? ' • ' + formatBytes(group.totalSize) : ''}</p>
             </div>
           `;
         } else {
           card.className = 'media-card-perf w-full text-left bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/60 rounded-2xl p-3 flex items-center space-x-3 transition active:scale-[0.98] group shadow-md';
           card.innerHTML = `
-            <div class="w-16 h-12 rounded-xl bg-[#100a0b] border border-[#2a171b] group-hover:border-[#ff0022]/50 overflow-hidden flex items-center justify-center shrink-0 transition">
+            <div class="folder-icon-tile w-16 h-12 rounded-xl bg-[#100a0b] border border-[#2a171b] group-hover:border-[#ff0022]/50 overflow-hidden flex items-center justify-center shrink-0 transition">
               ${renderCrimsonFolderIconMarkup(false)}
             </div>
             <div class="flex-1 min-w-0">
@@ -4592,19 +4921,33 @@
       if (mediaCardActionMenu) mediaCardActionMenu.classList.add('hidden');
     }
 
+    function updateMediaCardMenuFavVisual(active) {
+      if (!mediaCardFavBtn) return;
+      mediaCardFavBtn.classList.toggle('text-amber-400', active);
+      mediaCardFavBtn.classList.toggle('bg-amber-500/20', active);
+      mediaCardFavBtn.classList.toggle('border-amber-400/50', active);
+      mediaCardFavBtn.classList.toggle('text-gray-300', !active);
+      mediaCardFavBtn.classList.toggle('bg-white/5', !active);
+      mediaCardFavBtn.classList.toggle('border-transparent', !active);
+      mediaCardFavBtn.title = active ? 'Remove Favorite' : 'Add to Favorites';
+      const svg = mediaCardFavBtn.querySelector('svg');
+      if (svg) svg.setAttribute('fill', active ? 'currentColor' : 'none');
+    }
+
     function openMediaCardActionMenu(anchorBtn, item) {
       if (!mediaCardActionMenu || !anchorBtn || !item) return;
       closeMediaTypeDropdown();
       if (folderSortMenu) folderSortMenu.classList.add('hidden');
       activeCardMenuItem = item;
+      updateMediaCardMenuFavVisual(isItemBookmarked(item));
       const canMoveToVault = !!(item.isNativeFile && window.__bunnyNative && window.__bunnyNative.isNative());
-      if (mediaCardLockLabel) {
-        mediaCardLockLabel.textContent = canMoveToVault ? 'Move to Private Vault' : 'Private Vault (Android APK)';
+      if (mediaCardLockBtn) {
+        mediaCardLockBtn.title = canMoveToVault ? 'Move to Private Vault' : 'Private Vault (Android APK)';
       }
       mediaCardActionMenu.classList.remove('hidden');
       const rect = anchorBtn.getBoundingClientRect();
-      const menuW = mediaCardActionMenu.offsetWidth || 192;
-      const menuH = mediaCardActionMenu.offsetHeight || 96;
+      const menuW = mediaCardActionMenu.offsetWidth || 132;
+      const menuH = mediaCardActionMenu.offsetHeight || 48;
       const left = Math.max(8, Math.min(rect.right - menuW, window.innerWidth - menuW - 8));
       const top = (rect.bottom + 6 + menuH <= window.innerHeight - 8)
         ? rect.bottom + 6
@@ -4613,6 +4956,16 @@
       mediaCardActionMenu.style.top = `${top}px`;
     }
 
+    if (mediaCardFavBtn) {
+      mediaCardFavBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const target = activeCardMenuItem;
+        if (!target) return;
+        const added = toggleBookmarkItem(target);
+        updateMediaCardMenuFavVisual(added);
+        closeMediaCardActionMenu();
+      });
+    }
     if (mediaCardLockBtn) {
       mediaCardLockBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -4648,19 +5001,6 @@
       mainScrollEl.addEventListener('scroll', () => closeMediaCardActionMenu(), { passive: true });
     }
 
-    function applyBookmarkButtonVisual(btn, active) {
-      if (!btn) return;
-      btn.classList.toggle('text-amber-400', active);
-      btn.classList.toggle('border-amber-400/60', active);
-      btn.classList.toggle('bg-amber-500/25', active);
-      btn.classList.toggle('text-gray-200', !active);
-      btn.classList.toggle('border-white/20', !active);
-      btn.classList.toggle('bg-black/70', !active);
-      btn.title = active ? 'Remove Favorite' : 'Add to Favorites';
-      const svg = btn.querySelector('svg');
-      if (svg) svg.setAttribute('fill', active ? 'currentColor' : 'none');
-    }
-
     function renderFolderVideosList(videos, fromFilterEngine = false) {
       if (!foldersVideosList) return;
       closeMediaCardActionMenu();
@@ -4670,12 +5010,13 @@
       const totalLibraryCount = (state.folderVideos || []).length;
       const mode = state.folderViewMode || 'folders';
       const isBookmarksMode = mode === 'bookmarks';
+      const isNewMode = mode === 'new-videos';
 
-      if (!fromFilterEngine && (totalLibraryCount > 0 || isBookmarksMode)) {
+      if (!fromFilterEngine && (totalLibraryCount > 0 || isBookmarksMode || isNewMode)) {
         renderFolderTabs();
       }
 
-      if (totalLibraryCount === 0 && !isBookmarksMode) {
+      if (totalLibraryCount === 0 && !isBookmarksMode && !isNewMode) {
         currentDisplayedMediaList = [];
         if (emptyFolderNotice) emptyFolderNotice.classList.remove('hidden');
         if (folderDetailHeader) folderDetailHeader.classList.add('hidden');
@@ -4714,8 +5055,10 @@
 
       if (!videos || videos.length === 0) {
         const emptyMsg = isBookmarksMode
-          ? 'No favorite videos or audio yet. Tap the ★ star icon on any thumbnail or inside the player.'
-          : 'No matching media files found.';
+          ? 'No favorite videos or audio yet. Tap ⋮ on any item and press ★ to save it here.'
+          : isNewMode
+            ? 'No new videos added in the last 7 days.'
+            : 'No matching media files found.';
         foldersVideosList.innerHTML = `<div class="text-center py-10 text-gray-500 text-xs">${emptyMsg}</div>`;
         updateMultiSelectUI();
         return;
@@ -4725,7 +5068,7 @@
       const isGrid = state.libraryLayout === 'grid';
       const listContainer = document.createElement('div');
       listContainer.className = isGrid
-        ? 'grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2'
+        ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3'
         : 'space-y-2';
       foldersVideosList.appendChild(listContainer);
 
@@ -4738,42 +5081,38 @@
         const formattedDate = formatMediaDate(item.mtime || item.file?.lastModified || 0);
         const itemKey = getMediaItemKey(item);
         const isSelected = isMulti && state.selectedItemKeys.has(itemKey);
-        const bookmarked = isItemBookmarked(item);
         const cachedThumb = getCachedThumbnailSync(item);
+        const extUpper = (getFileExtension(item.name) || (isAudio ? 'AUDIO' : 'VIDEO')).toUpperCase();
+        const badgeText = item.size > 0 ? `${extUpper} • ${formatBytes(item.size)}` : extUpper;
 
         const card = document.createElement('div');
         card.setAttribute('data-item-key', itemKey);
 
-        const starBtnMarkup = `
-          <button type="button" class="bookmark-media-btn absolute top-1 left-1 z-10 w-6 h-6 rounded-full border ${bookmarked ? 'bg-amber-500/25 border-amber-400/60 text-amber-400' : 'bg-black/70 border-white/20 text-gray-200 hover:text-amber-300'} flex items-center justify-center transition active:scale-90" title="${bookmarked ? 'Remove Favorite' : 'Add to Favorites'}" aria-label="Favorite">
-            <svg class="w-3 h-3" fill="${bookmarked ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
-            </svg>
-          </button>
-        `;
-
         if (isGrid) {
-          card.className = `media-card-perf ${isSelected ? 'border-[#ff0022] bg-[#1b0e11]' : 'border-[#242424] bg-[#141414]'} hover:bg-[#1a1a1a] border hover:border-[#ff0022]/60 rounded-xl p-1.5 flex flex-col cursor-pointer transition active:scale-[0.98] group shadow-md overflow-hidden`;
+          card.className = `media-card-perf ${isSelected ? 'border-[#ff0022] bg-[#1b0e11]' : 'border-[#242424] bg-[#141414]'} hover:bg-[#1a1a1a] border hover:border-[#ff0022]/60 rounded-2xl p-2 flex flex-col cursor-pointer transition active:scale-[0.98] group shadow-md overflow-hidden`;
           card.innerHTML = `
-            <div class="video-thumb-preview relative w-full aspect-video rounded-lg bg-[#0c0c0c] border border-[#262626] overflow-hidden flex items-center justify-center shrink-0">
+            <div class="video-thumb-preview relative w-full aspect-video rounded-xl bg-[#0c0c0c] border border-[#262626] overflow-hidden flex items-center justify-center shrink-0">
               ${renderThumbnailMarkup(item, cachedThumb, false, true, true)}
               ${isMulti ? `
-                <div class="select-check-box absolute top-1 left-1 z-10 w-4 h-4 rounded border-2 ${isSelected ? 'bg-[#ff0022] border-[#ff0022]' : 'bg-[#0d0d0d]/90 border-[#444444]'} flex items-center justify-center">
-                  <svg class="select-check-tick w-2.5 h-2.5 text-white ${isSelected ? 'opacity-100' : 'opacity-0'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="select-check-box absolute top-1.5 left-1.5 z-10 w-5 h-5 rounded-md border-2 ${isSelected ? 'bg-[#ff0022] border-[#ff0022]' : 'bg-[#0d0d0d]/90 border-[#444444]'} flex items-center justify-center">
+                  <svg class="select-check-tick w-3 h-3 text-white ${isSelected ? 'opacity-100' : 'opacity-0'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
                   </svg>
                 </div>
-              ` : starBtnMarkup}
-            </div>
-            <div class="mt-1.5 px-0.5 flex items-start justify-between gap-0.5 min-w-0">
-              <h4 class="text-[10px] sm:text-[11px] font-bold text-gray-100 group-hover:text-white leading-snug line-clamp-2 break-words flex-1 min-w-0">${escapeHtml(item.name)}</h4>
-              ${isMulti ? '' : `
-                <button type="button" class="card-more-btn w-5 h-6 -mr-1 rounded-md text-gray-400 hover:text-white hover:bg-white/10 flex items-center justify-center shrink-0 transition active:scale-90" title="More actions" aria-label="More actions">
+              ` : `
+                <span class="absolute top-1.5 left-1.5 z-10 px-1.5 py-0.5 rounded-md bg-black/75 border border-white/15 text-[9px] font-bold text-white leading-none backdrop-blur-sm">${escapeHtml(badgeText)}</span>
+                <button type="button" class="card-more-btn absolute top-1.5 right-1.5 z-10 w-7 h-7 rounded-full bg-black/70 hover:bg-black/90 border border-white/15 text-white flex items-center justify-center transition active:scale-90" title="More actions" aria-label="More actions">
                   <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M12 7a2 2 0 110-4 2 2 0 010 4zm0 7a2 2 0 110-4 2 2 0 010 4zm0 7a2 2 0 110-4 2 2 0 010 4z"/>
                   </svg>
                 </button>
               `}
+            </div>
+            <div class="mt-2 px-0.5 min-w-0">
+              <h4 class="text-xs font-bold text-gray-100 group-hover:text-white leading-snug line-clamp-2 break-words">${escapeHtml(item.name)}</h4>
+              <p class="text-[10px] text-gray-400 font-medium mt-0.5 truncate">
+                ${item.size > 0 ? formatBytes(item.size) : 'Device'}${formattedDate ? ` • ${escapeHtml(formattedDate)}` : ''}
+              </p>
             </div>
           `;
         } else {
@@ -4789,7 +5128,6 @@
               ` : ''}
               <div class="video-thumb-preview relative w-20 sm:w-24 h-12 sm:h-14 rounded-xl bg-[#0c0c0c] border border-[#262626] overflow-hidden flex items-center justify-center shrink-0 group-hover:border-[#ff0022]/60 transition">
                 ${renderThumbnailMarkup(item, cachedThumb, false, true, false)}
-                ${isMulti ? '' : starBtnMarkup}
               </div>
 
               <div class="flex-1 min-w-0">
@@ -4822,14 +5160,6 @@
           observeLazyThumbnail(card, () => attachThumbnailLoader(thumbContainer, item, false, false, true, isGrid));
         }
 
-        const bookmarkBtn = card.querySelector('.bookmark-media-btn');
-        if (bookmarkBtn) {
-          bookmarkBtn.addEventListener('click', (ev) => {
-            ev.stopPropagation();
-            toggleBookmarkItem(item);
-          });
-        }
-
         const moreBtn = card.querySelector('.card-more-btn');
         if (moreBtn) {
           moreBtn.addEventListener('click', (ev) => {
@@ -4855,7 +5185,7 @@
         card.addEventListener('pointerdown', (ev) => {
           if (state.multiSelectMode) return;
           if (ev.button !== undefined && ev.button !== 0) return;
-          if (ev.target && ev.target.closest('.bookmark-media-btn, .card-more-btn')) return;
+          if (ev.target && ev.target.closest('.card-more-btn')) return;
           lpStartX = ev.clientX;
           lpStartY = ev.clientY;
           cancelLongPress();
@@ -6926,9 +7256,9 @@
     window.addEventListener('pagehide', () => saveWatchProgress());
     video.addEventListener('pause', () => saveWatchProgress());
 
-    // Navigation Switchers (Icon-Only Header + Speed-Dial FAB Menu)
-    const HEADER_ICON_INACTIVE = "relative w-9 h-9 rounded-xl bg-[#161616] hover:bg-[#1f1f1f] border border-[#2a2a2a] text-gray-300 hover:text-white flex items-center justify-center transition active:scale-95 shrink-0";
-    const HEADER_ICON_ACTIVE = "relative w-9 h-9 rounded-xl bg-[#ff0022]/15 border border-[#ff0022]/60 text-[#ff0022] flex items-center justify-center transition active:scale-95 shrink-0";
+    // Navigation Switchers (2-Row 5-Icon Header + Speed-Dial FAB Menu)
+    const HEADER_ICON_INACTIVE = "header-nav-inactive relative h-9 rounded-xl bg-[#161616] hover:bg-[#1f1f1f] border border-[#2a2a2a] text-gray-300 hover:text-white flex items-center justify-center transition active:scale-95";
+    const HEADER_ICON_ACTIVE = "relative h-9 rounded-xl bg-[#ff0022]/15 border border-[#ff0022]/60 text-[#ff0022] flex items-center justify-center transition active:scale-95";
     const FAB_PLAYER_INACTIVE = "w-12 h-12 rounded-full bg-[#181818] hover:bg-[#ff0022] border border-[#ff0022]/55 text-[#ff0022] hover:text-white shadow-xl flex items-center justify-center active:scale-90 transition cursor-pointer focus:outline-none";
     const FAB_PLAYER_ACTIVE = "w-12 h-12 rounded-full bg-[#ff0022] border border-white/40 text-white shadow-[0_0_16px_rgba(255,0,34,0.6)] flex items-center justify-center active:scale-90 transition cursor-pointer focus:outline-none";
 
@@ -6970,7 +7300,7 @@
     function resetNavTabButtons() {
       closeMediaCardActionMenu();
       closeMediaTypeDropdown();
-      [tabFoldersBtn, tabBookmarksBtn, tabHistoryBtn].forEach(btn => {
+      [tabFoldersBtn, tabNewVideosBtn, tabBookmarksBtn, tabHistoryBtn].forEach(btn => {
         if (btn) btn.className = HEADER_ICON_INACTIVE;
       });
       if (fabPlayerBtn) fabPlayerBtn.className = FAB_PLAYER_INACTIVE;
@@ -6994,7 +7324,7 @@
       resetNavTabButtons();
       if (tabFoldersBtn) tabFoldersBtn.className = HEADER_ICON_ACTIVE;
       if (foldersView) foldersView.classList.remove('hidden');
-      if (state.folderViewMode === 'bookmarks') {
+      if (state.folderViewMode === 'bookmarks' || state.folderViewMode === 'new-videos') {
         state.folderViewMode = state.lastLibraryFilterMode || 'folders';
         state.activeFolderName = null;
         state.selectedFolderTab = state.folderViewMode === 'folders'
@@ -7015,13 +7345,33 @@
       }
     }
 
+    function switchToNewVideosView() {
+      if (isFullscreen) exitFullscreen();
+      if (state.multiSelectMode) exitMultiSelectMode(true);
+      resetNavTabButtons();
+      if (tabNewVideosBtn) tabNewVideosBtn.className = HEADER_ICON_ACTIVE;
+      if (foldersView) foldersView.classList.remove('hidden');
+      if (state.folderViewMode !== 'bookmarks' && state.folderViewMode !== 'new-videos' && state.folderViewMode !== 'folder-detail') {
+        state.lastLibraryFilterMode = state.folderViewMode || 'folders';
+      }
+      state.folderViewMode = 'new-videos';
+      state.activeFolderName = null;
+      state.selectedFolderTab = ALL_NEW_VIDEOS_TAB;
+      if (isNativeAndroidApp()) {
+        state.manualLandscapeActive = false;
+        state.manualOrientationOverride = false;
+        window.__bunnyNative?.setOrientationMode?.('sensor_portrait');
+      }
+      applyFolderFiltersAndRender();
+    }
+
     function switchToBookmarksView() {
       if (isFullscreen) exitFullscreen();
       if (state.multiSelectMode) exitMultiSelectMode(true);
       resetNavTabButtons();
       if (tabBookmarksBtn) tabBookmarksBtn.className = HEADER_ICON_ACTIVE;
       if (foldersView) foldersView.classList.remove('hidden');
-      if (state.folderViewMode !== 'bookmarks' && state.folderViewMode !== 'folder-detail') {
+      if (state.folderViewMode !== 'bookmarks' && state.folderViewMode !== 'new-videos' && state.folderViewMode !== 'folder-detail') {
         state.lastLibraryFilterMode = state.folderViewMode || 'folders';
       }
       state.folderViewMode = 'bookmarks';
@@ -7051,6 +7401,7 @@
 
     if (fabPlayerBtn) fabPlayerBtn.addEventListener('click', switchToPlayerView);
     if (tabFoldersBtn) tabFoldersBtn.addEventListener('click', switchToFoldersView);
+    if (tabNewVideosBtn) tabNewVideosBtn.addEventListener('click', switchToNewVideosView);
     if (tabBookmarksBtn) tabBookmarksBtn.addEventListener('click', switchToBookmarksView);
     if (tabHistoryBtn) tabHistoryBtn.addEventListener('click', switchToHistoryView);
 
@@ -7266,9 +7617,9 @@
         const entries = groupBuckets[key];
         if (!entries || entries.length === 0) return;
 
-        // Group Header (solid background without heavy backdrop-blur for 60fps scroll)
+        // Group Header (frosted-glass friendly without heavy card blur)
         const grpHeader = document.createElement('div');
-        grpHeader.className = "sticky top-0 z-10 bg-[#0a0a0a]/95 pt-3 pb-1.5 px-1 flex items-center space-x-2";
+        grpHeader.className = "history-group-header sticky top-0 z-10 bg-[#0a0a0a]/95 pt-3 pb-1.5 px-1 flex items-center space-x-2";
         grpHeader.innerHTML = `
           <span class="w-1.5 h-1.5 rounded-full bg-[#ff0022]"></span>
           <span class="text-[11px] font-black text-gray-300 uppercase tracking-wider">${groupLabels[key] || key}</span>
@@ -7278,7 +7629,7 @@
 
         entries.forEach(({ item, idx }) => {
           const card = document.createElement('div');
-          card.className = "bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/50 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 cursor-pointer transition active:scale-[0.99] group shadow-md overflow-hidden";
+          card.className = "history-card-glass media-card-perf bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/50 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 cursor-pointer transition active:scale-[0.99] group shadow-md overflow-hidden";
           card.innerHTML = `
             <div class="flex items-center gap-3 flex-1 min-w-0">
               <div class="video-thumb-preview relative w-16 h-11 sm:w-24 sm:h-14 rounded-xl bg-[#0c0c0c] border border-[#262626] overflow-hidden flex items-center justify-center shrink-0 group-hover:border-[#ff0022]/60 transition">
@@ -7890,6 +8241,7 @@
       general: { key: 'tabGeneral', fallback: 'General' },
       playerSubs: { key: 'tabPlayerSubs', fallback: 'Player & Subtitles' },
       audioGestures: { key: 'tabAudioGestures', fallback: 'Audio & Gestures' },
+      themes: { key: 'tabThemes', fallback: 'Themes & Wallpaper' },
       about: { key: 'tabAbout', fallback: 'About & Updates' }
     };
 
@@ -7903,6 +8255,7 @@
         [setTabGeneral, 'general'],
         [setTabPlayerSubs, 'playerSubs'],
         [setTabAudioGestures, 'audioGestures'],
+        [setTabThemes, 'themes'],
         [setTabAbout, 'about']
       ];
       btnMap.forEach(([btn, key]) => {
@@ -7933,6 +8286,8 @@
         setSettingsTab(setTabPlayerSubs, settingsContentPlayerSubs, 'playerSubs');
       } else if (tabKey === 'audioGestures' && setTabAudioGestures && settingsContentAudioGestures) {
         setSettingsTab(setTabAudioGestures, settingsContentAudioGestures, 'audioGestures');
+      } else if (tabKey === 'themes' && setTabThemes && settingsContentThemes) {
+        setSettingsTab(setTabThemes, settingsContentThemes, 'themes');
       } else if (tabKey === 'about' && setTabAbout && settingsContentAbout) {
         setSettingsTab(setTabAbout, settingsContentAbout, 'about');
         refreshAboutVersionUI();
@@ -7944,8 +8299,225 @@
     if (setTabGeneral && settingsContentGeneral) setTabGeneral.addEventListener('click', () => openSettingsTab('general'));
     if (setTabPlayerSubs && settingsContentPlayerSubs) setTabPlayerSubs.addEventListener('click', () => openSettingsTab('playerSubs'));
     if (setTabAudioGestures && settingsContentAudioGestures) setTabAudioGestures.addEventListener('click', () => openSettingsTab('audioGestures'));
+    if (setTabThemes && settingsContentThemes) setTabThemes.addEventListener('click', () => openSettingsTab('themes'));
     if (setTabAbout && settingsContentAbout) setTabAbout.addEventListener('click', () => openSettingsTab('about'));
     refreshSettingsTabTitle();
+
+    // ==============================================================
+    // THEME ENGINE: DARK / LIGHT MODE & FULL-SCREEN GALLERY WALLPAPER
+    // ==============================================================
+    const THEME_MODE_KEY = 'bunny_theme_mode';
+    const WALLPAPER_DIM_KEY = 'bunny_wallpaper_dim';
+    const WALLPAPER_FLAG_KEY = 'bunny_has_wallpaper';
+    const WALLPAPER_FALLBACK_KEY = 'bunny_wallpaper_fast';
+    const THEME_DB_NAME = 'BunnyThemesDB';
+    const THEME_STORE = 'settings';
+
+    const appWallpaperLayer = document.getElementById('appWallpaperLayer');
+    const appWallpaperTintLayer = document.getElementById('appWallpaperTintLayer');
+    const themeDarkBtn = document.getElementById('themeDarkBtn');
+    const themeLightBtn = document.getElementById('themeLightBtn');
+    const chooseWallpaperBtn = document.getElementById('chooseWallpaperBtn');
+    const removeWallpaperBtn = document.getElementById('removeWallpaperBtn');
+    const wallpaperFileInput = document.getElementById('wallpaperFileInput');
+    const wallpaperPreviewWrap = document.getElementById('wallpaperPreviewWrap');
+    const wallpaperPreviewImg = document.getElementById('wallpaperPreviewImg');
+    const wallpaperDimSlider = document.getElementById('wallpaperDimSlider');
+    const wallpaperDimVal = document.getElementById('wallpaperDimVal');
+
+    let activeThemeMode = localStorage.getItem(THEME_MODE_KEY) === 'light' ? 'light' : 'dark';
+    let activeWallpaperDim = Math.min(90, Math.max(0, Number(localStorage.getItem(WALLPAPER_DIM_KEY) ?? 45) || 45));
+    let activeWallpaperUrl = localStorage.getItem(WALLPAPER_FALLBACK_KEY) || '';
+
+    function openThemesDB() {
+      return new Promise((resolve) => {
+        try {
+          const req = indexedDB.open(THEME_DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(THEME_STORE)) {
+              db.createObjectStore(THEME_STORE, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+
+    async function saveWallpaperToDB(dataUrl) {
+      try {
+        localStorage.setItem(WALLPAPER_FLAG_KEY, dataUrl ? '1' : '0');
+        if (dataUrl && dataUrl.length < 1800000) {
+          localStorage.setItem(WALLPAPER_FALLBACK_KEY, dataUrl);
+        } else {
+          localStorage.removeItem(WALLPAPER_FALLBACK_KEY);
+        }
+      } catch (_) {}
+      try {
+        const db = await openThemesDB();
+        if (!db) return;
+        const tx = db.transaction(THEME_STORE, 'readwrite');
+        const store = tx.objectStore(THEME_STORE);
+        if (dataUrl) store.put({ id: 'wallpaper', dataUrl });
+        else store.delete('wallpaper');
+      } catch (_) {}
+    }
+
+    async function loadWallpaperFromDB() {
+      try {
+        const db = await openThemesDB();
+        if (!db) return null;
+        return new Promise((resolve) => {
+          const tx = db.transaction(THEME_STORE, 'readonly');
+          const req = tx.objectStore(THEME_STORE).get('wallpaper');
+          req.onsuccess = () => resolve(req.result?.dataUrl || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    function applyThemeAndWallpaper() {
+      const isLight = activeThemeMode === 'light';
+      const hasWp = !!activeWallpaperUrl;
+
+      document.documentElement.classList.toggle('dark', !isLight);
+      document.body.classList.toggle('theme-light', isLight);
+      document.body.classList.toggle('theme-dark', !isLight);
+      document.body.classList.toggle('has-wallpaper', hasWp);
+
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', isLight ? '#f3f4f6' : '#090909');
+
+      if (appWallpaperLayer && appWallpaperTintLayer) {
+        if (hasWp) {
+          appWallpaperLayer.style.backgroundImage = `url("${activeWallpaperUrl.replace(/"/g, '\\"')}")`;
+          appWallpaperLayer.classList.remove('hidden');
+          const alpha = (activeWallpaperDim / 100).toFixed(2);
+          appWallpaperTintLayer.style.backgroundColor = isLight
+            ? `rgba(248, 250, 252, ${alpha})`
+            : `rgba(0, 0, 0, ${alpha})`;
+          appWallpaperTintLayer.classList.remove('hidden');
+        } else {
+          appWallpaperLayer.style.backgroundImage = '';
+          appWallpaperLayer.classList.add('hidden');
+          appWallpaperTintLayer.classList.add('hidden');
+        }
+      }
+
+      if (themeDarkBtn && themeLightBtn) {
+        const activeCls = 'py-2.5 px-3 rounded-xl font-bold text-center border transition flex items-center justify-center space-x-2 bg-[#ff0022] text-white border-[#ff0022]';
+        const inactiveCls = 'py-2.5 px-3 rounded-xl font-bold text-center border transition flex items-center justify-center space-x-2 bg-[#222222] text-gray-300 border-[#333333] hover:text-white';
+        themeDarkBtn.className = !isLight ? activeCls : inactiveCls;
+        themeLightBtn.className = isLight ? activeCls : inactiveCls;
+      }
+
+      if (removeWallpaperBtn) removeWallpaperBtn.classList.toggle('hidden', !hasWp);
+      if (wallpaperPreviewWrap && wallpaperPreviewImg) {
+        wallpaperPreviewWrap.classList.toggle('hidden', !hasWp);
+        if (hasWp) wallpaperPreviewImg.src = activeWallpaperUrl;
+      }
+      if (wallpaperDimSlider) wallpaperDimSlider.value = String(activeWallpaperDim);
+      if (wallpaperDimVal) wallpaperDimVal.textContent = `${activeWallpaperDim}%`;
+    }
+
+    async function processGalleryWallpaperFile(file) {
+      if (!file) return null;
+      return new Promise((resolve) => {
+        const objUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const maxDim = 1600;
+            const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+            const w = Math.max(1, Math.round((img.naturalWidth || 1280) * scale));
+            const h = Math.max(1, Math.round((img.naturalHeight || 720) * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+              ctx.drawImage(img, 0, 0, w, h);
+              const out = canvas.toDataURL('image/jpeg', 0.84);
+              URL.revokeObjectURL(objUrl);
+              resolve(out);
+              return;
+            }
+          } catch (_) {}
+          URL.revokeObjectURL(objUrl);
+          const fr = new FileReader();
+          fr.onload = () => resolve(typeof fr.result === 'string' ? fr.result : null);
+          fr.onerror = () => resolve(null);
+          fr.readAsDataURL(file);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objUrl);
+          resolve(null);
+        };
+        img.src = objUrl;
+      });
+    }
+
+    if (themeDarkBtn) {
+      themeDarkBtn.addEventListener('click', () => {
+        activeThemeMode = 'dark';
+        try { localStorage.setItem(THEME_MODE_KEY, 'dark'); } catch (_) {}
+        applyThemeAndWallpaper();
+      });
+    }
+    if (themeLightBtn) {
+      themeLightBtn.addEventListener('click', () => {
+        activeThemeMode = 'light';
+        try { localStorage.setItem(THEME_MODE_KEY, 'light'); } catch (_) {}
+        applyThemeAndWallpaper();
+      });
+    }
+    if (chooseWallpaperBtn && wallpaperFileInput) {
+      chooseWallpaperBtn.addEventListener('click', () => wallpaperFileInput.click());
+      wallpaperFileInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        wallpaperFileInput.value = '';
+        if (!file) return;
+        const encoded = await processGalleryWallpaperFile(file);
+        if (!encoded) {
+          showToast('Could not load selected image');
+          return;
+        }
+        activeWallpaperUrl = encoded;
+        await saveWallpaperToDB(encoded);
+        applyThemeAndWallpaper();
+        showToast('Wallpaper applied across app!');
+      });
+    }
+    if (removeWallpaperBtn) {
+      removeWallpaperBtn.addEventListener('click', async () => {
+        activeWallpaperUrl = '';
+        await saveWallpaperToDB('');
+        applyThemeAndWallpaper();
+        showToast('Wallpaper removed');
+      });
+    }
+    if (wallpaperDimSlider) {
+      wallpaperDimSlider.addEventListener('input', (e) => {
+        activeWallpaperDim = Math.min(90, Math.max(0, Number(e.target.value) || 0));
+        try { localStorage.setItem(WALLPAPER_DIM_KEY, String(activeWallpaperDim)); } catch (_) {}
+        applyThemeAndWallpaper();
+      });
+    }
+
+    applyThemeAndWallpaper();
+    if (!activeWallpaperUrl && localStorage.getItem(WALLPAPER_FLAG_KEY) === '1') {
+      loadWallpaperFromDB().then((storedUrl) => {
+        if (storedUrl) {
+          activeWallpaperUrl = storedUrl;
+          applyThemeAndWallpaper();
+        }
+      });
+    }
 
     function closeRecycleBin() {
       if (recycleBinModal) recycleBinModal.classList.add('hidden');
@@ -9763,6 +10335,7 @@
     updateHistoryUI();
     updateRecycleBadgeUI(getRecycleBin().length);
     updateHeaderFavoritesBadge();
+    updateHeaderNewVideosBadge();
     hydrateCachedLibraryOnBoot();
     (() => {
       window.addEventListener('bunny-permissions-result', async (ev) => {
