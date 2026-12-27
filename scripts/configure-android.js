@@ -548,6 +548,7 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import com.getcapacitor.BridgeActivity;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.BufferedInputStream;
 import java.io.File;
@@ -560,7 +561,12 @@ import java.net.URL;
 import java.net.URLDecoder;
 import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class MainActivity extends BridgeActivity implements MediaPlaybackService.MediaCommandListener {
     private static final int MEDIA_PERMISSION_REQUEST_CODE = 4201;
@@ -578,6 +584,13 @@ public class MainActivity extends BridgeActivity implements MediaPlaybackService
     private volatile File pendingApkInstallFile = null;
     private volatile String pendingExternalMediaJson = null;
     private volatile long externalMediaSeq = 0L;
+    private final ConcurrentHashMap<String, String> pendingScanResults = new ConcurrentHashMap<>();
+    private static final Set<String> VIDEO_EXTS = new HashSet<>(Arrays.asList(
+        "mp4", "mkv", "webm", "mov", "m4v", "ts", "m2ts", "avi", "3gp", "ogv", "flv", "wmv", "mpeg", "mpg"
+    ));
+    private static final Set<String> AUDIO_EXTS = new HashSet<>(Arrays.asList(
+        "mp3", "wav", "m4a", "flac", "ogg", "aac", "opus", "weba"
+    ));
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -1307,6 +1320,49 @@ public class MainActivity extends BridgeActivity implements MediaPlaybackService
         }
 
         @JavascriptInterface
+        public void startMediaStoreScan(final boolean includeHidden, final String requestId) {
+            final String safeId = (requestId != null && !requestId.trim().isEmpty())
+                ? requestId.replaceAll("[^a-zA-Z0-9_-]", "")
+                : String.valueOf(System.currentTimeMillis());
+            new Thread(() -> {
+                String json = "[]";
+                boolean ok = false;
+                try {
+                    json = buildMediaStoreScanJson(includeHidden);
+                    ok = true;
+                } catch (Exception e) {
+                    json = "[]";
+                    ok = false;
+                }
+                pendingScanResults.put(safeId, json);
+                final boolean scanOk = ok;
+                runOnUiThread(() -> {
+                    if (MainActivity.this.bridge != null && MainActivity.this.bridge.getWebView() != null) {
+                        String js = "window.dispatchEvent(new CustomEvent('bunny-mediastore-scan-done', { detail: { id: '"
+                            + safeId + "', ok: " + scanOk + " } }));";
+                        MainActivity.this.bridge.getWebView().evaluateJavascript(js, null);
+                    }
+                });
+            }).start();
+        }
+
+        @JavascriptInterface
+        public String consumeMediaStoreScanResult(final String requestId) {
+            if (requestId == null) return "[]";
+            String removed = pendingScanResults.remove(requestId);
+            return removed != null ? removed : "[]";
+        }
+
+        @JavascriptInterface
+        public String scanMediaStore(final boolean includeHidden) {
+            try {
+                return buildMediaStoreScanJson(includeHidden);
+            } catch (Exception e) {
+                return "[]";
+            }
+        }
+
+        @JavascriptInterface
         public String getInitialExternalMedia() {
             String json = pendingExternalMediaJson;
             pendingExternalMediaJson = null;
@@ -1421,6 +1477,261 @@ public class MainActivity extends BridgeActivity implements MediaPlaybackService
                 }
             }).start();
         }
+    }
+
+    private boolean isProtectedMediaPath(String relPath) {
+        if (relPath == null || relPath.isEmpty()) return false;
+        String lower = relPath.toLowerCase(Locale.US);
+        String[] parts = lower.split("/");
+        for (String p : parts) {
+            if (".bunnyvault".equals(p) || "bunnyvault".equals(p)
+                || ".bunnybin".equals(p) || "bunnybin".equals(p)) {
+                return true;
+            }
+        }
+        return lower.equals("android/data")
+            || lower.startsWith("android/data/")
+            || lower.equals("android/obb")
+            || lower.startsWith("android/obb/")
+            || lower.equals("lost.dir")
+            || lower.startsWith("lost.dir/");
+    }
+
+    private boolean isHiddenMediaPath(String relPath) {
+        if (relPath == null || relPath.isEmpty()) return false;
+        String[] parts = relPath.split("/");
+        for (String p : parts) {
+            if (p != null && p.startsWith(".")) return true;
+        }
+        String lower = relPath.toLowerCase(Locale.US);
+        return lower.contains("/thumbnails/") || lower.startsWith("thumbnails/");
+    }
+
+    private String getLowerExtension(String name) {
+        if (name == null) return "";
+        int dot = name.lastIndexOf('.');
+        if (dot <= 0 || dot >= name.length() - 1) return "";
+        return name.substring(dot + 1).toLowerCase(Locale.US);
+    }
+
+    private String guessMimeFromExt(String ext, boolean isAudio) {
+        if ("mkv".equals(ext)) return "video/x-matroska";
+        if ("webm".equals(ext)) return isAudio ? "audio/webm" : "video/webm";
+        if ("mov".equals(ext)) return "video/quicktime";
+        if ("avi".equals(ext)) return "video/x-msvideo";
+        if ("ts".equals(ext) || "m2ts".equals(ext)) return "video/mp2t";
+        if ("mp3".equals(ext)) return "audio/mpeg";
+        if ("m4a".equals(ext)) return "audio/mp4";
+        if ("wav".equals(ext)) return "audio/wav";
+        if ("flac".equals(ext)) return "audio/flac";
+        if ("ogg".equals(ext) || "opus".equals(ext)) return "audio/ogg";
+        if ("aac".equals(ext)) return "audio/aac";
+        return isAudio ? "audio/mpeg" : "video/mp4";
+    }
+
+    private void appendMediaRecord(
+        JSONArray out,
+        Set<String> seenAbsLower,
+        String absPath,
+        String displayName,
+        long size,
+        long mtimeMs,
+        String mimeType,
+        boolean isAudio,
+        String rootPrefix,
+        boolean includeHidden
+    ) {
+        try {
+            if (absPath == null || absPath.isEmpty()) return;
+            String normalizedAbs = absPath.replace('\\\\', '/');
+            String key = normalizedAbs.toLowerCase(Locale.US);
+            if (seenAbsLower.contains(key)) return;
+
+            String relPath = normalizedAbs;
+            if (normalizedAbs.startsWith(rootPrefix)) {
+                relPath = normalizedAbs.substring(rootPrefix.length());
+            }
+            while (relPath.startsWith("/")) relPath = relPath.substring(1);
+            if (relPath.isEmpty()) return;
+
+            if (isProtectedMediaPath(relPath)) return;
+            boolean hidden = isHiddenMediaPath(relPath);
+            if (!includeHidden && hidden) return;
+
+            String name = (displayName != null && !displayName.trim().isEmpty()) ? displayName.trim() : "";
+            int slashIdx = relPath.lastIndexOf('/');
+            if (name.isEmpty()) {
+                name = slashIdx >= 0 ? relPath.substring(slashIdx + 1) : relPath;
+            }
+            if (name.isEmpty()) return;
+
+            String ext = getLowerExtension(name);
+            if (!VIDEO_EXTS.contains(ext) && !AUDIO_EXTS.contains(ext)) {
+                if (mimeType == null || (!mimeType.startsWith("video/") && !mimeType.startsWith("audio/"))) {
+                    return;
+                }
+            }
+
+            File f = new File(absPath);
+            if (!f.exists() || !f.isFile()) return;
+            long finalSize = size > 0 ? size : f.length();
+            long finalMtime = mtimeMs > 0 ? mtimeMs : f.lastModified();
+
+            String folder = "Internal Storage";
+            if (slashIdx > 0) {
+                String parentPath = relPath.substring(0, slashIdx);
+                int prevSlash = parentPath.lastIndexOf('/');
+                folder = prevSlash >= 0 ? parentPath.substring(prevSlash + 1) : parentPath;
+                if (folder.isEmpty()) folder = "Internal Storage";
+            }
+
+            String finalMime = (mimeType != null && !mimeType.isEmpty())
+                ? mimeType
+                : guessMimeFromExt(ext, isAudio || AUDIO_EXTS.contains(ext));
+
+            JSONObject obj = new JSONObject();
+            obj.put("name", name);
+            obj.put("size", finalSize);
+            obj.put("mtime", finalMtime);
+            obj.put("type", finalMime);
+            obj.put("folder", folder);
+            obj.put("relPath", relPath);
+            obj.put("uri", "file://" + normalizedAbs);
+            obj.put("isNativeFile", true);
+            obj.put("isHidden", hidden);
+            obj.put("isAudio", isAudio || AUDIO_EXTS.contains(ext));
+            out.put(obj);
+            seenAbsLower.add(key);
+        } catch (Exception ignored) {}
+    }
+
+    private void queryMediaStoreBucket(
+        JSONArray out,
+        Set<String> seenAbsLower,
+        Uri contentUri,
+        boolean isAudio,
+        String rootPrefix,
+        boolean includeHidden
+    ) {
+        Cursor cursor = null;
+        try {
+            String[] projection = new String[] {
+                MediaStore.MediaColumns.DATA,
+                MediaStore.MediaColumns.DISPLAY_NAME,
+                MediaStore.MediaColumns.SIZE,
+                MediaStore.MediaColumns.DATE_MODIFIED,
+                MediaStore.MediaColumns.MIME_TYPE
+            };
+            String sortOrder = MediaStore.MediaColumns.DATE_MODIFIED + " DESC";
+            cursor = getContentResolver().query(contentUri, projection, null, null, sortOrder);
+            if (cursor == null) return;
+
+            int dataIdx = cursor.getColumnIndex(MediaStore.MediaColumns.DATA);
+            int nameIdx = cursor.getColumnIndex(MediaStore.MediaColumns.DISPLAY_NAME);
+            int sizeIdx = cursor.getColumnIndex(MediaStore.MediaColumns.SIZE);
+            int modIdx = cursor.getColumnIndex(MediaStore.MediaColumns.DATE_MODIFIED);
+            int mimeIdx = cursor.getColumnIndex(MediaStore.MediaColumns.MIME_TYPE);
+
+            if (dataIdx < 0) return;
+
+            while (cursor.moveToNext()) {
+                String absPath = cursor.getString(dataIdx);
+                String name = nameIdx >= 0 ? cursor.getString(nameIdx) : "";
+                long size = sizeIdx >= 0 ? cursor.getLong(sizeIdx) : 0L;
+                long modSec = modIdx >= 0 ? cursor.getLong(modIdx) : 0L;
+                String mime = mimeIdx >= 0 ? cursor.getString(mimeIdx) : "";
+                appendMediaRecord(
+                    out,
+                    seenAbsLower,
+                    absPath,
+                    name,
+                    size,
+                    modSec > 0 ? modSec * 1000L : 0L,
+                    mime,
+                    isAudio,
+                    rootPrefix,
+                    includeHidden
+                );
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (cursor != null) {
+                try { cursor.close(); } catch (Exception ignored) {}
+            }
+        }
+    }
+
+    private void scanHiddenDirsNative(
+        File dir,
+        int depth,
+        boolean insideHiddenBranch,
+        String rootPrefix,
+        Set<String> seenAbsLower,
+        JSONArray out
+    ) {
+        if (depth > 5 || dir == null || !dir.isDirectory()) return;
+        File[] children = dir.listFiles();
+        if (children == null) return;
+
+        for (File child : children) {
+            if (child == null) continue;
+            String name = child.getName();
+            if (name == null || name.isEmpty() || ".".equals(name) || "..".equals(name)) continue;
+
+            String abs = child.getAbsolutePath().replace('\\\\', '/');
+            String rel = abs.startsWith(rootPrefix) ? abs.substring(rootPrefix.length()) : abs;
+            while (rel.startsWith("/")) rel = rel.substring(1);
+            if (isProtectedMediaPath(rel)) continue;
+
+            String lowerName = name.toLowerCase(Locale.US);
+            if (child.isDirectory()) {
+                if (".thumbnails".equals(lowerName) || "thumbnails".equals(lowerName)) continue;
+                boolean nextHidden = insideHiddenBranch || name.startsWith(".");
+                if (nextHidden || depth < 3) {
+                    scanHiddenDirsNative(child, depth + 1, nextHidden, rootPrefix, seenAbsLower, out);
+                }
+            } else if (child.isFile()) {
+                boolean isHiddenFile = insideHiddenBranch || name.startsWith(".");
+                if (!isHiddenFile) continue;
+                String ext = getLowerExtension(name);
+                boolean isVid = VIDEO_EXTS.contains(ext);
+                boolean isAud = AUDIO_EXTS.contains(ext);
+                if (!isVid && !isAud) continue;
+                appendMediaRecord(
+                    out,
+                    seenAbsLower,
+                    abs,
+                    name,
+                    child.length(),
+                    child.lastModified(),
+                    guessMimeFromExt(ext, isAud),
+                    isAud,
+                    rootPrefix,
+                    true
+                );
+            }
+        }
+    }
+
+    private String buildMediaStoreScanJson(boolean includeHidden) {
+        JSONArray out = new JSONArray();
+        Set<String> seenAbsLower = new HashSet<>();
+
+        File rootDir = new File("/storage/emulated/0");
+        if (!rootDir.exists()) {
+            rootDir = Environment.getExternalStorageDirectory();
+        }
+        String rootPrefix = rootDir != null ? rootDir.getAbsolutePath().replace('\\\\', '/') : "/storage/emulated/0";
+        if (!rootPrefix.endsWith("/")) rootPrefix = rootPrefix + "/";
+
+        queryMediaStoreBucket(out, seenAbsLower, MediaStore.Video.Media.EXTERNAL_CONTENT_URI, false, rootPrefix, includeHidden);
+        queryMediaStoreBucket(out, seenAbsLower, MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, true, rootPrefix, includeHidden);
+
+        if (includeHidden && rootDir != null && rootDir.exists()) {
+            scanHiddenDirsNative(rootDir, 0, false, rootPrefix, seenAbsLower, out);
+        }
+
+        return out.toString();
     }
 
     private void deleteCachedApks(File dir) {

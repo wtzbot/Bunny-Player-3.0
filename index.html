@@ -157,7 +157,15 @@
         <span id="foldersCountBadge" class="hidden absolute -top-1.5 -right-1.5 bg-[#ff0022] text-[9px] text-white font-black leading-none px-1 py-0.5 rounded-full min-w-[16px] text-center border border-[#0d0d0d] shadow">0</span>
       </button>
 
-      <!-- 2. Watch History Icon Button -->
+      <!-- 2. Favorites / Bookmarks Icon Button -->
+      <button id="tabBookmarksBtn" type="button" title="Favorites & Bookmarks" aria-label="Favorites and Bookmarks" class="relative w-9 h-9 rounded-xl bg-[#161616] hover:bg-[#1f1f1f] border border-[#2a2a2a] text-gray-300 hover:text-amber-300 flex items-center justify-center transition active:scale-95 shrink-0">
+        <svg class="w-[18px] h-[18px]" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2l2.92 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.08-1.01L12 2z"/>
+        </svg>
+        <span id="bookmarksCountBadge" class="hidden absolute -top-1.5 -right-1.5 bg-[#ff0022] text-[9px] text-white font-black leading-none px-1 py-0.5 rounded-full min-w-[16px] text-center border border-[#0d0d0d] shadow">0</span>
+      </button>
+
+      <!-- 3. Watch History Icon Button -->
       <button id="tabHistoryBtn" type="button" title="Watch History" aria-label="Watch History" class="relative w-9 h-9 rounded-xl bg-[#161616] hover:bg-[#1f1f1f] border border-[#2a2a2a] text-gray-300 hover:text-white flex items-center justify-center transition active:scale-95 shrink-0">
         <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -1024,8 +1032,8 @@
       <!-- Ultra-Compact Single-Row Toolbar: Filter Tabs + [Search, Sort, Grid/List, Multi-Select, Scan] + Collapsible Search -->
       <div id="folderSearchBar" class="hidden flex flex-col gap-1.5">
         <div class="flex items-center justify-between gap-1.5 flex-nowrap relative">
-          <!-- Compact Icon + Count Mode Pills: Folders | All Videos | Audio | Bookmarks -->
-          <div id="folderTabsBar" class="hidden flex items-center gap-1 overflow-x-auto no-scroll flex-1 min-w-0"></div>
+          <!-- Compact Media Filter Dropdown: Folders / All Videos / Audio -->
+          <div id="folderTabsBar" class="hidden relative flex items-center gap-1 flex-1 min-w-0"></div>
 
           <!-- 5 Compact Right Icon Actions (Exact Order: Search, Sort, Grid/List, Multi-Select, Scan) -->
           <div class="flex items-center gap-1 shrink-0 relative">
@@ -1154,6 +1162,22 @@
       </div>
       <div id="foldersVideosList" class="space-y-2 pb-4 hidden"></div>
     </section>
+
+    <!-- Shared Floating Three-Dots Media Card Action Menu (Fixed positioning avoids card overflow clipping) -->
+    <div id="mediaCardActionMenu" class="hidden fixed z-[70] w-48 bg-[#161616] border border-[#2e2e2e] rounded-2xl p-1.5 shadow-2xl space-y-0.5">
+      <button id="mediaCardLockBtn" type="button" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-gray-200 hover:bg-amber-500/15 hover:text-amber-300 flex items-center space-x-2.5 transition">
+        <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+        </svg>
+        <span id="mediaCardLockLabel">Move to Private Vault</span>
+      </button>
+      <button id="mediaCardDeleteBtn" type="button" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-gray-200 hover:bg-red-500/15 hover:text-red-400 flex items-center space-x-2.5 transition">
+        <svg class="w-4 h-4 text-red-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+        </svg>
+        <span>Delete</span>
+      </button>
+    </div>
 
     <!-- ============================================================== -->
     <!-- TAB C: WATCH HISTORY VIEW (With True Smart Resume)             -->
@@ -1853,10 +1877,35 @@
       }
     }
 
-    // --- Video Thumbnail Extraction & Caching Engine ---
+    // --- Video Thumbnail Extraction & Bounded LRU Caching Engine ---
     const THUMB_DB_NAME = 'BunnyThumbnailsDB';
     const THUMB_STORE = 'thumbnails';
+    const MAX_THUMB_LRU = 400;
     const thumbnailMemoryCache = new Map();
+
+    function lruGetThumb(key) {
+      if (!key || !thumbnailMemoryCache.has(key)) return null;
+      const val = thumbnailMemoryCache.get(key);
+      // Promote to most-recently-used position
+      thumbnailMemoryCache.delete(key);
+      thumbnailMemoryCache.set(key, val);
+      return val;
+    }
+
+    function lruSetThumb(key, val) {
+      if (!key || !val) return;
+      if (thumbnailMemoryCache.has(key)) {
+        thumbnailMemoryCache.delete(key);
+      } else if (thumbnailMemoryCache.size >= MAX_THUMB_LRU) {
+        const oldestKey = thumbnailMemoryCache.keys().next().value;
+        if (oldestKey !== undefined) thumbnailMemoryCache.delete(oldestKey);
+      }
+      thumbnailMemoryCache.set(key, val);
+    }
+
+    function lruDeleteThumb(key) {
+      if (key) thumbnailMemoryCache.delete(key);
+    }
 
     function escapeHtml(str) {
       if (!str) return '';
@@ -1888,7 +1937,7 @@
 
     async function saveThumbnailToCacheAndDB(name, dataUrl) {
       if (!name || !dataUrl) return;
-      thumbnailMemoryCache.set(name, dataUrl);
+      lruSetThumb(name, dataUrl);
       try {
         const db = await initThumbnailsDB();
         if (db) {
@@ -1902,9 +1951,8 @@
 
     async function getThumbnailFromDB(name) {
       if (!name) return null;
-      if (thumbnailMemoryCache.has(name)) {
-        return thumbnailMemoryCache.get(name);
-      }
+      const mem = lruGetThumb(name);
+      if (mem) return mem;
       try {
         const db = await initThumbnailsDB();
         if (!db) return null;
@@ -1913,7 +1961,7 @@
           const req = tx.objectStore(THUMB_STORE).get(name);
           req.onsuccess = () => {
             if (req.result && req.result.dataUrl) {
-              thumbnailMemoryCache.set(name, req.result.dataUrl);
+              lruSetThumb(name, req.result.dataUrl);
               resolve(req.result.dataUrl);
             } else {
               resolve(null);
@@ -2089,8 +2137,14 @@
     function getCachedThumbnailSync(item) {
       if (!item) return null;
       const k = getThumbCacheKey(item);
-      if (k && thumbnailMemoryCache.has(k)) return thumbnailMemoryCache.get(k);
-      if (item.name && thumbnailMemoryCache.has(item.name)) return thumbnailMemoryCache.get(item.name);
+      if (k) {
+        const hit = lruGetThumb(k);
+        if (hit) return hit;
+      }
+      if (item.name) {
+        const hitByName = lruGetThumb(item.name);
+        if (hitByName) return hitByName;
+      }
       return null;
     }
 
@@ -2111,7 +2165,7 @@
           try {
             const nativeThumbUrl = await window.__bunnyNative.getVideoThumbnail(nativePath);
             if (nativeThumbUrl) {
-              thumbnailMemoryCache.set(cacheKey, nativeThumbUrl);
+              lruSetThumb(cacheKey, nativeThumbUrl);
               return nativeThumbUrl;
             }
           } catch (_) {}
@@ -2121,7 +2175,7 @@
 
       const cached = await getThumbnailFromDB(cacheKey) || await getThumbnailFromDB(item.name);
       if (cached) {
-        thumbnailMemoryCache.set(cacheKey, cached);
+        lruSetThumb(cacheKey, cached);
         return cached;
       }
 
@@ -2536,6 +2590,7 @@
       nativeScanInProgress: false,
       showHiddenFiles: localStorage.getItem('bunny_show_hidden') === 'true',
       folderViewMode: 'folders',
+      lastLibraryFilterMode: 'folders',
       activeFolderName: null,
       selectedFolderTab: '__FOLDERS__',
       folderSortMode: localStorage.getItem('bunny_folder_sort') || 'date-desc',
@@ -2651,6 +2706,7 @@
 
     // Navigation & Views
     const tabFoldersBtn = document.getElementById('tabFoldersBtn');
+    const tabBookmarksBtn = document.getElementById('tabBookmarksBtn');
     const tabHistoryBtn = document.getElementById('tabHistoryBtn');
     const fabPlayerBtn = document.getElementById('fabPlayerBtn');
     const fabRecycleBinBtn = document.getElementById('fabRecycleBinBtn');
@@ -2662,7 +2718,12 @@
     const foldersView = document.getElementById('foldersView');
     const historyView = document.getElementById('historyView');
     const foldersCountBadge = document.getElementById('foldersCountBadge');
+    const bookmarksCountBadge = document.getElementById('bookmarksCountBadge');
     const historyBadge = document.getElementById('historyBadge');
+    const mediaCardActionMenu = document.getElementById('mediaCardActionMenu');
+    const mediaCardLockBtn = document.getElementById('mediaCardLockBtn');
+    const mediaCardLockLabel = document.getElementById('mediaCardLockLabel');
+    const mediaCardDeleteBtn = document.getElementById('mediaCardDeleteBtn');
     const launchAudioEditorBtn = document.getElementById('launchAudioEditorBtn');
     const audioEditorModal = document.getElementById('audioEditorModal');
     const closeAudioEditorBtn = document.getElementById('closeAudioEditorBtn');
@@ -2949,9 +3010,21 @@
       return bookmarksCache;
     }
 
+    function updateHeaderFavoritesBadge() {
+      if (!bookmarksCountBadge) return;
+      const count = getBookmarkedMediaItems().length;
+      bookmarksCountBadge.textContent = count;
+      bookmarksCountBadge.classList.toggle('hidden', count === 0);
+      if (state.folderViewMode === 'bookmarks' && folderTabsBar) {
+        const dropCountEl = document.getElementById('mediaTypeDropdownActiveCount');
+        if (dropCountEl) dropCountEl.textContent = String(count);
+      }
+    }
+
     function saveBookmarks(list) {
       bookmarksCache = Array.isArray(list) ? list : [];
       try { localStorage.setItem(BOOKMARKS_STORAGE_KEY, JSON.stringify(bookmarksCache)); } catch (_) {}
+      updateHeaderFavoritesBadge();
     }
 
     function matchesBookmarkRecord(rec, item) {
@@ -2986,6 +3059,32 @@
       }
     }
 
+    function syncBookmarkCardInDom(item, added) {
+      if (!foldersVideosList || !item) return;
+      const targetKey = getMediaItemKey(item);
+      if (!targetKey) return;
+      const cards = foldersVideosList.querySelectorAll('[data-item-key]');
+      cards.forEach(card => {
+        if (card.getAttribute('data-item-key') !== targetKey) return;
+        if (state.folderViewMode === 'bookmarks' && !added) {
+          card.remove();
+          return;
+        }
+        const btn = card.querySelector('.bookmark-media-btn');
+        if (btn) applyBookmarkButtonVisual(btn, added);
+      });
+      if (state.folderViewMode === 'bookmarks' && !added) {
+        currentDisplayedMediaList = currentDisplayedMediaList.filter(v => getMediaItemKey(v) !== targetKey);
+        state.playlist = [...currentDisplayedMediaList];
+        const remaining = currentDisplayedMediaList.length;
+        if (folderVideosCountLabel) folderVideosCountLabel.textContent = `${remaining} items`;
+        if (folderToolbarCountSummary) folderToolbarCountSummary.textContent = `${remaining} item${remaining === 1 ? '' : 's'}`;
+        if (remaining === 0) {
+          foldersVideosList.innerHTML = `<div class="text-center py-10 text-gray-500 text-xs">No favorite videos or audio yet. Tap the ★ star icon on any thumbnail or inside the player.</div>`;
+        }
+      }
+    }
+
     function toggleBookmarkItem(item) {
       if (!item || item.isVaultFile) return false;
       const list = loadBookmarks();
@@ -3015,11 +3114,8 @@
       }
       saveBookmarks(list);
       updatePlayerBookmarkBtn();
-      showToast(added ? '⭐ Added to Bookmarks' : 'Removed from Bookmarks');
-      renderFolderTabs();
-      if (state.folderViewMode === 'bookmarks') {
-        applyFolderFiltersAndRender();
-      }
+      syncBookmarkCardInDom(item, added);
+      showToast(added ? '⭐ Added to Favorites' : 'Removed from Favorites');
       return added;
     }
 
@@ -3221,8 +3317,8 @@
       state.playlist = state.playlist.filter(p => !isSameMediaItem(p, item));
       if (typeof thumbnailMemoryCache !== 'undefined') {
         const ck = getThumbCacheKey(item);
-        if (ck) thumbnailMemoryCache.delete(ck);
-        if (item.name) thumbnailMemoryCache.delete(item.name);
+        if (ck) lruDeleteThumb(ck);
+        if (item.name) lruDeleteThumb(item.name);
       }
       if (typeof loadBookmarks === 'function' && typeof saveBookmarks === 'function') {
         const bList = loadBookmarks();
@@ -3969,7 +4065,13 @@
       return groups;
     }
 
+    function closeMediaTypeDropdown() {
+      const menu = document.getElementById('mediaTypeDropdownMenu');
+      if (menu) menu.classList.add('hidden');
+    }
+
     function renderFolderTabs() {
+      updateHeaderFavoritesBadge();
       if (!folderTabsBar) return;
       const visible = getVisibleLibraryVideos();
       const bookmarkCount = getBookmarkedMediaItems().length;
@@ -3982,58 +4084,105 @@
       const videoCount = visible.filter(v => !isAudioItem(v)).length;
       const audioCount = visible.filter(v => isAudioItem(v)).length;
 
-      const pills = [
+      const options = [
         {
           mode: 'folders',
+          label: 'Folders',
           title: `Folders (${folderCount})`,
           count: folderCount,
-          icon: '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>'
+          icon: '<svg class="w-3.5 h-3.5 shrink-0 text-[#ff0022]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>',
+          pillIcon: '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>'
         },
         {
           mode: 'all-videos',
+          label: 'All Videos',
           title: `All Videos (${videoCount})`,
           count: videoCount,
-          icon: '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/></svg>'
-        }
-      ];
-      if (audioCount > 0) {
-        pills.push({
+          icon: '<svg class="w-3.5 h-3.5 shrink-0 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/></svg>',
+          pillIcon: '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/></svg>'
+        },
+        {
           mode: 'all-audio',
+          label: 'Audio',
           title: `Audio (${audioCount})`,
           count: audioCount,
-          icon: '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>'
-        });
-      }
-      pills.push({
-        mode: 'bookmarks',
-        title: `Bookmarks (${bookmarkCount})`,
-        count: bookmarkCount,
-        icon: '<svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.92 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.08-1.01L12 2z"/></svg>'
-      });
+          icon: '<svg class="w-3.5 h-3.5 shrink-0 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>',
+          pillIcon: '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>'
+        }
+      ];
+
+      const isFavMode = state.folderViewMode === 'bookmarks';
+      const activeOpt = isFavMode
+        ? {
+            mode: 'bookmarks',
+            label: 'Favorites',
+            title: `Favorites (${bookmarkCount})`,
+            count: bookmarkCount,
+            pillIcon: '<svg class="w-3.5 h-3.5 shrink-0 text-amber-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.92 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.08-1.01L12 2z"/></svg>'
+          }
+        : (options.find(o => o.mode === state.folderViewMode || (o.mode === 'folders' && state.folderViewMode === 'folder-detail')) || options[0]);
 
       folderTabsBar.innerHTML = '';
-      pills.forEach(pill => {
-        const active = (state.folderViewMode === pill.mode) || (pill.mode === 'folders' && state.folderViewMode === 'folder-detail');
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.title = pill.title;
-        btn.setAttribute('aria-label', pill.title);
-        btn.className = active
-          ? 'px-2 py-1.5 rounded-full bg-[#ff0022] text-white text-[11px] font-black whitespace-nowrap shrink-0 flex items-center space-x-1 shadow-md shadow-[#ff0022]/30 transition active:scale-95'
-          : 'px-2 py-1.5 rounded-full bg-[#161616] hover:bg-[#222222] border border-[#2a2a2a] text-gray-300 text-[11px] font-bold whitespace-nowrap shrink-0 flex items-center space-x-1 transition active:scale-95';
-        btn.innerHTML = `${pill.icon}<span class="text-[10px] font-mono ${active ? 'text-white' : 'text-gray-300'}">${pill.count}</span>`;
-        btn.addEventListener('click', () => {
-          state.folderViewMode = pill.mode;
+
+      const dropBtn = document.createElement('button');
+      dropBtn.id = 'mediaTypeDropdownBtn';
+      dropBtn.type = 'button';
+      dropBtn.title = activeOpt.title;
+      dropBtn.setAttribute('aria-label', activeOpt.title);
+      dropBtn.className = isFavMode
+        ? 'px-2.5 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[11px] font-black whitespace-nowrap shrink-0 flex items-center space-x-1.5 shadow-md transition active:scale-95'
+        : 'px-2.5 py-1.5 rounded-full bg-[#ff0022] text-white text-[11px] font-black whitespace-nowrap shrink-0 flex items-center space-x-1.5 shadow-md shadow-[#ff0022]/30 transition active:scale-95';
+      dropBtn.innerHTML = `
+        ${activeOpt.pillIcon}
+        <span id="mediaTypeDropdownActiveCount" class="text-[11px] font-mono ${isFavMode ? 'text-amber-200' : 'text-white'}">${activeOpt.count}</span>
+        <svg class="w-3 h-3 opacity-85 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
+        </svg>
+      `;
+
+      const menu = document.createElement('div');
+      menu.id = 'mediaTypeDropdownMenu';
+      menu.className = 'hidden absolute left-0 top-10 z-50 w-44 bg-[#161616] border border-[#2e2e2e] rounded-2xl p-1.5 shadow-2xl space-y-0.5';
+
+      options.forEach(opt => {
+        const isCurrent = !isFavMode && (state.folderViewMode === opt.mode || (opt.mode === 'folders' && state.folderViewMode === 'folder-detail'));
+        const optBtn = document.createElement('button');
+        optBtn.type = 'button';
+        optBtn.className = isCurrent
+          ? 'w-full text-left px-2.5 py-2 rounded-xl text-[11px] font-black bg-[#ff0022]/15 text-white flex items-center justify-between transition'
+          : 'w-full text-left px-2.5 py-2 rounded-xl text-[11px] font-bold text-gray-300 hover:bg-[#242424] flex items-center justify-between transition';
+        optBtn.innerHTML = `
+          <span class="flex items-center space-x-2 min-w-0">
+            ${opt.icon}
+            <span class="truncate">${opt.label}</span>
+          </span>
+          <span class="text-[10px] font-mono ${isCurrent ? 'text-[#ff0022] font-black' : 'text-gray-400'}">${opt.count}</span>
+        `;
+        optBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          menu.classList.add('hidden');
+          state.folderViewMode = opt.mode;
+          state.lastLibraryFilterMode = opt.mode;
           state.activeFolderName = null;
-          state.selectedFolderTab = pill.mode === 'folders'
+          state.selectedFolderTab = opt.mode === 'folders'
             ? ALL_FOLDERS_TAB
-            : (pill.mode === 'all-audio'
-              ? ALL_AUDIO_TAB
-              : (pill.mode === 'bookmarks' ? ALL_BOOKMARKS_TAB : ALL_VIDEOS_TAB));
+            : (opt.mode === 'all-audio' ? ALL_AUDIO_TAB : ALL_VIDEOS_TAB);
+          if (tabFoldersBtn) tabFoldersBtn.className = HEADER_ICON_ACTIVE;
+          if (tabBookmarksBtn) tabBookmarksBtn.className = HEADER_ICON_INACTIVE;
           applyFolderFiltersAndRender();
         });
-        folderTabsBar.appendChild(btn);
+        menu.appendChild(optBtn);
       });
+
+      dropBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (folderSortMenu) folderSortMenu.classList.add('hidden');
+        closeMediaCardActionMenu();
+        menu.classList.toggle('hidden');
+      });
+
+      folderTabsBar.appendChild(dropBtn);
+      folderTabsBar.appendChild(menu);
       folderTabsBar.classList.remove('hidden');
     }
 
@@ -4436,19 +4585,85 @@
       );
     }
 
+    let activeCardMenuItem = null;
+
+    function closeMediaCardActionMenu() {
+      activeCardMenuItem = null;
+      if (mediaCardActionMenu) mediaCardActionMenu.classList.add('hidden');
+    }
+
+    function openMediaCardActionMenu(anchorBtn, item) {
+      if (!mediaCardActionMenu || !anchorBtn || !item) return;
+      closeMediaTypeDropdown();
+      if (folderSortMenu) folderSortMenu.classList.add('hidden');
+      activeCardMenuItem = item;
+      const canMoveToVault = !!(item.isNativeFile && window.__bunnyNative && window.__bunnyNative.isNative());
+      if (mediaCardLockLabel) {
+        mediaCardLockLabel.textContent = canMoveToVault ? 'Move to Private Vault' : 'Private Vault (Android APK)';
+      }
+      mediaCardActionMenu.classList.remove('hidden');
+      const rect = anchorBtn.getBoundingClientRect();
+      const menuW = mediaCardActionMenu.offsetWidth || 192;
+      const menuH = mediaCardActionMenu.offsetHeight || 96;
+      const left = Math.max(8, Math.min(rect.right - menuW, window.innerWidth - menuW - 8));
+      const top = (rect.bottom + 6 + menuH <= window.innerHeight - 8)
+        ? rect.bottom + 6
+        : Math.max(8, rect.top - menuH - 6);
+      mediaCardActionMenu.style.left = `${left}px`;
+      mediaCardActionMenu.style.top = `${top}px`;
+    }
+
+    if (mediaCardLockBtn) {
+      mediaCardLockBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const target = activeCardMenuItem;
+        closeMediaCardActionMenu();
+        if (target) moveItemToPrivateVault(target);
+      });
+    }
+    if (mediaCardDeleteBtn) {
+      mediaCardDeleteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const target = activeCardMenuItem;
+        closeMediaCardActionMenu();
+        if (target) openDeleteConfirmModal(target);
+      });
+    }
+    document.addEventListener('click', (e) => {
+      if (mediaCardActionMenu && !mediaCardActionMenu.classList.contains('hidden')) {
+        if (!mediaCardActionMenu.contains(e.target) && !e.target.closest('.card-more-btn')) {
+          closeMediaCardActionMenu();
+        }
+      }
+      const typeMenu = document.getElementById('mediaTypeDropdownMenu');
+      const typeBtn = document.getElementById('mediaTypeDropdownBtn');
+      if (typeMenu && !typeMenu.classList.contains('hidden')) {
+        if (!typeMenu.contains(e.target) && e.target !== typeBtn && !typeBtn?.contains(e.target)) {
+          typeMenu.classList.add('hidden');
+        }
+      }
+    });
+    const mainScrollEl = document.querySelector('main');
+    if (mainScrollEl) {
+      mainScrollEl.addEventListener('scroll', () => closeMediaCardActionMenu(), { passive: true });
+    }
+
     function applyBookmarkButtonVisual(btn, active) {
       if (!btn) return;
       btn.classList.toggle('text-amber-400', active);
-      btn.classList.toggle('border-amber-500/40', active);
-      btn.classList.toggle('bg-amber-500/15', active);
-      btn.classList.toggle('text-gray-400', !active);
-      btn.title = active ? 'Remove Bookmark' : 'Add Bookmark';
+      btn.classList.toggle('border-amber-400/60', active);
+      btn.classList.toggle('bg-amber-500/25', active);
+      btn.classList.toggle('text-gray-200', !active);
+      btn.classList.toggle('border-white/20', !active);
+      btn.classList.toggle('bg-black/70', !active);
+      btn.title = active ? 'Remove Favorite' : 'Add to Favorites';
       const svg = btn.querySelector('svg');
       if (svg) svg.setAttribute('fill', active ? 'currentColor' : 'none');
     }
 
     function renderFolderVideosList(videos, fromFilterEngine = false) {
       if (!foldersVideosList) return;
+      closeMediaCardActionMenu();
       const myToken = ++folderRenderToken;
       disconnectFolderWindowObserver();
       clearThumbnailQueue();
@@ -4499,7 +4714,7 @@
 
       if (!videos || videos.length === 0) {
         const emptyMsg = isBookmarksMode
-          ? 'No bookmarked media yet. Tap the ★ star icon on any video or inside the player.'
+          ? 'No favorite videos or audio yet. Tap the ★ star icon on any thumbnail or inside the player.'
           : 'No matching media files found.';
         foldersVideosList.innerHTML = `<div class="text-center py-10 text-gray-500 text-xs">${emptyMsg}</div>`;
         updateMultiSelectUI();
@@ -4521,7 +4736,6 @@
         const isHidden = isHiddenMediaItem(item);
         const mediaTypeLabel = isAudio ? 'Audio' : 'Video';
         const formattedDate = formatMediaDate(item.mtime || item.file?.lastModified || 0);
-        const canMoveToVault = !!(item.isNativeFile && window.__bunnyNative && window.__bunnyNative.isNative());
         const itemKey = getMediaItemKey(item);
         const isSelected = isMulti && state.selectedItemKeys.has(itemKey);
         const bookmarked = isItemBookmarked(item);
@@ -4529,6 +4743,14 @@
 
         const card = document.createElement('div');
         card.setAttribute('data-item-key', itemKey);
+
+        const starBtnMarkup = `
+          <button type="button" class="bookmark-media-btn absolute top-1 left-1 z-10 w-6 h-6 rounded-full border ${bookmarked ? 'bg-amber-500/25 border-amber-400/60 text-amber-400' : 'bg-black/70 border-white/20 text-gray-200 hover:text-amber-300'} flex items-center justify-center transition active:scale-90" title="${bookmarked ? 'Remove Favorite' : 'Add to Favorites'}" aria-label="Favorite">
+            <svg class="w-3 h-3" fill="${bookmarked ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+            </svg>
+          </button>
+        `;
 
         if (isGrid) {
           card.className = `media-card-perf ${isSelected ? 'border-[#ff0022] bg-[#1b0e11]' : 'border-[#242424] bg-[#141414]'} hover:bg-[#1a1a1a] border hover:border-[#ff0022]/60 rounded-xl p-1.5 flex flex-col cursor-pointer transition active:scale-[0.98] group shadow-md overflow-hidden`;
@@ -4541,16 +4763,17 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
                   </svg>
                 </div>
-              ` : `
-                <button type="button" class="bookmark-media-btn absolute top-1 right-1 z-10 w-6 h-6 rounded-full border ${bookmarked ? 'bg-amber-500/25 border-amber-400/60 text-amber-400' : 'bg-black/70 border-white/15 text-gray-300'} flex items-center justify-center transition active:scale-90" title="${bookmarked ? 'Remove Bookmark' : 'Add Bookmark'}" aria-label="Bookmark">
-                  <svg class="w-3 h-3" fill="${bookmarked ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+              ` : starBtnMarkup}
+            </div>
+            <div class="mt-1.5 px-0.5 flex items-start justify-between gap-0.5 min-w-0">
+              <h4 class="text-[10px] sm:text-[11px] font-bold text-gray-100 group-hover:text-white leading-snug line-clamp-2 break-words flex-1 min-w-0">${escapeHtml(item.name)}</h4>
+              ${isMulti ? '' : `
+                <button type="button" class="card-more-btn w-5 h-6 -mr-1 rounded-md text-gray-400 hover:text-white hover:bg-white/10 flex items-center justify-center shrink-0 transition active:scale-90" title="More actions" aria-label="More actions">
+                  <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 7a2 2 0 110-4 2 2 0 010 4zm0 7a2 2 0 110-4 2 2 0 010 4zm0 7a2 2 0 110-4 2 2 0 010 4z"/>
                   </svg>
                 </button>
               `}
-            </div>
-            <div class="mt-1.5 px-0.5 min-w-0">
-              <h4 class="text-[10px] sm:text-[11px] font-bold text-gray-100 group-hover:text-white leading-snug line-clamp-2 break-words">${escapeHtml(item.name)}</h4>
             </div>
           `;
         } else {
@@ -4566,6 +4789,7 @@
               ` : ''}
               <div class="video-thumb-preview relative w-20 sm:w-24 h-12 sm:h-14 rounded-xl bg-[#0c0c0c] border border-[#262626] overflow-hidden flex items-center justify-center shrink-0 group-hover:border-[#ff0022]/60 transition">
                 ${renderThumbnailMarkup(item, cachedThumb, false, true, false)}
+                ${isMulti ? '' : starBtnMarkup}
               </div>
 
               <div class="flex-1 min-w-0">
@@ -4583,25 +4807,10 @@
               </div>
             </div>
 
-            <div class="${isMulti ? 'hidden' : 'flex'} items-center space-x-1 shrink-0">
-              <button type="button" class="bookmark-media-btn w-7 h-7 sm:w-8 sm:h-8 rounded-xl border ${bookmarked ? 'bg-amber-500/15 border-amber-500/40 text-amber-400' : 'bg-[#1f1f1f] border-[#2e2e2e] text-gray-400 hover:text-amber-300'} flex items-center justify-center transition active:scale-90" title="${bookmarked ? 'Remove Bookmark' : 'Add Bookmark'}" aria-label="Bookmark">
-                <svg class="w-3.5 h-3.5" fill="${bookmarked ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
-                </svg>
-              </button>
-              <button type="button" class="vault-move-btn w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#1f1f1f] hover:bg-amber-500/20 border border-[#2e2e2e] hover:border-amber-500/40 text-gray-400 hover:text-amber-300 flex items-center justify-center transition active:scale-90" title="${canMoveToVault ? 'Move to Private Vault' : 'Private Vault (Android APK)'}">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                </svg>
-              </button>
-              <button type="button" class="delete-media-btn w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#1f1f1f] hover:bg-red-500/20 border border-[#2e2e2e] hover:border-red-500/40 text-gray-400 hover:text-red-400 flex items-center justify-center transition active:scale-90" title="Delete">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                </svg>
-              </button>
-              <button type="button" class="play-media-btn w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#ff0022] group-hover:bg-[#e0001e] text-white flex items-center justify-center shadow-md shadow-[#ff0022]/30 transition active:scale-90 shrink-0" title="Play" aria-label="Play">
-                <svg class="w-3.5 h-3.5 translate-x-[0.5px]" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M8 5v14l11-7z"/>
+            <div class="${isMulti ? 'hidden' : 'flex'} items-center shrink-0">
+              <button type="button" class="card-more-btn w-8 h-8 rounded-xl bg-[#1a1a1a] hover:bg-[#252525] border border-[#2a2a2a] text-gray-300 hover:text-white flex items-center justify-center transition active:scale-90" title="More actions" aria-label="More actions">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 7a2 2 0 110-4 2 2 0 010 4zm0 7a2 2 0 110-4 2 2 0 010 4zm0 7a2 2 0 110-4 2 2 0 010 4z"/>
                 </svg>
               </button>
             </div>
@@ -4617,24 +4826,19 @@
         if (bookmarkBtn) {
           bookmarkBtn.addEventListener('click', (ev) => {
             ev.stopPropagation();
-            const isNowBookmarked = toggleBookmarkItem(item);
-            applyBookmarkButtonVisual(bookmarkBtn, isNowBookmarked);
+            toggleBookmarkItem(item);
           });
         }
 
-        const vaultBtn = card.querySelector('.vault-move-btn');
-        if (vaultBtn) {
-          vaultBtn.addEventListener('click', (ev) => {
+        const moreBtn = card.querySelector('.card-more-btn');
+        if (moreBtn) {
+          moreBtn.addEventListener('click', (ev) => {
             ev.stopPropagation();
-            moveItemToPrivateVault(item);
-          });
-        }
-
-        const delBtn = card.querySelector('.delete-media-btn');
-        if (delBtn) {
-          delBtn.addEventListener('click', (ev) => {
-            ev.stopPropagation();
-            openDeleteConfirmModal(item);
+            if (mediaCardActionMenu && !mediaCardActionMenu.classList.contains('hidden') && activeCardMenuItem === item) {
+              closeMediaCardActionMenu();
+            } else {
+              openMediaCardActionMenu(moreBtn, item);
+            }
           });
         }
 
@@ -4651,7 +4855,7 @@
         card.addEventListener('pointerdown', (ev) => {
           if (state.multiSelectMode) return;
           if (ev.button !== undefined && ev.button !== 0) return;
-          if (ev.target && ev.target.closest('.bookmark-media-btn, .vault-move-btn, .delete-media-btn, .play-media-btn')) return;
+          if (ev.target && ev.target.closest('.bookmark-media-btn, .card-more-btn')) return;
           lpStartX = ev.clientX;
           lpStartY = ev.clientY;
           cancelLongPress();
@@ -6754,6 +6958,8 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         setSpeedDialOpen(false);
+        closeMediaCardActionMenu();
+        closeMediaTypeDropdown();
         if (state.multiSelectMode) exitMultiSelectMode();
       }
     });
@@ -6762,7 +6968,9 @@
     });
 
     function resetNavTabButtons() {
-      [tabFoldersBtn, tabHistoryBtn].forEach(btn => {
+      closeMediaCardActionMenu();
+      closeMediaTypeDropdown();
+      [tabFoldersBtn, tabBookmarksBtn, tabHistoryBtn].forEach(btn => {
         if (btn) btn.className = HEADER_ICON_INACTIVE;
       });
       if (fabPlayerBtn) fabPlayerBtn.className = FAB_PLAYER_INACTIVE;
@@ -6786,6 +6994,14 @@
       resetNavTabButtons();
       if (tabFoldersBtn) tabFoldersBtn.className = HEADER_ICON_ACTIVE;
       if (foldersView) foldersView.classList.remove('hidden');
+      if (state.folderViewMode === 'bookmarks') {
+        state.folderViewMode = state.lastLibraryFilterMode || 'folders';
+        state.activeFolderName = null;
+        state.selectedFolderTab = state.folderViewMode === 'folders'
+          ? ALL_FOLDERS_TAB
+          : (state.folderViewMode === 'all-audio' ? ALL_AUDIO_TAB : ALL_VIDEOS_TAB);
+        applyFolderFiltersAndRender();
+      }
       if (isNativeAndroidApp()) {
         state.manualLandscapeActive = false;
         state.manualOrientationOverride = false;
@@ -6797,6 +7013,26 @@
           scanNativeAndroidMedia(state.folderVideos.length > 0, false, true);
         }
       }
+    }
+
+    function switchToBookmarksView() {
+      if (isFullscreen) exitFullscreen();
+      if (state.multiSelectMode) exitMultiSelectMode(true);
+      resetNavTabButtons();
+      if (tabBookmarksBtn) tabBookmarksBtn.className = HEADER_ICON_ACTIVE;
+      if (foldersView) foldersView.classList.remove('hidden');
+      if (state.folderViewMode !== 'bookmarks' && state.folderViewMode !== 'folder-detail') {
+        state.lastLibraryFilterMode = state.folderViewMode || 'folders';
+      }
+      state.folderViewMode = 'bookmarks';
+      state.activeFolderName = null;
+      state.selectedFolderTab = ALL_BOOKMARKS_TAB;
+      if (isNativeAndroidApp()) {
+        state.manualLandscapeActive = false;
+        state.manualOrientationOverride = false;
+        window.__bunnyNative?.setOrientationMode?.('sensor_portrait');
+      }
+      applyFolderFiltersAndRender();
     }
 
     function switchToHistoryView() {
@@ -6815,6 +7051,7 @@
 
     if (fabPlayerBtn) fabPlayerBtn.addEventListener('click', switchToPlayerView);
     if (tabFoldersBtn) tabFoldersBtn.addEventListener('click', switchToFoldersView);
+    if (tabBookmarksBtn) tabBookmarksBtn.addEventListener('click', switchToBookmarksView);
     if (tabHistoryBtn) tabHistoryBtn.addEventListener('click', switchToHistoryView);
 
     function getWatchDateGroupKey(item) {
@@ -9525,6 +9762,7 @@
     // Boot, Instant Cache Hydration, Native Bridge Hook & Splash Fade-Out
     updateHistoryUI();
     updateRecycleBadgeUI(getRecycleBin().length);
+    updateHeaderFavoritesBadge();
     hydrateCachedLibraryOnBoot();
     (() => {
       window.addEventListener('bunny-permissions-result', async (ev) => {
