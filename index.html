@@ -1349,6 +1349,103 @@
       #bunnyAudioPlayerOverlay .ap-vortex-ring,
       #bunnyAudioPlayerOverlay .ap-title-marquee.scrolling{animation:none!important}
     }
+
+    /* ============================================================== */
+    /* FULL-CARD TRANSPARENT NEON RED FROSTED GLASS UI                */
+    /* ============================================================== */
+    body.has-wallpaper main,
+    body.has-wallpaper #foldersView,
+    body.has-wallpaper #historyView,
+    body.has-wallpaper #playerView,
+    body.has-wallpaper #playerView > div:last-child{
+      background-color:transparent!important;
+    }
+
+    /* Remove any extra inner box / border around folder & playlist icons */
+    .folder-icon-tile,
+    .playlist-icon-tile,
+    body.theme-light .folder-icon-tile,
+    body.theme-dark .folder-icon-tile,
+    body.theme-dark.has-wallpaper .folder-icon-tile,
+    body.has-wallpaper.wp-bg-dark .folder-icon-tile,
+    body.has-wallpaper.wp-bg-light .folder-icon-tile,
+    body.theme-light .playlist-icon-tile,
+    body.theme-dark .playlist-icon-tile{
+      background:transparent!important;
+      background-color:transparent!important;
+      border:none!important;
+      box-shadow:none!important;
+    }
+    .crimson-folder-aura{
+      background:transparent!important;
+    }
+    .video-thumb-preview{
+      border:none!important;
+      box-shadow:none!important;
+    }
+
+    /* Light Mode: Soft rose/red translucent frosted glass (wallpaper visible underneath) */
+    body.theme-light #foldersVideosList .media-card-perf,
+    body.theme-light .history-card-glass,
+    body.theme-light .frosted-surface,
+    body.theme-light #folderDetailHeader,
+    body.theme-light #historyToolbar,
+    body.theme-light #multiSelectBar,
+    body.theme-light .player-quick-pill,
+    body.theme-light .player-queue-card,
+    body.theme-light.has-wallpaper #foldersVideosList .media-card-perf,
+    body.theme-light.has-wallpaper .history-card-glass,
+    body.theme-light.has-wallpaper .frosted-surface,
+    body.theme-light.has-wallpaper #folderDetailHeader,
+    body.theme-light.has-wallpaper #historyToolbar,
+    body.theme-light.has-wallpaper #multiSelectBar{
+      background-color:rgba(244,63,94,0.10)!important;
+      border:1px solid rgba(244,63,94,0.35)!important;
+      backdrop-filter:blur(12px)!important;
+      -webkit-backdrop-filter:blur(12px)!important;
+      box-shadow:0 0 15px rgba(255,30,66,0.12)!important;
+    }
+    body.theme-light #foldersVideosList .media-card-perf:hover,
+    body.theme-light .history-card-glass:hover{
+      background-color:rgba(244,63,94,0.16)!important;
+      border-color:rgba(255,30,66,0.55)!important;
+    }
+
+    /* Dark Mode: Deep crimson-black translucent frosted glass (wallpaper visible underneath) */
+    body.theme-dark #foldersVideosList .media-card-perf,
+    body.theme-dark .history-card-glass,
+    body.theme-dark .frosted-surface,
+    body.theme-dark #folderDetailHeader,
+    body.theme-dark #historyToolbar,
+    body.theme-dark #multiSelectBar,
+    body.theme-dark .player-quick-pill,
+    body.theme-dark .player-queue-card,
+    body.theme-dark.has-wallpaper #foldersVideosList .media-card-perf,
+    body.theme-dark.has-wallpaper .history-card-glass,
+    body.theme-dark.has-wallpaper .frosted-surface,
+    body.theme-dark.has-wallpaper #folderDetailHeader,
+    body.theme-dark.has-wallpaper #historyToolbar,
+    body.theme-dark.has-wallpaper #multiSelectBar{
+      background-color:rgba(76,5,25,0.25)!important;
+      border:1px solid rgba(244,63,94,0.45)!important;
+      backdrop-filter:blur(12px)!important;
+      -webkit-backdrop-filter:blur(12px)!important;
+      box-shadow:0 0 18px rgba(255,30,66,0.20)!important;
+    }
+    body.theme-dark #foldersVideosList .media-card-perf:hover,
+    body.theme-dark .history-card-glass:hover{
+      background-color:rgba(136,19,55,0.34)!important;
+      border-color:rgba(255,30,66,0.72)!important;
+    }
+
+    /* Selected card highlight stays unmistakable in both themes */
+    body.theme-light #foldersVideosList .media-card-perf.media-card-selected,
+    body.theme-dark #foldersVideosList .media-card-perf.media-card-selected,
+    body.has-wallpaper #foldersVideosList .media-card-perf.media-card-selected{
+      background-color:rgba(255,30,66,0.24)!important;
+      border-color:#FF1E42!important;
+      box-shadow:0 0 20px rgba(255,30,66,0.38)!important;
+    }
   </style>
 </head>
 <body class="theme-light bg-[#f3f4f6] text-slate-900 flex flex-col h-[100dvh] min-h-[100dvh] overflow-x-hidden select-none relative">
@@ -1396,6 +1493,22 @@
       <span class="text-[10px] text-gray-500 font-semibold uppercase tracking-[0.25em] mt-1.5">Pro Engine</span>
     </div>
   </div>
+  <script>
+    (function(){
+      var forceHide = function(){
+        try{
+          var el = document.getElementById('appSplashScreen');
+          if(!el || el.dataset.dismissed === '1') return;
+          el.dataset.dismissed = '1';
+          el.classList.add('opacity-0', 'pointer-events-none');
+          setTimeout(function(){ try{ el.style.display = 'none'; }catch(_){} }, 520);
+        }catch(_){}
+      };
+      window.__bunnyForceHideSplash = forceHide;
+      // Strict 2.5s failsafe so the splash screen can never freeze the app
+      setTimeout(forceHide, 2500);
+    })();
+  </script>
 
   <!-- ========================================== -->
   <!-- ========================================== -->
@@ -3859,15 +3972,22 @@
 
     function initIndexedDB() {
       return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, DB_VERSION);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains(STORE_HANDLES)) db.createObjectStore(STORE_HANDLES, { keyPath: 'name' });
-          if (!db.objectStoreNames.contains(STORE_DIR)) db.createObjectStore(STORE_DIR, { keyPath: 'id' });
-          if (!db.objectStoreNames.contains(STORE_LIBRARY_CACHE)) db.createObjectStore(STORE_LIBRARY_CACHE, { keyPath: 'id' });
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
+        try {
+          if (typeof indexedDB === 'undefined' || !indexedDB) {
+            return reject(new Error('IndexedDB unavailable'));
+          }
+          const req = indexedDB.open(DB_NAME, DB_VERSION);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_HANDLES)) db.createObjectStore(STORE_HANDLES, { keyPath: 'name' });
+            if (!db.objectStoreNames.contains(STORE_DIR)) db.createObjectStore(STORE_DIR, { keyPath: 'id' });
+            if (!db.objectStoreNames.contains(STORE_LIBRARY_CACHE)) db.createObjectStore(STORE_LIBRARY_CACHE, { keyPath: 'id' });
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        } catch (err) {
+          reject(err);
+        }
       });
     }
 
@@ -5797,27 +5917,33 @@
 
     let libraryCacheHydrationPromise = Promise.resolve();
     function hydrateCachedLibraryOnBoot() {
-      const cached = loadCachedLibrarySync();
-      updateLastScanLabel();
-      if (cached.length > 0 && (!state.folderVideos || state.folderVideos.length === 0)) {
-        state.folderVideos = cached;
-        state.folderViewMode = 'folders';
-        applyFolderFiltersAndRender();
-      }
-      libraryCacheHydrationPromise = loadCachedLibraryRecordFromDB().then(rec => {
-        if (!rec) return;
-        if (rec.lastScanTime && rec.lastScanTime > getLastScanTime()) {
-          setLastScanTime(rec.lastScanTime);
-        } else {
-          updateLastScanLabel();
-        }
-        const dbItems = Array.isArray(rec.items) ? rec.items : [];
-        if (dbItems.length > 0 && !state.nativeScanDone && (!state.folderVideos || state.folderVideos.length === 0)) {
-          state.folderVideos = dbItems;
+      try {
+        const cached = loadCachedLibrarySync();
+        updateLastScanLabel();
+        if (cached.length > 0 && (!state.folderVideos || state.folderVideos.length === 0)) {
+          state.folderVideos = cached;
           state.folderViewMode = 'folders';
           applyFolderFiltersAndRender();
         }
-      }).catch(() => {});
+        libraryCacheHydrationPromise = loadCachedLibraryRecordFromDB().then(rec => {
+          try {
+            if (!rec) return;
+            if (rec.lastScanTime && rec.lastScanTime > getLastScanTime()) {
+              setLastScanTime(rec.lastScanTime);
+            } else {
+              updateLastScanLabel();
+            }
+            const dbItems = Array.isArray(rec.items) ? rec.items : [];
+            if (dbItems.length > 0 && !state.nativeScanDone && (!state.folderVideos || state.folderVideos.length === 0)) {
+              state.folderVideos = dbItems;
+              state.folderViewMode = 'folders';
+              applyFolderFiltersAndRender();
+            }
+          } catch (_) {}
+        }).catch(() => {});
+      } catch (_) {
+        libraryCacheHydrationPromise = Promise.resolve();
+      }
       return libraryCacheHydrationPromise;
     }
 
@@ -6659,9 +6785,9 @@
         card.type = 'button';
 
         if (isGrid) {
-          card.className = 'media-card-perf w-full text-center bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/60 rounded-2xl p-3 flex flex-col items-center justify-between transition active:scale-[0.97] group shadow-md';
+          card.className = 'media-card-perf w-full text-center bg-rose-950/25 border border-rose-500/45 backdrop-blur-md hover:border-[#FF1E42]/70 rounded-2xl p-3 flex flex-col items-center justify-between transition active:scale-[0.97] group shadow-[0_0_18px_rgba(255,30,66,0.2)]';
           card.innerHTML = `
-            <div class="folder-icon-tile w-full h-16 rounded-xl bg-[#100a0b] border border-[#2a171b] group-hover:border-[#ff0022]/50 overflow-hidden flex items-center justify-center relative">
+            <div class="folder-icon-tile w-full h-16 flex items-center justify-center relative">
               ${renderCrimsonFolderIconMarkup(true)}
               ${group.isHidden ? '<span class="absolute top-1 right-1 px-1 py-0.2 rounded bg-amber-500/20 border border-amber-500/40 text-[7px] font-black text-amber-300 uppercase">H</span>' : ''}
             </div>
@@ -6671,9 +6797,9 @@
             </div>
           `;
         } else {
-          card.className = 'media-card-perf w-full text-left bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/60 rounded-2xl p-3 flex items-center space-x-3 transition active:scale-[0.98] group shadow-md';
+          card.className = 'media-card-perf w-full text-left bg-rose-950/25 border border-rose-500/45 backdrop-blur-md hover:border-[#FF1E42]/70 rounded-2xl p-3 flex items-center space-x-3 transition active:scale-[0.98] group shadow-[0_0_18px_rgba(255,30,66,0.2)]';
           card.innerHTML = `
-            <div class="folder-icon-tile w-16 h-12 rounded-xl bg-[#100a0b] border border-[#2a171b] group-hover:border-[#ff0022]/50 overflow-hidden flex items-center justify-center shrink-0 transition">
+            <div class="folder-icon-tile w-12 h-10 flex items-center justify-center shrink-0 transition">
               ${renderCrimsonFolderIconMarkup(false)}
             </div>
             <div class="flex-1 min-w-0">
@@ -6906,9 +7032,9 @@
         card.setAttribute('data-item-key', itemKey);
 
         if (isGrid) {
-          card.className = `media-card-perf ${isSelected ? 'media-card-selected border-[#ff0022] bg-[#1b0e11]' : 'border-[#242424] bg-[#141414]'} hover:bg-[#1a1a1a] border hover:border-[#ff0022]/60 rounded-2xl p-2 flex flex-col cursor-pointer transition active:scale-[0.98] group shadow-md overflow-hidden`;
+          card.className = `media-card-perf ${isSelected ? 'media-card-selected border-[#FF1E42] bg-[#FF1E42]/20' : 'border-rose-500/45 bg-rose-950/25'} backdrop-blur-md border hover:border-[#FF1E42]/70 rounded-2xl p-2 flex flex-col cursor-pointer transition active:scale-[0.98] group shadow-[0_0_18px_rgba(255,30,66,0.2)] overflow-hidden`;
           card.innerHTML = `
-            <div class="video-thumb-preview relative w-full aspect-video rounded-xl bg-[#0c0c0c] border border-[#262626] overflow-hidden flex items-center justify-center shrink-0">
+            <div class="video-thumb-preview relative w-full aspect-video rounded-xl bg-black/25 overflow-hidden flex items-center justify-center shrink-0">
               ${renderThumbnailMarkup(item, cachedThumb, false, true, true)}
               ${isMulti ? `
                 <div class="select-check-box absolute top-1.5 left-1.5 z-10 w-5 h-5 rounded-md border-2 ${isSelected ? 'bg-[#ff0022] border-[#ff0022]' : 'bg-[#0d0d0d]/90 border-[#444444]'} flex items-center justify-center">
@@ -6933,7 +7059,7 @@
             </div>
           `;
         } else {
-          card.className = `media-card-perf ${isSelected ? 'media-card-selected border-[#ff0022] bg-[#1b0e11]' : 'border-[#242424] bg-[#141414]'} hover:bg-[#1a1a1a] border hover:border-[#ff0022]/60 rounded-2xl p-2.5 sm:p-3 flex items-center justify-between space-x-2 cursor-pointer transition active:scale-[0.99] group shadow-md`;
+          card.className = `media-card-perf ${isSelected ? 'media-card-selected border-[#FF1E42] bg-[#FF1E42]/20' : 'border-rose-500/45 bg-rose-950/25'} backdrop-blur-md border hover:border-[#FF1E42]/70 rounded-2xl p-2.5 sm:p-3 flex items-center justify-between space-x-2 cursor-pointer transition active:scale-[0.99] group shadow-[0_0_18px_rgba(255,30,66,0.2)]`;
           card.innerHTML = `
             <div class="flex items-center space-x-2.5 sm:space-x-3 flex-1 min-w-0">
               ${isMulti ? `
@@ -6943,7 +7069,7 @@
                   </svg>
                 </div>
               ` : ''}
-              <div class="video-thumb-preview relative w-20 sm:w-24 h-12 sm:h-14 rounded-xl bg-[#0c0c0c] border border-[#262626] overflow-hidden flex items-center justify-center shrink-0 group-hover:border-[#ff0022]/60 transition">
+              <div class="video-thumb-preview relative w-20 sm:w-24 h-12 sm:h-14 rounded-xl bg-black/25 overflow-hidden flex items-center justify-center shrink-0 transition">
                 ${renderThumbnailMarkup(item, cachedThumb, false, true, false)}
               </div>
 
@@ -8531,7 +8657,7 @@
     }
 
     function updatePlayPauseUI() {
-      const paused = bgHandoffMode ? bgMediaAudio.paused : video.paused;
+      const paused = (typeof bgHandoffMode !== 'undefined' && bgHandoffMode) ? bgMediaAudio.paused : video.paused;
       if (paused) {
         centerPlayIcon.classList.remove('hidden');
         centerPauseIcon.classList.add('hidden');
@@ -8552,7 +8678,7 @@
     // Fluidly Dancing Neon Electric Red Linear Visualizer Bars Loop
     function updateVisualizerBars() {
       const visActive = state.isCurrentAudio || state.audioOnlyMode;
-      const isPlayingNow = bgHandoffMode ? !bgMediaAudio.paused : !video.paused;
+      const isPlayingNow = (typeof bgHandoffMode !== 'undefined' && bgHandoffMode) ? !bgMediaAudio.paused : !video.paused;
       if (visActive && isPlayingNow) {
         const bars = document.querySelectorAll('#audioVisualizerBars .aud-bar');
         bars.forEach((bar, i) => {
@@ -9481,10 +9607,10 @@
 
         entries.forEach(({ item, idx }) => {
           const card = document.createElement('div');
-          card.className = "history-card-glass media-card-perf bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/50 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 cursor-pointer transition active:scale-[0.99] group shadow-md overflow-hidden";
+          card.className = "history-card-glass media-card-perf bg-rose-950/25 border border-rose-500/45 backdrop-blur-md hover:border-[#FF1E42]/70 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 cursor-pointer transition active:scale-[0.99] group shadow-[0_0_18px_rgba(255,30,66,0.2)] overflow-hidden";
           card.innerHTML = `
             <div class="flex items-center gap-3 flex-1 min-w-0">
-              <div class="video-thumb-preview relative w-16 h-11 sm:w-24 sm:h-14 rounded-xl bg-[#0c0c0c] border border-[#262626] overflow-hidden flex items-center justify-center shrink-0 group-hover:border-[#ff0022]/60 transition">
+              <div class="video-thumb-preview relative w-16 h-11 sm:w-24 sm:h-14 rounded-xl bg-black/25 overflow-hidden flex items-center justify-center shrink-0 transition">
                 ${renderThumbnailMarkup(item, getCachedThumbnailSync(item), true)}
               </div>
 
@@ -12400,11 +12526,11 @@
     });
 
     // Boot, Instant Cache Hydration, Native Bridge Hook & Splash Fade-Out
-    updateHistoryUI();
-    updateRecycleBadgeUI(getRecycleBin().length);
-    updateHeaderFavoritesBadge();
-    updateHeaderNewVideosBadge();
-    hydrateCachedLibraryOnBoot();
+    try { updateHistoryUI(); } catch (_) {}
+    try { updateRecycleBadgeUI(getRecycleBin().length); } catch (_) {}
+    try { updateHeaderFavoritesBadge(); } catch (_) {}
+    try { updateHeaderNewVideosBadge(); } catch (_) {}
+    try { hydrateCachedLibraryOnBoot(); } catch (_) {}
     (() => {
       window.addEventListener('bunny-permissions-result', async (ev) => {
         const detail = (ev && ev.detail) || {};
@@ -12425,38 +12551,49 @@
       });
 
       const tryNativeAutoScan = async () => {
-        if (window.__bunnyNative && window.__bunnyNative.isNative()) {
-          try { window.__bunnyNative.setStatusBarAppearance?.(isEffectiveLightStatusBar()); } catch (_) {}
-          hideDirPermissionModal();
-          const initialExternal = window.__bunnyNative.getInitialExternalMedia?.();
-          if (initialExternal) {
-            openExternalNativeMedia(initialExternal);
+        try {
+          if (window.__bunnyNative && window.__bunnyNative.isNative()) {
+            try { window.__bunnyNative.setStatusBarAppearance?.(isEffectiveLightStatusBar()); } catch (_) {}
+            try { hideDirPermissionModal(); } catch (_) {}
+            const initialExternal = window.__bunnyNative.getInitialExternalMedia?.();
+            if (initialExternal) {
+              try { openExternalNativeMedia(initialExternal); } catch (_) {}
+            }
+            try { await libraryCacheHydrationPromise; } catch (_) {}
+            try { applyNativeFoldersUI(false); } catch (_) {}
+            if (shouldRunAutoScan()) {
+              scanNativeAndroidMedia(true, false, true);
+            }
+            if (typeof updateRecycleUI === 'function') updateRecycleUI();
+            try { refreshAboutVersionUI(); } catch (_) {}
+            try { runDailyOtaCheckIfDue(); } catch (_) {}
           }
-          await libraryCacheHydrationPromise;
-          applyNativeFoldersUI(false);
-          // Only trigger silent background scan on first launch (empty cache) or when 30+ mins have passed
-          if (shouldRunAutoScan()) {
-            scanNativeAndroidMedia(true, false, true);
-          }
-          if (typeof updateRecycleUI === 'function') updateRecycleUI();
-          refreshAboutVersionUI();
-          runDailyOtaCheckIfDue();
+        } catch (err) {
+          console.warn('Startup native scan error:', err);
         }
       };
-      if (window.__bunnyNative) tryNativeAutoScan();
-      else window.addEventListener('bunny-native-ready', tryNativeAutoScan, { once: true });
+      try {
+        if (window.__bunnyNative) tryNativeAutoScan();
+        else window.addEventListener('bunny-native-ready', tryNativeAutoScan, { once: true });
+      } catch (_) {}
 
-      const sp = document.getElementById('appSplashScreen');
-      if (!sp) return;
       const dismiss = () => {
+        if (typeof window.__bunnyForceHideSplash === 'function') {
+          window.__bunnyForceHideSplash();
+          return;
+        }
+        const sp = document.getElementById('appSplashScreen');
+        if (!sp) return;
         sp.classList.add('opacity-0', 'pointer-events-none');
-        setTimeout(() => { sp.style.display = 'none'; }, 520);
+        setTimeout(() => { try { sp.style.display = 'none'; } catch (_) {} }, 520);
       };
       if (document.readyState === 'complete') setTimeout(dismiss, 320);
       else {
         window.addEventListener('load', () => setTimeout(dismiss, 320), { once: true });
         setTimeout(dismiss, 1800);
       }
+      // Hard 2.5s failsafe dismissal
+      setTimeout(dismiss, 2500);
     })();
     // ==============================================================
     // UPGRADE 2: CUSTOM BUNNY APP LOCK (WEBAUTHN BIOMETRIC + 4-PIN)
@@ -12506,18 +12643,20 @@
     }
 
     function syncBunnyLockWallpaper() {
-      if (!bunnyLockWallpaperBg || !bunnyLockWallpaperTint) return;
+      const lockBgEl = document.getElementById('bunnyLockWallpaperBg');
+      const lockTintEl = document.getElementById('bunnyLockWallpaperTint');
+      if (!lockBgEl || !lockTintEl) return;
       const isLight = typeof isEffectiveLightTheme === 'function' ? isEffectiveLightTheme() : false;
       if (typeof activeWallpaperUrl === 'string' && activeWallpaperUrl) {
-        bunnyLockWallpaperBg.style.backgroundImage = `url("${activeWallpaperUrl.replace(/"/g, '\\"')}")`;
-        bunnyLockWallpaperBg.style.backgroundColor = isLight ? '#f3f4f6' : '#090909';
+        lockBgEl.style.backgroundImage = `url("${activeWallpaperUrl.replace(/"/g, '\\"')}")`;
+        lockBgEl.style.backgroundColor = isLight ? '#f3f4f6' : '#090909';
       } else {
-        bunnyLockWallpaperBg.style.backgroundImage = isLight
+        lockBgEl.style.backgroundImage = isLight
           ? 'radial-gradient(circle at 20% 20%, rgba(255,30,66,0.18), transparent 50%), radial-gradient(circle at 80% 80%, rgba(255,77,109,0.14), transparent 55%)'
           : 'radial-gradient(circle at 20% 20%, rgba(255,30,66,0.22), transparent 50%), radial-gradient(circle at 80% 80%, rgba(180,0,30,0.18), transparent 55%)';
-        bunnyLockWallpaperBg.style.backgroundColor = isLight ? '#f3f4f6' : '#090909';
+        lockBgEl.style.backgroundColor = isLight ? '#f3f4f6' : '#090909';
       }
-      bunnyLockWallpaperTint.style.backgroundColor = isLight ? 'rgba(248,250,252,0.22)' : 'rgba(0,0,0,0.38)';
+      lockTintEl.style.backgroundColor = isLight ? 'rgba(248,250,252,0.22)' : 'rgba(0,0,0,0.38)';
     }
 
     function refreshAppLockSettingsUI() {
@@ -12583,9 +12722,13 @@
     }
 
     async function attemptBiometricUnlock(silentAuto = false) {
-      if (!isAppLockBioEnabled() || appLockBioInFlight) return;
+      if (!isAppLockEnabled() || !isAppLockBioEnabled() || appLockBioInFlight) return;
       if (!bunnyAppLockOverlay || bunnyAppLockOverlay.classList.contains('hidden')) return;
-      if (!window.PublicKeyCredential || !navigator.credentials?.get) {
+      if (typeof window.PublicKeyCredential === 'undefined' || !navigator.credentials || typeof navigator.credentials.get !== 'function') {
+        if (!silentAuto && appLockMessage) appLockMessage.textContent = 'Enter your 4-digit PIN to unlock';
+        return;
+      }
+      if (typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable !== 'function') {
         if (!silentAuto && appLockMessage) appLockMessage.textContent = 'Enter your 4-digit PIN to unlock';
         return;
       }
@@ -12596,7 +12739,8 @@
           if (!silentAuto && appLockMessage) appLockMessage.textContent = 'Biometric unavailable · Use 4-digit PIN';
           return;
         }
-        let credId = localStorage.getItem(APP_LOCK_CRED_KEY) || '';
+        let credId = '';
+        try { credId = localStorage.getItem(APP_LOCK_CRED_KEY) || ''; } catch (_) {}
         if (!credId) {
           if (silentAuto) return;
           const ok = await tryEnrollWebAuthnBiometric();
@@ -12624,15 +12768,20 @@
     }
 
     function showBunnyAppLock(triggerBio = true) {
-      if (!isAppLockEnabled() || !bunnyAppLockOverlay) return;
-      syncBunnyLockWallpaper();
-      appLockEnteredPin = '';
-      renderPinDots(appLockPinDots, 0);
-      if (appLockMessage) appLockMessage.textContent = isAppLockBioEnabled() ? 'Tap fingerprint or enter PIN to unlock' : 'Enter your 4-digit PIN to unlock';
-      if (appLockBioBtn) appLockBioBtn.classList.toggle('hidden', !isAppLockBioEnabled());
-      bunnyAppLockOverlay.classList.remove('hidden');
-      if (triggerBio && isAppLockBioEnabled()) {
-        setTimeout(() => attemptBiometricUnlock(true), 250);
+      try {
+        if (!isAppLockEnabled() || !bunnyAppLockOverlay) return;
+        syncBunnyLockWallpaper();
+        appLockEnteredPin = '';
+        renderPinDots(appLockPinDots, 0);
+        const canBio = isAppLockBioEnabled() && typeof window.PublicKeyCredential !== 'undefined';
+        if (appLockMessage) appLockMessage.textContent = canBio ? 'Tap fingerprint or enter PIN to unlock' : 'Enter your 4-digit PIN to unlock';
+        if (appLockBioBtn) appLockBioBtn.classList.toggle('hidden', !canBio);
+        bunnyAppLockOverlay.classList.remove('hidden');
+        if (triggerBio && canBio) {
+          setTimeout(() => { try { attemptBiometricUnlock(true); } catch (_) {} }, 250);
+        }
+      } catch (err) {
+        console.warn('App Lock init error:', err);
       }
     }
 
@@ -12771,9 +12920,13 @@
         appLockHiddenAt = 0;
       }
     });
-    refreshAppLockSettingsUI();
-    if (isAppLockEnabled()) {
-      showBunnyAppLock(true);
+    try {
+      refreshAppLockSettingsUI();
+      if (isAppLockEnabled()) {
+        showBunnyAppLock(true);
+      }
+    } catch (err) {
+      console.warn('App Lock startup error:', err);
     }
 
     // ==============================================================
@@ -13034,11 +13187,11 @@
         else if (totalSize > 0) metaParts.push(formatBytes(totalSize));
 
         const card = document.createElement('div');
-        card.className = 'media-card-perf bg-[#141414] border border-[#242424] hover:border-[#FF1E42]/60 rounded-2xl p-3 space-y-2.5 transition shadow-md cursor-pointer';
+        card.className = 'media-card-perf bg-rose-950/25 border border-rose-500/45 backdrop-blur-md hover:border-[#FF1E42]/70 rounded-2xl p-3 space-y-2.5 transition shadow-[0_0_18px_rgba(255,30,66,0.2)] cursor-pointer';
         card.innerHTML = `
           <div class="flex items-center gap-3">
-            <div class="playlist-icon-tile w-12 h-12 rounded-xl bg-[#FF1E42]/12 border border-[#FF1E42]/35 flex items-center justify-center shrink-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>
+            <div class="playlist-icon-tile w-10 h-10 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>
             </div>
             <div class="min-w-0 flex-1">
               <h4 class="text-xs sm:text-sm font-black text-white truncate">${escapeHtml(pl.name)}</h4>
@@ -14042,7 +14195,7 @@
           if (bgMediaAudio.paused) bgMediaAudio.play().catch(() => {});
           else bgMediaAudio.pause();
         } else {
-          togglePlayPause();
+          togglePlay();
         }
         syncAudioPlayerPlayState();
       });
@@ -14181,7 +14334,7 @@
           if (bgMediaAudio.paused) bgMediaAudio.play().catch(() => {});
           else bgMediaAudio.pause();
         } else {
-          togglePlayPause();
+          togglePlay();
         }
         syncAudioPlayerPlayState();
       });
