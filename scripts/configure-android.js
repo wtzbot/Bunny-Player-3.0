@@ -547,6 +547,8 @@ import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -575,6 +577,7 @@ public class MainActivity extends BridgeActivity implements MediaPlaybackService
     private static final String KEY_ASKED_ALL_FILES = "asked_all_files_access";
     private static final String KEY_ASKED_NOTIF = "asked_post_notifications";
     private volatile boolean isImmersiveActive = false;
+    private volatile boolean lightStatusBarIcons = true;
     private volatile boolean permissionPromptedThisSession = false;
     private volatile boolean mediaIsPlaying = false;
     private volatile boolean mediaIsAudio = false;
@@ -596,16 +599,7 @@ public class MainActivity extends BridgeActivity implements MediaPlaybackService
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            WindowManager.LayoutParams lp = getWindow().getAttributes();
-            lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-            getWindow().setAttributes(lp);
-        }
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            getWindow().setStatusBarColor(Color.parseColor("#090909"));
-            getWindow().setNavigationBarColor(Color.parseColor("#090909"));
-        }
+        applyEdgeToEdgeSystemBars();
 
         MediaPlaybackService.setCommandListener(this);
 
@@ -959,22 +953,53 @@ public class MainActivity extends BridgeActivity implements MediaPlaybackService
         });
     }
 
+    private void applyEdgeToEdgeSystemBars() {
+        runOnUiThread(() -> {
+            try {
+                WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    WindowManager.LayoutParams lp = getWindow().getAttributes();
+                    lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                    getWindow().setAttributes(lp);
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    getWindow().addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+                    getWindow().setStatusBarColor(Color.TRANSPARENT);
+                    getWindow().setNavigationBarColor(Color.TRANSPARENT);
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    getWindow().setStatusBarContrastEnforced(false);
+                    getWindow().setNavigationBarContrastEnforced(false);
+                }
+                WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+                if (controller != null) {
+                    controller.setAppearanceLightStatusBars(lightStatusBarIcons);
+                    controller.setAppearanceLightNavigationBars(lightStatusBarIcons);
+                }
+            } catch (Exception ignored) {}
+        });
+    }
+
     private void clearImmersiveFlags() {
         runOnUiThread(() -> {
             View decorView = getWindow().getDecorView();
-            decorView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                getWindow().setStatusBarColor(Color.parseColor("#090909"));
-                getWindow().setNavigationBarColor(Color.parseColor("#090909"));
-            }
+            decorView.setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+            );
+            applyEdgeToEdgeSystemBars();
         });
     }
 
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus && isImmersiveActive) {
-            applyImmersiveFlags();
+        if (hasFocus) {
+            if (isImmersiveActive) {
+                applyImmersiveFlags();
+            } else {
+                applyEdgeToEdgeSystemBars();
+            }
         }
     }
 
@@ -989,6 +1014,14 @@ public class MainActivity extends BridgeActivity implements MediaPlaybackService
         public void exitImmersive() {
             isImmersiveActive = false;
             clearImmersiveFlags();
+        }
+
+        @JavascriptInterface
+        public void setStatusBarAppearance(final boolean useDarkIcons) {
+            lightStatusBarIcons = useDarkIcons;
+            if (!isImmersiveActive) {
+                applyEdgeToEdgeSystemBars();
+            }
         }
     }
 
@@ -1946,14 +1979,21 @@ function configureStyles(rootDir) {
       line: '        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="p">shortEdges</item>'
     },
     {
+      key: "android:windowDrawsSystemBarBackgrounds",
+      line: '        <item name="android:windowDrawsSystemBarBackgrounds">true</item>'
+    },
+    {
       key: "android:statusBarColor",
-      line: '        <item name="android:statusBarColor">#090909</item>'
+      line: '        <item name="android:statusBarColor">@android:color/transparent</item>'
     },
     {
       key: "android:navigationBarColor",
-      line: '        <item name="android:navigationBarColor">#090909</item>'
+      line: '        <item name="android:navigationBarColor">@android:color/transparent</item>'
     }
   ];
+  xml = xml
+    .replace(/(<item\s+name="android:statusBarColor">)[^<]*(<\/item>)/g, "$1@android:color/transparent$2")
+    .replace(/(<item\s+name="android:navigationBarColor">)[^<]*(<\/item>)/g, "$1@android:color/transparent$2");
   const targetTag = 'name="AppTheme.NoActionBar"';
   const idx = xml.indexOf(targetTag);
   if (idx !== -1) {

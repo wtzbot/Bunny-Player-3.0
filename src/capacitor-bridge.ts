@@ -51,6 +51,7 @@ export interface NativeVaultListResult {
 interface BunnyImmersiveNative {
   enterImmersive?: () => void;
   exitImmersive?: () => void;
+  setStatusBarAppearance?: (useDarkIcons: boolean) => void;
 }
 
 interface BunnyPermissionsNative {
@@ -120,6 +121,7 @@ interface BunnyNativeBridge {
   cleanupVaultPlaybackCache: () => Promise<void>;
   enterFullscreenImmersive: () => Promise<void>;
   exitFullscreenImmersive: () => Promise<void>;
+  setStatusBarAppearance: (isLightTheme: boolean) => void;
   setScreenBrightness: (level01: number) => boolean;
   getScreenBrightness: () => number | null;
   resetScreenBrightness: () => void;
@@ -1265,12 +1267,23 @@ const bridge: BunnyNativeBridge = {
 
   exitFullscreenImmersive: async (): Promise<void> => {
     if (!Capacitor.isNativePlatform()) return;
+    const isLight = resolveInitialIsLightTheme();
     try { window.AndroidBridge?.setOrientationMode?.('sensor_portrait'); } catch {}
+    try { window.BunnyImmersive?.setStatusBarAppearance?.(isLight); } catch {}
     try { window.BunnyImmersive?.exitImmersive?.(); } catch {}
-    try { await StatusBar.setOverlaysWebView({ overlay: false }); } catch {}
-    try { await StatusBar.setBackgroundColor({ color: '#090909' }); } catch {}
-    try { await StatusBar.setStyle({ style: Style.Dark }); } catch {}
+    try { await StatusBar.setOverlaysWebView({ overlay: true }); } catch {}
+    try { await StatusBar.setBackgroundColor({ color: '#00000000' }); } catch {}
+    try { await StatusBar.setStyle({ style: isLight ? Style.Light : Style.Dark }); } catch {}
     try { await StatusBar.show(); } catch {}
+  },
+
+  setStatusBarAppearance: (isLightTheme: boolean): void => {
+    if (!Capacitor.isNativePlatform()) return;
+    const useDarkIcons = Boolean(isLightTheme);
+    try { window.BunnyImmersive?.setStatusBarAppearance?.(useDarkIcons); } catch {}
+    StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
+    StatusBar.setBackgroundColor({ color: '#00000000' }).catch(() => {});
+    StatusBar.setStyle({ style: useDarkIcons ? Style.Light : Style.Dark }).catch(() => {});
   },
 
   setScreenBrightness: (level01: number): boolean => {
@@ -1419,10 +1432,29 @@ const bridge: BunnyNativeBridge = {
   },
 };
 
+function resolveInitialIsLightTheme(): boolean {
+  try {
+    if (typeof document !== 'undefined' && document.body) {
+      if (document.body.classList.contains('theme-light')) return true;
+      if (document.body.classList.contains('theme-dark')) return false;
+    }
+    const stored = typeof localStorage !== 'undefined' ? localStorage.getItem('bunny_theme_mode') : null;
+    if (stored === 'dark') return false;
+    if (stored === 'system' && typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      return !window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+    return true;
+  } catch {
+    return true;
+  }
+}
+
 if (Capacitor.isNativePlatform()) {
-  StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
-  StatusBar.setBackgroundColor({ color: '#090909' }).catch(() => {});
-  StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
+  const initialIsLight = resolveInitialIsLightTheme();
+  try { window.BunnyImmersive?.setStatusBarAppearance?.(initialIsLight); } catch {}
+  StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
+  StatusBar.setBackgroundColor({ color: '#00000000' }).catch(() => {});
+  StatusBar.setStyle({ style: initialIsLight ? Style.Light : Style.Dark }).catch(() => {});
 }
 
 window.__bunnyNative = bridge;

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -11,7 +11,7 @@
   <meta name="twitter:card" content="summary_large_image">
   
   <!-- PWA & Mobile Meta Tags -->
-  <meta name="theme-color" content="#090909">
+  <meta name="theme-color" content="#f3f4f6">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -109,9 +109,10 @@
     .crimson-folder-aura{background:radial-gradient(circle,rgba(255,23,68,0.22) 0%,rgba(255,23,68,0.06) 55%,transparent 75%)}
 
     /* ============================================================== */
-    /* ADAPTIVE THEMES: DARK / LIGHT + FULL-SCREEN WALLPAPER GLASS    */
+    /* ADAPTIVE THEMES: LIGHT / DARK / SYSTEM + TRANSPARENT GLASS     */
     /* ============================================================== */
     html,body{transition:background-color .22s ease,color .22s ease}
+    header{background:transparent!important;border:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
     body.has-wallpaper{background-color:#090909!important}
     body.theme-light.has-wallpaper{background-color:#f3f4f6!important}
     body.has-wallpaper main,
@@ -121,15 +122,69 @@
       background-color:transparent!important;
     }
 
-    /* Dark Mode + Full-Screen Wallpaper: Translucent Frosted Glass Cards & Bars */
-    body.theme-dark.has-wallpaper header,
+    /* Dark Mode Glass Controls, Header Pills & Translucent Cards */
+    body.theme-dark .header-nav-inactive{
+      background-color:rgba(0,0,0,0.42)!important;
+      border-color:rgba(255,255,255,0.18)!important;
+      color:#e5e7eb!important;
+      backdrop-filter:blur(10px);
+      -webkit-backdrop-filter:blur(10px);
+    }
+    body.theme-dark .header-nav-inactive:hover{
+      background-color:rgba(0,0,0,0.6)!important;
+      color:#ffffff!important;
+    }
+    body.theme-dark .header-nav-active{
+      background-color:rgba(255,0,34,0.22)!important;
+      border-color:rgba(255,0,34,0.65)!important;
+      color:#ff0022!important;
+      backdrop-filter:blur(10px);
+      -webkit-backdrop-filter:blur(10px);
+    }
+    body.theme-dark .card-more-btn,
+    body.theme-dark .thumb-format-badge{
+      background-color:rgba(0,0,0,0.48)!important;
+      border-color:rgba(255,255,255,0.2)!important;
+      color:#ffffff!important;
+      backdrop-filter:blur(8px);
+      -webkit-backdrop-filter:blur(8px);
+    }
+    body.theme-dark .folder-tag-badge{
+      background-color:rgba(0,0,0,0.45)!important;
+      border-color:rgba(255,255,255,0.18)!important;
+      color:#e5e7eb!important;
+    }
+    body.theme-dark .speed-dial-label,
+    body.theme-dark .speed-dial-fab-btn{
+      background-color:rgba(0,0,0,0.48)!important;
+      border-color:rgba(255,255,255,0.2)!important;
+      color:#ffffff!important;
+      backdrop-filter:blur(12px);
+      -webkit-backdrop-filter:blur(12px);
+    }
+    body.theme-dark .speed-dial-fab-btn.text-\[\#ff0022\]{
+      color:#ff0022!important;
+      border-color:rgba(255,0,34,0.55)!important;
+    }
+    body.theme-dark .speed-dial-fab-btn.speed-dial-fab-active{
+      background-color:#ff0022!important;
+      border-color:rgba(255,255,255,0.45)!important;
+      color:#ffffff!important;
+    }
+    body.theme-dark.has-wallpaper header h1{
+      text-shadow:0 1px 8px rgba(0,0,0,0.85);
+    }
+    body.theme-dark.has-wallpaper header [data-i18n="engineSub"]{
+      color:#d1d5db!important;
+      text-shadow:0 1px 6px rgba(0,0,0,0.85);
+    }
     body.theme-dark.has-wallpaper #folderDetailHeader,
     body.theme-dark.has-wallpaper #historyToolbar,
     body.theme-dark.has-wallpaper #multiSelectBar,
     body.theme-dark.has-wallpaper #mediaCardActionMenu,
     body.theme-dark.has-wallpaper #folderSortMenu,
     body.theme-dark.has-wallpaper #mediaTypeDropdownMenu{
-      background-color:rgba(0,0,0,0.48)!important;
+      background-color:rgba(0,0,0,0.45)!important;
       border-color:rgba(255,255,255,0.16)!important;
       backdrop-filter:blur(12px);
       -webkit-backdrop-filter:blur(12px);
@@ -137,8 +192,14 @@
     body.theme-dark.has-wallpaper #foldersVideosList .media-card-perf,
     body.theme-dark.has-wallpaper .history-card-glass,
     body.theme-dark.has-wallpaper .frosted-surface{
-      background-color:rgba(0,0,0,0.45)!important;
-      border-color:rgba(255,255,255,0.15)!important;
+      background-color:rgba(0,0,0,0.44)!important;
+      border-color:rgba(255,255,255,0.16)!important;
+      backdrop-filter:blur(8px);
+      -webkit-backdrop-filter:blur(8px);
+    }
+    body.theme-dark.has-wallpaper .folder-icon-tile{
+      background-color:rgba(0,0,0,0.34)!important;
+      border-color:rgba(255,255,255,0.12)!important;
     }
     body.theme-dark.has-wallpaper .history-group-header{
       background-color:rgba(0,0,0,0.42)!important;
@@ -148,8 +209,13 @@
       padding-left:8px;
       padding-right:8px;
     }
+    .media-card-perf.media-card-selected{
+      border-color:#ff0022!important;
+      background-color:rgba(255,0,34,0.16)!important;
+    }
 
-    /* Light Mode Core Palette */
+    /* Light Mode Core Palette & Ultra-Clear Glassmorphism */
+    html:not(.dark),
     body.theme-light{
       background-color:#f3f4f6!important;
       color:#0f172a!important;
@@ -169,14 +235,13 @@
     body.theme-light.has-wallpaper #playerView > div:last-child{
       background-color:transparent!important;
     }
-    body.theme-light header{
-      background-color:rgba(255,255,255,0.9)!important;
+    body.theme-light #foldersVideosList .media-card-perf,
+    body.theme-light .history-card-glass,
+    body.theme-light .frosted-surface{
+      background-color:rgba(255,255,255,0.86)!important;
       border-color:rgba(15,23,42,0.1)!important;
       color:#0f172a!important;
     }
-    body.theme-light #foldersVideosList .media-card-perf,
-    body.theme-light .history-card-glass,
-    body.theme-light .frosted-surface,
     body.theme-light #folderDetailHeader,
     body.theme-light #historyToolbar,
     body.theme-light #multiSelectBar,
@@ -184,13 +249,15 @@
     body.theme-light #mediaCardActionMenu,
     body.theme-light #folderSortMenu,
     body.theme-light #mediaTypeDropdownMenu,
+    body.theme-light #floatingUpdatePill,
+    body.theme-light #bulkActionBar,
     body.theme-light #settingsSheet,
     body.theme-light #settingsSheet .bg-\[\#101010\],
     body.theme-light #settingsSheet .bg-\[\#1a1a1a\],
     body.theme-light #settingsSheet .bg-\[\#131313\],
     body.theme-light #settingsSheet .bg-\[\#121212\],
     body.theme-light #settingsSheet .bg-\[\#222222\]{
-      background-color:#ffffff!important;
+      background-color:rgba(255,255,255,0.92)!important;
       border-color:rgba(15,23,42,0.12)!important;
       color:#0f172a!important;
     }
@@ -202,30 +269,87 @@
     body.theme-light #folderSearchInput,
     body.theme-light #historySortSelect,
     body.theme-light #historyItemCountBadge,
-    body.theme-light #toggleSearchBarBtn,
-    body.theme-light #toggleSortMenuBtn,
-    body.theme-light #toggleViewLayoutBtn,
-    body.theme-light #toggleMultiSelectBtn,
-    body.theme-light #backToFoldersBtn{
-      background-color:rgba(255,255,255,0.88)!important;
+    body.theme-light #toggleSearchBarBtn:not(.bg-\[\#ff0022\]),
+    body.theme-light #toggleSortMenuBtn:not(.bg-\[\#ff0022\]),
+    body.theme-light #toggleViewLayoutBtn:not(.bg-\[\#ff0022\]),
+    body.theme-light #toggleMultiSelectBtn:not(.bg-\[\#ff0022\]),
+    body.theme-light #backToFoldersBtn,
+    body.theme-light .delete-history-btn,
+    body.theme-light .history-group-header .rounded-full:not(.bg-\[\#ff0022\]){
+      background-color:rgba(255,255,255,0.55)!important;
       border-color:rgba(15,23,42,0.14)!important;
       color:#0f172a!important;
+      backdrop-filter:blur(8px);
+      -webkit-backdrop-filter:blur(8px);
+    }
+    body.theme-light #mediaCardFavBtn:not(.text-amber-400){
+      color:#334155!important;
+      background-color:rgba(255,255,255,0.45)!important;
     }
     body.theme-light .header-nav-inactive{
-      background-color:rgba(15,23,42,0.06)!important;
+      background-color:rgba(255,255,255,0.48)!important;
       border-color:rgba(15,23,42,0.12)!important;
-      color:#334155!important;
+      color:#0f172a!important;
+      backdrop-filter:blur(10px);
+      -webkit-backdrop-filter:blur(10px);
     }
     body.theme-light .header-nav-inactive:hover{
-      background-color:rgba(15,23,42,0.12)!important;
+      background-color:rgba(255,255,255,0.72)!important;
       color:#0f172a!important;
     }
+    body.theme-light .header-nav-active{
+      background-color:rgba(255,0,34,0.16)!important;
+      border-color:rgba(255,0,34,0.65)!important;
+      color:#ff0022!important;
+      backdrop-filter:blur(10px);
+      -webkit-backdrop-filter:blur(10px);
+    }
+    body.theme-light .card-more-btn,
+    body.theme-light .thumb-format-badge{
+      background-color:rgba(255,255,255,0.48)!important;
+      border-color:rgba(255,255,255,0.65)!important;
+      color:#0f172a!important;
+      backdrop-filter:blur(8px);
+      -webkit-backdrop-filter:blur(8px);
+      box-shadow:0 2px 8px rgba(15,23,42,0.12);
+    }
+    body.theme-light .folder-tag-badge{
+      background-color:rgba(255,255,255,0.45)!important;
+      border-color:rgba(15,23,42,0.14)!important;
+      color:#0f172a!important;
+      backdrop-filter:blur(8px);
+      -webkit-backdrop-filter:blur(8px);
+    }
+    body.theme-light .speed-dial-label,
+    body.theme-light .speed-dial-fab-btn{
+      background-color:rgba(255,255,255,0.52)!important;
+      border-color:rgba(255,255,255,0.68)!important;
+      color:#0f172a!important;
+      backdrop-filter:blur(12px);
+      -webkit-backdrop-filter:blur(12px);
+      box-shadow:0 6px 20px rgba(15,23,42,0.14);
+    }
+    body.theme-light .speed-dial-fab-btn.text-\[\#ff0022\]{
+      color:#ff0022!important;
+      border-color:rgba(255,0,34,0.45)!important;
+    }
+    body.theme-light .speed-dial-fab-btn.speed-dial-fab-active{
+      background-color:#ff0022!important;
+      border-color:rgba(255,255,255,0.65)!important;
+      color:#ffffff!important;
+    }
+    body.theme-light #speedDialBackdrop{
+      background-color:rgba(255,255,255,0.22)!important;
+    }
+    body.theme-light header .rounded-full.bg-\[\#ff0022\]{
+      border-color:rgba(255,255,255,0.85)!important;
+    }
     body.theme-light .history-group-header{
-      background-color:rgba(243,244,246,0.9)!important;
+      background-color:rgba(243,244,246,0.85)!important;
     }
     body.theme-light .folder-icon-tile{
       background-color:rgba(255,23,68,0.08)!important;
-      border-color:rgba(255,23,68,0.22)!important;
+      border-color:rgba(255,23,68,0.20)!important;
     }
     /* Light Mode Text Mappings (outside dark media players & red CTAs) */
     body.theme-light header h1,
@@ -242,9 +366,13 @@
     body.theme-light #settingsSheet .text-gray-100,
     body.theme-light #settingsSheet .text-gray-200,
     body.theme-light #mediaCardActionMenu .text-gray-200,
-    body.theme-light #folderSortMenu .text-gray-200{
+    body.theme-light #folderSortMenu .text-gray-200,
+    body.theme-light #mediaTypeDropdownMenu .text-white,
+    body.theme-light #mediaTypeDropdownMenu .text-gray-300,
+    body.theme-light #floatingUpdateLabel{
       color:#0f172a!important;
     }
+    body.theme-light header [data-i18n="engineSub"],
     body.theme-light #foldersView .text-gray-300,
     body.theme-light #foldersView .text-gray-400,
     body.theme-light #historyView .text-gray-300,
@@ -252,44 +380,79 @@
     body.theme-light #playerView > div:last-child .text-gray-300,
     body.theme-light #playerView > div:last-child .text-gray-400,
     body.theme-light #settingsSheet .text-gray-300,
-    body.theme-light #settingsSheet .text-gray-400{
-      color:#475569!important;
+    body.theme-light #settingsSheet .text-gray-400,
+    body.theme-light #floatingUpdateDismissBtn{
+      color:#334155!important;
     }
     body.theme-light #foldersView .text-gray-500,
     body.theme-light #historyView .text-gray-500,
     body.theme-light #settingsSheet .text-gray-500{
-      color:#64748b!important;
+      color:#475569!important;
     }
-    /* Preserve white text on video thumbnails, badges, and primary red buttons */
+    /* Preserve white text on video thumbnails & primary red buttons (except glass badge/⋮) */
     body.theme-light .video-thumb-preview,
-    body.theme-light .video-thumb-preview *,
+    body.theme-light .video-thumb-preview *:not(.card-more-btn):not(.card-more-btn *):not(.thumb-format-badge):not(.thumb-format-badge *),
     body.theme-light button.bg-\[\#ff0022\],
     body.theme-light button.bg-\[\#ff0022\] *,
     body.theme-light .bg-\[\#ff0022\],
     body.theme-light .bg-\[\#ff0022\] *{
       color:#ffffff!important;
     }
-    /* Light Mode + Full-Screen Wallpaper: Translucent Frosted Glass */
-    body.theme-light.has-wallpaper header,
+    /* Light Mode + Full-Screen Wallpaper: Ultra-Clear Translucent Glass */
+    body.theme-light.has-wallpaper header h1{
+      text-shadow:0 1px 8px rgba(255,255,255,0.75);
+    }
+    body.theme-light.has-wallpaper header [data-i18n="engineSub"]{
+      color:#1e293b!important;
+      text-shadow:0 1px 6px rgba(255,255,255,0.75);
+    }
+    body.theme-light.has-wallpaper .header-nav-inactive{
+      background-color:rgba(255,255,255,0.44)!important;
+      border-color:rgba(255,255,255,0.55)!important;
+    }
     body.theme-light.has-wallpaper #folderDetailHeader,
     body.theme-light.has-wallpaper #historyToolbar,
     body.theme-light.has-wallpaper #multiSelectBar,
     body.theme-light.has-wallpaper #mediaCardActionMenu,
     body.theme-light.has-wallpaper #folderSortMenu,
-    body.theme-light.has-wallpaper #mediaTypeDropdownMenu{
-      background-color:rgba(255,255,255,0.68)!important;
-      border-color:rgba(15,23,42,0.14)!important;
+    body.theme-light.has-wallpaper #mediaTypeDropdownMenu,
+    body.theme-light.has-wallpaper #floatingUpdatePill,
+    body.theme-light.has-wallpaper #bulkActionBar{
+      background-color:rgba(255,255,255,0.44)!important;
+      border-color:rgba(255,255,255,0.55)!important;
       backdrop-filter:blur(12px);
       -webkit-backdrop-filter:blur(12px);
     }
     body.theme-light.has-wallpaper #foldersVideosList .media-card-perf,
     body.theme-light.has-wallpaper .history-card-glass,
     body.theme-light.has-wallpaper .frosted-surface{
-      background-color:rgba(255,255,255,0.65)!important;
-      border-color:rgba(15,23,42,0.13)!important;
+      background-color:rgba(255,255,255,0.28)!important;
+      border-color:rgba(255,255,255,0.45)!important;
+      backdrop-filter:blur(8px);
+      -webkit-backdrop-filter:blur(8px);
+      box-shadow:0 4px 16px rgba(15,23,42,0.08);
+    }
+    body.theme-light.has-wallpaper #foldersVideosList .media-card-perf.media-card-selected{
+      background-color:rgba(255,0,34,0.18)!important;
+      border-color:#ff0022!important;
+    }
+    body.theme-light.has-wallpaper #foldersVideosList .media-card-perf h4,
+    body.theme-light.has-wallpaper #foldersVideosList .media-card-perf p,
+    body.theme-light.has-wallpaper .history-card-glass h4,
+    body.theme-light.has-wallpaper #lastScanStatusRow{
+      text-shadow:0 1px 2px rgba(255,255,255,0.55);
+    }
+    body.theme-light.has-wallpaper .folder-icon-tile{
+      background-color:rgba(255,255,255,0.26)!important;
+      border-color:rgba(255,255,255,0.45)!important;
+    }
+    body.theme-light.has-wallpaper .folder-tag-badge{
+      background-color:rgba(255,255,255,0.45)!important;
+      border-color:rgba(255,255,255,0.58)!important;
+      color:#0f172a!important;
     }
     body.theme-light.has-wallpaper .history-group-header{
-      background-color:rgba(255,255,255,0.65)!important;
+      background-color:rgba(255,255,255,0.34)!important;
       backdrop-filter:blur(10px);
       -webkit-backdrop-filter:blur(10px);
       border-radius:12px;
@@ -298,7 +461,25 @@
     }
   </style>
 </head>
-<body class="theme-dark bg-[#090909] text-white flex flex-col h-[100dvh] min-h-[100dvh] overflow-x-hidden select-none relative">
+<body class="theme-light bg-[#f3f4f6] text-slate-900 flex flex-col h-[100dvh] min-h-[100dvh] overflow-x-hidden select-none relative">
+  <script>
+    (function(){
+      try{
+        var m=localStorage.getItem('bunny_theme_mode');
+        var isDark=(m==='dark')||(m==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark',isDark);
+        document.body.classList.toggle('theme-dark',isDark);
+        document.body.classList.toggle('theme-light',!isDark);
+        if(isDark){
+          document.body.classList.remove('bg-[#f3f4f6]','text-slate-900');
+          document.body.classList.add('bg-[#090909]','text-white');
+        }
+        if(localStorage.getItem('bunny_has_wallpaper')==='1'||localStorage.getItem('bunny_wallpaper_fast')){
+          document.body.classList.add('has-wallpaper');
+        }
+      }catch(e){}
+    })();
+  </script>
 
   <!-- Full-Screen Custom Wallpaper Layer & Adaptive Readability Tint Layer -->
   <div id="appWallpaperLayer" class="hidden fixed inset-0 z-0 pointer-events-none bg-cover bg-center bg-no-repeat" style="transform: translateZ(0);"></div>
@@ -317,9 +498,9 @@
 
   <!-- ========================================== -->
   <!-- ========================================== -->
-  <!-- 1. 2-ROW APP HEADER: BRAND + 5 NAV ICONS   -->
-  <!-- ========================================== -->
-  <header class="w-full relative z-30 shrink-0 bg-[#0d0d0d] border-b border-[#1f1f1f] flex flex-col">
+  <!-- 1. 100% TRANSPARENT 2-ROW HEADER: BRAND + 5 GLASS NAV ICONS -->
+  <!-- ============================================================ -->
+  <header class="w-full relative z-30 shrink-0 safe-pt bg-transparent flex flex-col">
     <!-- Row 1: Clean Brand Header Only -->
     <div class="px-3 sm:px-4 py-2 flex items-center justify-between gap-2">
       <div class="flex items-center space-x-2.5 min-w-0 shrink">
@@ -342,10 +523,10 @@
       </button>
     </div>
 
-    <!-- Row 2: Evenly Spaced 5-Icon Navigation Bar -->
-    <nav aria-label="Primary Navigation" class="px-3 pb-2 pt-1 grid grid-cols-5 gap-2 border-t border-white/5">
+    <!-- Row 2: Evenly Spaced 5-Icon Glass Navigation Bar -->
+    <nav aria-label="Primary Navigation" class="px-3 pb-2 pt-1 grid grid-cols-5 gap-2">
       <!-- 1. Folders / Library -->
-      <button id="tabFoldersBtn" type="button" title="Folders & Library" aria-label="Folders and Library" class="relative h-9 rounded-xl bg-[#ff0022]/15 border border-[#ff0022]/60 text-[#ff0022] flex items-center justify-center transition active:scale-95">
+      <button id="tabFoldersBtn" type="button" title="Folders & Library" aria-label="Folders and Library" class="header-nav-active relative h-9 rounded-xl border flex items-center justify-center transition active:scale-95">
         <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
         </svg>
@@ -353,7 +534,7 @@
       </button>
 
       <!-- 2. New Videos (Last 7 Days / Newest First) -->
-      <button id="tabNewVideosBtn" type="button" title="New Videos (Last 7 Days)" aria-label="New Videos" class="header-nav-inactive relative h-9 rounded-xl bg-[#161616] hover:bg-[#1f1f1f] border border-[#2a2a2a] text-gray-300 hover:text-white flex items-center justify-center transition active:scale-95">
+      <button id="tabNewVideosBtn" type="button" title="New Videos (Last 7 Days)" aria-label="New Videos" class="header-nav-inactive relative h-9 rounded-xl border flex items-center justify-center transition active:scale-95">
         <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
         </svg>
@@ -361,7 +542,7 @@
       </button>
 
       <!-- 3. Favorites / Bookmarks -->
-      <button id="tabBookmarksBtn" type="button" title="Favorites & Bookmarks" aria-label="Favorites and Bookmarks" class="header-nav-inactive relative h-9 rounded-xl bg-[#161616] hover:bg-[#1f1f1f] border border-[#2a2a2a] text-gray-300 hover:text-amber-300 flex items-center justify-center transition active:scale-95">
+      <button id="tabBookmarksBtn" type="button" title="Favorites & Bookmarks" aria-label="Favorites and Bookmarks" class="header-nav-inactive relative h-9 rounded-xl border flex items-center justify-center transition active:scale-95">
         <svg class="w-[18px] h-[18px]" fill="currentColor" viewBox="0 0 24 24">
           <path d="M12 2l2.92 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.08-1.01L12 2z"/>
         </svg>
@@ -369,7 +550,7 @@
       </button>
 
       <!-- 4. Watch History -->
-      <button id="tabHistoryBtn" type="button" title="Watch History" aria-label="Watch History" class="header-nav-inactive relative h-9 rounded-xl bg-[#161616] hover:bg-[#1f1f1f] border border-[#2a2a2a] text-gray-300 hover:text-white flex items-center justify-center transition active:scale-95">
+      <button id="tabHistoryBtn" type="button" title="Watch History" aria-label="Watch History" class="header-nav-inactive relative h-9 rounded-xl border flex items-center justify-center transition active:scale-95">
         <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
         </svg>
@@ -377,7 +558,7 @@
       </button>
 
       <!-- 5. App Settings -->
-      <button id="headerSettingsBtn" type="button" title="App Settings" aria-label="Open App Settings" class="header-nav-inactive relative h-9 rounded-xl bg-[#161616] hover:bg-[#ff0022]/20 border border-[#2a2a2a] hover:border-[#ff0022]/50 text-gray-300 hover:text-[#ff0022] flex items-center justify-center transition active:scale-95">
+      <button id="headerSettingsBtn" type="button" title="App Settings" aria-label="Open App Settings" class="header-nav-inactive relative h-9 rounded-xl border hover:border-[#ff0022]/50 hover:text-[#ff0022] flex items-center justify-center transition active:scale-95">
         <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -1096,24 +1277,30 @@
 
               <!-- TAB 4: THEMES & FULL-SCREEN WALLPAPER -->
               <div id="settingsContentThemes" class="settings-pane hidden space-y-3.5">
-                <!-- Dark / Light Appearance Toggle -->
+                <!-- 3-Way Appearance Mode Selector (Light / Dark / System Default) -->
                 <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2.5">
                   <div>
                     <span class="text-gray-200 font-bold block" data-i18n="themeModeTitle">Appearance Mode</span>
-                    <span class="text-[10px] text-gray-400" data-i18n="themeModeDesc">Switch smoothly between Dark and Light mode across all screens</span>
+                    <span class="text-[10px] text-gray-400" data-i18n="themeModeDesc">Choose Light, Dark, or follow your device System theme automatically</span>
                   </div>
-                  <div class="grid grid-cols-2 gap-2">
-                    <button id="themeDarkBtn" type="button" class="py-2.5 px-3 rounded-xl font-bold text-center border transition flex items-center justify-center space-x-2 bg-[#ff0022] text-white border-[#ff0022]">
-                      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
-                      </svg>
-                      <span>Dark Mode</span>
-                    </button>
-                    <button id="themeLightBtn" type="button" class="py-2.5 px-3 rounded-xl font-bold text-center border transition flex items-center justify-center space-x-2 bg-[#222222] text-gray-300 border-[#333333] hover:text-white">
+                  <div class="grid grid-cols-3 gap-2">
+                    <button id="themeLightBtn" type="button" class="py-2.5 px-2 rounded-xl font-bold text-center border transition flex items-center justify-center space-x-1.5 bg-[#ff0022] text-white border-[#ff0022]">
                       <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
                       </svg>
-                      <span>Light Mode</span>
+                      <span>Light</span>
+                    </button>
+                    <button id="themeDarkBtn" type="button" class="py-2.5 px-2 rounded-xl font-bold text-center border transition flex items-center justify-center space-x-1.5 bg-[#222222] text-gray-300 border-[#333333]">
+                      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                      </svg>
+                      <span>Dark</span>
+                    </button>
+                    <button id="themeSystemBtn" type="button" class="py-2.5 px-2 rounded-xl font-bold text-center border transition flex items-center justify-center space-x-1.5 bg-[#222222] text-gray-300 border-[#333333]">
+                      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                      </svg>
+                      <span>System</span>
                     </button>
                   </div>
                 </div>
@@ -1123,7 +1310,7 @@
                   <div class="flex items-start justify-between gap-2">
                     <div>
                       <span class="text-gray-200 font-bold block" data-i18n="wallpaperTitle">Full-Screen Custom Wallpaper</span>
-                      <span class="text-[10px] text-gray-400" data-i18n="wallpaperDesc">Displays behind the entire app with translucent frosted glass cards</span>
+                      <span class="text-[10px] text-gray-400" data-i18n="wallpaperDesc">Displays behind the entire app with ultra-clear translucent glass cards</span>
                     </div>
                   </div>
 
@@ -1133,7 +1320,7 @@
                     <img id="wallpaperPreviewImg" src="" alt="Wallpaper preview" class="w-16 h-11 rounded-lg object-cover border border-white/15 shrink-0" />
                     <div class="min-w-0 flex-1">
                       <p class="text-[11px] font-bold text-gray-200 truncate">Custom Gallery Wallpaper Active</p>
-                      <p class="text-[10px] text-gray-400 truncate">Frosted glass cards enabled</p>
+                      <p class="text-[10px] text-gray-400 truncate">Ultra-clear frosted glass enabled</p>
                     </div>
                   </div>
 
@@ -1149,13 +1336,13 @@
                     </button>
                   </div>
 
-                  <!-- Adaptive Readability Background Dim / Tint Overlay Slider -->
+                  <!-- Adaptive Readability Background Dim / Tint Overlay Slider (Defaults to 0% Vivid) -->
                   <div class="pt-2 border-t border-[#262626] space-y-1.5">
                     <div class="flex items-center justify-between">
                       <span class="text-gray-200 font-bold" data-i18n="wallpaperTintTitle">Background Dim / Tint Overlay</span>
-                      <span id="wallpaperDimVal" class="text-xs font-mono font-black text-[#ff0022]">45%</span>
+                      <span id="wallpaperDimVal" class="text-xs font-mono font-black text-[#ff0022]">0%</span>
                     </div>
-                    <input type="range" id="wallpaperDimSlider" min="0" max="90" step="2" value="45" class="w-full">
+                    <input type="range" id="wallpaperDimSlider" min="0" max="90" step="2" value="0" class="w-full">
                     <div class="flex justify-between text-[9px] text-gray-400 font-mono">
                       <span>0% (Vivid)</span>
                       <span>45% (Balanced)</span>
@@ -1967,8 +2154,8 @@
     <div id="speedDialMenu" class="speed-dial-menu flex flex-col items-end gap-2.5 mb-0.5 pointer-events-none">
       <!-- 1. Now Playing / Player -->
       <div class="speed-dial-item flex items-center gap-2.5">
-        <span class="px-3 py-1 rounded-full bg-[#141414]/95 border border-[#ff0022]/40 text-xs font-bold text-white shadow-lg whitespace-nowrap">Now Playing</span>
-        <button id="fabPlayerBtn" type="button" title="Open Video Player" aria-label="Open Video Player" class="w-12 h-12 rounded-full bg-[#181818] hover:bg-[#ff0022] border border-[#ff0022]/55 text-[#ff0022] hover:text-white shadow-xl flex items-center justify-center active:scale-90 transition cursor-pointer focus:outline-none">
+        <span class="speed-dial-label px-3 py-1 rounded-full bg-[#141414]/95 border border-[#ff0022]/40 text-xs font-bold text-white shadow-lg whitespace-nowrap">Now Playing</span>
+        <button id="fabPlayerBtn" type="button" title="Open Video Player" aria-label="Open Video Player" class="speed-dial-fab-btn w-12 h-12 rounded-full bg-[#181818] hover:bg-[#ff0022] border border-[#ff0022]/55 text-[#ff0022] hover:text-white shadow-xl flex items-center justify-center active:scale-90 transition cursor-pointer focus:outline-none">
           <svg class="w-5 h-5 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
             <path d="M8 5v14l11-7z"/>
           </svg>
@@ -1977,16 +2164,16 @@
 
       <!-- 2. Audio Editor / Cutter -->
       <div class="speed-dial-item flex items-center gap-2.5">
-        <span class="px-3 py-1 rounded-full bg-[#141414]/95 border border-white/15 text-xs font-bold text-white shadow-lg whitespace-nowrap">Audio Editor</span>
-        <button id="launchAudioEditorBtn" type="button" title="Launch Audio Editor" aria-label="Launch Audio Editor" class="w-12 h-12 rounded-full bg-[#181818] hover:bg-[#ff0022] border border-white/20 text-white shadow-xl flex items-center justify-center active:scale-90 transition cursor-pointer focus:outline-none">
+        <span class="speed-dial-label px-3 py-1 rounded-full bg-[#141414]/95 border border-white/15 text-xs font-bold text-white shadow-lg whitespace-nowrap">Audio Editor</span>
+        <button id="launchAudioEditorBtn" type="button" title="Launch Audio Editor" aria-label="Launch Audio Editor" class="speed-dial-fab-btn w-12 h-12 rounded-full bg-[#181818] hover:bg-[#ff0022] border border-white/20 text-white shadow-xl flex items-center justify-center active:scale-90 transition cursor-pointer focus:outline-none">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
         </button>
       </div>
 
       <!-- 3. Private Vault -->
       <div class="speed-dial-item flex items-center gap-2.5">
-        <span class="px-3 py-1 rounded-full bg-[#141414]/95 border border-white/15 text-xs font-bold text-white shadow-lg whitespace-nowrap">Private Vault</span>
-        <button id="vaultLockBtn" type="button" title="Private Vault" aria-label="Open Private Vault" class="w-12 h-12 rounded-full bg-[#181818] hover:bg-[#ff0022] border border-[#ff0022]/55 text-[#ff0022] hover:text-white shadow-xl flex items-center justify-center active:scale-90 transition cursor-pointer focus:outline-none">
+        <span class="speed-dial-label px-3 py-1 rounded-full bg-[#141414]/95 border border-white/15 text-xs font-bold text-white shadow-lg whitespace-nowrap">Private Vault</span>
+        <button id="vaultLockBtn" type="button" title="Private Vault" aria-label="Open Private Vault" class="speed-dial-fab-btn w-12 h-12 rounded-full bg-[#181818] hover:bg-[#ff0022] border border-[#ff0022]/55 text-[#ff0022] hover:text-white shadow-xl flex items-center justify-center active:scale-90 transition cursor-pointer focus:outline-none">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
           </svg>
@@ -1995,8 +2182,8 @@
 
       <!-- 4. Recycle Bin -->
       <div class="speed-dial-item flex items-center gap-2.5">
-        <span class="px-3 py-1 rounded-full bg-[#141414]/95 border border-white/15 text-xs font-bold text-white shadow-lg whitespace-nowrap">Recycle Bin</span>
-        <button id="fabRecycleBinBtn" type="button" title="Recycle Bin" aria-label="Open Recycle Bin" class="relative w-12 h-12 rounded-full bg-[#181818] hover:bg-[#ff0022] border border-white/20 text-white shadow-xl flex items-center justify-center active:scale-90 transition cursor-pointer focus:outline-none">
+        <span class="speed-dial-label px-3 py-1 rounded-full bg-[#141414]/95 border border-white/15 text-xs font-bold text-white shadow-lg whitespace-nowrap">Recycle Bin</span>
+        <button id="fabRecycleBinBtn" type="button" title="Recycle Bin" aria-label="Open Recycle Bin" class="speed-dial-fab-btn relative w-12 h-12 rounded-full bg-[#181818] hover:bg-[#ff0022] border border-white/20 text-white shadow-xl flex items-center justify-center active:scale-90 transition cursor-pointer focus:outline-none">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
           </svg>
@@ -2006,8 +2193,8 @@
 
       <!-- 5. Open External File -->
       <div class="speed-dial-item flex items-center gap-2.5">
-        <span class="px-3 py-1 rounded-full bg-[#141414]/95 border border-white/15 text-xs font-bold text-white shadow-lg whitespace-nowrap">Open File</span>
-        <button id="chooseVideoBtn" type="button" title="Open External File" aria-label="Open External File" class="w-12 h-12 rounded-full bg-[#181818] hover:bg-[#ff0022] border border-white/20 text-white shadow-xl flex items-center justify-center active:scale-90 transition cursor-pointer focus:outline-none">
+        <span class="speed-dial-label px-3 py-1 rounded-full bg-[#141414]/95 border border-white/15 text-xs font-bold text-white shadow-lg whitespace-nowrap">Open File</span>
+        <button id="chooseVideoBtn" type="button" title="Open External File" aria-label="Open External File" class="speed-dial-fab-btn w-12 h-12 rounded-full bg-[#181818] hover:bg-[#ff0022] border border-white/20 text-white shadow-xl flex items-center justify-center active:scale-90 transition cursor-pointer focus:outline-none">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
           </svg>
@@ -4702,6 +4889,7 @@
 
     function applyCardSelectionVisuals(card, selected) {
       if (!card) return;
+      card.classList.toggle('media-card-selected', selected);
       card.classList.toggle('border-[#ff0022]', selected);
       card.classList.toggle('bg-[#1b0e11]', selected);
       card.classList.toggle('border-[#242424]', !selected);
@@ -5089,7 +5277,7 @@
         card.setAttribute('data-item-key', itemKey);
 
         if (isGrid) {
-          card.className = `media-card-perf ${isSelected ? 'border-[#ff0022] bg-[#1b0e11]' : 'border-[#242424] bg-[#141414]'} hover:bg-[#1a1a1a] border hover:border-[#ff0022]/60 rounded-2xl p-2 flex flex-col cursor-pointer transition active:scale-[0.98] group shadow-md overflow-hidden`;
+          card.className = `media-card-perf ${isSelected ? 'media-card-selected border-[#ff0022] bg-[#1b0e11]' : 'border-[#242424] bg-[#141414]'} hover:bg-[#1a1a1a] border hover:border-[#ff0022]/60 rounded-2xl p-2 flex flex-col cursor-pointer transition active:scale-[0.98] group shadow-md overflow-hidden`;
           card.innerHTML = `
             <div class="video-thumb-preview relative w-full aspect-video rounded-xl bg-[#0c0c0c] border border-[#262626] overflow-hidden flex items-center justify-center shrink-0">
               ${renderThumbnailMarkup(item, cachedThumb, false, true, true)}
@@ -5100,8 +5288,8 @@
                   </svg>
                 </div>
               ` : `
-                <span class="absolute top-1.5 left-1.5 z-10 px-1.5 py-0.5 rounded-md bg-black/75 border border-white/15 text-[9px] font-bold text-white leading-none backdrop-blur-sm">${escapeHtml(badgeText)}</span>
-                <button type="button" class="card-more-btn absolute top-1.5 right-1.5 z-10 w-7 h-7 rounded-full bg-black/70 hover:bg-black/90 border border-white/15 text-white flex items-center justify-center transition active:scale-90" title="More actions" aria-label="More actions">
+                <span class="thumb-format-badge absolute top-1.5 left-1.5 z-10 px-1.5 py-0.5 rounded-md bg-black/45 border border-white/15 text-[9px] font-bold text-white leading-none backdrop-blur-sm">${escapeHtml(badgeText)}</span>
+                <button type="button" class="card-more-btn absolute top-1.5 right-1.5 z-10 w-7 h-7 rounded-full bg-black/45 hover:bg-black/70 border border-white/20 text-white flex items-center justify-center transition active:scale-90" title="More actions" aria-label="More actions">
                   <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M12 7a2 2 0 110-4 2 2 0 010 4zm0 7a2 2 0 110-4 2 2 0 010 4zm0 7a2 2 0 110-4 2 2 0 010 4z"/>
                   </svg>
@@ -5116,7 +5304,7 @@
             </div>
           `;
         } else {
-          card.className = `media-card-perf ${isSelected ? 'border-[#ff0022] bg-[#1b0e11]' : 'border-[#242424] bg-[#141414]'} hover:bg-[#1a1a1a] border hover:border-[#ff0022]/60 rounded-2xl p-2.5 sm:p-3 flex items-center justify-between space-x-2 cursor-pointer transition active:scale-[0.99] group shadow-md`;
+          card.className = `media-card-perf ${isSelected ? 'media-card-selected border-[#ff0022] bg-[#1b0e11]' : 'border-[#242424] bg-[#141414]'} hover:bg-[#1a1a1a] border hover:border-[#ff0022]/60 rounded-2xl p-2.5 sm:p-3 flex items-center justify-between space-x-2 cursor-pointer transition active:scale-[0.99] group shadow-md`;
           card.innerHTML = `
             <div class="flex items-center space-x-2.5 sm:space-x-3 flex-1 min-w-0">
               ${isMulti ? `
@@ -5140,13 +5328,13 @@
                   ${formattedDate ? `<span>•</span><span class="text-gray-400">${escapeHtml(formattedDate)}</span>` : ''}
                   <span>•</span>
                   <span class="text-gray-300">${mediaTypeLabel}</span>
-                  ${item.folder && mode !== 'folder-detail' ? `<span class="px-1.5 py-0.5 rounded bg-[#1f1f1f] border border-[#303030] text-[9px] text-gray-300 truncate max-w-[90px]">${escapeHtml(item.folder)}</span>` : ''}
+                  ${item.folder && mode !== 'folder-detail' ? `<span class="folder-tag-badge px-1.5 py-0.5 rounded-md bg-black/45 border border-white/15 text-[9px] text-gray-200 truncate max-w-[90px]">${escapeHtml(item.folder)}</span>` : ''}
                 </div>
               </div>
             </div>
 
             <div class="${isMulti ? 'hidden' : 'flex'} items-center shrink-0">
-              <button type="button" class="card-more-btn w-8 h-8 rounded-xl bg-[#1a1a1a] hover:bg-[#252525] border border-[#2a2a2a] text-gray-300 hover:text-white flex items-center justify-center transition active:scale-90" title="More actions" aria-label="More actions">
+              <button type="button" class="card-more-btn w-8 h-8 rounded-xl bg-black/45 hover:bg-black/65 border border-white/15 text-gray-200 hover:text-white flex items-center justify-center transition active:scale-90" title="More actions" aria-label="More actions">
                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M12 7a2 2 0 110-4 2 2 0 010 4zm0 7a2 2 0 110-4 2 2 0 010 4zm0 7a2 2 0 110-4 2 2 0 010 4z"/>
                 </svg>
@@ -7256,11 +7444,11 @@
     window.addEventListener('pagehide', () => saveWatchProgress());
     video.addEventListener('pause', () => saveWatchProgress());
 
-    // Navigation Switchers (2-Row 5-Icon Header + Speed-Dial FAB Menu)
-    const HEADER_ICON_INACTIVE = "header-nav-inactive relative h-9 rounded-xl bg-[#161616] hover:bg-[#1f1f1f] border border-[#2a2a2a] text-gray-300 hover:text-white flex items-center justify-center transition active:scale-95";
-    const HEADER_ICON_ACTIVE = "relative h-9 rounded-xl bg-[#ff0022]/15 border border-[#ff0022]/60 text-[#ff0022] flex items-center justify-center transition active:scale-95";
-    const FAB_PLAYER_INACTIVE = "w-12 h-12 rounded-full bg-[#181818] hover:bg-[#ff0022] border border-[#ff0022]/55 text-[#ff0022] hover:text-white shadow-xl flex items-center justify-center active:scale-90 transition cursor-pointer focus:outline-none";
-    const FAB_PLAYER_ACTIVE = "w-12 h-12 rounded-full bg-[#ff0022] border border-white/40 text-white shadow-[0_0_16px_rgba(255,0,34,0.6)] flex items-center justify-center active:scale-90 transition cursor-pointer focus:outline-none";
+    // Navigation Switchers (Transparent 2-Row 5-Icon Header + Speed-Dial FAB Menu)
+    const HEADER_ICON_INACTIVE = "header-nav-inactive relative h-9 rounded-xl border flex items-center justify-center transition active:scale-95";
+    const HEADER_ICON_ACTIVE = "header-nav-active relative h-9 rounded-xl border flex items-center justify-center transition active:scale-95";
+    const FAB_PLAYER_INACTIVE = "speed-dial-fab-btn w-12 h-12 rounded-full bg-[#181818] hover:bg-[#ff0022] border border-[#ff0022]/55 text-[#ff0022] hover:text-white shadow-xl flex items-center justify-center active:scale-90 transition cursor-pointer focus:outline-none";
+    const FAB_PLAYER_ACTIVE = "speed-dial-fab-btn speed-dial-fab-active w-12 h-12 rounded-full bg-[#ff0022] border border-white/40 text-white shadow-[0_0_16px_rgba(255,0,34,0.6)] flex items-center justify-center active:scale-90 transition cursor-pointer focus:outline-none";
 
     function setSpeedDialOpen(isOpen) {
       if (!speedDialContainer || !speedDialToggleBtn) return;
@@ -8304,7 +8492,7 @@
     refreshSettingsTabTitle();
 
     // ==============================================================
-    // THEME ENGINE: DARK / LIGHT MODE & FULL-SCREEN GALLERY WALLPAPER
+    // THEME ENGINE: LIGHT / DARK / SYSTEM + FULL-SCREEN WALLPAPER
     // ==============================================================
     const THEME_MODE_KEY = 'bunny_theme_mode';
     const WALLPAPER_DIM_KEY = 'bunny_wallpaper_dim';
@@ -8315,8 +8503,9 @@
 
     const appWallpaperLayer = document.getElementById('appWallpaperLayer');
     const appWallpaperTintLayer = document.getElementById('appWallpaperTintLayer');
-    const themeDarkBtn = document.getElementById('themeDarkBtn');
     const themeLightBtn = document.getElementById('themeLightBtn');
+    const themeDarkBtn = document.getElementById('themeDarkBtn');
+    const themeSystemBtn = document.getElementById('themeSystemBtn');
     const chooseWallpaperBtn = document.getElementById('chooseWallpaperBtn');
     const removeWallpaperBtn = document.getElementById('removeWallpaperBtn');
     const wallpaperFileInput = document.getElementById('wallpaperFileInput');
@@ -8325,9 +8514,25 @@
     const wallpaperDimSlider = document.getElementById('wallpaperDimSlider');
     const wallpaperDimVal = document.getElementById('wallpaperDimVal');
 
-    let activeThemeMode = localStorage.getItem(THEME_MODE_KEY) === 'light' ? 'light' : 'dark';
-    let activeWallpaperDim = Math.min(90, Math.max(0, Number(localStorage.getItem(WALLPAPER_DIM_KEY) ?? 45) || 45));
+    const storedThemeMode = localStorage.getItem(THEME_MODE_KEY);
+    let activeThemeMode = (storedThemeMode === 'light' || storedThemeMode === 'dark' || storedThemeMode === 'system')
+      ? storedThemeMode
+      : 'light';
+
+    const rawStoredDim = localStorage.getItem(WALLPAPER_DIM_KEY);
+    let activeWallpaperDim = (rawStoredDim !== null && rawStoredDim !== '' && Number.isFinite(Number(rawStoredDim)))
+      ? Math.min(90, Math.max(0, Number(rawStoredDim)))
+      : 0;
     let activeWallpaperUrl = localStorage.getItem(WALLPAPER_FALLBACK_KEY) || '';
+    const systemColorSchemeMql = typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-color-scheme: dark)')
+      : null;
+
+    function isEffectiveLightTheme() {
+      if (activeThemeMode === 'light') return true;
+      if (activeThemeMode === 'dark') return false;
+      return !(systemColorSchemeMql && systemColorSchemeMql.matches);
+    }
 
     function openThemesDB() {
       return new Promise((resolve) => {
@@ -8382,16 +8587,24 @@
     }
 
     function applyThemeAndWallpaper() {
-      const isLight = activeThemeMode === 'light';
+      const isLight = isEffectiveLightTheme();
       const hasWp = !!activeWallpaperUrl;
 
       document.documentElement.classList.toggle('dark', !isLight);
       document.body.classList.toggle('theme-light', isLight);
       document.body.classList.toggle('theme-dark', !isLight);
       document.body.classList.toggle('has-wallpaper', hasWp);
+      document.body.classList.toggle('bg-[#f3f4f6]', isLight);
+      document.body.classList.toggle('text-slate-900', isLight);
+      document.body.classList.toggle('bg-[#090909]', !isLight);
+      document.body.classList.toggle('text-white', !isLight);
 
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute('content', isLight ? '#f3f4f6' : '#090909');
+
+      try {
+        window.__bunnyNative?.setStatusBarAppearance?.(isLight);
+      } catch (_) {}
 
       if (appWallpaperLayer && appWallpaperTintLayer) {
         if (hasWp) {
@@ -8401,7 +8614,7 @@
           appWallpaperTintLayer.style.backgroundColor = isLight
             ? `rgba(248, 250, 252, ${alpha})`
             : `rgba(0, 0, 0, ${alpha})`;
-          appWallpaperTintLayer.classList.remove('hidden');
+          appWallpaperTintLayer.classList.toggle('hidden', activeWallpaperDim === 0);
         } else {
           appWallpaperLayer.style.backgroundImage = '';
           appWallpaperLayer.classList.add('hidden');
@@ -8409,11 +8622,14 @@
         }
       }
 
-      if (themeDarkBtn && themeLightBtn) {
-        const activeCls = 'py-2.5 px-3 rounded-xl font-bold text-center border transition flex items-center justify-center space-x-2 bg-[#ff0022] text-white border-[#ff0022]';
-        const inactiveCls = 'py-2.5 px-3 rounded-xl font-bold text-center border transition flex items-center justify-center space-x-2 bg-[#222222] text-gray-300 border-[#333333] hover:text-white';
-        themeDarkBtn.className = !isLight ? activeCls : inactiveCls;
-        themeLightBtn.className = isLight ? activeCls : inactiveCls;
+      if (themeLightBtn && themeDarkBtn && themeSystemBtn) {
+        const activeCls = 'py-2.5 px-2 rounded-xl font-bold text-center border transition flex items-center justify-center space-x-1.5 bg-[#ff0022] text-white border-[#ff0022]';
+        const inactiveCls = isLight
+          ? 'py-2.5 px-2 rounded-xl font-bold text-center border transition flex items-center justify-center space-x-1.5 bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'
+          : 'py-2.5 px-2 rounded-xl font-bold text-center border transition flex items-center justify-center space-x-1.5 bg-[#222222] text-gray-300 border-[#333333] hover:text-white';
+        themeLightBtn.className = activeThemeMode === 'light' ? activeCls : inactiveCls;
+        themeDarkBtn.className = activeThemeMode === 'dark' ? activeCls : inactiveCls;
+        themeSystemBtn.className = activeThemeMode === 'system' ? activeCls : inactiveCls;
       }
 
       if (removeWallpaperBtn) removeWallpaperBtn.classList.toggle('hidden', !hasWp);
@@ -8462,20 +8678,27 @@
       });
     }
 
-    if (themeDarkBtn) {
-      themeDarkBtn.addEventListener('click', () => {
-        activeThemeMode = 'dark';
-        try { localStorage.setItem(THEME_MODE_KEY, 'dark'); } catch (_) {}
-        applyThemeAndWallpaper();
-      });
+    function setThemeModePreference(mode) {
+      activeThemeMode = (mode === 'dark' || mode === 'system') ? mode : 'light';
+      try { localStorage.setItem(THEME_MODE_KEY, activeThemeMode); } catch (_) {}
+      applyThemeAndWallpaper();
     }
-    if (themeLightBtn) {
-      themeLightBtn.addEventListener('click', () => {
-        activeThemeMode = 'light';
-        try { localStorage.setItem(THEME_MODE_KEY, 'light'); } catch (_) {}
-        applyThemeAndWallpaper();
-      });
+
+    if (themeLightBtn) themeLightBtn.addEventListener('click', () => setThemeModePreference('light'));
+    if (themeDarkBtn) themeDarkBtn.addEventListener('click', () => setThemeModePreference('dark'));
+    if (themeSystemBtn) themeSystemBtn.addEventListener('click', () => setThemeModePreference('system'));
+
+    if (systemColorSchemeMql) {
+      const onSystemThemeChange = () => {
+        if (activeThemeMode === 'system') applyThemeAndWallpaper();
+      };
+      if (typeof systemColorSchemeMql.addEventListener === 'function') {
+        systemColorSchemeMql.addEventListener('change', onSystemThemeChange);
+      } else if (typeof systemColorSchemeMql.addListener === 'function') {
+        systemColorSchemeMql.addListener(onSystemThemeChange);
+      }
     }
+
     if (chooseWallpaperBtn && wallpaperFileInput) {
       chooseWallpaperBtn.addEventListener('click', () => wallpaperFileInput.click());
       wallpaperFileInput.addEventListener('change', async (e) => {
@@ -8488,6 +8711,9 @@
           return;
         }
         activeWallpaperUrl = encoded;
+        if (localStorage.getItem(WALLPAPER_DIM_KEY) === null) {
+          activeWallpaperDim = 0;
+        }
         await saveWallpaperToDB(encoded);
         applyThemeAndWallpaper();
         showToast('Wallpaper applied across app!');
@@ -10358,6 +10584,7 @@
 
       const tryNativeAutoScan = async () => {
         if (window.__bunnyNative && window.__bunnyNative.isNative()) {
+          try { window.__bunnyNative.setStatusBarAppearance?.(isEffectiveLightTheme()); } catch (_) {}
           hideDirPermissionModal();
           const initialExternal = window.__bunnyNative.getInitialExternalMedia?.();
           if (initialExternal) {
