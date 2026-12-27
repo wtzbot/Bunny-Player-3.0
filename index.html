@@ -105,6 +105,8 @@
     body.in-pip-mode #videoContainerWrapper{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;aspect-ratio:auto!important;z-index:99999!important;background:#000!important}
     body.in-pip-mode #mainVideo{width:100%!important;height:100%!important;object-fit:contain!important}
     .no-scroll::-webkit-scrollbar{display:none}.no-scroll{-ms-overflow-style:none;scrollbar-width:none}
+    .media-card-perf{contain:layout style paint}
+    .crimson-folder-aura{background:radial-gradient(circle,rgba(255,23,68,0.22) 0%,rgba(255,23,68,0.06) 55%,transparent 75%)}
   </style>
 </head>
 <body class="bg-[#090909] text-white flex flex-col h-[100dvh] min-h-[100dvh] overflow-x-hidden select-none">
@@ -399,6 +401,13 @@
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span id="rotateDegreeText">0°</span>
+              </button>
+
+              <!-- Bookmark Current Media Button (★) -->
+              <button id="playerBookmarkBtn" title="Bookmark" aria-label="Bookmark" class="w-8 h-8 sm:w-9 sm:h-9 min-w-[34px] sm:min-w-[42px] min-h-[34px] sm:min-h-[42px] rounded-full hover:bg-white/10 text-gray-300 hover:text-amber-400 active:scale-90 transition flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+                </svg>
               </button>
 
               <!-- Permanent Delete Current File Button (🗑) -->
@@ -1012,9 +1021,69 @@
         </div>
       </div>
 
-      <!-- Minimal Search, Filter Pills, Scan Icon, Select Icon & Last Scan Timestamp -->
-      <div id="folderSearchBar" class="hidden flex flex-col gap-2">
-        <div class="flex flex-col sm:flex-row gap-2">
+      <!-- Ultra-Compact Single-Row Toolbar: Filter Tabs + [Search, Sort, Grid/List, Multi-Select, Scan] + Collapsible Search -->
+      <div id="folderSearchBar" class="hidden flex flex-col gap-1.5">
+        <div class="flex items-center justify-between gap-1.5 flex-nowrap relative">
+          <!-- Compact Icon + Count Mode Pills: Folders | All Videos | Audio | Bookmarks -->
+          <div id="folderTabsBar" class="hidden flex items-center gap-1 overflow-x-auto no-scroll flex-1 min-w-0"></div>
+
+          <!-- 5 Compact Right Icon Actions (Exact Order: Search, Sort, Grid/List, Multi-Select, Scan) -->
+          <div class="flex items-center gap-1 shrink-0 relative">
+            <button id="toggleSearchBarBtn" type="button" title="Search" aria-label="Search" class="w-8 h-8 rounded-full bg-[#161616] hover:bg-[#222222] border border-[#2a2a2a] text-gray-200 flex items-center justify-center shrink-0 transition active:scale-95">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
+              </svg>
+            </button>
+
+            <div class="relative shrink-0">
+              <button id="toggleSortMenuBtn" type="button" title="Sort" aria-label="Sort" class="w-8 h-8 rounded-full bg-[#161616] hover:bg-[#222222] border border-[#2a2a2a] text-gray-200 flex items-center justify-center shrink-0 transition active:scale-95">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/>
+                </svg>
+              </button>
+              <div id="folderSortMenu" class="hidden absolute right-0 top-10 z-50 w-44 bg-[#161616] border border-[#2e2e2e] rounded-2xl p-1.5 shadow-2xl space-y-0.5">
+                <button type="button" data-sort="name-asc" class="folder-sort-option w-full text-left px-2.5 py-2 rounded-xl text-[11px] font-bold text-gray-200 hover:bg-[#242424] flex items-center justify-between transition"><span>Name (A-Z)</span><span class="sort-dot w-1.5 h-1.5 rounded-full bg-[#ff0022] opacity-0"></span></button>
+                <button type="button" data-sort="name-desc" class="folder-sort-option w-full text-left px-2.5 py-2 rounded-xl text-[11px] font-bold text-gray-200 hover:bg-[#242424] flex items-center justify-between transition"><span>Name (Z-A)</span><span class="sort-dot w-1.5 h-1.5 rounded-full bg-[#ff0022] opacity-0"></span></button>
+                <button type="button" data-sort="date-desc" class="folder-sort-option w-full text-left px-2.5 py-2 rounded-xl text-[11px] font-bold text-gray-200 hover:bg-[#242424] flex items-center justify-between transition"><span>Date (Newest)</span><span class="sort-dot w-1.5 h-1.5 rounded-full bg-[#ff0022] opacity-0"></span></button>
+                <button type="button" data-sort="date-asc" class="folder-sort-option w-full text-left px-2.5 py-2 rounded-xl text-[11px] font-bold text-gray-200 hover:bg-[#242424] flex items-center justify-between transition"><span>Date (Oldest)</span><span class="sort-dot w-1.5 h-1.5 rounded-full bg-[#ff0022] opacity-0"></span></button>
+                <button type="button" data-sort="size-desc" class="folder-sort-option w-full text-left px-2.5 py-2 rounded-xl text-[11px] font-bold text-gray-200 hover:bg-[#242424] flex items-center justify-between transition"><span>Size (Largest)</span><span class="sort-dot w-1.5 h-1.5 rounded-full bg-[#ff0022] opacity-0"></span></button>
+                <button type="button" data-sort="size-asc" class="folder-sort-option w-full text-left px-2.5 py-2 rounded-xl text-[11px] font-bold text-gray-200 hover:bg-[#242424] flex items-center justify-between transition"><span>Size (Smallest)</span><span class="sort-dot w-1.5 h-1.5 rounded-full bg-[#ff0022] opacity-0"></span></button>
+              </div>
+              <select id="folderSortSelect" aria-label="Sort media" class="sr-only">
+                <option value="name-asc">Name (A-Z)</option>
+                <option value="name-desc">Name (Z-A)</option>
+                <option value="date-desc">Date (Newest)</option>
+                <option value="date-asc">Date (Oldest)</option>
+                <option value="size-desc">Size (Largest)</option>
+                <option value="size-asc">Size (Smallest)</option>
+              </select>
+            </div>
+
+            <button id="toggleViewLayoutBtn" type="button" title="Switch Grid / List View" aria-label="Switch Grid / List View" class="w-8 h-8 rounded-full bg-[#161616] hover:bg-[#222222] border border-[#2a2a2a] text-gray-200 flex items-center justify-center shrink-0 transition active:scale-95">
+              <svg id="viewLayoutGridIcon" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"/>
+              </svg>
+              <svg id="viewLayoutListIcon" class="w-3.5 h-3.5 shrink-0 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+              </svg>
+            </button>
+
+            <button id="toggleMultiSelectBtn" type="button" title="Select multiple" aria-label="Select multiple" class="hidden w-8 h-8 rounded-full bg-[#161616] hover:bg-[#222222] border border-[#2a2a2a] text-gray-200 flex items-center justify-center shrink-0 transition active:scale-95">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </button>
+
+            <button id="selectFolderBtn" type="button" title="Scan device" aria-label="Scan device" class="w-8 h-8 rounded-full bg-[#ff0022] hover:bg-[#e0001e] text-white flex items-center justify-center shadow-md shadow-[#ff0022]/30 active:scale-95 transition shrink-0">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Expandable Inline Search Bar (Hidden by Default) -->
+        <div id="collapsibleSearchWrap" class="hidden">
           <div class="relative flex-1 min-w-0">
             <svg class="w-3.5 h-3.5 text-gray-500 absolute left-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
@@ -1022,40 +1091,19 @@
             <input
               type="text"
               id="folderSearchInput"
-              placeholder="Search videos or folders..."
+              placeholder="Search videos, folders or bookmarks..."
               data-i18n-placeholder="searchFolderPlaceholder"
-              class="w-full bg-[#141414] border border-[#2a2a2a] rounded-xl pl-9 pr-20 py-2 text-xs text-white placeholder-gray-500 focus:border-[#ff0022] outline-none">
-            <span id="folderVideosCountLabel" class="absolute right-3 top-2 text-[10px] text-gray-400 font-mono">0 items</span>
-          </div>
-          <select id="folderSortSelect" aria-label="Sort media" class="w-full sm:w-auto bg-[#141414] border border-[#2a2a2a] rounded-xl px-3 py-2 text-xs font-bold text-gray-200 focus:border-[#ff0022] outline-none shrink-0">
-            <option value="name-asc">Sort: Name (A-Z)</option>
-            <option value="name-desc">Sort: Name (Z-A)</option>
-            <option value="date-desc">Sort: Date (Newest)</option>
-            <option value="date-asc">Sort: Date (Oldest)</option>
-            <option value="size-desc">Sort: Size (Largest)</option>
-            <option value="size-asc">Sort: Size (Smallest)</option>
-          </select>
-        </div>
-
-        <div class="flex items-center justify-between gap-1.5 flex-nowrap">
-          <!-- Compact Icon + Count Mode Pills: Folders | All Videos | Audio -->
-          <div id="folderTabsBar" class="hidden flex items-center gap-1.5 overflow-x-auto no-scroll flex-1 min-w-0"></div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button id="selectFolderBtn" type="button" title="Scan device" aria-label="Scan device" class="w-8 h-8 rounded-full bg-[#ff0022] hover:bg-[#e0001e] text-white flex items-center justify-center shadow-md shadow-[#ff0022]/30 active:scale-95 transition shrink-0">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-              </svg>
-            </button>
-            <button id="toggleMultiSelectBtn" type="button" title="Select multiple" aria-label="Select multiple" class="hidden w-8 h-8 rounded-full bg-[#161616] hover:bg-[#222222] border border-[#2a2a2a] text-gray-200 flex items-center justify-center shrink-0 transition active:scale-95">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-              </svg>
-            </button>
+              class="w-full bg-[#141414] border border-[#2a2a2a] rounded-xl pl-9 pr-24 py-2 text-xs text-white placeholder-gray-500 focus:border-[#ff0022] outline-none">
+            <div class="absolute right-2 top-1.5 flex items-center gap-1.5">
+              <span id="folderVideosCountLabel" class="text-[10px] text-gray-400 font-mono">0 items</span>
+              <button id="clearFolderSearchBtn" type="button" title="Clear Search" class="hidden w-5 h-5 rounded-full bg-[#242424] hover:bg-[#333333] text-gray-300 flex items-center justify-center text-[11px] font-bold">×</button>
+            </div>
           </div>
         </div>
 
         <div id="lastScanStatusRow" class="flex items-center justify-between text-[10px] text-gray-500 px-0.5">
           <span id="lastScanTimestampLabel" class="font-mono truncate">Last scan: Not scanned yet</span>
+          <span id="folderToolbarCountSummary" class="font-mono text-gray-400 shrink-0"></span>
         </div>
       </div>
 
@@ -1956,7 +2004,7 @@
       }
     }
 
-    function generateVideoThumbnail(sourceUrl, seekTime = 2, itemName = '') {
+    function generateVideoThumbnail(sourceUrl, seekTime = 2, cacheKey = '') {
       return new Promise((resolve) => {
         if (!sourceUrl) return resolve(null);
 
@@ -1994,19 +2042,19 @@
           if (isDone) return;
           try {
             const canvas = document.createElement('canvas');
-            const targetW = 200;
-            const targetH = Math.round(targetW * (9 / 16));
+            const targetW = 240;
+            const targetH = 135;
             canvas.width = targetW;
             canvas.height = targetH;
             const ctx = canvas.getContext('2d');
             if (ctx && v.videoWidth > 0) {
               ctx.drawImage(v, 0, 0, targetW, targetH);
-              const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
               isDone = true;
               clearTimeout(timer);
               cleanup();
-              if (itemName && dataUrl) {
-                saveThumbnailToCacheAndDB(itemName, dataUrl);
+              if (cacheKey && dataUrl) {
+                saveThumbnailToCacheAndDB(cacheKey, dataUrl);
               }
               resolve(dataUrl);
               return;
@@ -2033,13 +2081,49 @@
       });
     }
 
+    function getThumbCacheKey(item) {
+      if (!item) return '';
+      return item.uri || item.relPath || `${item.folder || ''}::${item.name || ''}::${item.size || 0}`;
+    }
+
+    function getCachedThumbnailSync(item) {
+      if (!item) return null;
+      const k = getThumbCacheKey(item);
+      if (k && thumbnailMemoryCache.has(k)) return thumbnailMemoryCache.get(k);
+      if (item.name && thumbnailMemoryCache.has(item.name)) return thumbnailMemoryCache.get(item.name);
+      return null;
+    }
+
     async function resolveThumbnailForItem(item) {
       if (!item || !item.name) return null;
-      const cached = await getThumbnailFromDB(item.name);
-      if (cached) return cached;
+      const memHit = getCachedThumbnailSync(item);
+      if (memHit) return memHit;
 
       const isAudio = isAudioFileName(item.name) || (item.type && item.type.startsWith('audio/'));
       if (isAudio) return null;
+
+      const cacheKey = getThumbCacheKey(item) || item.name;
+
+      // Fast Native Android Thumbnail Generator (writes 240x135 JPEG to getCacheDir/bunny_thumbs)
+      if (window.__bunnyNative && window.__bunnyNative.isNative && window.__bunnyNative.isNative()) {
+        const nativePath = item.relPath || item.uri || '';
+        if (nativePath && typeof window.__bunnyNative.getVideoThumbnail === 'function') {
+          try {
+            const nativeThumbUrl = await window.__bunnyNative.getVideoThumbnail(nativePath);
+            if (nativeThumbUrl) {
+              thumbnailMemoryCache.set(cacheKey, nativeThumbUrl);
+              return nativeThumbUrl;
+            }
+          } catch (_) {}
+        }
+        return null;
+      }
+
+      const cached = await getThumbnailFromDB(cacheKey) || await getThumbnailFromDB(item.name);
+      if (cached) {
+        thumbnailMemoryCache.set(cacheKey, cached);
+        return cached;
+      }
 
       let src = item.url;
       let needRevoke = false;
@@ -2072,7 +2156,7 @@
 
       try {
         const seek = (item.currentTime && item.currentTime > 0) ? item.currentTime : 2;
-        const thumb = await generateVideoThumbnail(src, seek, item.name);
+        const thumb = await generateVideoThumbnail(src, seek, cacheKey);
         if (needRevoke && src) {
           try { URL.revokeObjectURL(src); } catch {}
         }
@@ -2085,33 +2169,37 @@
       }
     }
 
-    function renderThumbnailMarkup(item, cachedThumb = null, isHistory = false) {
+    function renderThumbnailMarkup(item, cachedThumb = null, isHistory = false, showCenterPlay = true, isGridTile = false) {
       const isAudio = isAudioFileName(item.name) || (item.type && item.type.startsWith('audio/'));
       const ext = (item.name.split('.').pop() || '').toUpperCase();
-      const badgeText = isHistory ? `${item.progress}%` : ext;
+      const badgeText = isGridTile
+        ? (item.size > 0 ? formatBytes(item.size) : (ext || 'VID'))
+        : (isHistory ? `${item.progress}%` : ext);
       const badgeColor = isHistory ? 'text-[#ff0022] border-[#ff0022]/30' : 'text-gray-200 border-white/10';
 
       if (isAudio) {
         return `
-          <div class="w-full h-full bg-gradient-to-br from-[#2a1708] via-[#141414] to-[#1e1005] border border-amber-500/30 flex flex-col items-center justify-center text-amber-400 group-hover:scale-105 transition">
+          <div class="w-full h-full bg-gradient-to-br from-[#2a1708] via-[#141414] to-[#1e1005] border border-amber-500/30 flex flex-col items-center justify-center text-amber-400">
             <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
               <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
             </svg>
             <span class="text-[7px] font-black text-amber-300 uppercase tracking-tighter mt-0.5">${ext || 'AUDIO'}</span>
           </div>
-          <span class="absolute bottom-1 right-1 bg-black/85 text-[8px] font-mono font-bold text-amber-300 px-1 py-0.2 rounded border border-amber-500/30 shadow-xs">${ext || 'AUD'}</span>
+          <span class="absolute bottom-1 right-1 bg-black/85 text-[8px] font-mono font-bold text-amber-300 px-1 py-0.5 rounded border border-amber-500/30">${isGridTile && item.size > 0 ? formatBytes(item.size) : (ext || 'AUD')}</span>
         `;
       }
 
       if (cachedThumb) {
         return `
-          <img src="${cachedThumb}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async" />
-          <div class="absolute inset-0 bg-black/25 group-hover:bg-transparent transition flex items-center justify-center">
-            <div class="w-5 h-5 rounded-full bg-black/60 backdrop-blur-xs flex items-center justify-center text-white/95 group-hover:bg-[#ff0022] group-hover:scale-110 transition shadow">
-              <svg class="w-2.5 h-2.5 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <img src="${cachedThumb}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" loading="lazy" decoding="async" />
+          ${showCenterPlay ? `
+            <div class="absolute inset-0 bg-black/20 flex items-center justify-center">
+              <div class="w-5 h-5 rounded-full bg-black/65 flex items-center justify-center text-white/95 group-hover:bg-[#ff0022] transition">
+                <svg class="w-2.5 h-2.5 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </div>
             </div>
-          </div>
-          <span class="absolute bottom-1 right-1 bg-black/85 text-[8px] font-mono font-bold ${badgeColor} px-1 py-0.2 rounded border shadow-xs">${badgeText}</span>
+          ` : ''}
+          <span class="absolute bottom-1 right-1 bg-black/85 text-[8px] font-mono font-bold ${badgeColor} px-1 py-0.5 rounded border">${badgeText}</span>
           ${isHistory ? `
             <div class="absolute bottom-0 left-0 right-0 h-0.5 bg-gray-800">
               <div class="h-full bg-[#ff0022]" style="width: ${item.progress}%"></div>
@@ -2127,7 +2215,7 @@
           </svg>
           <span class="text-[7px] font-black text-gray-400 uppercase tracking-tighter mt-0.5">${ext || 'VIDEO'}</span>
         </div>
-        <span class="absolute bottom-1 right-1 bg-black/85 text-[8px] font-mono font-bold ${badgeColor} px-1 py-0.2 rounded border shadow-xs">${badgeText}</span>
+        <span class="absolute bottom-1 right-1 bg-black/85 text-[8px] font-mono font-bold ${badgeColor} px-1 py-0.5 rounded border">${badgeText}</span>
         ${isHistory ? `
           <div class="absolute bottom-0 left-0 right-0 h-0.5 bg-gray-800">
             <div class="h-full bg-[#ff0022]" style="width: ${item.progress}%"></div>
@@ -2136,28 +2224,28 @@
       `;
     }
 
-    async function attachThumbnailLoader(container, item, isHistory = false, isFolder = false) {
-      if (!container || !item || !container.isConnected) return;
+    async function attachThumbnailLoader(container, item, isHistory = false, isFolder = false, showCenterPlay = true, isGridTile = false) {
+      if (!container || !item || !container.isConnected || isFolder) return;
       const isAudio = isAudioFileName(item.name) || (item.type && item.type.startsWith('audio/'));
       if (isAudio) return;
 
       const thumb = await resolveThumbnailForItem(item);
       if (thumb && container && container.isConnected) {
-        if (isFolder) {
-          container.innerHTML = `<img src="${thumb}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover opacity-0 transition-opacity duration-300" onload="this.classList.remove('opacity-0')" loading="lazy" decoding="async" />`;
-          return;
-        }
         const ext = (item.name.split('.').pop() || '').toUpperCase();
-        const badgeText = isHistory ? `${item.progress}%` : ext;
+        const badgeText = isGridTile
+          ? (item.size > 0 ? formatBytes(item.size) : (ext || 'VID'))
+          : (isHistory ? `${item.progress}%` : ext);
         const badgeColor = isHistory ? 'text-[#ff0022] border-[#ff0022]/30' : 'text-gray-200 border-white/10';
         container.innerHTML = `
-          <img src="${thumb}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 opacity-0 transition-opacity duration-300" onload="this.classList.remove('opacity-0')" loading="lazy" decoding="async" />
-          <div class="absolute inset-0 bg-black/25 group-hover:bg-transparent transition flex items-center justify-center">
-            <div class="w-5 h-5 rounded-full bg-black/60 backdrop-blur-xs flex items-center justify-center text-white/95 group-hover:bg-[#ff0022] group-hover:scale-110 transition shadow">
-              <svg class="w-2.5 h-2.5 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <img src="${thumb}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover opacity-0 transition-opacity duration-200" onload="this.classList.remove('opacity-0')" loading="lazy" decoding="async" />
+          ${showCenterPlay ? `
+            <div class="absolute inset-0 bg-black/20 flex items-center justify-center">
+              <div class="w-5 h-5 rounded-full bg-black/65 flex items-center justify-center text-white/95 group-hover:bg-[#ff0022] transition">
+                <svg class="w-2.5 h-2.5 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </div>
             </div>
-          </div>
-          <span class="absolute bottom-1 right-1 bg-black/85 text-[8px] font-mono font-bold ${badgeColor} px-1 py-0.2 rounded border shadow-xs">${badgeText}</span>
+          ` : ''}
+          <span class="absolute bottom-1 right-1 bg-black/85 text-[8px] font-mono font-bold ${badgeColor} px-1 py-0.5 rounded border">${badgeText}</span>
           ${isHistory ? `
             <div class="absolute bottom-0 left-0 right-0 h-0.5 bg-gray-800">
               <div class="h-full bg-[#ff0022]" style="width: ${item.progress}%"></div>
@@ -2451,6 +2539,7 @@
       activeFolderName: null,
       selectedFolderTab: '__FOLDERS__',
       folderSortMode: localStorage.getItem('bunny_folder_sort') || 'date-desc',
+      libraryLayout: localStorage.getItem('bunny_library_layout') === 'grid' ? 'grid' : 'list',
       lastScanTime: Number(localStorage.getItem('bunny_last_scan_time') || '0') || 0,
       multiSelectMode: false,
       selectedItemKeys: new Set(),
@@ -2583,8 +2672,17 @@
     const emptySelectFolderBtn = document.getElementById('emptySelectFolderBtn');
     const folderFileInput = document.getElementById('folderFileInput');
     const folderSearchBar = document.getElementById('folderSearchBar');
+    const collapsibleSearchWrap = document.getElementById('collapsibleSearchWrap');
     const folderSearchInput = document.getElementById('folderSearchInput');
+    const clearFolderSearchBtn = document.getElementById('clearFolderSearchBtn');
+    const toggleSearchBarBtn = document.getElementById('toggleSearchBarBtn');
+    const toggleSortMenuBtn = document.getElementById('toggleSortMenuBtn');
+    const folderSortMenu = document.getElementById('folderSortMenu');
     const folderSortSelect = document.getElementById('folderSortSelect');
+    const toggleViewLayoutBtn = document.getElementById('toggleViewLayoutBtn');
+    const viewLayoutGridIcon = document.getElementById('viewLayoutGridIcon');
+    const viewLayoutListIcon = document.getElementById('viewLayoutListIcon');
+    const folderToolbarCountSummary = document.getElementById('folderToolbarCountSummary');
     const folderTabsBar = document.getElementById('folderTabsBar');
     const toggleMultiSelectBtn = document.getElementById('toggleMultiSelectBtn');
     const multiSelectBar = document.getElementById('multiSelectBar');
@@ -2607,6 +2705,7 @@
     const folderVideosCountLabel = document.getElementById('folderVideosCountLabel');
     const foldersVideosList = document.getElementById('foldersVideosList');
     const emptyFolderNotice = document.getElementById('emptyFolderNotice');
+    const playerBookmarkBtn = document.getElementById('playerBookmarkBtn');
     const playerDeleteBtn = document.getElementById('playerDeleteBtn');
     const deleteConfirmModal = document.getElementById('deleteConfirmModal');
     const deleteModalTitle = document.getElementById('deleteModalTitle');
@@ -2831,15 +2930,239 @@
     const ALL_FOLDERS_TAB = '__FOLDERS__';
     const ALL_VIDEOS_TAB = '__ALL_VIDEOS__';
     const ALL_AUDIO_TAB = '__ALL_AUDIO__';
+    const ALL_BOOKMARKS_TAB = '__BOOKMARKS__';
+    const BOOKMARKS_STORAGE_KEY = 'bunny_bookmarks';
+    const LAYOUT_STORAGE_KEY = 'bunny_library_layout';
     let pendingDeleteItem = null;
     let pendingDeleteItems = [];
+    let bookmarksCache = null;
+
+    function loadBookmarks() {
+      if (Array.isArray(bookmarksCache)) return bookmarksCache;
+      try {
+        const raw = localStorage.getItem(BOOKMARKS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        bookmarksCache = Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        bookmarksCache = [];
+      }
+      return bookmarksCache;
+    }
+
+    function saveBookmarks(list) {
+      bookmarksCache = Array.isArray(list) ? list : [];
+      try { localStorage.setItem(BOOKMARKS_STORAGE_KEY, JSON.stringify(bookmarksCache)); } catch (_) {}
+    }
+
+    function matchesBookmarkRecord(rec, item) {
+      if (!rec || !item) return false;
+      const itemKey = getMediaItemKey(item);
+      if (rec.key && itemKey && rec.key === itemKey) return true;
+      if (rec.uri && item.uri && rec.uri === item.uri) return true;
+      if (rec.relPath && item.relPath && rec.relPath === item.relPath) return true;
+      if (rec.name && item.name && rec.name === item.name && Number(rec.size || 0) === Number(item.size || 0)) return true;
+      return false;
+    }
+
+    function isItemBookmarked(item) {
+      if (!item) return false;
+      const list = loadBookmarks();
+      return list.some(rec => matchesBookmarkRecord(rec, item));
+    }
+
+    function updatePlayerBookmarkBtn() {
+      if (!playerBookmarkBtn) return;
+      const item = state.currentVideo;
+      const canBookmark = !!(item && !item.isVaultFile);
+      playerBookmarkBtn.classList.toggle('hidden', !canBookmark);
+      if (!canBookmark) return;
+      const active = isItemBookmarked(item);
+      playerBookmarkBtn.classList.toggle('text-amber-400', active);
+      playerBookmarkBtn.classList.toggle('text-gray-300', !active);
+      playerBookmarkBtn.title = active ? 'Remove Bookmark' : 'Add Bookmark';
+      const svg = playerBookmarkBtn.querySelector('svg');
+      if (svg) {
+        svg.setAttribute('fill', active ? 'currentColor' : 'none');
+      }
+    }
+
+    function toggleBookmarkItem(item) {
+      if (!item || item.isVaultFile) return false;
+      const list = loadBookmarks();
+      const idx = list.findIndex(rec => matchesBookmarkRecord(rec, item));
+      let added = false;
+      if (idx >= 0) {
+        list.splice(idx, 1);
+        added = false;
+      } else {
+        list.unshift({
+          key: getMediaItemKey(item),
+          name: item.name || 'Media',
+          size: Number(item.size) || 0,
+          mtime: Number(item.mtime || item.file?.lastModified) || 0,
+          type: item.type || '',
+          folder: item.folder || 'Other',
+          relPath: item.relPath || item.relativePath || '',
+          relativePath: item.relativePath || item.relPath || '',
+          uri: item.uri || '',
+          url: (item.url && !/^blob:/i.test(item.url)) ? item.url : '',
+          isNativeFile: !!item.isNativeFile,
+          isHidden: !!item.isHidden,
+          isAudio: isAudioItem(item),
+          bookmarkedAt: Date.now()
+        });
+        added = true;
+      }
+      saveBookmarks(list);
+      updatePlayerBookmarkBtn();
+      showToast(added ? '⭐ Added to Bookmarks' : 'Removed from Bookmarks');
+      renderFolderTabs();
+      if (state.folderViewMode === 'bookmarks') {
+        applyFolderFiltersAndRender();
+      }
+      return added;
+    }
+
+    function getBookmarkedMediaItems() {
+      const bookmarks = loadBookmarks();
+      if (bookmarks.length === 0) return [];
+      const libraryPool = Array.isArray(state.folderVideos) ? state.folderVideos : [];
+      const out = [];
+      bookmarks.forEach(rec => {
+        const live = libraryPool.find(v => matchesBookmarkRecord(rec, v));
+        if (live) {
+          out.push(live);
+        } else if (rec.uri || rec.url || rec.relPath) {
+          out.push(rec);
+        }
+      });
+      return out;
+    }
+
+    function renderCrimsonFolderIconMarkup(isGrid = false) {
+      const sizeClass = isGrid ? 'w-14 h-12' : 'w-10 h-9';
+      return `
+        <div class="crimson-folder-aura w-full h-full flex items-center justify-center relative">
+          <svg class="${sizeClass} drop-shadow-[0_6px_12px_rgba(255,0,34,0.32)] transition-transform duration-200 group-hover:scale-105" viewBox="0 0 64 52" fill="none">
+            <path d="M6 10C6 6.68629 8.68629 4 12 4H23.5C25.3 4 27 4.85 28.1 6.3L31 10H54C57.3137 10 60 12.6863 60 16V42C60 45.3137 57.3137 48 54 48H10C7.79086 48 6 46.2091 6 44V10Z" fill="#B80D2B"/>
+            <path d="M4 17C4 14.2386 6.23858 12 9 12H55C57.7614 12 60 14.2386 60 17V42C60 45.3137 57.3137 48 54 48H10C6.68629 48 4 45.3137 4 42V17Z" fill="#FF1E42"/>
+            <rect x="6" y="13.5" width="52" height="2.2" rx="1.1" fill="#FF7087" fill-opacity="0.55"/>
+            <rect x="13" y="27" width="18" height="3" rx="1.5" fill="#7A061A" fill-opacity="0.45"/>
+          </svg>
+        </div>
+      `;
+    }
+
+    function updateSortMenuUI() {
+      const mode = state.folderSortMode || 'date-desc';
+      if (folderSortSelect) folderSortSelect.value = mode;
+      if (folderSortMenu) {
+        folderSortMenu.querySelectorAll('.folder-sort-option').forEach(btn => {
+          const active = btn.getAttribute('data-sort') === mode;
+          btn.classList.toggle('bg-[#ff0022]/15', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('text-gray-300', !active);
+          const dot = btn.querySelector('.sort-dot');
+          if (dot) dot.classList.toggle('opacity-100', active);
+          if (dot) dot.classList.toggle('opacity-0', !active);
+        });
+      }
+      if (toggleSortMenuBtn) {
+        const isDefault = mode === 'date-desc';
+        toggleSortMenuBtn.classList.toggle('border-[#ff0022]/60', !isDefault);
+        toggleSortMenuBtn.classList.toggle('text-[#ff0022]', !isDefault);
+      }
+    }
+
+    function updateViewLayoutButtonUI() {
+      const isGrid = state.libraryLayout === 'grid';
+      if (viewLayoutGridIcon) viewLayoutGridIcon.classList.toggle('hidden', isGrid);
+      if (viewLayoutListIcon) viewLayoutListIcon.classList.toggle('hidden', !isGrid);
+      if (toggleViewLayoutBtn) {
+        toggleViewLayoutBtn.title = isGrid ? 'Switch to List View' : 'Switch to 3-Column Grid View';
+        toggleViewLayoutBtn.setAttribute('aria-label', toggleViewLayoutBtn.title);
+      }
+    }
+
+    function setSearchBarExpanded(open, focusInput = false) {
+      if (!collapsibleSearchWrap) return;
+      collapsibleSearchWrap.classList.toggle('hidden', !open);
+      if (toggleSearchBarBtn) {
+        toggleSearchBarBtn.classList.toggle('bg-[#ff0022]', open);
+        toggleSearchBarBtn.classList.toggle('text-white', open);
+        toggleSearchBarBtn.classList.toggle('border-[#ff0022]', open);
+        toggleSearchBarBtn.classList.toggle('bg-[#161616]', !open);
+        toggleSearchBarBtn.classList.toggle('text-gray-200', !open);
+        toggleSearchBarBtn.classList.toggle('border-[#2a2a2a]', !open);
+      }
+      if (open && focusInput && folderSearchInput) {
+        setTimeout(() => folderSearchInput.focus(), 40);
+      }
+    }
+
+    updateSortMenuUI();
+    updateViewLayoutButtonUI();
 
     if (folderSortSelect) {
-      folderSortSelect.value = state.folderSortMode || 'date-desc';
       folderSortSelect.addEventListener('change', (e) => {
         state.folderSortMode = e.target.value;
         try { localStorage.setItem('bunny_folder_sort', state.folderSortMode); } catch (_) {}
+        updateSortMenuUI();
         applyFolderFiltersAndRender();
+      });
+    }
+
+    if (toggleSortMenuBtn && folderSortMenu) {
+      toggleSortMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        folderSortMenu.classList.toggle('hidden');
+      });
+      folderSortMenu.querySelectorAll('.folder-sort-option').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const val = btn.getAttribute('data-sort') || 'date-desc';
+          state.folderSortMode = val;
+          try { localStorage.setItem('bunny_folder_sort', val); } catch (_) {}
+          updateSortMenuUI();
+          folderSortMenu.classList.add('hidden');
+          applyFolderFiltersAndRender();
+        });
+      });
+      document.addEventListener('click', (e) => {
+        if (!folderSortMenu.classList.contains('hidden') && !folderSortMenu.contains(e.target) && e.target !== toggleSortMenuBtn) {
+          folderSortMenu.classList.add('hidden');
+        }
+      });
+    }
+
+    if (toggleSearchBarBtn) {
+      toggleSearchBarBtn.addEventListener('click', () => {
+        const currentlyHidden = collapsibleSearchWrap ? collapsibleSearchWrap.classList.contains('hidden') : true;
+        setSearchBarExpanded(currentlyHidden, currentlyHidden);
+      });
+    }
+
+    if (clearFolderSearchBtn && folderSearchInput) {
+      clearFolderSearchBtn.addEventListener('click', () => {
+        folderSearchInput.value = '';
+        clearFolderSearchBtn.classList.add('hidden');
+        applyFolderFiltersAndRender();
+      });
+    }
+
+    if (toggleViewLayoutBtn) {
+      toggleViewLayoutBtn.addEventListener('click', () => {
+        state.libraryLayout = state.libraryLayout === 'grid' ? 'list' : 'grid';
+        try { localStorage.setItem(LAYOUT_STORAGE_KEY, state.libraryLayout); } catch (_) {}
+        updateViewLayoutButtonUI();
+        applyFolderFiltersAndRender();
+      });
+    }
+
+    if (playerBookmarkBtn) {
+      playerBookmarkBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (state.currentVideo) toggleBookmarkItem(state.currentVideo);
       });
     }
 
@@ -2896,8 +3219,15 @@
       state.folderVideos = state.folderVideos.filter(v => !isSameMediaItem(v, item));
       state.vaultFiles = (state.vaultFiles || []).filter(v => !isSameMediaItem(v, item));
       state.playlist = state.playlist.filter(p => !isSameMediaItem(p, item));
-      if (typeof thumbnailMemoryCache !== 'undefined' && thumbnailMemoryCache.has(item.name)) {
-        thumbnailMemoryCache.delete(item.name);
+      if (typeof thumbnailMemoryCache !== 'undefined') {
+        const ck = getThumbCacheKey(item);
+        if (ck) thumbnailMemoryCache.delete(ck);
+        if (item.name) thumbnailMemoryCache.delete(item.name);
+      }
+      if (typeof loadBookmarks === 'function' && typeof saveBookmarks === 'function') {
+        const bList = loadBookmarks();
+        const nextB = bList.filter(rec => !matchesBookmarkRecord(rec, item));
+        if (nextB.length !== bList.length) saveBookmarks(nextB);
       }
 
       try {
@@ -3642,7 +3972,8 @@
     function renderFolderTabs() {
       if (!folderTabsBar) return;
       const visible = getVisibleLibraryVideos();
-      if (visible.length === 0 && (state.folderVideos || []).length === 0) {
+      const bookmarkCount = getBookmarkedMediaItems().length;
+      if (visible.length === 0 && (state.folderVideos || []).length === 0 && bookmarkCount === 0) {
         folderTabsBar.classList.add('hidden');
         folderTabsBar.innerHTML = '';
         return;
@@ -3673,6 +4004,12 @@
           icon: '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>'
         });
       }
+      pills.push({
+        mode: 'bookmarks',
+        title: `Bookmarks (${bookmarkCount})`,
+        count: bookmarkCount,
+        icon: '<svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l2.92 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.08-1.01L12 2z"/></svg>'
+      });
 
       folderTabsBar.innerHTML = '';
       pills.forEach(pill => {
@@ -3682,13 +4019,17 @@
         btn.title = pill.title;
         btn.setAttribute('aria-label', pill.title);
         btn.className = active
-          ? 'px-2.5 py-1.5 rounded-full bg-[#ff0022] text-white text-[11px] font-black whitespace-nowrap shrink-0 flex items-center space-x-1.5 shadow-md shadow-[#ff0022]/30 transition active:scale-95'
-          : 'px-2.5 py-1.5 rounded-full bg-[#161616] hover:bg-[#222222] border border-[#2a2a2a] text-gray-300 text-[11px] font-bold whitespace-nowrap shrink-0 flex items-center space-x-1.5 transition active:scale-95';
-        btn.innerHTML = `${pill.icon}<span class="text-[11px] font-mono ${active ? 'text-white' : 'text-gray-300'}">${pill.count}</span>`;
+          ? 'px-2 py-1.5 rounded-full bg-[#ff0022] text-white text-[11px] font-black whitespace-nowrap shrink-0 flex items-center space-x-1 shadow-md shadow-[#ff0022]/30 transition active:scale-95'
+          : 'px-2 py-1.5 rounded-full bg-[#161616] hover:bg-[#222222] border border-[#2a2a2a] text-gray-300 text-[11px] font-bold whitespace-nowrap shrink-0 flex items-center space-x-1 transition active:scale-95';
+        btn.innerHTML = `${pill.icon}<span class="text-[10px] font-mono ${active ? 'text-white' : 'text-gray-300'}">${pill.count}</span>`;
         btn.addEventListener('click', () => {
           state.folderViewMode = pill.mode;
           state.activeFolderName = null;
-          state.selectedFolderTab = pill.mode === 'folders' ? ALL_FOLDERS_TAB : (pill.mode === 'all-audio' ? ALL_AUDIO_TAB : ALL_VIDEOS_TAB);
+          state.selectedFolderTab = pill.mode === 'folders'
+            ? ALL_FOLDERS_TAB
+            : (pill.mode === 'all-audio'
+              ? ALL_AUDIO_TAB
+              : (pill.mode === 'bookmarks' ? ALL_BOOKMARKS_TAB : ALL_VIDEOS_TAB));
           applyFolderFiltersAndRender();
         });
         folderTabsBar.appendChild(btn);
@@ -3697,15 +4038,20 @@
     }
 
     function getFilteredAndSortedFolderMedia() {
-      const visible = getVisibleLibraryVideos();
       const mode = state.folderViewMode || 'folders';
-      let list = visible.filter(item => {
-        if (mode === 'folder-detail' && state.activeFolderName) {
-          return (item.folder || 'Other') === state.activeFolderName;
-        }
-        if (mode === 'all-audio') return isAudioItem(item);
-        return !isAudioItem(item);
-      });
+      let list;
+      if (mode === 'bookmarks') {
+        list = getBookmarkedMediaItems();
+      } else {
+        const visible = getVisibleLibraryVideos();
+        list = visible.filter(item => {
+          if (mode === 'folder-detail' && state.activeFolderName) {
+            return (item.folder || 'Other') === state.activeFolderName;
+          }
+          if (mode === 'all-audio') return isAudioItem(item);
+          return !isAudioItem(item);
+        });
+      }
 
       const q = (folderSearchInput?.value || '').toLowerCase().trim();
       if (q) {
@@ -3748,8 +4094,57 @@
     }
 
     let folderRenderToken = 0;
+    let folderWindowObserver = null;
+    const WINDOW_BATCH_SIZE = 30;
     let currentDisplayedMediaList = [];
     let suppressCardClickUntil = 0;
+
+    function disconnectFolderWindowObserver() {
+      if (folderWindowObserver) {
+        try { folderWindowObserver.disconnect(); } catch (_) {}
+        folderWindowObserver = null;
+      }
+    }
+
+    function attachWindowedSentinel(container, totalCount, getHasMore, appendNextBatchFn, token) {
+      disconnectFolderWindowObserver();
+      if (!container || !getHasMore()) return;
+
+      const sentinel = document.createElement('div');
+      sentinel.id = 'folderScrollSentinel';
+      sentinel.className = 'w-full py-4 flex items-center justify-center text-[10px] text-gray-500 font-mono';
+      sentinel.textContent = `Loading more (${totalCount} total)...`;
+      container.appendChild(sentinel);
+
+      if ('IntersectionObserver' in window) {
+        folderWindowObserver = new IntersectionObserver((entries) => {
+          if (token !== folderRenderToken) {
+            disconnectFolderWindowObserver();
+            return;
+          }
+          if (!entries.some(e => e.isIntersecting)) return;
+          appendNextBatchFn();
+          if (!getHasMore()) {
+            disconnectFolderWindowObserver();
+            if (sentinel.parentNode) sentinel.parentNode.removeChild(sentinel);
+          } else {
+            container.appendChild(sentinel);
+          }
+        }, { rootMargin: '400px 0px', threshold: 0.01 });
+        folderWindowObserver.observe(sentinel);
+      } else {
+        const pump = () => {
+          if (token !== folderRenderToken || !container.isConnected) return;
+          appendNextBatchFn();
+          if (getHasMore()) {
+            setTimeout(pump, 60);
+          } else if (sentinel.parentNode) {
+            sentinel.parentNode.removeChild(sentinel);
+          }
+        };
+        setTimeout(pump, 60);
+      }
+    }
 
     function getMediaItemKey(item) {
       if (!item) return '';
@@ -3776,7 +4171,7 @@
     function updateMultiSelectUI() {
       const count = state.selectedItemKeys ? state.selectedItemKeys.size : 0;
       const inListMode = (state.folderViewMode !== 'folders') || !!(folderSearchInput && folderSearchInput.value.trim());
-      const hasAnyVisible = getVisibleLibraryVideos().length > 0;
+      const hasAnyVisible = getVisibleLibraryVideos().length > 0 || getBookmarkedMediaItems().length > 0;
       document.body.classList.toggle('in-multi-select', !!state.multiSelectMode);
 
       if (toggleMultiSelectBtn) {
@@ -3912,7 +4307,8 @@
 
     function applyFolderFiltersAndRender() {
       const totalRaw = (state.folderVideos || []).length;
-      if (totalRaw === 0) {
+      const mode = state.folderViewMode || 'folders';
+      if (totalRaw === 0 && mode !== 'bookmarks') {
         if (state.multiSelectMode) exitMultiSelectMode(true);
         renderFolderTabs();
         renderFolderVideosList([]);
@@ -3920,7 +4316,6 @@
         return;
       }
       renderFolderTabs();
-      const mode = state.folderViewMode || 'folders';
       const q = (folderSearchInput?.value || '').toLowerCase().trim();
       if (mode === 'folders' && !q) {
         if (state.multiSelectMode) exitMultiSelectMode(true);
@@ -3937,15 +4332,19 @@
     function renderFoldersGrid() {
       if (!foldersVideosList) return;
       const myToken = ++folderRenderToken;
+      disconnectFolderWindowObserver();
       clearThumbnailQueue();
       currentDisplayedMediaList = [];
       const visible = getVisibleLibraryVideos();
       const groups = getFolderGroups(visible);
+      const isGrid = state.libraryLayout === 'grid';
+
       if (folderDetailHeader) folderDetailHeader.classList.add('hidden');
       if (emptyFolderNotice) emptyFolderNotice.classList.add('hidden');
       if (folderSearchBar) folderSearchBar.classList.remove('hidden');
       foldersVideosList.classList.remove('hidden');
       if (folderVideosCountLabel) folderVideosCountLabel.textContent = `${groups.length} folders`;
+      if (folderToolbarCountSummary) folderToolbarCountSummary.textContent = `${groups.length} folders`;
       if (foldersCountBadge) {
         foldersCountBadge.textContent = visible.length;
         foldersCountBadge.classList.toggle('hidden', visible.length === 0);
@@ -3958,10 +4357,11 @@
 
       foldersVideosList.innerHTML = '';
       const grid = document.createElement('div');
-      grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5';
+      grid.className = isGrid
+        ? 'grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5'
+        : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5';
       foldersVideosList.appendChild(grid);
 
-      const BATCH_SIZE = 15;
       let cursor = 0;
 
       const buildFolderCard = (group) => {
@@ -3972,33 +4372,39 @@
 
         const card = document.createElement('button');
         card.type = 'button';
-        card.className = 'w-full text-left bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/60 rounded-2xl p-3 flex items-center space-x-3 transition active:scale-[0.98] group shadow-md';
-        const thumbHtml = group.previewItem && thumbnailMemoryCache.has(group.previewItem.name)
-          ? `<img src="${thumbnailMemoryCache.get(group.previewItem.name)}" alt="" class="w-full h-full object-cover" loading="lazy" decoding="async">`
-          : `<svg class="w-8 h-8 text-[#ff0022]/90 group-hover:scale-105 transition-transform" fill="currentColor" viewBox="0 0 24 24"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>`;
 
-        card.innerHTML = `
-          <div class="folder-thumb-slot relative w-24 h-14 rounded-lg bg-[#0c0c0c] border border-[#262626] group-hover:border-[#ff0022]/50 overflow-hidden flex items-center justify-center shrink-0 transition">
-            ${thumbHtml}
-          </div>
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center space-x-1.5 min-w-0">
-              <h4 class="text-xs sm:text-sm font-black text-gray-100 group-hover:text-white truncate">${escapeHtml(group.name)}</h4>
-              ${group.isHidden ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-[8px] font-black text-amber-300 uppercase shrink-0">Hidden</span>' : ''}
+        if (isGrid) {
+          card.className = 'media-card-perf w-full text-center bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/60 rounded-2xl p-2.5 flex flex-col items-center justify-between transition active:scale-[0.97] group shadow-md';
+          card.innerHTML = `
+            <div class="w-full h-14 rounded-xl bg-[#100a0b] border border-[#2a171b] group-hover:border-[#ff0022]/50 overflow-hidden flex items-center justify-center relative">
+              ${renderCrimsonFolderIconMarkup(true)}
+              ${group.isHidden ? '<span class="absolute top-1 right-1 px-1 py-0.2 rounded bg-amber-500/20 border border-amber-500/40 text-[7px] font-black text-amber-300 uppercase">H</span>' : ''}
             </div>
-            <div class="flex items-center flex-wrap gap-x-1.5 gap-y-0.5 text-[10px] text-gray-400 mt-1">
-              <span class="text-gray-300 font-bold">${escapeHtml(countLabel)}</span>
-              ${group.totalSize > 0 ? `<span>•</span><span class="text-emerald-400 font-bold">${formatBytes(group.totalSize)}</span>` : ''}
+            <div class="w-full mt-2 min-w-0">
+              <h4 class="text-[11px] font-black text-gray-100 group-hover:text-white leading-tight line-clamp-2 break-words">${escapeHtml(group.name)}</h4>
+              <p class="text-[9px] text-gray-400 font-bold mt-0.5 truncate">${group.items.length} item${group.items.length === 1 ? '' : 's'}</p>
             </div>
-          </div>
-          <svg class="w-4 h-4 text-gray-600 group-hover:text-[#ff0022] shrink-0 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
-          </svg>
-        `;
-
-        if (group.previewItem && !thumbnailMemoryCache.has(group.previewItem.name)) {
-          const slot = card.querySelector('.folder-thumb-slot');
-          observeLazyThumbnail(card, () => attachThumbnailLoader(slot, group.previewItem, false, true));
+          `;
+        } else {
+          card.className = 'media-card-perf w-full text-left bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/60 rounded-2xl p-3 flex items-center space-x-3 transition active:scale-[0.98] group shadow-md';
+          card.innerHTML = `
+            <div class="w-16 h-12 rounded-xl bg-[#100a0b] border border-[#2a171b] group-hover:border-[#ff0022]/50 overflow-hidden flex items-center justify-center shrink-0 transition">
+              ${renderCrimsonFolderIconMarkup(false)}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center space-x-1.5 min-w-0">
+                <h4 class="text-xs sm:text-sm font-black text-gray-100 group-hover:text-white truncate">${escapeHtml(group.name)}</h4>
+                ${group.isHidden ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-[8px] font-black text-amber-300 uppercase shrink-0">Hidden</span>' : ''}
+              </div>
+              <div class="flex items-center flex-wrap gap-x-1.5 gap-y-0.5 text-[10px] text-gray-400 mt-1">
+                <span class="text-gray-300 font-bold">${escapeHtml(countLabel)}</span>
+                ${group.totalSize > 0 ? `<span>•</span><span class="text-emerald-400 font-bold">${formatBytes(group.totalSize)}</span>` : ''}
+              </div>
+            </div>
+            <svg class="w-4 h-4 text-gray-600 group-hover:text-[#ff0022] shrink-0 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
+            </svg>
+          `;
         }
 
         card.addEventListener('click', () => {
@@ -4010,31 +4416,51 @@
         return card;
       };
 
-      const renderNextBatch = () => {
+      const appendBatch = () => {
         if (myToken !== folderRenderToken || !grid.isConnected) return;
-        const end = Math.min(cursor + BATCH_SIZE, groups.length);
+        const end = Math.min(cursor + WINDOW_BATCH_SIZE, groups.length);
         const frag = document.createDocumentFragment();
         for (; cursor < end; cursor++) {
           frag.appendChild(buildFolderCard(groups[cursor]));
         }
         grid.appendChild(frag);
-        if (cursor < groups.length) {
-          setTimeout(renderNextBatch, 0);
-        }
       };
-      renderNextBatch();
+
+      appendBatch();
+      attachWindowedSentinel(
+        foldersVideosList,
+        groups.length,
+        () => cursor < groups.length,
+        appendBatch,
+        myToken
+      );
+    }
+
+    function applyBookmarkButtonVisual(btn, active) {
+      if (!btn) return;
+      btn.classList.toggle('text-amber-400', active);
+      btn.classList.toggle('border-amber-500/40', active);
+      btn.classList.toggle('bg-amber-500/15', active);
+      btn.classList.toggle('text-gray-400', !active);
+      btn.title = active ? 'Remove Bookmark' : 'Add Bookmark';
+      const svg = btn.querySelector('svg');
+      if (svg) svg.setAttribute('fill', active ? 'currentColor' : 'none');
     }
 
     function renderFolderVideosList(videos, fromFilterEngine = false) {
       if (!foldersVideosList) return;
       const myToken = ++folderRenderToken;
+      disconnectFolderWindowObserver();
       clearThumbnailQueue();
       const totalLibraryCount = (state.folderVideos || []).length;
-      if (!fromFilterEngine && totalLibraryCount > 0) {
+      const mode = state.folderViewMode || 'folders';
+      const isBookmarksMode = mode === 'bookmarks';
+
+      if (!fromFilterEngine && (totalLibraryCount > 0 || isBookmarksMode)) {
         renderFolderTabs();
       }
 
-      if (totalLibraryCount === 0) {
+      if (totalLibraryCount === 0 && !isBookmarksMode) {
         currentDisplayedMediaList = [];
         if (emptyFolderNotice) emptyFolderNotice.classList.remove('hidden');
         if (folderDetailHeader) folderDetailHeader.classList.add('hidden');
@@ -4051,6 +4477,7 @@
       foldersVideosList.classList.remove('hidden');
       if (folderSearchBar) folderSearchBar.classList.remove('hidden');
       if (folderVideosCountLabel) folderVideosCountLabel.textContent = `${videos.length} items`;
+      if (folderToolbarCountSummary) folderToolbarCountSummary.textContent = `${videos.length} item${videos.length === 1 ? '' : 's'}`;
       if (foldersCountBadge) {
         const visibleCount = getVisibleLibraryVideos().length;
         foldersCountBadge.textContent = visibleCount;
@@ -4058,7 +4485,7 @@
       }
 
       if (folderDetailHeader) {
-        const showDetail = state.folderViewMode === 'folder-detail' && !!state.activeFolderName;
+        const showDetail = mode === 'folder-detail' && !!state.activeFolderName;
         folderDetailHeader.classList.toggle('hidden', !showDetail);
         if (showDetail) {
           const totalSize = videos.reduce((acc, v) => acc + (Number(v.size) || 0), 0);
@@ -4071,13 +4498,22 @@
       currentDisplayedMediaList = Array.isArray(videos) ? [...videos] : [];
 
       if (!videos || videos.length === 0) {
-        foldersVideosList.innerHTML = `<div class="text-center py-10 text-gray-500 text-xs">No matching media files found.</div>`;
+        const emptyMsg = isBookmarksMode
+          ? 'No bookmarked media yet. Tap the ★ star icon on any video or inside the player.'
+          : 'No matching media files found.';
+        foldersVideosList.innerHTML = `<div class="text-center py-10 text-gray-500 text-xs">${emptyMsg}</div>`;
         updateMultiSelectUI();
         return;
       }
 
       const isMulti = !!state.multiSelectMode;
-      const BATCH_SIZE = 15;
+      const isGrid = state.libraryLayout === 'grid';
+      const listContainer = document.createElement('div');
+      listContainer.className = isGrid
+        ? 'grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2'
+        : 'space-y-2';
+      foldersVideosList.appendChild(listContainer);
+
       let cursor = 0;
 
       const buildMediaCard = (item, idx) => {
@@ -4088,60 +4524,102 @@
         const canMoveToVault = !!(item.isNativeFile && window.__bunnyNative && window.__bunnyNative.isNative());
         const itemKey = getMediaItemKey(item);
         const isSelected = isMulti && state.selectedItemKeys.has(itemKey);
+        const bookmarked = isItemBookmarked(item);
+        const cachedThumb = getCachedThumbnailSync(item);
 
         const card = document.createElement('div');
         card.setAttribute('data-item-key', itemKey);
-        card.className = `${isSelected ? 'border-[#ff0022] bg-[#1b0e11]' : 'border-[#242424] bg-[#141414]'} hover:bg-[#1a1a1a] border hover:border-[#ff0022]/60 rounded-2xl p-3 flex items-center justify-between space-x-2.5 cursor-pointer transition active:scale-[0.99] group shadow-md`;
-        card.innerHTML = `
-          <div class="flex items-center space-x-3 flex-1 min-w-0">
-            ${isMulti ? `
-              <div class="select-check-box w-5 h-5 rounded-md border-2 ${isSelected ? 'bg-[#ff0022] border-[#ff0022]' : 'bg-[#0d0d0d] border-[#444444]'} flex items-center justify-center shrink-0 transition">
-                <svg class="select-check-tick w-3.5 h-3.5 text-white transition-opacity ${isSelected ? 'opacity-100' : 'opacity-0'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
+
+        if (isGrid) {
+          card.className = `media-card-perf ${isSelected ? 'border-[#ff0022] bg-[#1b0e11]' : 'border-[#242424] bg-[#141414]'} hover:bg-[#1a1a1a] border hover:border-[#ff0022]/60 rounded-xl p-1.5 flex flex-col cursor-pointer transition active:scale-[0.98] group shadow-md overflow-hidden`;
+          card.innerHTML = `
+            <div class="video-thumb-preview relative w-full aspect-video rounded-lg bg-[#0c0c0c] border border-[#262626] overflow-hidden flex items-center justify-center shrink-0">
+              ${renderThumbnailMarkup(item, cachedThumb, false, true, true)}
+              ${isMulti ? `
+                <div class="select-check-box absolute top-1 left-1 z-10 w-4 h-4 rounded border-2 ${isSelected ? 'bg-[#ff0022] border-[#ff0022]' : 'bg-[#0d0d0d]/90 border-[#444444]'} flex items-center justify-center">
+                  <svg class="select-check-tick w-2.5 h-2.5 text-white ${isSelected ? 'opacity-100' : 'opacity-0'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
+                  </svg>
+                </div>
+              ` : `
+                <button type="button" class="bookmark-media-btn absolute top-1 right-1 z-10 w-6 h-6 rounded-full border ${bookmarked ? 'bg-amber-500/25 border-amber-400/60 text-amber-400' : 'bg-black/70 border-white/15 text-gray-300'} flex items-center justify-center transition active:scale-90" title="${bookmarked ? 'Remove Bookmark' : 'Add Bookmark'}" aria-label="Bookmark">
+                  <svg class="w-3 h-3" fill="${bookmarked ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+                  </svg>
+                </button>
+              `}
+            </div>
+            <div class="mt-1.5 px-0.5 min-w-0">
+              <h4 class="text-[10px] sm:text-[11px] font-bold text-gray-100 group-hover:text-white leading-snug line-clamp-2 break-words">${escapeHtml(item.name)}</h4>
+            </div>
+          `;
+        } else {
+          card.className = `media-card-perf ${isSelected ? 'border-[#ff0022] bg-[#1b0e11]' : 'border-[#242424] bg-[#141414]'} hover:bg-[#1a1a1a] border hover:border-[#ff0022]/60 rounded-2xl p-2.5 sm:p-3 flex items-center justify-between space-x-2 cursor-pointer transition active:scale-[0.99] group shadow-md`;
+          card.innerHTML = `
+            <div class="flex items-center space-x-2.5 sm:space-x-3 flex-1 min-w-0">
+              ${isMulti ? `
+                <div class="select-check-box w-5 h-5 rounded-md border-2 ${isSelected ? 'bg-[#ff0022] border-[#ff0022]' : 'bg-[#0d0d0d] border-[#444444]'} flex items-center justify-center shrink-0 transition">
+                  <svg class="select-check-tick w-3.5 h-3.5 text-white transition-opacity ${isSelected ? 'opacity-100' : 'opacity-0'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
+                  </svg>
+                </div>
+              ` : ''}
+              <div class="video-thumb-preview relative w-20 sm:w-24 h-12 sm:h-14 rounded-xl bg-[#0c0c0c] border border-[#262626] overflow-hidden flex items-center justify-center shrink-0 group-hover:border-[#ff0022]/60 transition">
+                ${renderThumbnailMarkup(item, cachedThumb, false, true, false)}
+              </div>
+
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center space-x-1.5 min-w-0">
+                  <h4 class="text-xs font-black text-gray-100 truncate group-hover:text-white leading-tight">${escapeHtml(item.name)}</h4>
+                  ${isHidden ? '<span class="px-1 py-0.2 rounded bg-amber-500/20 border border-amber-500/40 text-[8px] font-black text-amber-300 uppercase shrink-0">Hidden</span>' : ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] text-gray-400 mt-1">
+                  <span class="text-emerald-400 font-bold">${item.size > 0 ? formatBytes(item.size) : 'Device'}</span>
+                  ${formattedDate ? `<span>•</span><span class="text-gray-400">${escapeHtml(formattedDate)}</span>` : ''}
+                  <span>•</span>
+                  <span class="text-gray-300">${mediaTypeLabel}</span>
+                  ${item.folder && mode !== 'folder-detail' ? `<span class="px-1.5 py-0.5 rounded bg-[#1f1f1f] border border-[#303030] text-[9px] text-gray-300 truncate max-w-[90px]">${escapeHtml(item.folder)}</span>` : ''}
+                </div>
+              </div>
+            </div>
+
+            <div class="${isMulti ? 'hidden' : 'flex'} items-center space-x-1 shrink-0">
+              <button type="button" class="bookmark-media-btn w-7 h-7 sm:w-8 sm:h-8 rounded-xl border ${bookmarked ? 'bg-amber-500/15 border-amber-500/40 text-amber-400' : 'bg-[#1f1f1f] border-[#2e2e2e] text-gray-400 hover:text-amber-300'} flex items-center justify-center transition active:scale-90" title="${bookmarked ? 'Remove Bookmark' : 'Add Bookmark'}" aria-label="Bookmark">
+                <svg class="w-3.5 h-3.5" fill="${bookmarked ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
                 </svg>
-              </div>
-            ` : ''}
-            <div class="video-thumb-preview relative w-20 sm:w-24 h-12 sm:h-14 rounded-xl bg-[#0c0c0c] border border-[#262626] overflow-hidden flex items-center justify-center shrink-0 shadow-md group-hover:border-[#ff0022]/60 transition">
-              ${renderThumbnailMarkup(item, thumbnailMemoryCache.get(item.name), false)}
+              </button>
+              <button type="button" class="vault-move-btn w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#1f1f1f] hover:bg-amber-500/20 border border-[#2e2e2e] hover:border-amber-500/40 text-gray-400 hover:text-amber-300 flex items-center justify-center transition active:scale-90" title="${canMoveToVault ? 'Move to Private Vault' : 'Private Vault (Android APK)'}">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+              </button>
+              <button type="button" class="delete-media-btn w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#1f1f1f] hover:bg-red-500/20 border border-[#2e2e2e] hover:border-red-500/40 text-gray-400 hover:text-red-400 flex items-center justify-center transition active:scale-90" title="Delete">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+              <button type="button" class="play-media-btn w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#ff0022] group-hover:bg-[#e0001e] text-white flex items-center justify-center shadow-md shadow-[#ff0022]/30 transition active:scale-90 shrink-0" title="Play" aria-label="Play">
+                <svg class="w-3.5 h-3.5 translate-x-[0.5px]" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+              </button>
             </div>
-
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center space-x-1.5 min-w-0">
-                <h4 class="text-xs font-black text-gray-100 truncate group-hover:text-white leading-tight">${escapeHtml(item.name)}</h4>
-                ${isHidden ? '<span class="px-1 py-0.2 rounded bg-amber-500/20 border border-amber-500/40 text-[8px] font-black text-amber-300 uppercase shrink-0">Hidden</span>' : ''}
-              </div>
-              <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] text-gray-400 mt-1">
-                <span class="text-emerald-400 font-bold">${item.size > 0 ? formatBytes(item.size) : 'Device'}</span>
-                ${formattedDate ? `<span>•</span><span class="text-gray-400">${escapeHtml(formattedDate)}</span>` : ''}
-                <span>•</span>
-                <span class="text-gray-300">${mediaTypeLabel}</span>
-                ${item.folder && state.folderViewMode !== 'folder-detail' ? `<span class="px-1.5 py-0.5 rounded bg-[#1f1f1f] border border-[#303030] text-[9px] text-gray-300 truncate max-w-[100px]">${escapeHtml(item.folder)}</span>` : ''}
-              </div>
-            </div>
-          </div>
-
-          <div class="${isMulti ? 'hidden' : 'flex'} items-center space-x-1.5 shrink-0">
-            <button type="button" class="vault-move-btn w-8 h-8 rounded-xl bg-[#1f1f1f] hover:bg-amber-500/20 border border-[#2e2e2e] hover:border-amber-500/40 text-gray-400 hover:text-amber-300 flex items-center justify-center transition active:scale-90" title="${canMoveToVault ? 'Move to Private Vault' : 'Private Vault (Android APK)'}">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-              </svg>
-            </button>
-            <button type="button" class="delete-media-btn w-8 h-8 rounded-xl bg-[#1f1f1f] hover:bg-red-500/20 border border-[#2e2e2e] hover:border-red-500/40 text-gray-400 hover:text-red-400 flex items-center justify-center transition active:scale-90" title="Delete">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-              </svg>
-            </button>
-            <button type="button" class="play-media-btn w-8 h-8 rounded-xl bg-[#ff0022] group-hover:bg-[#e0001e] text-white flex items-center justify-center shadow-md shadow-[#ff0022]/30 transition active:scale-90 shrink-0" title="Play" aria-label="Play">
-              <svg class="w-4 h-4 translate-x-[0.5px]" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M8 5v14l11-7z"/>
-              </svg>
-            </button>
-          </div>
-        `;
+          `;
+        }
 
         const thumbContainer = card.querySelector('.video-thumb-preview');
-        if (!isAudio && !thumbnailMemoryCache.has(item.name)) {
-          observeLazyThumbnail(card, () => attachThumbnailLoader(thumbContainer, item, false));
+        if (!isAudio && !cachedThumb) {
+          observeLazyThumbnail(card, () => attachThumbnailLoader(thumbContainer, item, false, false, true, isGrid));
+        }
+
+        const bookmarkBtn = card.querySelector('.bookmark-media-btn');
+        if (bookmarkBtn) {
+          bookmarkBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            const isNowBookmarked = toggleBookmarkItem(item);
+            applyBookmarkButtonVisual(bookmarkBtn, isNowBookmarked);
+          });
         }
 
         const vaultBtn = card.querySelector('.vault-move-btn');
@@ -4173,7 +4651,7 @@
         card.addEventListener('pointerdown', (ev) => {
           if (state.multiSelectMode) return;
           if (ev.button !== undefined && ev.button !== 0) return;
-          if (ev.target && ev.target.closest('.vault-move-btn, .delete-media-btn, .play-media-btn')) return;
+          if (ev.target && ev.target.closest('.bookmark-media-btn, .vault-move-btn, .delete-media-btn, .play-media-btn')) return;
           lpStartX = ev.clientX;
           lpStartY = ev.clientY;
           cancelLongPress();
@@ -4213,19 +4691,24 @@
         return card;
       };
 
-      const renderNextBatch = () => {
-        if (myToken !== folderRenderToken || !foldersVideosList.isConnected) return;
-        const end = Math.min(cursor + BATCH_SIZE, videos.length);
+      const appendBatch = () => {
+        if (myToken !== folderRenderToken || !listContainer.isConnected) return;
+        const end = Math.min(cursor + WINDOW_BATCH_SIZE, videos.length);
         const frag = document.createDocumentFragment();
         for (; cursor < end; cursor++) {
           frag.appendChild(buildMediaCard(videos[cursor], cursor));
         }
-        foldersVideosList.appendChild(frag);
-        if (cursor < videos.length) {
-          setTimeout(renderNextBatch, 0);
-        }
+        listContainer.appendChild(frag);
       };
-      renderNextBatch();
+
+      appendBatch();
+      attachWindowedSentinel(
+        foldersVideosList,
+        videos.length,
+        () => cursor < videos.length,
+        appendBatch,
+        myToken
+      );
     }
 
     if (backToFoldersBtn) {
@@ -4255,9 +4738,12 @@
       settingsShowHiddenToggle.addEventListener('change', (e) => applyShowHiddenSetting(e.target.checked));
     }
 
-    folderSearchInput.addEventListener('input', () => {
-      applyFolderFiltersAndRender();
-    });
+    if (folderSearchInput) {
+      folderSearchInput.addEventListener('input', () => {
+        if (clearFolderSearchBtn) clearFolderSearchBtn.classList.toggle('hidden', !folderSearchInput.value.trim());
+        applyFolderFiltersAndRender();
+      });
+    }
 
     // ==============================================================
     // PRIVATE VAULT CONTROLLER (.BunnyVault + 4-Digit Salted SHA-256 PIN)
@@ -5248,6 +5734,7 @@
 
       currentVideoTitle.textContent = item.name;
       updatePlayerDeleteBtn();
+      updatePlayerBookmarkBtn();
       if (state.playlist.length > 1) {
         playlistBadge.classList.remove('hidden');
         playlistBadge.textContent = `${index + 1}/${state.playlist.length}`;
@@ -6542,9 +7029,9 @@
         const entries = groupBuckets[key];
         if (!entries || entries.length === 0) return;
 
-        // Group Header
+        // Group Header (solid background without heavy backdrop-blur for 60fps scroll)
         const grpHeader = document.createElement('div');
-        grpHeader.className = "sticky top-0 z-10 bg-[#0a0a0a]/90 backdrop-blur-md pt-3 pb-1.5 px-1 flex items-center space-x-2";
+        grpHeader.className = "sticky top-0 z-10 bg-[#0a0a0a]/95 pt-3 pb-1.5 px-1 flex items-center space-x-2";
         grpHeader.innerHTML = `
           <span class="w-1.5 h-1.5 rounded-full bg-[#ff0022]"></span>
           <span class="text-[11px] font-black text-gray-300 uppercase tracking-wider">${groupLabels[key] || key}</span>
@@ -6557,8 +7044,8 @@
           card.className = "bg-[#141414] hover:bg-[#1a1a1a] border border-[#242424] hover:border-[#ff0022]/50 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 cursor-pointer transition active:scale-[0.99] group shadow-md overflow-hidden";
           card.innerHTML = `
             <div class="flex items-center gap-3 flex-1 min-w-0">
-              <div class="video-thumb-preview relative w-16 h-11 sm:w-24 sm:h-14 rounded-xl bg-[#0c0c0c] border border-[#262626] overflow-hidden flex items-center justify-center shrink-0 shadow-md group-hover:border-[#ff0022]/60 transition">
-                ${renderThumbnailMarkup(item, thumbnailMemoryCache.get(item.name), true)}
+              <div class="video-thumb-preview relative w-16 h-11 sm:w-24 sm:h-14 rounded-xl bg-[#0c0c0c] border border-[#262626] overflow-hidden flex items-center justify-center shrink-0 group-hover:border-[#ff0022]/60 transition">
+                ${renderThumbnailMarkup(item, getCachedThumbnailSync(item), true)}
               </div>
 
               <div class="flex-1 min-w-0">
@@ -6594,8 +7081,8 @@
           `;
 
           const thumbContainer = card.querySelector('.video-thumb-preview');
-          if (!isAudioFileName(item.name) && !thumbnailMemoryCache.has(item.name)) {
-            enqueueThumbnailTask(() => attachThumbnailLoader(thumbContainer, item, true));
+          if (!isAudioFileName(item.name) && !getCachedThumbnailSync(item)) {
+            observeLazyThumbnail(card, () => attachThumbnailLoader(thumbContainer, item, true));
           }
 
           card.addEventListener('click', (e) => {

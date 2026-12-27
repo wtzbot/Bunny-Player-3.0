@@ -72,6 +72,7 @@ interface AndroidFileBridge {
   isAllFilesAccessGranted?: () => boolean;
   requestAllFilesAccess?: () => void;
   getInitialExternalMedia?: () => string;
+  getVideoThumbnail?: (filePath: string) => string;
   getAppVersion?: () => string;
   downloadAndInstallUpdate?: (apkUrl: string, fileName: string) => void;
 }
@@ -139,6 +140,7 @@ interface BunnyNativeBridge {
     mimeType?: string;
     seq?: number;
   } | null;
+  getVideoThumbnail: (filePath: string) => Promise<string | null>;
   appVersion: string;
   getAppVersion: () => string;
   downloadAndInstallUpdate: (apkUrl: string, fileName?: string) => boolean;
@@ -1297,6 +1299,20 @@ const bridge: BunnyNativeBridge = {
         mimeType: parsed.mimeType ? String(parsed.mimeType) : undefined,
         seq: typeof parsed.seq === 'number' ? parsed.seq : undefined,
       };
+    } catch {
+      return null;
+    }
+  },
+
+  getVideoThumbnail: async (filePath: string): Promise<string | null> => {
+    if (!Capacitor.isNativePlatform() || !filePath) return null;
+    try {
+      const fn = window.AndroidFileBridge?.getVideoThumbnail;
+      if (typeof fn !== 'function') return null;
+      const thumbPath = fn.call(window.AndroidFileBridge, filePath);
+      if (!thumbPath || !String(thumbPath).trim()) return null;
+      const trimmed = String(thumbPath).trim();
+      return /^https?:/i.test(trimmed) ? trimmed : Capacitor.convertFileSrc(trimmed);
     } catch {
       return null;
     }

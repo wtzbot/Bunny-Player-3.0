@@ -525,8 +525,11 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.database.Cursor;
+import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.media.MediaMetadataRetriever;
 import android.media.MediaScannerConnection;
+import android.media.ThumbnailUtils;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -535,6 +538,7 @@ import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.provider.Settings;
 import android.util.Rational;
+import android.util.Size;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -554,6 +558,7 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLDecoder;
+import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -1195,6 +1200,109 @@ public class MainActivity extends BridgeActivity implements MediaPlaybackService
                 return moved;
             } catch (Exception e) {
                 return false;
+            }
+        }
+
+        @JavascriptInterface
+        public String getVideoThumbnail(final String filePath) {
+            Bitmap rawBmp = null;
+            Bitmap thumbBmp = null;
+            FileOutputStream fos = null;
+            try {
+                File videoFile = resolveExternalFile(filePath);
+                if (videoFile == null || !videoFile.exists() || !videoFile.isFile()) {
+                    return "";
+                }
+
+                File thumbDir = new File(getCacheDir(), "bunny_thumbs");
+                if (!thumbDir.exists()) {
+                    thumbDir.mkdirs();
+                }
+
+                String sig = videoFile.getAbsolutePath() + "|" + videoFile.length() + "|" + videoFile.lastModified();
+                MessageDigest md = MessageDigest.getInstance("SHA-256");
+                byte[] digest = md.digest(sig.getBytes("UTF-8"));
+                StringBuilder hex = new StringBuilder();
+                for (byte b : digest) {
+                    hex.append(String.format("%02x", b & 0xff));
+                }
+
+                File outFile = new File(thumbDir, hex.toString() + ".jpg");
+                if (outFile.exists() && outFile.length() > 0) {
+                    return "file://" + outFile.getAbsolutePath();
+                }
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    try {
+                        rawBmp = ThumbnailUtils.createVideoThumbnail(videoFile, new Size(240, 135), null);
+                    } catch (Exception ignored) {
+                        rawBmp = null;
+                    }
+                } else {
+                    try {
+                        rawBmp = ThumbnailUtils.createVideoThumbnail(
+                            videoFile.getAbsolutePath(),
+                            MediaStore.Video.Thumbnails.MINI_KIND
+                        );
+                    } catch (Exception ignored) {
+                        rawBmp = null;
+                    }
+                }
+
+                if (rawBmp == null) {
+                    MediaMetadataRetriever retriever = new MediaMetadataRetriever();
+                    try {
+                        retriever.setDataSource(videoFile.getAbsolutePath());
+                        rawBmp = retriever.getFrameAtTime(1500000L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
+                        if (rawBmp == null) {
+                            rawBmp = retriever.getFrameAtTime();
+                        }
+                    } catch (Exception ignored) {
+                        rawBmp = null;
+                    } finally {
+                        try { retriever.release(); } catch (Exception ignored) {}
+                    }
+                }
+
+                if (rawBmp == null) {
+                    return "";
+                }
+
+                if (rawBmp.getWidth() == 240 && rawBmp.getHeight() == 135) {
+                    thumbBmp = rawBmp;
+                } else {
+                    thumbBmp = ThumbnailUtils.extractThumbnail(rawBmp, 240, 135);
+                }
+
+                if (thumbBmp == null) {
+                    thumbBmp = rawBmp;
+                }
+
+                File tmpFile = new File(thumbDir, hex.toString() + ".tmp");
+                fos = new FileOutputStream(tmpFile);
+                thumbBmp.compress(Bitmap.CompressFormat.JPEG, 78, fos);
+                fos.flush();
+                fos.close();
+                fos = null;
+
+                if (tmpFile.exists() && tmpFile.length() > 0) {
+                    if (outFile.exists()) outFile.delete();
+                    if (!tmpFile.renameTo(outFile)) {
+                        return "file://" + tmpFile.getAbsolutePath();
+                    }
+                    return "file://" + outFile.getAbsolutePath();
+                }
+                return "";
+            } catch (Exception e) {
+                return "";
+            } finally {
+                if (fos != null) try { fos.close(); } catch (Exception ignored) {}
+                if (thumbBmp != null && thumbBmp != rawBmp && !thumbBmp.isRecycled()) {
+                    try { thumbBmp.recycle(); } catch (Exception ignored) {}
+                }
+                if (rawBmp != null && !rawBmp.isRecycled()) {
+                    try { rawBmp.recycle(); } catch (Exception ignored) {}
+                }
             }
         }
 
