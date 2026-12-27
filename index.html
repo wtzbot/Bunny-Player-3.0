@@ -93,8 +93,10 @@
     .speed-dial-item:nth-child(4){transition-delay:.06s}
     .speed-dial-item:nth-child(5){transition-delay:.08s}
     #speedDialToggleIcon{transition:transform .28s cubic-bezier(.34,1.56,.64,1)}
-    .speed-dial-open #speedDialToggleIcon{transform:rotate(45deg)}
-    .speed-dial-open #speedDialToggleBtn{background:#181818!important;border-color:rgba(255,0,34,.7)!important;box-shadow:0 0 20px rgba(255,0,34,.45)!important}
+    .speed-dial-open #speedDialToggleIcon{transform:rotate(45deg);stroke:#FF1E42!important;filter:drop-shadow(0 0 8px rgba(255,30,66,.75))!important}
+    .speed-dial-open #speedDialToggleBtn{backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;color:#FF1E42!important}
+    body.theme-light .speed-dial-open #speedDialToggleBtn{background:rgba(244,63,94,0.15)!important;border-color:rgba(244,63,94,0.40)!important;box-shadow:0 0 20px rgba(255,30,66,0.28)!important}
+    body.theme-dark .speed-dial-open #speedDialToggleBtn{background:rgba(76,5,25,0.70)!important;border-color:rgba(244,63,94,0.50)!important;box-shadow:0 0 24px rgba(255,30,66,0.45)!important}
     .speed-dial-backdrop-open{opacity:1!important;pointer-events:auto!important}
     @media (prefers-reduced-motion:reduce){.speed-dial-item,#speedDialToggleIcon{transition:none}.controls-fade.controls-fade,.controls-fade.controls-fade *{transition-duration:.01ms!important}}
     body.in-fullscreen-player header,body.in-fullscreen-player #speedDialContainer,body.in-fullscreen-player #speedDialBackdrop,body.in-fullscreen-player #floatingUpdatePill,body.in-fullscreen-player #bulkActionBar{display:none!important}
@@ -405,7 +407,11 @@
     body.theme-light button.bg-\[\#ff0022\],
     body.theme-light button.bg-\[\#ff0022\] *,
     body.theme-light .bg-\[\#ff0022\],
-    body.theme-light .bg-\[\#ff0022\] *{
+    body.theme-light .bg-\[\#ff0022\] *,
+    body.theme-light button.bg-\[\#FF1E42\],
+    body.theme-light button.bg-\[\#FF1E42\] *,
+    body.theme-light .settings-pill-active,
+    body.theme-light .settings-pill-active *{
       color:#ffffff!important;
     }
     /* ============================================================== */
@@ -969,7 +975,6 @@
       60%{transform:translateX(-7px)}
       80%{transform:translateX(7px)}
     }
-    .bunny-bio-pulse{animation:bunnyBioPulse 2.1s ease-in-out infinite}
     .bunny-pin-shake{animation:bunnyPinShake 0.36s cubic-bezier(0.36,0.07,0.19,0.97)}
     #bunnyAppLockOverlay .lock-glass-panel{
       background:rgba(12,12,16,0.52);
@@ -1051,7 +1056,7 @@
       box-shadow:0 0 14px rgba(255,30,66,0.22);
     }
     @media (prefers-reduced-motion:reduce){
-      .bunny-bio-pulse,.bunny-pin-shake{animation:none}
+      .bunny-pin-shake{animation:none}
     }
 
     /* ============================================================== */
@@ -1446,6 +1451,77 @@
       border-color:#FF1E42!important;
       box-shadow:0 0 20px rgba(255,30,66,0.38)!important;
     }
+
+    /* ============================================================== */
+    /* ADAPTIVE FROSTED GLASS SETTINGS CONTROLS (LIGHT & DARK MODES)  */
+    /* ============================================================== */
+    body.theme-light #settingsSheet .settings-glass-pill,
+    body.theme-light #settingsSheet #loadSubFileBtn,
+    body.theme-light #settingsSheet #closeSettingsBtn,
+    body.theme-light #settingsSheet #removeWallpaperBtn,
+    body.theme-light #settingsSheet #appLockSetPinBtn,
+    body.theme-light #sleepTimerModal .sleep-opt-btn:not(.settings-pill-active){
+      background-color:rgba(244,63,94,0.10)!important;
+      border:1px solid rgba(244,63,94,0.30)!important;
+      color:#1e293b!important;
+      backdrop-filter:blur(8px);
+      -webkit-backdrop-filter:blur(8px);
+    }
+    body.theme-light #settingsSheet .settings-glass-pill:hover,
+    body.theme-light #settingsSheet #loadSubFileBtn:hover,
+    body.theme-light #settingsSheet #appLockSetPinBtn:hover,
+    body.theme-light #settingsSheet #closeSettingsBtn:hover{
+      background-color:rgba(244,63,94,0.18)!important;
+      border-color:rgba(255,30,66,0.50)!important;
+    }
+    body.theme-dark #settingsSheet .settings-glass-pill,
+    body.theme-dark #settingsSheet #loadSubFileBtn,
+    body.theme-dark #settingsSheet #closeSettingsBtn,
+    body.theme-dark #settingsSheet #removeWallpaperBtn,
+    body.theme-dark #settingsSheet #appLockSetPinBtn,
+    body.theme-dark #sleepTimerModal .sleep-opt-btn:not(.settings-pill-active){
+      background-color:rgba(255,255,255,0.10)!important;
+      border:1px solid rgba(244,63,94,0.30)!important;
+      color:#e2e8f0!important;
+      backdrop-filter:blur(8px);
+      -webkit-backdrop-filter:blur(8px);
+    }
+    body.theme-dark #settingsSheet .settings-glass-pill:hover,
+    body.theme-dark #settingsSheet #loadSubFileBtn:hover,
+    body.theme-dark #settingsSheet #appLockSetPinBtn:hover,
+    body.theme-dark #settingsSheet #closeSettingsBtn:hover{
+      background-color:rgba(255,30,66,0.22)!important;
+      border-color:rgba(255,30,66,0.55)!important;
+      color:#ffffff!important;
+    }
+    #settingsSheet .settings-pill-active,
+    #sleepTimerModal .sleep-opt-btn.settings-pill-active{
+      background-color:#FF1E42!important;
+      border:1px solid #FF1E42!important;
+      color:#ffffff!important;
+      box-shadow:0 0 12px rgba(255,30,66,0.45)!important;
+    }
+    #settingsSheet .settings-pill-active svg,
+    #settingsSheet .settings-pill-active span{
+      color:#ffffff!important;
+      stroke:#ffffff!important;
+    }
+    body.theme-light #settingsSheet #appLockSetPinBtn{
+      color:#be123c!important;
+    }
+    body.theme-dark #settingsSheet #appLockSetPinBtn{
+      color:#fda4af!important;
+    }
+    body.theme-light #settingsSheet #clearSubBtn{
+      background-color:rgba(244,63,94,0.14)!important;
+      border-color:rgba(244,63,94,0.40)!important;
+      color:#be123c!important;
+    }
+    body.theme-dark #settingsSheet #clearSubBtn{
+      background-color:rgba(136,19,55,0.35)!important;
+      border-color:rgba(244,63,94,0.45)!important;
+      color:#fda4af!important;
+    }
   </style>
 </head>
 <body class="theme-light bg-[#f3f4f6] text-slate-900 flex flex-col h-[100dvh] min-h-[100dvh] overflow-x-hidden select-none relative">
@@ -1629,6 +1705,14 @@
           <!-- Web Fallback Screen Dim Overlay (Zero color distortion; native Android uses hardware screenBrightness) -->
           <div id="brightnessBackdropOverlay" class="absolute inset-0 pointer-events-none z-20" style="background-color: #000000; opacity: 0;"></div>
 
+          <!-- Sharp Glowing Neon Red Bunny Logo Idle State (Shown when no video is loaded) -->
+          <button id="videoIdlePlaceholder" type="button" aria-label="Select a video to play" class="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-[radial-gradient(circle_at_center,rgba(255,30,66,0.18),rgba(6,6,8,0.98)_65%)] cursor-pointer focus:outline-none">
+            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-[#090909] border-2 border-[#FF1E42]/65 shadow-[0_0_32px_rgba(255,30,66,0.58)] flex items-center justify-center overflow-hidden p-1.5 transition-transform duration-200 hover:scale-105 active:scale-95">
+              <img src="/assets/aistudio/IMG-20261226-WA0004_85e00627.jpg" alt="Bunny Player" class="w-full h-full object-contain rounded-2xl bg-[#090909]" />
+            </div>
+            <span class="text-xs font-semibold text-rose-200/85 tracking-wide drop-shadow">Select a video to play</span>
+          </button>
+
         <!-- Dedicated Audio Music Visualizer Overlay Layer (Hidden for video, shown for audio files) -->
         <div id="audioVisualizerWrapper" class="absolute inset-0 bg-gradient-to-b from-[#180306] via-[#0d0d0d] to-[#050505] hidden flex-col items-center justify-center pointer-events-none z-10 p-6 overflow-hidden">
           <!-- Ambient glowing pulsing backdrop circle -->
@@ -1748,7 +1832,7 @@
 
         <!-- Pinch-Zoom Reset Pill + In-Player Sleep Timer Menu -->
         <button id="resetZoomBtn" type="button" class="hidden absolute top-14 right-3 z-40 px-3 py-1.5 rounded-full bg-black/80 hover:bg-[#ff0022] border border-white/25 text-white text-[11px] font-black shadow-xl backdrop-blur-md active:scale-95 transition">🔍 <span id="zoomLevelBadge">100%</span> • Reset Zoom</button>
-        <div id="sleepTimerModal" class="hidden absolute inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4"><div class="bg-[#141414] border border-white/15 rounded-2xl p-4 w-full max-w-xs space-y-3 shadow-2xl"><div class="flex items-center justify-between"><span class="text-xs font-black text-white">⏳ Sleep Timer</span><button id="closeSleepModalBtn" type="button" class="w-6 h-6 rounded-full bg-[#222] text-gray-400 hover:text-white text-xs">✕</button></div><div class="grid grid-cols-5 gap-1.5"><button type="button" data-sleep-min="0" class="sleep-opt-btn py-2 rounded-lg text-[11px] font-bold bg-[#ff0022] text-white border border-[#ff0022]">Off</button><button type="button" data-sleep-min="15" class="sleep-opt-btn py-2 rounded-lg text-[11px] font-bold bg-[#222] text-gray-300 border border-[#333] hover:text-white">15m</button><button type="button" data-sleep-min="30" class="sleep-opt-btn py-2 rounded-lg text-[11px] font-bold bg-[#222] text-gray-300 border border-[#333] hover:text-white">30m</button><button type="button" data-sleep-min="45" class="sleep-opt-btn py-2 rounded-lg text-[11px] font-bold bg-[#222] text-gray-300 border border-[#333] hover:text-white">45m</button><button type="button" data-sleep-min="60" class="sleep-opt-btn py-2 rounded-lg text-[11px] font-bold bg-[#222] text-gray-300 border border-[#333] hover:text-white">60m</button></div></div></div>
+        <div id="sleepTimerModal" class="hidden absolute inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4"><div class="bg-[#141414]/95 border border-rose-500/35 rounded-2xl p-4 w-full max-w-xs space-y-3 shadow-2xl"><div class="flex items-center justify-between"><span class="text-xs font-black text-white">⏳ Sleep Timer</span><button id="closeSleepModalBtn" type="button" class="w-6 h-6 rounded-full bg-white/10 text-gray-300 hover:text-white text-xs">✕</button></div><div class="grid grid-cols-5 gap-1.5"><button type="button" data-sleep-min="0" class="sleep-opt-btn settings-pill-active py-2 rounded-lg text-[11px] font-bold transition">Off</button><button type="button" data-sleep-min="15" class="sleep-opt-btn settings-glass-pill py-2 rounded-lg text-[11px] font-bold transition">15m</button><button type="button" data-sleep-min="30" class="sleep-opt-btn settings-glass-pill py-2 rounded-lg text-[11px] font-bold transition">30m</button><button type="button" data-sleep-min="45" class="sleep-opt-btn settings-glass-pill py-2 rounded-lg text-[11px] font-bold transition">45m</button><button type="button" data-sleep-min="60" class="sleep-opt-btn settings-glass-pill py-2 rounded-lg text-[11px] font-bold transition">60m</button></div></div></div>
 
         <!-- Simplified Modern Floating Auto-Resume Toast Card (Minimal, Non-obtrusive) -->
         <div id="autoResumeBanner" class="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 bg-black/50 backdrop-blur-md border border-white/15 text-white pl-2.5 pr-3 py-1.5 rounded-full shadow-2xl flex items-center space-x-2.5 max-w-[92%] sm:max-w-md hidden cursor-pointer hover:border-[#ff0022]/60 active:scale-95 transition-all duration-300">
@@ -1792,14 +1876,6 @@
                 <span id="batteryPercentText">--%</span>
               </div>
 
-              <!-- Video Snapshot Button (📸) -->
-              <button id="snapshotBtn" title="Take Snapshot" class="w-8 h-8 sm:w-9 sm:h-9 min-w-[34px] sm:min-w-[42px] min-h-[34px] sm:min-h-[42px] rounded-full hover:bg-white/10 text-gray-300 hover:text-[#ff0022] active:scale-90 transition flex items-center justify-center">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
-                </svg>
-              </button>
-
               <!-- Quick Share Button (↗) -->
               <button id="quickShareBtn" title="Quick Share" class="w-8 h-8 sm:w-9 sm:h-9 min-w-[34px] sm:min-w-[42px] min-h-[34px] sm:min-h-[42px] rounded-full hover:bg-white/10 text-gray-300 hover:text-[#ff0022] active:scale-90 transition flex items-center justify-center">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1812,19 +1888,6 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
-              </button>
-
-              <!-- Aspect Ratio Button -->
-              <button id="aspectBtn" title="Aspect Ratio" class="h-8 sm:h-9 px-2 min-w-[34px] sm:min-w-[42px] rounded-full hover:bg-white/10 text-[11px] font-black text-gray-300 hover:text-white active:scale-90 transition flex items-center justify-center">
-                FIT
-              </button>
-
-              <!-- Rotation Angle Quick Button -->
-              <button id="rotateAngleBtn" title="Rotate Orientation" class="h-8 sm:h-9 px-2 min-w-[34px] sm:min-w-[42px] rounded-full hover:bg-white/10 text-[11px] font-black text-gray-300 hover:text-white active:scale-90 transition flex items-center space-x-1 justify-center">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                </svg>
-                <span id="rotateDegreeText">0°</span>
               </button>
 
               <!-- Bookmark Current Media Button (★) -->
@@ -1852,7 +1915,7 @@
           </div>
 
           <!-- CENTER CONTROLS: Consolidated Matte Glass Playback Rail -->
-          <div class="flex items-center justify-center space-x-0.5 sm:space-x-3 bg-black/30 backdrop-blur-md border border-white/10 rounded-full px-1.5 sm:px-3 py-1 sm:py-1.5 self-center max-w-full shadow-2xl">
+          <div id="playerCenterControls" class="flex items-center justify-center space-x-0.5 sm:space-x-3 bg-black/30 backdrop-blur-md border border-white/10 rounded-full px-1.5 sm:px-3 py-1 sm:py-1.5 self-center max-w-full shadow-2xl">
             <button id="prevVideoBtn" title="Previous Video" class="w-8 h-8 sm:w-10 sm:h-10 min-w-[32px] sm:min-w-[44px] min-h-[32px] sm:min-h-[44px] rounded-full hover:bg-white/10 text-gray-300 hover:text-white flex items-center justify-center active:scale-90 transition disabled:opacity-20 disabled:pointer-events-none shrink-0">
               <svg class="w-4 h-4 sm:w-5 sm:h-5 fill-current" viewBox="0 0 24 24">
                 <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
@@ -1923,11 +1986,29 @@
                 <span id="durationDisplay" class="text-gray-400 font-medium text-[11px] sm:text-xs">00:00</span>
               </div>
 
-              <!-- Bottom Right Control Rail (A-B Loop, Audio Only, Mute, PiP, Fullscreen) -->
+              <!-- Bottom Right Control Rail (Snapshot, Aspect, Orientation, A-B Loop, Audio Only, Mute, PiP, Fullscreen) -->
               <div class="flex items-center space-x-0.5 bg-black/30 backdrop-blur-md border border-white/10 rounded-full p-0.5 sm:p-1 min-w-0 overflow-x-auto no-scroll shadow-lg">
-                <button id="abLoopBtn" type="button" title="A-B Loop Repeater" class="h-8 sm:h-9 px-2 min-w-[36px] rounded-full hover:bg-white/10 flex items-center justify-center text-[10px] font-black text-gray-200 hover:text-white active:scale-90 transition">A-B</button>
-                <button id="audioOnlyBtn" type="button" title="Audio-Only Saver Mode" class="w-8 h-8 sm:w-9 sm:h-9 min-w-[34px] rounded-full hover:bg-white/10 flex items-center justify-center text-xs text-gray-200 hover:text-[#ff0022] active:scale-90 transition">🎵</button>
-                <button id="muteToggleBtn" title="Mute / Unmute" class="w-8 h-8 sm:w-9 sm:h-9 min-w-[36px] min-h-[36px] rounded-full hover:bg-white/10 flex items-center justify-center text-gray-200 hover:text-[#ff0022] active:scale-90 transition">
+                <!-- Video Snapshot Button (📸) -->
+                <button id="snapshotBtn" title="Take Snapshot" class="w-8 h-8 sm:w-9 sm:h-9 min-w-[32px] rounded-full hover:bg-white/10 text-gray-200 hover:text-[#ff0022] active:scale-90 transition flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  </svg>
+                </button>
+                <!-- Aspect Ratio Button -->
+                <button id="aspectBtn" title="Aspect Ratio" class="h-8 sm:h-9 px-2 min-w-[34px] rounded-full hover:bg-white/10 text-[10px] font-black text-gray-200 hover:text-white active:scale-90 transition flex items-center justify-center shrink-0">
+                  FIT
+                </button>
+                <!-- Rotation Angle Quick Button -->
+                <button id="rotateAngleBtn" title="Rotate Orientation" class="h-8 sm:h-9 px-1.5 min-w-[36px] rounded-full hover:bg-white/10 text-[10px] font-black text-gray-200 hover:text-white active:scale-90 transition flex items-center space-x-0.5 justify-center shrink-0">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                  </svg>
+                  <span id="rotateDegreeText">0°</span>
+                </button>
+                <button id="abLoopBtn" type="button" title="A-B Loop Repeater" class="h-8 sm:h-9 px-2 min-w-[34px] rounded-full hover:bg-white/10 flex items-center justify-center text-[10px] font-black text-gray-200 hover:text-white active:scale-90 transition shrink-0">A-B</button>
+                <button id="audioOnlyBtn" type="button" title="Audio-Only Saver Mode" class="w-8 h-8 sm:w-9 sm:h-9 min-w-[32px] rounded-full hover:bg-white/10 flex items-center justify-center text-xs text-gray-200 hover:text-[#ff0022] active:scale-90 transition shrink-0">🎵</button>
+                <button id="muteToggleBtn" title="Mute / Unmute" class="w-8 h-8 sm:w-9 sm:h-9 min-w-[34px] min-h-[34px] rounded-full hover:bg-white/10 flex items-center justify-center text-gray-200 hover:text-[#ff0022] active:scale-90 transition shrink-0">
                   <svg id="volHighIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z"/>
                   </svg>
@@ -2018,10 +2099,10 @@
                 <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2">
                   <span class="text-gray-200 font-bold block" data-i18n="appLanguage">App Language (භාෂාව)</span>
                   <div class="grid grid-cols-2 gap-2">
-                    <button id="langEnBtn" class="py-2 px-3 rounded-lg font-bold text-center border transition bg-[#ff0022] text-white border-[#ff0022]">
+                    <button id="langEnBtn" class="settings-pill-active py-2 px-3 rounded-lg font-bold text-center transition">
                       English
                     </button>
-                    <button id="langSiBtn" class="py-2 px-3 rounded-lg font-bold text-center border transition bg-[#222222] text-gray-300 border-[#333333] hover:text-white">
+                    <button id="langSiBtn" class="settings-glass-pill py-2 px-3 rounded-lg font-bold text-center transition">
                       සිංහල (Sinhala)
                     </button>
                   </div>
@@ -2071,7 +2152,7 @@
                   </div>
                 </div>
 
-                <!-- BUNNY APP LOCK (Biometric Fingerprint + 4-Digit PIN) -->
+                <!-- BUNNY APP LOCK (4-Digit PIN Only) -->
                 <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#FF1E42]/35 space-y-2.5">
                   <div class="flex items-center justify-between gap-3">
                     <div class="flex items-center space-x-2.5 min-w-0">
@@ -2081,7 +2162,7 @@
                       </svg>
                       <div class="min-w-0">
                         <span class="text-gray-200 font-bold block">App Lock</span>
-                        <span id="appLockStatusText" class="text-[10px] text-gray-400 block truncate">Protect Bunny Player with Fingerprint &amp; 4-digit PIN</span>
+                        <span id="appLockStatusText" class="text-[10px] text-gray-400 block truncate">Protect Bunny Player with a 4-digit PIN</span>
                       </div>
                     </div>
                     <label for="appLockToggle" class="relative inline-flex items-center cursor-pointer shrink-0">
@@ -2089,28 +2170,14 @@
                       <span class="block relative w-9 h-5 bg-[#2a2a2a] rounded-full peer peer-checked:bg-[#FF1E42] transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:shadow-sm after:transition-transform peer-checked:after:translate-x-4"></span>
                     </label>
                   </div>
-                  <div class="flex items-center gap-2 pt-1">
-                    <button id="appLockSetPinBtn" type="button" class="flex-1 py-2 px-3 rounded-lg bg-[#222222] hover:bg-[#FF1E42]/15 border border-[#FF1E42]/40 text-[#FF1E42] font-bold text-[11px] flex items-center justify-center space-x-1.5 active:scale-95 transition">
+                  <div class="pt-1">
+                    <button id="appLockSetPinBtn" type="button" class="settings-glass-pill w-full py-2 px-3 rounded-lg font-bold text-[11px] flex items-center justify-center space-x-1.5 active:scale-95 transition">
                       <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                         <circle cx="7.5" cy="15.5" r="5.5"/>
                         <path d="m21 2-9.6 9.6"/>
                         <path d="m15.5 7.5 3 3L22 7l-3-3"/>
                       </svg>
                       <span id="appLockSetPinLabel">Set 4-Digit PIN</span>
-                    </button>
-                    <button id="appLockBioToggleBtn" type="button" title="Toggle Fingerprint Unlock" class="py-2 px-3 rounded-lg bg-[#222222] hover:bg-[#FF1E42]/15 border border-[#333333] text-gray-300 font-bold text-[11px] flex items-center justify-center space-x-1.5 active:scale-95 transition shrink-0">
-                      <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                        <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
-                        <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
-                        <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
-                        <path d="M2 12a10 10 0 0 1 18-6"/>
-                        <path d="M2 16h.01"/>
-                        <path d="M21.8 16c.2-2 .131-5.354 0-6"/>
-                        <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/>
-                        <path d="M8.65 22c.21-.66.45-1.32.57-2"/>
-                        <path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
-                      </svg>
-                      <span id="appLockBioLabel">Biometric: On</span>
                     </button>
                   </div>
                 </div>
@@ -2127,11 +2194,11 @@
                     <span id="currentSpeedBadge" class="text-xs font-mono font-bold text-[#ff0022] bg-[#ff0022]/15 border border-[#ff0022]/40 px-2 py-0.5 rounded-md">1.0x</span>
                   </div>
                   <div class="grid grid-cols-5 gap-1.5">
-                    <button data-speed="0.5" class="speed-btn py-2 px-1 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-[11px] text-center border border-[#333333] active:scale-95 transition">0.5x</button>
-                    <button data-speed="1" class="speed-btn py-2 px-1 bg-[#ff0022] text-white rounded-lg font-bold text-[10px] text-center border border-[#ff0022] active:scale-95 transition shadow-md shadow-[#ff0022]/30">1.0x (Normal)</button>
-                    <button data-speed="1.25" class="speed-btn py-2 px-1 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-[11px] text-center border border-[#333333] active:scale-95 transition">1.25x</button>
-                    <button data-speed="1.5" class="speed-btn py-2 px-1 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-[11px] text-center border border-[#333333] active:scale-95 transition">1.5x</button>
-                    <button data-speed="2" class="speed-btn py-2 px-1 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-[11px] text-center border border-[#333333] active:scale-95 transition">2.0x</button>
+                    <button data-speed="0.5" class="speed-btn settings-glass-pill py-2 px-1 rounded-lg font-bold text-[11px] text-center active:scale-95 transition">0.5x</button>
+                    <button data-speed="1" class="speed-btn settings-pill-active py-2 px-1 rounded-lg font-bold text-[10px] text-center active:scale-95 transition">1.0x (Normal)</button>
+                    <button data-speed="1.25" class="speed-btn settings-glass-pill py-2 px-1 rounded-lg font-bold text-[11px] text-center active:scale-95 transition">1.25x</button>
+                    <button data-speed="1.5" class="speed-btn settings-glass-pill py-2 px-1 rounded-lg font-bold text-[11px] text-center active:scale-95 transition">1.5x</button>
+                    <button data-speed="2" class="speed-btn settings-glass-pill py-2 px-1 rounded-lg font-bold text-[11px] text-center active:scale-95 transition">2.0x</button>
                   </div>
                 </div>
 
@@ -2155,7 +2222,7 @@
                 <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-3">
                   <div class="space-y-2 pb-2 border-b border-[#242424]">
                     <div class="flex items-center justify-between"><span class="text-gray-200 font-bold text-xs">⏳ Sleep Timer</span><span id="settingsSleepBadge" class="text-[11px] font-mono font-bold text-[#ff0022] bg-[#ff0022]/15 border border-[#ff0022]/40 px-2 py-0.5 rounded-md">Off</span></div>
-                    <div class="grid grid-cols-5 gap-1.5"><button type="button" data-sleep-min="0" class="sleep-opt-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#ff0022] text-white border border-[#ff0022]">Off</button><button type="button" data-sleep-min="15" class="sleep-opt-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#222] text-gray-300 border border-[#333] hover:text-white">15 min</button><button type="button" data-sleep-min="30" class="sleep-opt-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#222] text-gray-300 border border-[#333] hover:text-white">30 min</button><button type="button" data-sleep-min="45" class="sleep-opt-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#222] text-gray-300 border border-[#333] hover:text-white">45 min</button><button type="button" data-sleep-min="60" class="sleep-opt-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#222] text-gray-300 border border-[#333] hover:text-white">60 min</button></div>
+                    <div class="grid grid-cols-5 gap-1.5"><button type="button" data-sleep-min="0" class="sleep-opt-btn settings-pill-active py-1.5 rounded-lg text-[11px] font-bold transition">Off</button><button type="button" data-sleep-min="15" class="sleep-opt-btn settings-glass-pill py-1.5 rounded-lg text-[11px] font-bold transition">15 min</button><button type="button" data-sleep-min="30" class="sleep-opt-btn settings-glass-pill py-1.5 rounded-lg text-[11px] font-bold transition">30 min</button><button type="button" data-sleep-min="45" class="sleep-opt-btn settings-glass-pill py-1.5 rounded-lg text-[11px] font-bold transition">45 min</button><button type="button" data-sleep-min="60" class="sleep-opt-btn settings-glass-pill py-1.5 rounded-lg text-[11px] font-bold transition">60 min</button></div>
                   </div>
                   <div class="flex items-center justify-between pt-1">
                     <div><span class="text-gray-200 font-bold block text-xs">🎵 Audio-Only Mode</span><span class="text-[10px] text-gray-400">Hide video frame for data &amp; battery savings</span></div>
@@ -2168,13 +2235,13 @@
                   <span class="text-gray-200 font-bold block" data-i18n="loadSubTitle">Load Local Subtitle (.srt / .vtt)</span>
                   <div class="flex items-center space-x-2">
                     <input type="file" id="subFileInput" accept=".srt,.vtt" class="hidden">
-                    <button id="loadSubFileBtn" class="flex-1 py-2.5 px-3 bg-[#262626] hover:bg-[#333333] text-gray-200 rounded-lg font-semibold flex items-center justify-center space-x-1.5 active:scale-95 transition">
-                      <svg class="w-4 h-4 text-[#ff0022]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <button id="loadSubFileBtn" class="settings-glass-pill flex-1 py-2.5 px-3 rounded-lg font-semibold flex items-center justify-center space-x-1.5 active:scale-95 transition">
+                      <svg class="w-4 h-4 text-[#FF1E42]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                       </svg>
                       <span data-i18n="selectSubBtn">Select .SRT or .VTT</span>
                     </button>
-                    <button id="clearSubBtn" class="py-2.5 px-3 bg-red-950/40 text-red-400 border border-red-900/60 rounded-lg font-semibold hover:bg-red-900/50">
+                    <button id="clearSubBtn" class="py-2.5 px-3 rounded-lg border font-semibold transition">
                       Off
                     </button>
                   </div>
@@ -2185,13 +2252,13 @@
                 <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2.5">
                   <span class="text-gray-200 font-bold block" data-i18n="subPosTitle">Subtitle Position</span>
                   <div class="grid grid-cols-3 gap-2">
-                    <button data-pos="bottom" class="sub-pos-btn py-2 px-2 bg-[#ff0022] text-white rounded-lg font-bold text-center border border-[#ff0022] transition" data-i18n="subPosBottom">
+                    <button data-pos="bottom" class="sub-pos-btn settings-pill-active py-2 px-2 rounded-lg font-bold text-center transition" data-i18n="subPosBottom">
                       Bottom
                     </button>
-                    <button data-pos="center" class="sub-pos-btn py-2 px-2 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] transition" data-i18n="subPosCenter">
+                    <button data-pos="center" class="sub-pos-btn settings-glass-pill py-2 px-2 rounded-lg font-bold text-center transition" data-i18n="subPosCenter">
                       Center
                     </button>
-                    <button data-pos="top" class="sub-pos-btn py-2 px-2 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] transition" data-i18n="subPosTop">
+                    <button data-pos="top" class="sub-pos-btn settings-glass-pill py-2 px-2 rounded-lg font-bold text-center transition" data-i18n="subPosTop">
                       Top
                     </button>
                   </div>
@@ -2237,13 +2304,13 @@
                 <div class="bg-[#1a1a1a] p-3.5 rounded-xl border border-[#262626] space-y-2">
                   <span class="text-gray-200 font-bold block" data-i18n="eqPresetsTitle">Equalizer Presets</span>
                   <div class="grid grid-cols-3 gap-2">
-                    <button id="eqStandardBtn" class="eq-btn py-2 px-2 bg-[#ff0022] text-white rounded-lg font-bold text-center border border-[#ff0022]">
+                    <button id="eqStandardBtn" class="eq-btn settings-pill-active py-2 px-2 rounded-lg font-bold text-center transition">
                       Standard
                     </button>
-                    <button id="eqMovieBtn" class="eq-btn py-2 px-2 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333]">
+                    <button id="eqMovieBtn" class="eq-btn settings-glass-pill py-2 px-2 rounded-lg font-bold text-center transition">
                       Movie
                     </button>
-                    <button id="eqBassBtn" class="eq-btn py-2 px-2 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333]">
+                    <button id="eqBassBtn" class="eq-btn settings-glass-pill py-2 px-2 rounded-lg font-bold text-center transition">
                       Bass Boost
                     </button>
                   </div>
@@ -2326,9 +2393,9 @@
                       <span id="baseSeekIntervalBadge" class="text-[11px] font-mono font-bold text-[#ff0022] bg-[#ff0022]/15 border border-[#ff0022]/40 px-2 py-0.5 rounded-md">5s</span>
                     </div>
                     <div class="grid grid-cols-3 gap-2">
-                      <button type="button" data-seek-interval="5" class="seek-interval-btn py-1.5 px-2 rounded-lg text-xs font-bold text-center border transition bg-[#ff0022] text-white border-[#ff0022] shadow-md shadow-[#ff0022]/30 active:scale-95">5s</button>
-                      <button type="button" data-seek-interval="10" class="seek-interval-btn py-1.5 px-2 rounded-lg text-xs font-bold text-center border transition bg-[#222222] text-gray-300 border-[#333333] hover:text-white active:scale-95">10s</button>
-                      <button type="button" data-seek-interval="15" class="seek-interval-btn py-1.5 px-2 rounded-lg text-xs font-bold text-center border transition bg-[#222222] text-gray-300 border-[#333333] hover:text-white active:scale-95">15s</button>
+                      <button type="button" data-seek-interval="5" class="seek-interval-btn settings-pill-active py-1.5 px-2 rounded-lg text-xs font-bold text-center transition active:scale-95">5s</button>
+                      <button type="button" data-seek-interval="10" class="seek-interval-btn settings-glass-pill py-1.5 px-2 rounded-lg text-xs font-bold text-center transition active:scale-95">10s</button>
+                      <button type="button" data-seek-interval="15" class="seek-interval-btn settings-glass-pill py-1.5 px-2 rounded-lg text-xs font-bold text-center transition active:scale-95">15s</button>
                     </div>
                   </div>
 
@@ -2360,19 +2427,19 @@
                     <span class="text-[10px] text-gray-400" data-i18n="themeModeDesc">Choose Light, Dark, or follow your device System theme automatically</span>
                   </div>
                   <div class="grid grid-cols-3 gap-2">
-                    <button id="themeLightBtn" type="button" class="py-2.5 px-2 rounded-xl font-bold text-center border transition flex items-center justify-center space-x-1.5 bg-[#ff0022] text-white border-[#ff0022]">
+                    <button id="themeLightBtn" type="button" class="settings-pill-active py-2.5 px-2 rounded-xl font-bold text-center transition flex items-center justify-center space-x-1.5">
                       <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
                       </svg>
                       <span>Light</span>
                     </button>
-                    <button id="themeDarkBtn" type="button" class="py-2.5 px-2 rounded-xl font-bold text-center border transition flex items-center justify-center space-x-1.5 bg-[#222222] text-gray-300 border-[#333333]">
+                    <button id="themeDarkBtn" type="button" class="settings-glass-pill py-2.5 px-2 rounded-xl font-bold text-center transition flex items-center justify-center space-x-1.5">
                       <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
                       </svg>
                       <span>Dark</span>
                     </button>
-                    <button id="themeSystemBtn" type="button" class="py-2.5 px-2 rounded-xl font-bold text-center border transition flex items-center justify-center space-x-1.5 bg-[#222222] text-gray-300 border-[#333333]">
+                    <button id="themeSystemBtn" type="button" class="settings-glass-pill py-2.5 px-2 rounded-xl font-bold text-center transition flex items-center justify-center space-x-1.5">
                       <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                       </svg>
@@ -2407,7 +2474,7 @@
                       </svg>
                       <span>Choose Wallpaper from Gallery</span>
                     </button>
-                    <button id="removeWallpaperBtn" type="button" class="hidden py-2.5 px-3 rounded-xl bg-[#222222] hover:bg-red-500/20 border border-[#333333] hover:border-red-500/40 text-gray-300 hover:text-red-400 text-xs font-bold active:scale-95 transition shrink-0">
+                    <button id="removeWallpaperBtn" type="button" class="settings-glass-pill hidden py-2.5 px-3 rounded-xl text-xs font-bold active:scale-95 transition shrink-0">
                       Remove Wallpaper
                     </button>
                   </div>
@@ -3640,24 +3707,9 @@
           <h2 class="text-base font-black tracking-widest leading-none">
             BUNNY<span class="text-[#FF1E42] ml-1 drop-shadow-[0_0_8px_rgba(255,30,66,0.75)]">PLAYER</span>
           </h2>
-          <p id="appLockMessage" class="lock-muted-text text-[11px] font-semibold mt-1.5">Tap fingerprint or enter PIN to unlock</p>
+          <p id="appLockMessage" class="lock-muted-text text-[11px] font-semibold mt-1.5">Enter your 4-digit PIN to unlock</p>
         </div>
       </div>
-
-      <!-- Pulsing Neon Red Fingerprint Sensor Button -->
-      <button id="appLockBioBtn" type="button" title="Unlock with Fingerprint" aria-label="Unlock with Fingerprint" class="bunny-bio-pulse w-16 h-16 rounded-full bg-[#FF1E42]/18 border-2 border-[#FF1E42] text-[#FF1E42] flex items-center justify-center active:scale-90 transition cursor-pointer">
-        <svg class="w-8 h-8 neon-svg-glow" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-          <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
-          <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
-          <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
-          <path d="M2 12a10 10 0 0 1 18-6"/>
-          <path d="M2 16h.01"/>
-          <path d="M21.8 16c.2-2 .131-5.354 0-6"/>
-          <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/>
-          <path d="M8.65 22c.21-.66.45-1.32.57-2"/>
-          <path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
-        </svg>
-      </button>
 
       <!-- 4-Digit Glowing PIN Indicator Dots -->
       <div id="appLockPinDots" class="flex items-center justify-center gap-3.5 pt-0.5">
@@ -4710,11 +4762,11 @@
       const langSiBtn = document.getElementById('langSiBtn');
       if (langEnBtn && langSiBtn) {
         if (lang === 'en') {
-          langEnBtn.className = "py-2 px-3 rounded-lg font-bold text-center border transition bg-[#ff0022] text-white border-[#ff0022]";
-          langSiBtn.className = "py-2 px-3 rounded-lg font-bold text-center border transition bg-[#222222] text-gray-300 border-[#333333] hover:text-white";
+          langEnBtn.className = "settings-pill-active py-2 px-3 rounded-lg font-bold text-center transition";
+          langSiBtn.className = "settings-glass-pill py-2 px-3 rounded-lg font-bold text-center transition";
         } else {
-          langSiBtn.className = "py-2 px-3 rounded-lg font-bold text-center border transition bg-[#ff0022] text-white border-[#ff0022]";
-          langEnBtn.className = "py-2 px-3 rounded-lg font-bold text-center border transition bg-[#222222] text-gray-300 border-[#333333] hover:text-white";
+          langSiBtn.className = "settings-pill-active py-2 px-3 rounded-lg font-bold text-center transition";
+          langEnBtn.className = "settings-glass-pill py-2 px-3 rounded-lg font-bold text-center transition";
         }
       }
       if (typeof applyNativeFoldersUI === 'function') applyNativeFoldersUI();
@@ -5552,6 +5604,7 @@
         state.currentVideo = null;
         if (currentVideoTitle) currentVideoTitle.textContent = 'No Video Loaded';
         if (playlistBadge) playlistBadge.classList.add('hidden');
+        if (typeof syncVideoIdleState === 'function') syncVideoIdleState();
         if (typeof updatePlayPauseUI === 'function') updatePlayPauseUI();
       }
       if (typeof scheduleSaveCachedLibrary === 'function') scheduleSaveCachedLibrary();
@@ -8213,7 +8266,8 @@
       video.disablePictureInPicture = false;
       const isLocalCors = !item.isNativeFile && (!item.isRemoteStream || item.isLocalBlob) && /^(blob:|data:|\/)/i.test(item.url || '');
       if (isLocalCors) { video.crossOrigin = 'anonymous'; if (state.audioBoost > 100 || state.eqPreset !== 'standard') initWebAudio(); } else { video.removeAttribute('crossorigin'); }
-      if (typeof syncMediaSession === 'function') syncMediaSession({ title: item.isVaultFile ? 'Private Media' : (item.name || 'Bunny Player'), artist: item.artist || 'Bunny Player Pro Engine', artworkUrl: null, duration: 0, position: customSeekTime || 0, playbackRate: state.playbackSpeed || 1, playing: true });
+      if (typeof syncVideoIdleState === 'function') syncVideoIdleState();
+      if (typeof syncMediaSession === 'function') syncMediaSession({ title: item.isVaultFile ? 'Private Media' : (item.name || 'Bunny Player'), artist: item.artist || item.folder || 'Bunny Player Pro Engine', artworkUrl: item.artworkUrl || item.thumbUrl || null, duration: 0, position: customSeekTime || 0, playbackRate: state.playbackSpeed || 1, playing: true });
 
       currentVideoTitle.textContent = item.name;
       const pNormTitle = document.getElementById('playerNormalTitle');
@@ -8302,6 +8356,17 @@
         durationDisplay.textContent = formatTime(video.duration);
         timeSlider.max = isFinite(video.duration) ? video.duration : 0;
         video.playbackRate = state.playbackSpeed;
+        if (typeof syncMediaSession === 'function' && state.currentVideo) {
+          syncMediaSession({
+            title: state.currentVideo.isVaultFile ? 'Private Media' : (state.currentVideo.name || 'Bunny Player'),
+            artist: state.currentVideo.artist || state.currentVideo.folder || 'Bunny Player Pro Engine',
+            artworkUrl: state.currentVideo.artworkUrl || state.currentVideo.thumbUrl || null,
+            duration: isFinite(video.duration) ? video.duration : 0,
+            position: customSeekTime !== null && customSeekTime > 0 ? customSeekTime : (video.currentTime || 0),
+            playbackRate: state.playbackSpeed || 1,
+            playing: !video.paused
+          });
+        }
 
         applyDynamicVideoOrientation();
 
@@ -8656,6 +8721,14 @@
       }
     }
 
+    function syncVideoIdleState() {
+      const idleEl = document.getElementById('videoIdlePlaceholder');
+      const centerCtrl = document.getElementById('playerCenterControls');
+      const hasMedia = !!(state.currentVideo || (video && video.getAttribute('src')));
+      if (idleEl) idleEl.classList.toggle('hidden', hasMedia || !!state.isCurrentAudio);
+      if (centerCtrl) centerCtrl.classList.toggle('hidden', !hasMedia);
+    }
+
     function updatePlayPauseUI() {
       const paused = (typeof bgHandoffMode !== 'undefined' && bgHandoffMode) ? bgMediaAudio.paused : video.paused;
       if (paused) {
@@ -8672,6 +8745,12 @@
           audioVinylDisc.classList.add('vinyl-spinning');
         }
       }
+      if ('mediaSession' in navigator && (state.currentVideo || video.src)) {
+        try {
+          navigator.mediaSession.playbackState = paused ? 'paused' : 'playing';
+        } catch (_) {}
+      }
+      syncVideoIdleState();
       if (typeof syncAudioPlayerPlayState === 'function') syncAudioPlayerPlayState();
     }
 
@@ -9081,9 +9160,9 @@
 
       subPosBtns.forEach(b => {
         if (b.dataset.pos === pos) {
-          b.className = "sub-pos-btn py-2 px-2 bg-[#ff0022] text-white rounded-lg font-bold text-center border border-[#ff0022] transition";
+          b.className = "sub-pos-btn settings-pill-active py-2 px-2 rounded-lg font-bold text-center transition";
         } else {
-          b.className = "sub-pos-btn py-2 px-2 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333] transition";
+          b.className = "sub-pos-btn settings-glass-pill py-2 px-2 rounded-lg font-bold text-center transition";
         }
       });
       showToast(`Subtitle Position: ${pos.charAt(0).toUpperCase() + pos.slice(1)}`);
@@ -9104,8 +9183,8 @@
       speedBtns.forEach(b => {
         const act = Math.abs(parseFloat(b.dataset.speed) - speed) < 0.01;
         b.className = act
-          ? 'speed-btn py-2 px-1 bg-[#ff0022] text-white rounded-lg font-bold text-[10px] text-center border border-[#ff0022] active:scale-95 transition shadow-md shadow-[#ff0022]/30'
-          : 'speed-btn py-2 px-1 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-[11px] text-center border border-[#333333] active:scale-95 transition';
+          ? 'speed-btn settings-pill-active py-2 px-1 rounded-lg font-bold text-[10px] text-center active:scale-95 transition'
+          : 'speed-btn settings-glass-pill py-2 px-1 rounded-lg font-bold text-[11px] text-center active:scale-95 transition';
       });
       if (announceToast) showToast(`Playback Speed: ${speed}x`);
     }
@@ -10556,10 +10635,8 @@
       if (typeof syncBunnyLockWallpaper === 'function') syncBunnyLockWallpaper();
 
       if (themeLightBtn && themeDarkBtn && themeSystemBtn) {
-        const activeCls = 'py-2.5 px-2 rounded-xl font-bold text-center border transition flex items-center justify-center space-x-1.5 bg-[#ff0022] text-white border-[#ff0022]';
-        const inactiveCls = isLight
-          ? 'py-2.5 px-2 rounded-xl font-bold text-center border transition flex items-center justify-center space-x-1.5 bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'
-          : 'py-2.5 px-2 rounded-xl font-bold text-center border transition flex items-center justify-center space-x-1.5 bg-[#222222] text-gray-300 border-[#333333] hover:text-white';
+        const activeCls = 'settings-pill-active py-2.5 px-2 rounded-xl font-bold text-center transition flex items-center justify-center space-x-1.5';
+        const inactiveCls = 'settings-glass-pill py-2.5 px-2 rounded-xl font-bold text-center transition flex items-center justify-center space-x-1.5';
         themeLightBtn.className = activeThemeMode === 'light' ? activeCls : inactiveCls;
         themeDarkBtn.className = activeThemeMode === 'dark' ? activeCls : inactiveCls;
         themeSystemBtn.className = activeThemeMode === 'system' ? activeCls : inactiveCls;
@@ -11288,7 +11365,7 @@
         showToast(e.target.checked ? 'Double-tap seek enabled' : 'Double-tap seek disabled');
       });
     }
-    const applySeekIntervalUI=(val)=>{const v=[5,10,15].includes(val)?val:5;state.seekInterval=v;localStorage.setItem('bunny_seek_interval',String(v));if(baseSeekIntervalBadge)baseSeekIntervalBadge.textContent=v+'s';seekIntervalBtns.forEach(b=>{const act=parseInt(b.dataset.seekInterval,10)===v;b.className=act?'seek-interval-btn py-1.5 px-2 rounded-lg text-xs font-bold text-center border transition bg-[#ff0022] text-white border-[#ff0022] shadow-md shadow-[#ff0022]/30 active:scale-95':'seek-interval-btn py-1.5 px-2 rounded-lg text-xs font-bold text-center border transition bg-[#222222] text-gray-300 border-[#333333] hover:text-white active:scale-95';});};
+    const applySeekIntervalUI=(val)=>{const v=[5,10,15].includes(val)?val:5;state.seekInterval=v;localStorage.setItem('bunny_seek_interval',String(v));if(baseSeekIntervalBadge)baseSeekIntervalBadge.textContent=v+'s';seekIntervalBtns.forEach(b=>{const act=parseInt(b.dataset.seekInterval,10)===v;b.className=act?'seek-interval-btn settings-pill-active py-1.5 px-2 rounded-lg text-xs font-bold text-center transition active:scale-95':'seek-interval-btn settings-glass-pill py-1.5 px-2 rounded-lg text-xs font-bold text-center transition active:scale-95';});};
     applySeekIntervalUI(state.seekInterval);seekIntervalBtns.forEach(b=>b.addEventListener('click',()=>{const v=parseInt(b.dataset.seekInterval,10)||5;applySeekIntervalUI(v);showToast(`Base Seek Interval: ±${v}s`);}));
 
     if (gestureSensitivitySlider) {
@@ -11446,21 +11523,21 @@
       quickEqVal.textContent = preset.charAt(0).toUpperCase() + preset.slice(1);
 
       [eqStandardBtn, eqMovieBtn, eqBassBtn].forEach(b => {
-        b.className = "eq-btn py-2 px-2 bg-[#222222] text-gray-300 hover:text-white rounded-lg font-bold text-center border border-[#333333]";
+        b.className = "eq-btn settings-glass-pill py-2 px-2 rounded-lg font-bold text-center transition";
       });
 
       if (preset === 'standard') {
-        eqStandardBtn.className = "eq-btn py-2 px-2 bg-[#ff0022] text-white rounded-lg font-bold text-center border border-[#ff0022]";
+        eqStandardBtn.className = "eq-btn settings-pill-active py-2 px-2 rounded-lg font-bold text-center transition";
         eqDescription.textContent = 'Standard: Flat response with neutral dynamics.';
         if (bassFilter) bassFilter.gain.value = 0;
         if (trebleFilter) trebleFilter.gain.value = 0;
       } else if (preset === 'movie') {
-        eqMovieBtn.className = "eq-btn py-2 px-2 bg-[#ff0022] text-white rounded-lg font-bold text-center border border-[#ff0022]";
+        eqMovieBtn.className = "eq-btn settings-pill-active py-2 px-2 rounded-lg font-bold text-center transition";
         eqDescription.textContent = 'Movie: Enhanced dialogue clarity and spatial surround.';
         if (bassFilter) bassFilter.gain.value = 3;
         if (trebleFilter) trebleFilter.gain.value = 4;
       } else if (preset === 'bass') {
-        eqBassBtn.className = "eq-btn py-2 px-2 bg-[#ff0022] text-white rounded-lg font-bold text-center border border-[#ff0022]";
+        eqBassBtn.className = "eq-btn settings-pill-active py-2 px-2 rounded-lg font-bold text-center transition";
         eqDescription.textContent = 'Bass Boost: Deep low-frequency resonance for mobile speakers.';
         if (bassFilter) bassFilter.gain.value = 8;
         if (trebleFilter) trebleFilter.gain.value = 1;
@@ -11509,15 +11586,133 @@
       });
     }
 
+    // High-Res 512x512 Dark-Crimson & Neon Red Bunny Player MediaSession Artwork Generator
+    let bunnyNeonArtworkCache = null;
+    let bunnyNeonArtworkLoading = false;
+    function getBunnyNeonArtworkDataUrl() {
+      if (bunnyNeonArtworkCache) return bunnyNeonArtworkCache;
+      try {
+        const size = 512;
+        const c = document.createElement('canvas');
+        c.width = size; c.height = size;
+        const ctx = c.getContext('2d');
+        if (!ctx) return '/icon-512.png';
+
+        const drawFrame = (logoImg) => {
+          // Deep dark-crimson radial gradient backdrop so Android notification bar tints rich Dark Neon Red
+          const bg = ctx.createRadialGradient(256, 225, 36, 256, 256, 360);
+          bg.addColorStop(0, '#5a0718');
+          bg.addColorStop(0.45, '#26020b');
+          bg.addColorStop(1, '#080003');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, size, size);
+
+          // Glowing Neon Red outer ring
+          ctx.save();
+          ctx.strokeStyle = '#FF1E42';
+          ctx.lineWidth = 8;
+          ctx.shadowColor = '#FF1E42';
+          ctx.shadowBlur = 32;
+          ctx.beginPath();
+          ctx.arc(256, 232, 152, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          if (logoImg) {
+            // Clip official Bunny Player logo inside the glowing Neon Red medallion
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(256, 232, 144, 0, Math.PI * 2);
+            ctx.clip();
+            ctx.fillStyle = '#090909';
+            ctx.fillRect(112, 88, 288, 288);
+            ctx.drawImage(logoImg, 118, 94, 276, 276);
+            ctx.restore();
+          } else {
+            // Synchronous vector Neon Red Bunny Player emblem + Play visor
+            ctx.save();
+            ctx.fillStyle = '#0b0104';
+            ctx.beginPath();
+            ctx.arc(256, 232, 144, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#FF1E42';
+            ctx.shadowColor = '#FF1E42';
+            ctx.shadowBlur = 24;
+            // Left & right bunny ears
+            ctx.beginPath(); ctx.ellipse(214, 168, 22, 62, -0.18, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(298, 168, 22, 62, 0.18, 0, Math.PI * 2); ctx.fill();
+            // Bunny head
+            ctx.beginPath(); ctx.arc(256, 266, 62, 0, Math.PI * 2); ctx.fill();
+            // Crisp dark inner ear cuts
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#24020a';
+            ctx.beginPath(); ctx.ellipse(214, 170, 9, 36, -0.18, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(298, 170, 9, 36, 0.18, 0, Math.PI * 2); ctx.fill();
+            // Play triangle emblem
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(240, 240);
+            ctx.lineTo(240, 292);
+            ctx.lineTo(286, 266);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // Brand wordmark
+          ctx.save();
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = '900 40px system-ui, -apple-system, sans-serif';
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = 'rgba(255,30,66,0.85)';
+          ctx.shadowBlur = 18;
+          ctx.fillText('BUNNY PLAYER', 256, 442);
+          ctx.restore();
+        };
+
+        drawFrame(null);
+        bunnyNeonArtworkCache = c.toDataURL('image/png');
+
+        // Upgrade asynchronously with the real logo image once decoded
+        if (!bunnyNeonArtworkLoading && typeof Image !== 'undefined') {
+          bunnyNeonArtworkLoading = true;
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => {
+            try {
+              drawFrame(img);
+              bunnyNeonArtworkCache = c.toDataURL('image/png');
+              if ('mediaSession' in navigator && navigator.mediaSession.metadata && (state.currentVideo || video.src)) {
+                const m = navigator.mediaSession.metadata;
+                const art = [{ src: bunnyNeonArtworkCache, sizes: '512x512', type: 'image/png' }];
+                navigator.mediaSession.metadata = new MediaMetadata({ title: m.title, artist: m.artist, album: m.album, artwork: art });
+              }
+            } catch (_) {}
+          };
+          img.src = '/assets/aistudio/IMG-20261226-WA0004_85e00627.jpg';
+        }
+        return bunnyNeonArtworkCache;
+      } catch (_) {
+        return '/icon-512.png';
+      }
+    }
+
     function syncMediaSession({title,artist,artworkUrl,duration,position,playbackRate,playing}={}){
       const folderArtist = state.currentVideo?.folder || 'Bunny Player Pro Engine';
-      bgSessionMeta={title:title||bgSessionMeta.title||currentVideoTitle?.textContent||'Streaming Asset',artist:artist||bgSessionMeta.artist||folderArtist,artworkUrl:artworkUrl!==undefined?artworkUrl:bgSessionMeta.artworkUrl,duration:(isFinite(duration)&&duration>0)?duration:(bgSessionMeta.duration||0),playbackRate:playbackRate||bgSessionMeta.playbackRate||state.playbackSpeed||1};
-      syncNativeMediaBridge(playing, isFinite(position) ? position : (video.currentTime || 0), bgSessionMeta.duration);
+      bgSessionMeta={title:title||bgSessionMeta.title||currentVideoTitle?.textContent||'Bunny Player',artist:artist||bgSessionMeta.artist||folderArtist,artworkUrl:artworkUrl!==undefined?artworkUrl:bgSessionMeta.artworkUrl,duration:(isFinite(duration)&&duration>0)?duration:(bgSessionMeta.duration||0),playbackRate:playbackRate||bgSessionMeta.playbackRate||state.playbackSpeed||1};
+      const isPlayingBool = Boolean(playing);
+      syncNativeMediaBridge(isPlayingBool, isFinite(position) ? position : (video.currentTime || 0), bgSessionMeta.duration);
       if(!('mediaSession'in navigator))return;
       try{
-        const art=[...(bgSessionMeta.artworkUrl?[{src:bgSessionMeta.artworkUrl,sizes:'480x360',type:'image/jpeg'}]:[]),{src:'/icon-512.png',sizes:'512x512',type:'image/png'},{src:'/icon-192.png',sizes:'192x192',type:'image/png'}];
+        const neonArt = getBunnyNeonArtworkDataUrl();
+        const art = [
+          { src: neonArt, sizes: '512x512', type: 'image/png' },
+          ...(bgSessionMeta.artworkUrl && bgSessionMeta.artworkUrl !== neonArt ? [{ src: bgSessionMeta.artworkUrl, sizes: '512x512', type: 'image/jpeg' }] : [])
+        ];
         navigator.mediaSession.metadata=new MediaMetadata({title:bgSessionMeta.title,artist:bgSessionMeta.artist,album:'Bunny Player',artwork:art});
-        navigator.mediaSession.playbackState=playing?'playing':'paused';
+        navigator.mediaSession.playbackState=isPlayingBool?'playing':'paused';
         setMediaPositionStateSafe(bgSessionMeta.duration,bgSessionMeta.playbackRate,position);
         const hasBgAudio=()=>!!(bgHandoffMode||(document.hidden&&bgMediaAudio.getAttribute('data-active-src')&&bgMediaAudio.getAttribute('data-active-src')!=='__stub__'));
         const getActiveMediaEl=()=>hasBgAudio()?bgMediaAudio:video;
@@ -11525,7 +11720,9 @@
         const doPause=()=>{state.userPaused=true;const el=getActiveMediaEl();try{el.pause();state.isPlaying=false;updatePlayPauseUI();navigator.mediaSession.playbackState='paused';setMediaPositionStateSafe(isFinite(el.duration)?el.duration:bgSessionMeta.duration,el.playbackRate,el.currentTime);syncNativeMediaBridge(false,el.currentTime||0,isFinite(el.duration)?el.duration:bgSessionMeta.duration);}catch(err){console.error('Lock screen pause failed:',err);}};
         const doSeek=(t,fast=false)=>{if(!isFinite(t))return;const el=getActiveMediaEl(),d=isFinite(el.duration)?el.duration:(bgSessionMeta.duration||t+10),clamped=Math.max(0,Math.min(d,t));try{if(fast&&'fastSeek'in el)el.fastSeek(clamped);else el.currentTime=clamped;}catch(_){el.currentTime=clamped;}if(currentTimeDisplay)currentTimeDisplay.textContent=formatTime(clamped);if(timeSlider&&d>0)timeSlider.value=clamped;setMediaPositionStateSafe(d,el.playbackRate,clamped);syncNativeMediaBridge(!el.paused,clamped,d);};
         const curPos=()=>hasBgAudio()?(bgMediaAudio.currentTime||0):(video.currentTime||0);
-        [['play',doPlay],['pause',doPause],['seekbackward',d=>doSeek(curPos()-(d?.seekOffset||10))],['seekforward',d=>doSeek(curPos()+(d?.seekOffset||10))],['seekto',d=>{if(typeof d?.seekTime==='number')doSeek(d.seekTime,!!d.fastSeek);}],['previoustrack',()=>{if(state.currentIndex>0)playTrackAtIndex(state.currentIndex-1);}],['nexttrack',()=>{if(state.currentIndex<state.playlist.length-1)playTrackAtIndex(state.currentIndex+1);}]].forEach(([a,fn])=>{try{navigator.mediaSession.setActionHandler(a,fn);}catch(_){}});
+        const goPrev=()=>{if(!state.playlist||!state.playlist.length)return;let idx=state.currentIndex-1;if(idx<0)idx=(state.playlistLoop||state.isCurrentAudio)?state.playlist.length-1:0;playTrackAtIndex(idx);};
+        const goNext=()=>{if(!state.playlist||!state.playlist.length)return;if(state.playlistShuffle&&state.playlist.length>1){let r=state.currentIndex;for(let i=0;i<6&&r===state.currentIndex;i++)r=Math.floor(Math.random()*state.playlist.length);playTrackAtIndex(r);return;}let idx=state.currentIndex+1;if(idx>=state.playlist.length)idx=(state.playlistLoop||state.isCurrentAudio)?0:state.playlist.length-1;playTrackAtIndex(idx);};
+        [['play',doPlay],['pause',doPause],['seekbackward',d=>doSeek(curPos()-(d?.seekOffset||10))],['seekforward',d=>doSeek(curPos()+(d?.seekOffset||10))],['seekto',d=>{if(typeof d?.seekTime==='number')doSeek(d.seekTime,!!d.fastSeek);}],['previoustrack',goPrev],['nexttrack',goNext]].forEach(([a,fn])=>{try{navigator.mediaSession.setActionHandler(a,fn);}catch(_){}});
       }catch(_){}
     }
 
@@ -11605,15 +11802,18 @@
     }
     const forceBgPlayLoop=()=>{clearTimeout(bgForcePlayTimer);if(document.visibilityState!=='hidden'||!state.bgAudioEnabled||state.userPaused||bgHandoffMode||video.ended)return;if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});if(video.paused)video.play().catch(()=>{});bgForcePlayTimer=setTimeout(forceBgPlayLoop,450);};
     bgMediaAudio.addEventListener('timeupdate',()=>{if(!bgHandoffMode)return;const t=bgMediaAudio.currentTime||0,d=isFinite(bgMediaAudio.duration)?bgMediaAudio.duration:(bgSessionMeta.duration||0);if(currentTimeDisplay)currentTimeDisplay.textContent=formatTime(t);if(timeSlider&&d>0){timeSlider.max=d;timeSlider.value=t;}const n=Date.now();if(n-bgLastPosSyncTs>=1000){bgLastPosSyncTs=n;setMediaPositionStateSafe(d,bgMediaAudio.playbackRate,t);syncNativeMediaBridge(!bgMediaAudio.paused,t,d);}});
-    bgMediaAudio.addEventListener('play',()=>{if(!bgHandoffMode)return;state.isPlaying=true;state.userPaused=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='playing';syncNativeMediaBridge(true,bgMediaAudio.currentTime||0,bgMediaAudio.duration||0);updatePlayPauseUI();});
-    bgMediaAudio.addEventListener('pause',()=>{if(!bgHandoffMode)return;state.isPlaying=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';syncNativeMediaBridge(false,bgMediaAudio.currentTime||0,bgMediaAudio.duration||0);updatePlayPauseUI();});
-    bgMediaAudio.addEventListener('ended',()=>{if(!bgHandoffMode)return;if(state.repeatTrack){bgMediaAudio.currentTime=0;bgMediaAudio.play().catch(()=>{});return;}const pickNextBgIdx=()=>{if(state.playlist&&state.playlist.length>1&&state.playlistShuffle){let r=state.currentIndex;for(let t=0;t<6&&r===state.currentIndex;t++){r=Math.floor(Math.random()*state.playlist.length);}return r;}if(state.autoNext&&state.currentIndex<state.playlist.length-1)return state.currentIndex+1;if(state.playlistLoop&&state.playlist.length>0)return 0;return -1;};const ni=pickNextBgIdx();if(ni>=0){const nx=state.playlist[ni],ns=nx&&(!nx.isMse?nx.url:null);if(document.hidden&&ns){state.currentIndex=ni;state.currentVideo=nx;if(currentVideoTitle)currentVideoTitle.textContent=nx.name;startBgAudioAt(ns,0,state.playbackSpeed||1,video.muted?0:video.volume,{title:nx.isVaultFile?'Private Media':nx.name,artist:nx.artist||nx.folder,artworkUrl:null,duration:0});return;}playTrackAtIndex(ni);return;}state.isPlaying=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';syncNativeMediaBridge(false,0,0);});
+    bgMediaAudio.addEventListener('play',()=>{if(!bgHandoffMode)return;state.isPlaying=true;state.userPaused=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='playing';setMediaPositionStateSafe(bgMediaAudio.duration,bgMediaAudio.playbackRate,bgMediaAudio.currentTime);syncNativeMediaBridge(true,bgMediaAudio.currentTime||0,bgMediaAudio.duration||0);updatePlayPauseUI();});
+    bgMediaAudio.addEventListener('playing',()=>{if(!bgHandoffMode)return;state.isPlaying=true;state.userPaused=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='playing';setMediaPositionStateSafe(bgMediaAudio.duration,bgMediaAudio.playbackRate,bgMediaAudio.currentTime);syncNativeMediaBridge(true,bgMediaAudio.currentTime||0,bgMediaAudio.duration||0);updatePlayPauseUI();});
+    bgMediaAudio.addEventListener('pause',()=>{if(!bgHandoffMode)return;state.isPlaying=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';setMediaPositionStateSafe(bgMediaAudio.duration,bgMediaAudio.playbackRate,bgMediaAudio.currentTime);syncNativeMediaBridge(false,bgMediaAudio.currentTime||0,bgMediaAudio.duration||0);updatePlayPauseUI();});
+    bgMediaAudio.addEventListener('ended',()=>{if(!bgHandoffMode)return;if(state.repeatTrack){bgMediaAudio.currentTime=0;bgMediaAudio.play().catch(()=>{});return;}const pickNextBgIdx=()=>{if(state.playlist&&state.playlist.length>1&&state.playlistShuffle){let r=state.currentIndex;for(let t=0;t<6&&r===state.currentIndex;t++){r=Math.floor(Math.random()*state.playlist.length);}return r;}if(state.autoNext&&state.currentIndex<state.playlist.length-1)return state.currentIndex+1;if(state.playlistLoop&&state.playlist.length>0)return 0;return -1;};const ni=pickNextBgIdx();if(ni>=0){const nx=state.playlist[ni],ns=nx&&(!nx.isMse?nx.url:null);if(document.hidden&&ns){state.currentIndex=ni;state.currentVideo=nx;if(currentVideoTitle)currentVideoTitle.textContent=nx.name;startBgAudioAt(ns,0,state.playbackSpeed||1,video.muted?0:video.volume,{title:nx.isVaultFile?'Private Media':nx.name,artist:nx.artist||nx.folder,artworkUrl:null,duration:0});return;}playTrackAtIndex(ni);return;}state.isPlaying=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';syncNativeMediaBridge(false,0,0);updatePlayPauseUI();});
     const resumeBackgroundWorkIfIdle=()=>{window.__bunnyPlaybackActive=isVideoActivelyPlayingNow();if(!window.__bunnyPlaybackActive){processThumbQueue();if(state.pendingNativeScan&&isNativeAndroidApp()){scanNativeAndroidMedia(true,false,true);}}};
     let lastNativeMediaPosSync = 0;
     video.addEventListener('timeupdate',()=>{if(bgHandoffMode||video.paused)return;const now=Date.now();if(now-lastNativeMediaPosSync>=2000){lastNativeMediaPosSync=now;syncNativeMediaBridge(true,video.currentTime||0,isFinite(video.duration)?video.duration:0);}});
-    video.addEventListener('play',()=>{if(bgHandoffMode)return;window.__bunnyPlaybackActive=!state.isCurrentAudio;state.userPaused=false;state.isPlaying=true;updatePlayPauseUI();const it=state.currentVideo;if(it)syncMediaSession({title:it.isVaultFile?'Private Media':it.name,artist:it.artist||it.folder,artworkUrl:null,duration:isFinite(video.duration)?video.duration:0,position:video.currentTime||0,playbackRate:video.playbackRate||1,playing:true});});
-    video.addEventListener('pause',()=>{if(isInternalHandoffPause)return;if(document.visibilityState==='hidden'&&state.bgAudioEnabled&&!state.userPaused&&!video.ended&&state.currentVideo){if(triggerVideoBgHandoff())return;forceBgPlayLoop();return;}state.isPlaying=false;resumeBackgroundWorkIfIdle();updatePlayPauseUI();window.__bunnyNative?.setMediaPlayingState?.(false,video.videoWidth||16,video.videoHeight||9);if('mediaSession'in navigator&&!bgHandoffMode){navigator.mediaSession.playbackState='paused';setMediaPositionStateSafe(video.duration,video.playbackRate,video.currentTime);syncNativeMediaBridge(false,video.currentTime||0,isFinite(video.duration)?video.duration:0);}});
-    video.addEventListener('ended',()=>{resumeBackgroundWorkIfIdle();window.__bunnyNative?.setMediaPlayingState?.(false,video.videoWidth||16,video.videoHeight||9);syncNativeMediaBridge(false,0,isFinite(video.duration)?video.duration:0);});
+    video.addEventListener('play',()=>{if(bgHandoffMode)return;window.__bunnyPlaybackActive=!state.isCurrentAudio;state.userPaused=false;state.isPlaying=true;if('mediaSession'in navigator)navigator.mediaSession.playbackState='playing';updatePlayPauseUI();const it=state.currentVideo;if(it)syncMediaSession({title:it.isVaultFile?'Private Media':it.name,artist:it.artist||it.folder,artworkUrl:it.artworkUrl||it.thumbUrl||null,duration:isFinite(video.duration)?video.duration:0,position:video.currentTime||0,playbackRate:video.playbackRate||1,playing:true});});
+    video.addEventListener('playing',()=>{if(bgHandoffMode)return;window.__bunnyPlaybackActive=!state.isCurrentAudio;state.userPaused=false;state.isPlaying=true;if('mediaSession'in navigator)navigator.mediaSession.playbackState='playing';setMediaPositionStateSafe(video.duration,video.playbackRate,video.currentTime);syncNativeMediaBridge(true,video.currentTime||0,isFinite(video.duration)?video.duration:0);updatePlayPauseUI();});
+    video.addEventListener('seeked',()=>{if(bgHandoffMode)return;setMediaPositionStateSafe(video.duration,video.playbackRate,video.currentTime);syncNativeMediaBridge(!video.paused,video.currentTime||0,isFinite(video.duration)?video.duration:0);});
+    video.addEventListener('pause',()=>{if(isInternalHandoffPause)return;if(document.visibilityState==='hidden'&&state.bgAudioEnabled&&!state.userPaused&&!video.ended&&state.currentVideo){if(triggerVideoBgHandoff())return;forceBgPlayLoop();return;}state.isPlaying=false;resumeBackgroundWorkIfIdle();if('mediaSession'in navigator){navigator.mediaSession.playbackState='paused';setMediaPositionStateSafe(video.duration,video.playbackRate,video.currentTime);}updatePlayPauseUI();window.__bunnyNative?.setMediaPlayingState?.(false,video.videoWidth||16,video.videoHeight||9);syncNativeMediaBridge(false,video.currentTime||0,isFinite(video.duration)?video.duration:0);});
+    video.addEventListener('ended',()=>{state.isPlaying=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';resumeBackgroundWorkIfIdle();updatePlayPauseUI();window.__bunnyNative?.setMediaPlayingState?.(false,video.videoWidth||16,video.videoHeight||9);syncNativeMediaBridge(false,0,isFinite(video.duration)?video.duration:0);});
     if(bgAudioToggle){bgAudioToggle.checked=state.bgAudioEnabled;bgAudioToggle.addEventListener('change',e=>{state.bgAudioEnabled=e.target.checked;localStorage.setItem('bunny_bg_audio',String(state.bgAudioEnabled));showToast(`Background audio ${state.bgAudioEnabled?'enabled':'disabled'}`);});}
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(!state.bgAudioEnabled){if(!video.paused)video.pause();return;}if((state.isPlaying||!video.paused)&&!state.userPaused&&!video.ended&&!triggerVideoBgHandoff())forceBgPlayLoop();}else{clearTimeout(bgForcePlayTimer);if(bgHandoffMode==='video'){const pos=bgMediaAudio.currentTime,sp=!bgMediaAudio.paused&&!state.userPaused;stopBgAudioHandoff(false);if(isFinite(pos)&&pos>=0)try{video.currentTime=pos;}catch(_){}if(sp)video.play().then(()=>{state.isPlaying=true;updatePlayPauseUI();}).catch(()=>{});else{state.isPlaying=false;updatePlayPauseUI();}}}});
 
@@ -11833,7 +12033,7 @@
     // Pro Features: Sleep Timer, A-B Loop Repeater & Audio-Only Mode
     const sleepBtn=document.getElementById('sleepTimerBtn'),sleepModal=document.getElementById('sleepTimerModal'),closeSleepBtn=document.getElementById('closeSleepModalBtn'),sleepBadge=document.getElementById('sleepTimerBadge'),setSleepBadge=document.getElementById('settingsSleepBadge'),sleepOptBtns=document.querySelectorAll('.sleep-opt-btn');
     let sleepEndTs=0,sleepIv=null,sleepMinSel=0;
-    const renderSleepUI=()=>{const rem=sleepEndTs>0?Math.max(0,Math.ceil((sleepEndTs-Date.now())/1000)):0,txt=rem>0?`${String(Math.floor(rem/60)).padStart(2,'0')}:${String(rem%60).padStart(2,'0')}`:'Off';if(sleepBadge){sleepBadge.textContent=txt;sleepBadge.classList.toggle('hidden',rem<=0);}if(setSleepBadge)setSleepBadge.textContent=txt;const apSleepVal=document.getElementById('apSleepVal'),apSleepPill=document.getElementById('apSleepPill');if(apSleepVal)apSleepVal.textContent=txt;if(apSleepPill)apSleepPill.classList.toggle('active',rem>0);document.querySelectorAll('.ap-sleep-opt').forEach(b=>{const act=parseInt(b.dataset.apSleepMin,10)===sleepMinSel;b.className=act?'ap-sleep-opt py-2 rounded-xl text-[11px] font-bold border border-[#FF1E42] bg-[#FF1E42] text-white':'ap-sleep-opt py-2 rounded-xl text-[11px] font-bold border border-white/15 bg-white/5 text-rose-100';});sleepOptBtns.forEach(b=>{const act=parseInt(b.dataset.sleepMin,10)===sleepMinSel;b.className=act?'sleep-opt-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#ff0022] text-white border border-[#ff0022]':'sleep-opt-btn py-1.5 rounded-lg text-[11px] font-bold bg-[#222] text-gray-300 border border-[#333] hover:text-white';});};
+    const renderSleepUI=()=>{const rem=sleepEndTs>0?Math.max(0,Math.ceil((sleepEndTs-Date.now())/1000)):0,txt=rem>0?`${String(Math.floor(rem/60)).padStart(2,'0')}:${String(rem%60).padStart(2,'0')}`:'Off';if(sleepBadge){sleepBadge.textContent=txt;sleepBadge.classList.toggle('hidden',rem<=0);}if(setSleepBadge)setSleepBadge.textContent=txt;const apSleepVal=document.getElementById('apSleepVal'),apSleepPill=document.getElementById('apSleepPill');if(apSleepVal)apSleepVal.textContent=txt;if(apSleepPill)apSleepPill.classList.toggle('active',rem>0);document.querySelectorAll('.ap-sleep-opt').forEach(b=>{const act=parseInt(b.dataset.apSleepMin,10)===sleepMinSel;b.className=act?'ap-sleep-opt py-2 rounded-xl text-[11px] font-bold border border-[#FF1E42] bg-[#FF1E42] text-white':'ap-sleep-opt py-2 rounded-xl text-[11px] font-bold border border-white/15 bg-white/5 text-rose-100';});sleepOptBtns.forEach(b=>{const act=parseInt(b.dataset.sleepMin,10)===sleepMinSel;b.className=act?'sleep-opt-btn settings-pill-active py-1.5 rounded-lg text-[11px] font-bold transition':'sleep-opt-btn settings-glass-pill py-1.5 rounded-lg text-[11px] font-bold transition';});};
     const setSleepTimer=m=>{clearInterval(sleepIv);sleepMinSel=m;if(!m||m<=0){sleepEndTs=0;renderSleepUI();showToast('⏳ Sleep Timer: Off');return;}sleepEndTs=Date.now()+m*60000;renderSleepUI();showToast(`⏳ Sleep Timer set: ${m} min`);sleepIv=setInterval(()=>{const rem=sleepEndTs-Date.now();if(rem<=0){clearInterval(sleepIv);sleepEndTs=0;sleepMinSel=0;renderSleepUI();state.userPaused=true;state.isPlaying=false;try{video.pause();}catch(_){}try{bgMediaAudio.pause();}catch(_){}updatePlayPauseUI();showToast('⏳ Sleep Timer ended — Playback paused');}else renderSleepUI();},1000);};
     if(sleepBtn)sleepBtn.addEventListener('click',e=>{e.stopPropagation();sleepModal?.classList.remove('hidden');});
     if(closeSleepBtn)closeSleepBtn.addEventListener('click',e=>{e.stopPropagation();sleepModal?.classList.add('hidden');});
@@ -12526,6 +12726,11 @@
     });
 
     // Boot, Instant Cache Hydration, Native Bridge Hook & Splash Fade-Out
+    try {
+      const idleBtn = document.getElementById('videoIdlePlaceholder');
+      if (idleBtn) idleBtn.addEventListener('click', () => { if (chooseVideoBtn) chooseVideoBtn.click(); });
+      syncVideoIdleState();
+    } catch (_) {}
     try { updateHistoryUI(); } catch (_) {}
     try { updateRecycleBadgeUI(getRecycleBin().length); } catch (_) {}
     try { updateHeaderFavoritesBadge(); } catch (_) {}
@@ -12596,23 +12801,16 @@
       setTimeout(dismiss, 2500);
     })();
     // ==============================================================
-    // UPGRADE 2: CUSTOM BUNNY APP LOCK (WEBAUTHN BIOMETRIC + 4-PIN)
+    // UPGRADE 2: CUSTOM BUNNY APP LOCK (4-DIGIT PIN ONLY)
     // ==============================================================
     const APP_LOCK_ENABLED_KEY = 'bunny_app_lock_enabled';
     const APP_LOCK_PIN_KEY = 'bunny_app_lock_pin';
-    const APP_LOCK_BIO_KEY = 'bunny_app_lock_bio';
-    const APP_LOCK_CRED_KEY = 'bunny_app_lock_webauthn_id';
 
     const appLockToggle = document.getElementById('appLockToggle');
     const appLockStatusText = document.getElementById('appLockStatusText');
     const appLockSetPinBtn = document.getElementById('appLockSetPinBtn');
     const appLockSetPinLabel = document.getElementById('appLockSetPinLabel');
-    const appLockBioToggleBtn = document.getElementById('appLockBioToggleBtn');
-    const appLockBioLabel = document.getElementById('appLockBioLabel');
     const bunnyAppLockOverlay = document.getElementById('bunnyAppLockOverlay');
-    const bunnyLockWallpaperBg = document.getElementById('bunnyLockWallpaperBg');
-    const bunnyLockWallpaperTint = document.getElementById('bunnyLockWallpaperTint');
-    const appLockBioBtn = document.getElementById('appLockBioBtn');
     const appLockMessage = document.getElementById('appLockMessage');
     const appLockPinDots = document.getElementById('appLockPinDots');
     const appLockClearBtn = document.getElementById('appLockClearBtn');
@@ -12626,7 +12824,6 @@
 
     let appLockEnteredPin = '';
     let appLockHiddenAt = 0;
-    let appLockBioInFlight = false;
     let pinSetupStep = 'enter'; // 'enter' | 'confirm'
     let pinSetupFirst = '';
     let pinSetupCurrent = '';
@@ -12637,9 +12834,6 @@
     }
     function isAppLockEnabled() {
       try { return localStorage.getItem(APP_LOCK_ENABLED_KEY) === '1' && /^\d{4}$/.test(getAppLockPin()); } catch (_) { return false; }
-    }
-    function isAppLockBioEnabled() {
-      try { return localStorage.getItem(APP_LOCK_BIO_KEY) !== '0'; } catch (_) { return true; }
     }
 
     function syncBunnyLockWallpaper() {
@@ -12662,16 +12856,13 @@
     function refreshAppLockSettingsUI() {
       const enabled = isAppLockEnabled();
       const hasPin = /^\d{4}$/.test(getAppLockPin());
-      const bioOn = isAppLockBioEnabled();
       if (appLockToggle) appLockToggle.checked = enabled;
       if (appLockSetPinLabel) appLockSetPinLabel.textContent = hasPin ? 'Change 4-Digit PIN' : 'Set 4-Digit PIN';
-      if (appLockBioLabel) appLockBioLabel.textContent = bioOn ? 'Biometric: On' : 'Biometric: Off';
       if (appLockStatusText) {
         appLockStatusText.textContent = enabled
-          ? (bioOn ? 'Active · Fingerprint + 4-digit PIN' : 'Active · 4-digit PIN required')
-          : (hasPin ? 'Disabled · PIN saved' : 'Protect Bunny Player with Fingerprint & 4-digit PIN');
+          ? 'Active · 4-digit PIN required'
+          : (hasPin ? 'Disabled · PIN saved' : 'Protect Bunny Player with a 4-digit PIN');
       }
-      if (appLockBioBtn) appLockBioBtn.classList.toggle('hidden', !bioOn);
     }
 
     function renderPinDots(container, count) {
@@ -12681,105 +12872,14 @@
       });
     }
 
-    function b64ToBuf(b64) {
-      const bin = atob(b64);
-      const arr = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-      return arr.buffer;
-    }
-    function bufToB64(buf) {
-      const bytes = new Uint8Array(buf);
-      let s = '';
-      for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
-      return btoa(s);
-    }
-
-    async function tryEnrollWebAuthnBiometric() {
-      if (!window.PublicKeyCredential || !navigator.credentials?.create) return false;
-      try {
-        const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-        if (!available) return false;
-        const challenge = new Uint8Array(32);
-        crypto.getRandomValues(challenge);
-        const userId = new Uint8Array(16);
-        crypto.getRandomValues(userId);
-        const cred = await navigator.credentials.create({
-          publicKey: {
-            challenge,
-            rp: { name: 'Bunny Player' },
-            user: { id: userId, name: 'bunny-owner', displayName: 'Bunny Player Owner' },
-            pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
-            authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
-            timeout: 30000
-          }
-        });
-        if (cred && cred.rawId) {
-          localStorage.setItem(APP_LOCK_CRED_KEY, bufToB64(cred.rawId));
-          return true;
-        }
-      } catch (_) {}
-      return false;
-    }
-
-    async function attemptBiometricUnlock(silentAuto = false) {
-      if (!isAppLockEnabled() || !isAppLockBioEnabled() || appLockBioInFlight) return;
-      if (!bunnyAppLockOverlay || bunnyAppLockOverlay.classList.contains('hidden')) return;
-      if (typeof window.PublicKeyCredential === 'undefined' || !navigator.credentials || typeof navigator.credentials.get !== 'function') {
-        if (!silentAuto && appLockMessage) appLockMessage.textContent = 'Enter your 4-digit PIN to unlock';
-        return;
-      }
-      if (typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable !== 'function') {
-        if (!silentAuto && appLockMessage) appLockMessage.textContent = 'Enter your 4-digit PIN to unlock';
-        return;
-      }
-      appLockBioInFlight = true;
-      try {
-        const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-        if (!available) {
-          if (!silentAuto && appLockMessage) appLockMessage.textContent = 'Biometric unavailable · Use 4-digit PIN';
-          return;
-        }
-        let credId = '';
-        try { credId = localStorage.getItem(APP_LOCK_CRED_KEY) || ''; } catch (_) {}
-        if (!credId) {
-          if (silentAuto) return;
-          const ok = await tryEnrollWebAuthnBiometric();
-          if (ok) { unlockBunnyApp(); return; }
-          if (appLockMessage) appLockMessage.textContent = 'Use your 4-digit PIN to unlock';
-          return;
-        }
-        if (appLockMessage) appLockMessage.textContent = 'Touch fingerprint sensor...';
-        const challenge = new Uint8Array(32);
-        crypto.getRandomValues(challenge);
-        const assertion = await navigator.credentials.get({
-          publicKey: {
-            challenge,
-            allowCredentials: [{ id: b64ToBuf(credId), type: 'public-key' }],
-            userVerification: 'required',
-            timeout: 30000
-          }
-        });
-        if (assertion) unlockBunnyApp();
-      } catch (_) {
-        if (!silentAuto && appLockMessage) appLockMessage.textContent = 'Fingerprint canceled · Enter 4-digit PIN';
-      } finally {
-        setTimeout(() => { appLockBioInFlight = false; }, 350);
-      }
-    }
-
-    function showBunnyAppLock(triggerBio = true) {
+    function showBunnyAppLock() {
       try {
         if (!isAppLockEnabled() || !bunnyAppLockOverlay) return;
         syncBunnyLockWallpaper();
         appLockEnteredPin = '';
         renderPinDots(appLockPinDots, 0);
-        const canBio = isAppLockBioEnabled() && typeof window.PublicKeyCredential !== 'undefined';
-        if (appLockMessage) appLockMessage.textContent = canBio ? 'Tap fingerprint or enter PIN to unlock' : 'Enter your 4-digit PIN to unlock';
-        if (appLockBioBtn) appLockBioBtn.classList.toggle('hidden', !canBio);
+        if (appLockMessage) appLockMessage.textContent = 'Enter your 4-digit PIN to unlock';
         bunnyAppLockOverlay.classList.remove('hidden');
-        if (triggerBio && canBio) {
-          setTimeout(() => { try { attemptBiometricUnlock(true); } catch (_) {} }, 250);
-        }
       } catch (err) {
         console.warn('App Lock init error:', err);
       }
@@ -12822,7 +12922,6 @@
     });
     if (appLockClearBtn) appLockClearBtn.addEventListener('click', () => { appLockEnteredPin = ''; renderPinDots(appLockPinDots, 0); });
     if (appLockBackBtn) appLockBackBtn.addEventListener('click', () => { appLockEnteredPin = appLockEnteredPin.slice(0, -1); renderPinDots(appLockPinDots, appLockEnteredPin.length); });
-    if (appLockBioBtn) appLockBioBtn.addEventListener('click', () => attemptBiometricUnlock(false));
 
     function openPinSetupModal(enableAfter = false) {
       if (!appLockPinModal) return;
@@ -12894,15 +12993,6 @@
       });
     }
     if (appLockSetPinBtn) appLockSetPinBtn.addEventListener('click', () => openPinSetupModal(false));
-    if (appLockBioToggleBtn) {
-      appLockBioToggleBtn.addEventListener('click', async () => {
-        const next = !isAppLockBioEnabled();
-        localStorage.setItem(APP_LOCK_BIO_KEY, next ? '1' : '0');
-        refreshAppLockSettingsUI();
-        if (next) await tryEnrollWebAuthnBiometric();
-        showToast(next ? 'Fingerprint unlock enabled' : 'Fingerprint unlock disabled');
-      });
-    }
 
     window.addEventListener('keydown', (e) => {
       if (bunnyAppLockOverlay && !bunnyAppLockOverlay.classList.contains('hidden')) {
@@ -12914,8 +13004,8 @@
       if (document.visibilityState === 'hidden') {
         appLockHiddenAt = Date.now();
       } else if (document.visibilityState === 'visible') {
-        if (isAppLockEnabled() && !appLockBioInFlight && appLockHiddenAt > 0 && Date.now() - appLockHiddenAt > 2000) {
-          showBunnyAppLock(true);
+        if (isAppLockEnabled() && appLockHiddenAt > 0 && Date.now() - appLockHiddenAt > 2000) {
+          showBunnyAppLock();
         }
         appLockHiddenAt = 0;
       }
@@ -12923,7 +13013,7 @@
     try {
       refreshAppLockSettingsUI();
       if (isAppLockEnabled()) {
-        showBunnyAppLock(true);
+        showBunnyAppLock();
       }
     } catch (err) {
       console.warn('App Lock startup error:', err);
@@ -14075,6 +14165,17 @@
       const d = media && isFinite(media.duration) ? media.duration : 0;
       const c = media && isFinite(media.currentTime) ? media.currentTime : 0;
       updateApArcVisual(d > 0 ? c / d : 0, c, d);
+      if (typeof syncMediaSession === 'function') {
+        syncMediaSession({
+          title: track.isVaultFile ? 'Private Media' : (track.name || 'Audio Track'),
+          artist: track.artist || track.folder || 'Bunny Player Pro Engine',
+          artworkUrl: track.artworkUrl || track.thumbUrl || null,
+          duration: d,
+          position: c,
+          playbackRate: state.playbackSpeed || 1,
+          playing: !!(media && !media.paused)
+        });
+      }
     }
 
     function closeBunnyAudioPlayer(silent = false) {
