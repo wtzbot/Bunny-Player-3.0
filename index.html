@@ -101,11 +101,11 @@
     @media (prefers-reduced-motion:reduce){.speed-dial-item,#speedDialToggleIcon{transition:none}.controls-fade.controls-fade,.controls-fade.controls-fade *{transition-duration:.01ms!important}}
     body.in-fullscreen-player header,body.in-fullscreen-player #speedDialContainer,body.in-fullscreen-player #speedDialBackdrop,body.in-fullscreen-player #floatingUpdatePill,body.in-fullscreen-player #bulkActionBar{display:none!important}
     body.in-multi-select #speedDialContainer,body.in-multi-select #speedDialBackdrop,body.in-multi-select #floatingUpdatePill{opacity:0!important;pointer-events:none!important}
-    body.in-pip-mode header,body.in-pip-mode #playerOverlay,body.in-pip-mode #speedDialContainer,body.in-pip-mode #speedDialBackdrop,body.in-pip-mode #floatingUpdatePill,body.in-pip-mode #bulkActionBar,body.in-pip-mode #toast,body.in-pip-mode #floatingBackBtn,body.in-pip-mode #autoResumeBanner,body.in-pip-mode #foldersView,body.in-pip-mode #historyView,body.in-pip-mode #playerView>div:last-child{display:none!important}
+    body.in-pip-mode header,body.in-pip-mode #playerOverlay,body.in-pip-mode #screenLockBtn,body.in-pip-mode #lockToast,body.in-pip-mode #resetZoomBtn,body.in-pip-mode #sleepTimerModal,body.in-pip-mode #seekRightBadge,body.in-pip-mode #seekLeftBadge,body.in-pip-mode #scrubHUD,body.in-pip-mode #volumeMinimalHUD,body.in-pip-mode #brightnessMinimalHUD,body.in-pip-mode #videoIdlePlaceholder,body.in-pip-mode #audioVisualizerWrapper,body.in-pip-mode #brightnessBackdropOverlay,body.in-pip-mode #playerNormalTopBar,body.in-pip-mode #playerNormalBottomPanel,body.in-pip-mode #audioMiniPlayerBar,body.in-pip-mode #bunnyAudioPlayerOverlay,body.in-pip-mode #mediaCardActionMenu,body.in-pip-mode #folderSortMenu,body.in-pip-mode #mediaTypeDropdownMenu,body.in-pip-mode #speedDialContainer,body.in-pip-mode #speedDialBackdrop,body.in-pip-mode #floatingUpdatePill,body.in-pip-mode #bulkActionBar,body.in-pip-mode #toast,body.in-pip-mode #floatingBackBtn,body.in-pip-mode #autoResumeBanner,body.in-pip-mode #foldersView,body.in-pip-mode #historyView,body.in-pip-mode #playerView>div:last-child,body.in-pip-mode #ambientGlowBackdrop{display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important}
     #speedDialContainer.speed-dial-open ~ #floatingUpdatePill{opacity:0;pointer-events:none;transform:translateY(8px) scale(.95)}
     body.in-pip-mode #playerView{display:flex!important;position:fixed!important;inset:0!important;z-index:99990!important;background:#000!important}
     body.in-pip-mode #videoContainerWrapper{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;aspect-ratio:auto!important;z-index:99999!important;background:#000!important}
-    body.in-pip-mode #mainVideo{width:100%!important;height:100%!important;object-fit:contain!important}
+    body.in-pip-mode #mainVideo{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;opacity:1!important}
     .no-scroll::-webkit-scrollbar{display:none}.no-scroll{-ms-overflow-style:none;scrollbar-width:none}
     .media-card-perf{contain:layout style paint}
     .crimson-folder-aura{background:radial-gradient(circle,rgba(255,23,68,0.22) 0%,rgba(255,23,68,0.06) 55%,transparent 75%)}
@@ -143,9 +143,15 @@
       backdrop-filter:blur(10px);
       -webkit-backdrop-filter:blur(10px);
     }
-    body.theme-dark .card-more-btn,
-    body.theme-dark .thumb-format-badge{
+    body.theme-dark .card-more-btn{
       background-color:rgba(0,0,0,0.48)!important;
+      border-color:rgba(255,255,255,0.2)!important;
+      color:#ffffff!important;
+      backdrop-filter:blur(8px);
+      -webkit-backdrop-filter:blur(8px);
+    }
+    body.theme-dark .thumb-format-badge{
+      background-color:rgba(0,0,0,0.75)!important;
       border-color:rgba(255,255,255,0.2)!important;
       color:#ffffff!important;
       backdrop-filter:blur(8px);
@@ -316,14 +322,21 @@
       backdrop-filter:blur(10px);
       -webkit-backdrop-filter:blur(10px);
     }
-    body.theme-light .card-more-btn,
-    body.theme-light .thumb-format-badge{
-      background-color:rgba(255,255,255,0.48)!important;
-      border-color:rgba(255,255,255,0.65)!important;
+    body.theme-light .card-more-btn{
+      background-color:rgba(255,255,255,0.68)!important;
+      border-color:rgba(255,255,255,0.82)!important;
       color:#0f172a!important;
       backdrop-filter:blur(8px);
       -webkit-backdrop-filter:blur(8px);
       box-shadow:0 2px 8px rgba(15,23,42,0.12);
+    }
+    body.theme-light .thumb-format-badge{
+      background-color:rgba(0,0,0,0.75)!important;
+      border-color:rgba(255,255,255,0.2)!important;
+      color:#ffffff!important;
+      backdrop-filter:blur(8px);
+      -webkit-backdrop-filter:blur(8px);
+      box-shadow:0 2px 8px rgba(0,0,0,0.28);
     }
     body.theme-light .folder-tag-badge{
       background-color:rgba(255,255,255,0.45)!important;
@@ -628,9 +641,15 @@
       -webkit-backdrop-filter:blur(10px);
     }
     body.has-wallpaper.wp-bg-dark .card-more-btn,
-    body.has-wallpaper.wp-bg-dark .thumb-format-badge,
     body.has-wallpaper.wp-bg-dark .folder-tag-badge{
       background-color:rgba(0,0,0,0.48)!important;
+      border-color:rgba(255,255,255,0.2)!important;
+      color:#ffffff!important;
+      backdrop-filter:blur(8px);
+      -webkit-backdrop-filter:blur(8px);
+    }
+    body.has-wallpaper.wp-bg-dark .thumb-format-badge{
+      background-color:rgba(0,0,0,0.75)!important;
       border-color:rgba(255,255,255,0.2)!important;
       color:#ffffff!important;
       backdrop-filter:blur(8px);
@@ -745,7 +764,6 @@
       -webkit-backdrop-filter:blur(10px);
     }
     body.has-wallpaper.wp-bg-light .card-more-btn,
-    body.has-wallpaper.wp-bg-light .thumb-format-badge,
     body.has-wallpaper.wp-bg-light .folder-tag-badge{
       background-color:rgba(255,255,255,0.55)!important;
       border-color:rgba(255,255,255,0.72)!important;
@@ -753,6 +771,14 @@
       backdrop-filter:blur(8px);
       -webkit-backdrop-filter:blur(8px);
       box-shadow:0 2px 8px rgba(15,23,42,0.12);
+    }
+    body.has-wallpaper.wp-bg-light .thumb-format-badge{
+      background-color:rgba(0,0,0,0.75)!important;
+      border-color:rgba(255,255,255,0.2)!important;
+      color:#ffffff!important;
+      backdrop-filter:blur(8px);
+      -webkit-backdrop-filter:blur(8px);
+      box-shadow:0 2px 8px rgba(0,0,0,0.28);
     }
     body.has-wallpaper.wp-bg-light .speed-dial-label,
     body.has-wallpaper.wp-bg-light .speed-dial-fab-btn{
@@ -2081,13 +2107,7 @@
     body.theme-light #apEqSheetPanel,
     body.theme-light #apSleepSheetPanel,
     body.theme-light #apSleepSheetBackdrop > div,
-    body.theme-light #otaUpdateBanner,
-    body.theme-light #mediaCardActionMenu,
-    body.theme-light #folderSortMenu,
-    body.theme-light #mediaTypeDropdownMenu,
-    body.theme-light.has-wallpaper #mediaCardActionMenu,
-    body.theme-light.has-wallpaper #folderSortMenu,
-    body.theme-light.has-wallpaper #mediaTypeDropdownMenu{
+    body.theme-light #otaUpdateBanner{
       background-color:rgba(255,255,255,0.75)!important;
       background-image:linear-gradient(145deg,rgba(var(--accent-rgb),0.10),rgba(255,255,255,0.32))!important;
       backdrop-filter:blur(24px)!important;
@@ -2095,6 +2115,28 @@
       border-color:rgba(var(--accent-rgb),0.36)!important;
       color:#0f172a!important;
       box-shadow:0 24px 60px rgba(15,23,42,0.16),0 0 24px rgba(var(--accent-rgb),0.14)!important;
+    }
+    /* High-opacity crisp frosted menus & dropdowns in Light Mode so list text never bleeds through */
+    body.theme-light #mediaCardActionMenu,
+    body.theme-light #folderSortMenu,
+    body.theme-light #mediaTypeDropdownMenu,
+    body.theme-light.has-wallpaper #mediaCardActionMenu,
+    body.theme-light.has-wallpaper #folderSortMenu,
+    body.theme-light.has-wallpaper #mediaTypeDropdownMenu{
+      background-color:rgba(255,255,255,0.95)!important;
+      background-image:linear-gradient(145deg,rgba(var(--accent-rgb),0.04),rgba(255,255,255,0.96))!important;
+      backdrop-filter:blur(24px)!important;
+      -webkit-backdrop-filter:blur(24px)!important;
+      border-color:rgba(15,23,42,0.14)!important;
+      color:#0f172a!important;
+      box-shadow:0 18px 46px rgba(15,23,42,0.20),0 0 16px rgba(var(--accent-rgb),0.10)!important;
+    }
+    /* High-contrast HIDDEN badge in Light Mode */
+    body.theme-light .hidden-item-badge{
+      background-color:rgba(245,158,11,0.20)!important;
+      color:#92400e!important;
+      border-color:rgba(245,158,11,0.40)!important;
+      font-weight:600!important;
     }
 
     body.theme-dark #settingsSheet,
@@ -5281,7 +5323,7 @@
       const isAudio = isAudioFileName(item.name) || (item.type && item.type.startsWith('audio/'));
       const ext = (getFileExtension(item.name) || (item.name && item.name.includes('.') ? item.name.split('.').pop() : '') || '').toUpperCase();
       const badgeText = isHistory ? `${item.progress}%` : (ext || (isAudio ? 'AUD' : 'VID'));
-      const badgeColor = isHistory ? 'text-[#ff0022] border-[#ff0022]/30' : 'text-gray-200 border-white/15';
+      const badgeColor = isHistory ? 'text-[#ff0022] border-[#ff0022]/40' : 'text-white border-white/20';
       const showBottomBadge = !isGridTile || isHistory;
 
       if (isAudio) {
@@ -5289,7 +5331,7 @@
         if (audioArt) {
           return `
             <img src="${escapeHtml(audioArt)}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" loading="lazy" decoding="async" />
-            ${showBottomBadge ? `<span class="absolute bottom-1 right-1 bg-black/80 text-[8px] font-mono font-bold text-[#ff4d6d] px-1.5 py-0.5 rounded border border-[#FF1E42]/45 leading-none">${badgeText}</span>` : ''}
+            ${showBottomBadge ? `<span class="thumb-format-badge absolute bottom-1 right-1 bg-black/75 text-[8px] font-mono font-bold text-[#ff4d6d] px-1.5 py-0.5 rounded border border-white/20 leading-none">${badgeText}</span>` : ''}
             ${isHistory ? `
               <div class="absolute bottom-0 left-0 right-0 h-0.5 bg-gray-800">
                 <div class="h-full bg-[#ff0022]" style="width: ${item.progress}%"></div>
@@ -5301,7 +5343,7 @@
           <div class="w-full h-full flex items-center justify-center p-1" style="background:radial-gradient(circle at center,#4d0818 0%,#1a0208 62%,#090002 100%);">
             <img src="/assets/aistudio/IMG-20261226-WA0004_85e00627.jpg" alt="Bunny Player" class="w-full h-full object-contain drop-shadow-[0_0_8px_rgba(255,30,66,0.72)]" loading="lazy" decoding="async" />
           </div>
-          ${showBottomBadge ? `<span class="absolute bottom-1 right-1 bg-black/85 text-[8px] font-mono font-bold text-[#ff4d6d] px-1.5 py-0.5 rounded border border-[#FF1E42]/45 leading-none">${badgeText}</span>` : ''}
+          ${showBottomBadge ? `<span class="thumb-format-badge absolute bottom-1 right-1 bg-black/75 text-[8px] font-mono font-bold text-[#ff4d6d] px-1.5 py-0.5 rounded border border-white/20 leading-none">${badgeText}</span>` : ''}
           ${isHistory ? `
             <div class="absolute bottom-0 left-0 right-0 h-0.5 bg-gray-800">
               <div class="h-full bg-[#ff0022]" style="width: ${item.progress}%"></div>
@@ -5320,7 +5362,7 @@
               </div>
             </div>
           ` : ''}
-          ${showBottomBadge ? `<span class="absolute bottom-1 right-1 bg-black/85 text-[8px] font-mono font-bold ${badgeColor} px-1.5 py-0.5 rounded border leading-none">${badgeText}</span>` : ''}
+          ${showBottomBadge ? `<span class="thumb-format-badge absolute bottom-1 right-1 bg-black/75 text-[8px] font-mono font-bold ${badgeColor} px-1.5 py-0.5 rounded border leading-none">${badgeText}</span>` : ''}
           ${isHistory ? `
             <div class="absolute bottom-0 left-0 right-0 h-0.5 bg-gray-800">
               <div class="h-full bg-[#ff0022]" style="width: ${item.progress}%"></div>
@@ -5335,7 +5377,7 @@
             <path d="M8 5v14l11-7z"/>
           </svg>
         </div>
-        ${showBottomBadge ? `<span class="absolute bottom-1 right-1 bg-black/85 text-[8px] font-mono font-bold ${badgeColor} px-1.5 py-0.5 rounded border leading-none">${badgeText}</span>` : ''}
+        ${showBottomBadge ? `<span class="thumb-format-badge absolute bottom-1 right-1 bg-black/75 text-[8px] font-mono font-bold ${badgeColor} px-1.5 py-0.5 rounded border leading-none">${badgeText}</span>` : ''}
         ${isHistory ? `
           <div class="absolute bottom-0 left-0 right-0 h-0.5 bg-gray-800">
             <div class="h-full bg-[#ff0022]" style="width: ${item.progress}%"></div>
@@ -7696,7 +7738,7 @@
           card.innerHTML = `
             <div class="folder-icon-tile w-full h-16 flex items-center justify-center relative">
               ${renderCrimsonFolderIconMarkup(true)}
-              ${group.isHidden ? '<span class="absolute top-1 right-1 px-1 py-0.2 rounded bg-amber-500/20 border border-amber-500/40 text-[7px] font-black text-amber-300 uppercase">H</span>' : ''}
+              ${group.isHidden ? '<span class="hidden-item-badge absolute top-1 right-1 px-1 py-0.2 rounded bg-amber-500/20 border border-amber-500/40 text-[7px] font-semibold text-amber-300 uppercase">H</span>' : ''}
             </div>
             <div class="w-full mt-2 min-w-0">
               <h4 class="text-xs font-black text-gray-100 group-hover:text-white leading-tight line-clamp-2 break-words">${escapeHtml(group.name)}</h4>
@@ -7712,7 +7754,7 @@
             <div class="flex-1 min-w-0">
               <div class="flex items-center space-x-1.5 min-w-0">
                 <h4 class="text-xs sm:text-sm font-black text-gray-100 group-hover:text-white truncate">${escapeHtml(group.name)}</h4>
-                ${group.isHidden ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-[8px] font-black text-amber-300 uppercase shrink-0">Hidden</span>' : ''}
+                ${group.isHidden ? '<span class="hidden-item-badge px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-[8px] font-semibold text-amber-300 uppercase shrink-0">Hidden</span>' : ''}
               </div>
               <div class="flex items-center flex-wrap gap-x-1.5 gap-y-0.5 text-[10px] text-gray-400 mt-1">
                 <span class="text-gray-300 font-bold">${escapeHtml(countLabel)}</span>
@@ -7950,7 +7992,7 @@
                   </svg>
                 </div>
               ` : `
-                <span class="thumb-format-badge absolute top-1.5 left-1.5 z-10 px-1.5 py-0.5 rounded-md bg-black/45 border border-white/15 text-[9px] font-bold text-white leading-none backdrop-blur-sm">${escapeHtml(badgeText)}</span>
+                <span class="thumb-format-badge absolute top-1.5 left-1.5 z-10 px-1.5 py-0.5 rounded-md bg-black/75 border border-white/20 text-[9px] font-bold text-white leading-none backdrop-blur-sm">${escapeHtml(badgeText)}</span>
                 <button type="button" class="card-more-btn absolute top-1.5 right-1.5 z-10 w-7 h-7 rounded-full bg-black/45 hover:bg-black/70 border border-white/20 text-white flex items-center justify-center transition active:scale-90" title="More actions" aria-label="More actions">
                   <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M12 7a2 2 0 110-4 2 2 0 010 4zm0 7a2 2 0 110-4 2 2 0 010 4zm0 7a2 2 0 110-4 2 2 0 010 4z"/>
@@ -7983,7 +8025,7 @@
               <div class="flex-1 min-w-0">
                 <div class="flex items-center space-x-1.5 min-w-0">
                   <h4 class="text-xs font-black text-gray-100 truncate group-hover:text-white leading-tight">${escapeHtml(item.name)}</h4>
-                  ${isHidden ? '<span class="px-1 py-0.2 rounded bg-amber-500/20 border border-amber-500/40 text-[8px] font-black text-amber-300 uppercase shrink-0">Hidden</span>' : ''}
+                  ${isHidden ? '<span class="hidden-item-badge px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-[8px] font-semibold text-amber-300 uppercase shrink-0">Hidden</span>' : ''}
                 </div>
                 <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] text-gray-400 mt-1">
                   <span class="text-emerald-400 font-bold">${item.size > 0 ? formatBytes(item.size) : 'Device'}</span>
@@ -8594,8 +8636,7 @@
               await loadVideosFromDirHandle(dirHandle);
               const matchedIdx = state.playlist.findIndex(p => p.name === session.name);
               if (matchedIdx !== -1) {
-                switchToPlayerView();
-                playTrackAtIndex(matchedIdx, session.currentTime);
+                playMediaAndLaunchFullscreen(state.playlist, matchedIdx, session.currentTime);
                 showToast(`Resumed "${session.name}"`);
                 return;
               }
@@ -9505,7 +9546,7 @@
     // 2-Second Smooth Control Fade Out Logic
     let isSliderDragging = false;
     function showControls() {
-      if (state.isLocked) return;
+      if (state.isLocked || isPiPModeActive()) return;
       playerOverlay.classList.remove('controls-hidden');
       playerOverlay.style.opacity = '1';
       playerOverlay.style.pointerEvents = 'auto';
@@ -10944,10 +10985,10 @@
             : '<svg class="w-3.5 h-3.5 text-[#FF4D6D] shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>'}
         `;
         row.addEventListener('click', () => {
-          if (!isFallbackLibrary) {
-            playTrackAtIndex(idx);
+          const targetList = isFallbackLibrary ? [...listToShow] : [...(state.playlist || [])];
+          if (targetList[idx]) {
+            playMediaAndLaunchFullscreen(targetList, idx);
           } else {
-            state.playlist = [...listToShow];
             playTrackAtIndex(idx);
           }
         });
@@ -11043,14 +11084,53 @@
       }
     });
 
+    // Track active PiP state across native Android, standard Web PiP, and WebKit presentation mode
+    let isPiPMode = false;
+    function isPiPModeActive() {
+      return Boolean(
+        isPiPMode ||
+        document.body.classList.contains('in-pip-mode') ||
+        document.pictureInPictureElement ||
+        (video && video.webkitPresentationMode === 'picture-in-picture')
+      );
+    }
+    function applyPiPModeState(inPiP) {
+      isPiPMode = Boolean(inPiP);
+      document.body.classList.toggle('in-pip-mode', isPiPMode);
+      if (isPiPMode) {
+        if (playerView && video.src) playerView.classList.remove('hidden');
+        if (screenLockBtn) {
+          screenLockBtn.style.opacity = '0';
+          screenLockBtn.style.visibility = 'hidden';
+        }
+        if (floatingBackBtn) floatingBackBtn.style.opacity = '0';
+        if (playerOverlay) {
+          playerOverlay.classList.add('controls-hidden');
+          playerOverlay.style.opacity = '0';
+          playerOverlay.style.pointerEvents = 'none';
+        }
+        if (lockToast) lockToast.classList.add('hidden');
+      } else {
+        if (screenLockBtn) {
+          screenLockBtn.style.visibility = '';
+          screenLockBtn.style.opacity = state.isLocked ? '0.82' : (state.controlsVisible ? '1' : '0.35');
+        }
+        if (floatingBackBtn) floatingBackBtn.style.opacity = state.controlsVisible ? '1' : '0.35';
+        if (typeof updateFullscreenBackBtn === 'function') updateFullscreenBackBtn();
+      }
+    }
+
     // React to native Android Picture-in-Picture transitions (hide/restore UI overlays)
     window.addEventListener('pip-mode-change', (ev) => {
-      const inPiP = Boolean(ev && ev.detail);
-      document.body.classList.toggle('in-pip-mode', inPiP);
-      if (inPiP && playerView && video.src) {
-        playerView.classList.remove('hidden');
-      }
+      applyPiPModeState(Boolean(ev && ev.detail));
     });
+    if (video) {
+      video.addEventListener('enterpictureinpicture', () => applyPiPModeState(true));
+      video.addEventListener('leavepictureinpicture', () => applyPiPModeState(false));
+      video.addEventListener('webkitpresentationmodechanged', () => {
+        applyPiPModeState(video.webkitPresentationMode === 'picture-in-picture');
+      });
+    }
 
     fullscreenToggleBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -15433,8 +15513,12 @@
           ${active ? '<span class="text-[9px] font-black uppercase bg-[#FF1E42] text-white px-2 py-0.5 rounded-full shrink-0">Playing</span>' : ''}
         `;
         row.addEventListener('click', () => {
-          playTrackAtIndex(idx);
           closeApSheet('queue');
+          if (!isAudioItem(it)) {
+            playMediaAndLaunchFullscreen(q, idx);
+          } else {
+            playTrackAtIndex(idx);
+          }
         });
         apQueueList.appendChild(row);
       });

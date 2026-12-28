@@ -181,6 +181,13 @@ import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffXfermode;
+import android.graphics.RadialGradient;
+import android.graphics.RectF;
+import android.graphics.Shader;
 import android.os.Build;
 import android.os.IBinder;
 import android.support.v4.media.MediaMetadataCompat;
@@ -243,22 +250,27 @@ public class MediaPlaybackService extends Service {
     public void onCreate() {
         super.onCreate();
         createNotificationChannel();
+        Bitmap rawIcon = null;
         try {
-            largeIcon = BitmapFactory.decodeResource(getResources(), R.drawable.bunny_media_artwork);
+            rawIcon = BitmapFactory.decodeResource(getResources(), R.drawable.bunny_media_artwork);
         } catch (Exception ignored) {
-            largeIcon = null;
+            rawIcon = null;
         }
-        if (largeIcon == null) {
+        if (rawIcon == null) {
             try {
-                largeIcon = BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher);
+                rawIcon = BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher);
             } catch (Exception ignored) {
-                largeIcon = null;
+                rawIcon = null;
             }
         }
-        if (largeIcon == null) {
+        if (rawIcon == null) {
             try {
-                largeIcon = BitmapFactory.decodeResource(getResources(), getApplicationInfo().icon);
+                rawIcon = BitmapFactory.decodeResource(getResources(), getApplicationInfo().icon);
             } catch (Exception ignored) {}
+        }
+        largeIcon = buildWideMediaArtwork(rawIcon);
+        if (rawIcon != null && rawIcon != largeIcon && !rawIcon.isRecycled()) {
+            try { rawIcon.recycle(); } catch (Exception ignored) {}
         }
 
         mediaSession = new MediaSessionCompat(this, "BunnyPlayerMediaSession");
@@ -361,6 +373,52 @@ public class MediaPlaybackService extends Service {
                 break;
         }
         return START_NOT_STICKY;
+    }
+
+    /**
+     * Renders the Bunny Player Logo scaled to ~47% visual height (58% square tile height)
+     * centered inside a wide 1024x512 dark-crimson radial gradient canvas so ears and glow
+     * are never cropped on Android Lock Screen or Notification media cards.
+     */
+    private Bitmap buildWideMediaArtwork(Bitmap source) {
+        final int canvasW = 1024;
+        final int canvasH = 512;
+        try {
+            Bitmap wide = Bitmap.createBitmap(canvasW, canvasH, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(wide);
+
+            Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
+            RadialGradient gradient = new RadialGradient(
+                canvasW / 2f,
+                canvasH / 2f,
+                canvasW * 0.52f,
+                new int[] { 0xFF5C0617, 0xFF200208, 0xFF060002 },
+                new float[] { 0.0f, 0.56f, 1.0f },
+                Shader.TileMode.CLAMP
+            );
+            bgPaint.setShader(gradient);
+            canvas.drawRect(0f, 0f, canvasW, canvasH, bgPaint);
+
+            if (source != null && !source.isRecycled() && source.getWidth() > 0 && source.getHeight() > 0) {
+                // Target ~58% of canvasH for the square artwork container so the inner Bunny logo (~81% height) sits at ~47% of 512px
+                float maxH = canvasH * 0.58f;
+                float maxW = canvasW * 0.42f;
+                float srcW = source.getWidth();
+                float srcH = source.getHeight();
+                float scale = Math.min(maxW / srcW, maxH / srcH);
+                float drawW = srcW * scale;
+                float drawH = srcH * scale;
+                float left = (canvasW - drawW) / 2f;
+                float top = (canvasH - drawH) / 2f;
+
+                Paint logoPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+                logoPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SCREEN));
+                canvas.drawBitmap(source, null, new RectF(left, top, left + drawW, top + drawH), logoPaint);
+            }
+            return wide;
+        } catch (Exception ignored) {
+            return source;
+        }
     }
 
     private void updateMetadata() {
@@ -1899,8 +1957,9 @@ public class MainActivity extends BridgeActivity implements MediaPlaybackService
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);
         runOnUiThread(() -> {
             if (this.bridge != null && this.bridge.getWebView() != null) {
-                String js = "window.dispatchEvent(new CustomEvent('pip-mode-change', { detail: "
-                    + (isInPictureInPictureMode ? "true" : "false") + " }));";
+                String flag = isInPictureInPictureMode ? "true" : "false";
+                String js = "try{document.body.classList.toggle('in-pip-mode'," + flag + ");}catch(e){}"
+                    + "window.dispatchEvent(new CustomEvent('pip-mode-change', { detail: " + flag + " }));";
                 this.bridge.getWebView().evaluateJavascript(js, null);
             }
         });
