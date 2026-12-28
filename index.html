@@ -1355,13 +1355,6 @@
     #bunnyAudioPlayerOverlay .ap-glass-pill:active{
       transform:scale(0.94);
     }
-    #bunnyAudioPlayerOverlay .ap-vis-bar{
-      width:3px;
-      border-radius:9999px;
-      background:linear-gradient(180deg,#ff6b85 0%,#FF1E42 60%,#8d001b 100%);
-      box-shadow:0 0 10px rgba(255,30,66,0.75);
-      transition:height 85ms ease-out;
-    }
     #bunnyAudioPlayerOverlay .ap-title-marquee.scrolling{
       display:inline-block;
       animation:apMarqueeScroll 8s linear infinite alternate;
@@ -2006,13 +1999,9 @@
       background:rgba(var(--accent-rgb),0.24)!important;
       border-color:var(--accent-primary)!important;
     }
-    #bunnyAudioPlayerOverlay .ap-vis-bar{
-      background:linear-gradient(180deg,var(--accent-soft) 0%,var(--accent-primary) 65%,rgba(var(--accent-rgb),0.4) 100%)!important;
-      box-shadow:0 0 10px rgba(var(--accent-rgb),0.75)!important;
-    }
     #bunnyAudioPlayerOverlay #apArtRing{
-      border-color:rgba(var(--accent-rgb),0.55)!important;
-      box-shadow:0 0 44px rgba(var(--accent-rgb),0.45)!important;
+      border-color:rgba(var(--accent-rgb),0.72)!important;
+      box-shadow:0 0 38px rgba(var(--accent-rgb),0.50),inset 0 0 22px rgba(var(--accent-rgb),0.22)!important;
     }
     #bunnyAudioPlayerOverlay #apBackBtn,
     #bunnyAudioPlayerOverlay #apQueueEqBtn,
@@ -2102,6 +2091,8 @@
     body.theme-light #playlistPickerModal > div,
     body.theme-light #playlistNameModal > div,
     body.theme-light #appLockPinModal > div,
+    body.theme-light #appLockRecoverySetupModal > div,
+    body.theme-light #appLockForgotModal > div,
     body.theme-light #apQueueSheetPanel,
     body.theme-light #apBoostSheetPanel,
     body.theme-light #apEqSheetPanel,
@@ -2151,6 +2142,8 @@
     body.theme-dark #playlistPickerModal > div,
     body.theme-dark #playlistNameModal > div,
     body.theme-dark #appLockPinModal > div,
+    body.theme-dark #appLockRecoverySetupModal > div,
+    body.theme-dark #appLockForgotModal > div,
     body.theme-dark #apQueueSheetPanel,
     body.theme-dark #apBoostSheetPanel,
     body.theme-dark #apEqSheetPanel,
@@ -2173,14 +2166,14 @@
     }
 
     /* Unified translucent inner sub-surfaces (zero solid opaque boxes) */
-    body.theme-light :is(#settingsSheet,#sleepTimerModal,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#iosInstallModal,#dirPermissionModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#apQueueSheetPanel,#apBoostSheetPanel,#apEqSheetPanel,#apSleepSheetPanel,#apSleepSheetBackdrop) :is(.bg-\[\#101010\],.bg-\[\#111111\],.bg-\[\#121212\],.bg-\[\#131313\],.bg-\[\#141414\],.bg-\[\#151515\],.bg-\[\#161616\],.bg-\[\#181818\],.bg-\[\#1a1a1a\],.bg-\[\#1c1c1c\],.bg-\[\#1e1e1e\],.bg-\[\#1e1e24\],.bg-\[\#222222\],.bg-\[\#090b0e\],.bg-\[\#06070a\],.bg-black\/40,.bg-black\/50,.bg-white\/5,.bg-white\/10,.bg-neutral-900\/90){
+    body.theme-light :is(#settingsSheet,#sleepTimerModal,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#iosInstallModal,#dirPermissionModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#appLockRecoverySetupModal,#appLockForgotModal,#apQueueSheetPanel,#apBoostSheetPanel,#apEqSheetPanel,#apSleepSheetPanel,#apSleepSheetBackdrop) :is(.bg-\[\#101010\],.bg-\[\#111111\],.bg-\[\#121212\],.bg-\[\#131313\],.bg-\[\#141414\],.bg-\[\#151515\],.bg-\[\#161616\],.bg-\[\#181818\],.bg-\[\#1a1a1a\],.bg-\[\#1c1c1c\],.bg-\[\#1e1e1e\],.bg-\[\#1e1e24\],.bg-\[\#222222\],.bg-\[\#090b0e\],.bg-\[\#06070a\],.bg-black\/40,.bg-black\/50,.bg-white\/5,.bg-white\/10,.bg-neutral-900\/90){
       background-color:rgba(255,255,255,0.46)!important;
       border-color:rgba(var(--accent-rgb),0.24)!important;
       backdrop-filter:blur(12px);
       -webkit-backdrop-filter:blur(12px);
       color:#0f172a!important;
     }
-    body.theme-dark :is(#settingsSheet,#sleepTimerModal,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#iosInstallModal,#dirPermissionModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#apQueueSheetPanel,#apBoostSheetPanel,#apEqSheetPanel,#apSleepSheetPanel,#apSleepSheetBackdrop) :is(.bg-\[\#101010\],.bg-\[\#111111\],.bg-\[\#121212\],.bg-\[\#131313\],.bg-\[\#141414\],.bg-\[\#151515\],.bg-\[\#161616\],.bg-\[\#181818\],.bg-\[\#1a1a1a\],.bg-\[\#1c1c1c\],.bg-\[\#1e1e1e\],.bg-\[\#1e1e24\],.bg-\[\#222222\],.bg-\[\#090b0e\],.bg-\[\#06070a\],.bg-black\/40,.bg-black\/50,.bg-white\/5,.bg-white\/10,.bg-neutral-900\/90){
+    body.theme-dark :is(#settingsSheet,#sleepTimerModal,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#iosInstallModal,#dirPermissionModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#appLockRecoverySetupModal,#appLockForgotModal,#apQueueSheetPanel,#apBoostSheetPanel,#apEqSheetPanel,#apSleepSheetPanel,#apSleepSheetBackdrop) :is(.bg-\[\#101010\],.bg-\[\#111111\],.bg-\[\#121212\],.bg-\[\#131313\],.bg-\[\#141414\],.bg-\[\#151515\],.bg-\[\#161616\],.bg-\[\#181818\],.bg-\[\#1a1a1a\],.bg-\[\#1c1c1c\],.bg-\[\#1e1e1e\],.bg-\[\#1e1e24\],.bg-\[\#222222\],.bg-\[\#090b0e\],.bg-\[\#06070a\],.bg-black\/40,.bg-black\/50,.bg-white\/5,.bg-white\/10,.bg-neutral-900\/90){
       background-color:rgba(255,255,255,0.06)!important;
       border-color:rgba(var(--accent-rgb),0.26)!important;
       backdrop-filter:blur(12px);
@@ -2188,16 +2181,16 @@
       color:#f8fafc!important;
     }
     /* High-contrast Light Mode text inside ALL modals & sheets */
-    body.theme-light :is(#settingsSheet,#sleepTimerModal,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#iosInstallModal,#dirPermissionModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#apQueueSheetPanel,#apBoostSheetPanel,#apEqSheetPanel,#apSleepSheetPanel,#apSleepSheetBackdrop,#otaUpdateBanner) :is(h2,h3,h4,.text-white,.text-gray-100,.text-gray-200,.text-rose-100,.text-rose-200\/80){
+    body.theme-light :is(#settingsSheet,#sleepTimerModal,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#iosInstallModal,#dirPermissionModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#appLockRecoverySetupModal,#appLockForgotModal,#apQueueSheetPanel,#apBoostSheetPanel,#apEqSheetPanel,#apSleepSheetPanel,#apSleepSheetBackdrop,#otaUpdateBanner) :is(h2,h3,h4,.text-white,.text-gray-100,.text-gray-200,.text-rose-100,.text-rose-200\/80){
       color:#0f172a!important;
     }
-    body.theme-light :is(#settingsSheet,#sleepTimerModal,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#iosInstallModal,#dirPermissionModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#apQueueSheetPanel,#apBoostSheetPanel,#apEqSheetPanel,#apSleepSheetPanel,#apSleepSheetBackdrop,#otaUpdateBanner) :is(.text-gray-300,.text-gray-400,.text-gray-500){
+    body.theme-light :is(#settingsSheet,#sleepTimerModal,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#iosInstallModal,#dirPermissionModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#appLockRecoverySetupModal,#appLockForgotModal,#apQueueSheetPanel,#apBoostSheetPanel,#apEqSheetPanel,#apSleepSheetPanel,#apSleepSheetBackdrop,#otaUpdateBanner) :is(.text-gray-300,.text-gray-400,.text-gray-500){
       color:#334155!important;
     }
-    body.theme-light :is(#settingsSheet,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#apQueueSheetPanel,#apBoostSheetPanel,#apEqSheetPanel,#apSleepSheetPanel) :is(.border-\[\#222222\],.border-\[\#242424\],.border-\[\#252525\],.border-\[\#262626\],.border-\[\#2a2a2a\],.border-white\/10,.border-white\/15){
+    body.theme-light :is(#settingsSheet,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#appLockRecoverySetupModal,#appLockForgotModal,#apQueueSheetPanel,#apBoostSheetPanel,#apEqSheetPanel,#apSleepSheetPanel) :is(.border-\[\#222222\],.border-\[\#242424\],.border-\[\#252525\],.border-\[\#262626\],.border-\[\#2a2a2a\],.border-white\/10,.border-white\/15){
       border-color:rgba(var(--accent-rgb),0.20)!important;
     }
-    body.theme-dark :is(#settingsSheet,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#apQueueSheetPanel,#apBoostSheetPanel,#apEqSheetPanel,#apSleepSheetPanel) :is(.border-\[\#222222\],.border-\[\#242424\],.border-\[\#252525\],.border-\[\#262626\],.border-\[\#2a2a2a\],.border-white\/10,.border-white\/15){
+    body.theme-dark :is(#settingsSheet,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#appLockRecoverySetupModal,#appLockForgotModal,#apQueueSheetPanel,#apBoostSheetPanel,#apEqSheetPanel,#apSleepSheetPanel) :is(.border-\[\#222222\],.border-\[\#242424\],.border-\[\#252525\],.border-\[\#262626\],.border-\[\#2a2a2a\],.border-white\/10,.border-white\/15){
       border-color:rgba(var(--accent-rgb),0.24)!important;
     }
     /* Adaptive glass pill controls inside Settings & Audio Player Sheets */
@@ -2256,16 +2249,34 @@
     body.theme-light #mediaTypeDropdownMenu button:hover{
       background-color:rgba(var(--accent-rgb),0.16)!important;
     }
-    /* Keep inputs crisp and legible inside Light Mode modals */
-    body.theme-light :is(#playlistNameInput,#playlistQuickCreateInput,#settingsSheet input[type="text"],#settingsSheet input[type="number"],#settingsSheet select){
-      background-color:rgba(255,255,255,0.72)!important;
-      border-color:rgba(var(--accent-rgb),0.32)!important;
+    /* Keep inputs crisp and legible inside Light & Dark Mode modals */
+    body.theme-light :is(#playlistNameInput,#playlistQuickCreateInput,#settingsSheet input[type="text"],#settingsSheet input[type="number"],#settingsSheet select,#appLockRecoverySetupModal input,#appLockRecoverySetupModal select,#appLockForgotModal input){
+      background-color:rgba(255,255,255,0.82)!important;
+      border-color:rgba(var(--accent-rgb),0.34)!important;
       color:#0f172a!important;
     }
-    body.theme-dark :is(#playlistNameInput,#playlistQuickCreateInput,#settingsSheet input[type="text"],#settingsSheet input[type="number"],#settingsSheet select){
+    body.theme-dark :is(#playlistNameInput,#playlistQuickCreateInput,#settingsSheet input[type="text"],#settingsSheet input[type="number"],#settingsSheet select,#appLockRecoverySetupModal input,#appLockRecoverySetupModal select,#appLockForgotModal input){
       background-color:rgba(255,255,255,0.08)!important;
-      border-color:rgba(var(--accent-rgb),0.34)!important;
+      border-color:rgba(var(--accent-rgb),0.36)!important;
       color:#f8fafc!important;
+    }
+    body.theme-light #settingsSheet #appLockRecoveryBtn{
+      color:var(--accent-on-light)!important;
+    }
+    body.theme-dark #settingsSheet #appLockRecoveryBtn{
+      color:var(--accent-on-dark)!important;
+    }
+    body.theme-light #bunnyAppLockOverlay #appLockForgotBtn{
+      color:#9f1239!important;
+    }
+    body.theme-dark #bunnyAppLockOverlay #appLockForgotBtn{
+      color:#fda4af!important;
+    }
+    .rec-tab-active{
+      background-color:var(--accent-primary)!important;
+      border-color:var(--accent-primary)!important;
+      color:var(--accent-on-solid,#ffffff)!important;
+      box-shadow:0 0 12px rgba(var(--accent-rgb),0.40);
     }
     /* Preserve Bunny Player brand logo badge solid dark backdrop inside modals */
     body.theme-light #settingsSheet .bunny-brand-logo-box,
@@ -2946,7 +2957,7 @@
                       <span class="block relative w-9 h-5 bg-[#2a2a2a] rounded-full peer peer-checked:bg-[#FF1E42] transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:shadow-sm after:transition-transform peer-checked:after:translate-x-4"></span>
                     </label>
                   </div>
-                  <div class="pt-1">
+                  <div class="pt-1 grid grid-cols-2 gap-2">
                     <button id="appLockSetPinBtn" type="button" class="settings-glass-pill w-full py-2 px-3 rounded-lg font-bold text-[11px] flex items-center justify-center space-x-1.5 active:scale-95 transition">
                       <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                         <circle cx="7.5" cy="15.5" r="5.5"/>
@@ -2955,6 +2966,17 @@
                       </svg>
                       <span id="appLockSetPinLabel">Set 4-Digit PIN</span>
                     </button>
+                    <button id="appLockRecoveryBtn" type="button" class="settings-glass-pill w-full py-2 px-3 rounded-lg font-bold text-[11px] flex items-center justify-center space-x-1.5 active:scale-95 transition">
+                      <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="m9 12 2 2 4-4"/>
+                      </svg>
+                      <span id="appLockRecoveryBtnLabel">PIN Recovery</span>
+                    </button>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 pt-0.5 border-t border-white/10">
+                    <span class="text-[10px] text-gray-400 font-semibold">Recovery Option</span>
+                    <span id="appLockRecoveryStatusText" class="text-[10px] text-gray-400 font-medium truncate text-right">Not configured</span>
                   </div>
                 </div>
 
@@ -4484,6 +4506,150 @@
   </div>
 
   <!-- ================================================== -->
+  <!-- APP LOCK PIN RECOVERY SETUP MODAL                  -->
+  <!-- ================================================== -->
+  <div id="appLockRecoverySetupModal" class="hidden fixed inset-0 z-[10070] bg-black/75 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-[94vw] max-w-sm bg-[#141418]/95 border border-[#FF1E42]/45 rounded-3xl p-5 shadow-2xl space-y-3.5 my-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="text-sm font-black text-white">App Lock PIN Recovery</h3>
+          <p class="text-[11px] text-gray-400 mt-0.5">Stored securely with salted PBKDF2-SHA256 hashing on this device.</p>
+        </div>
+        <button id="recSetupCloseBtn" type="button" aria-label="Close" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-gray-300 flex items-center justify-center text-xs shrink-0 transition">✕</button>
+      </div>
+
+      <!-- Optional Current PIN Verification Gate -->
+      <div id="recSetupAuthGate" class="hidden space-y-3 pt-1">
+        <p class="text-[11px] text-gray-300 font-semibold">Enter your current 4-digit PIN to update recovery settings.</p>
+        <input id="recAuthCurrentPinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" class="w-full px-3.5 py-2.5 rounded-xl border text-center text-lg font-black tracking-[0.6em] focus:outline-none focus:border-[#FF1E42]" />
+        <p id="recAuthErrorText" class="hidden text-[11px] font-bold text-[#FF4D6D] text-center"></p>
+        <button id="recAuthVerifyBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#FF1E42] hover:bg-[#e01839] text-white text-xs font-black active:scale-95 transition">Verify Current PIN</button>
+      </div>
+
+      <!-- Main Recovery Config Body -->
+      <div id="recSetupMainBody" class="space-y-3">
+        <!-- Method Switcher -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-black/40 border border-white/10">
+          <button id="recTabQuestionBtn" type="button" class="rec-tab-active py-1.5 rounded-lg text-[11px] font-bold border border-transparent transition">Security Question</button>
+          <button id="recTabEmailBtn" type="button" class="py-1.5 rounded-lg text-[11px] font-bold border border-transparent text-gray-300 transition">Email + Code</button>
+        </div>
+
+        <!-- TAB A: Security Question -->
+        <div id="recPaneQuestion" class="space-y-2.5">
+          <div class="space-y-1">
+            <label for="recQuestionSelect" class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Security Question</label>
+            <select id="recQuestionSelect" class="w-full px-3 py-2 rounded-xl border text-xs font-semibold focus:outline-none focus:border-[#FF1E42]">
+              <option value="What was the name of your first pet?">What was the name of your first pet?</option>
+              <option value="In which city were you born?">In which city were you born?</option>
+              <option value="What is the name of your first school?">What is the name of your first school?</option>
+              <option value="What is your favorite movie of all time?">What is your favorite movie of all time?</option>
+              <option value="__custom__">Write my own question…</option>
+            </select>
+          </div>
+          <div id="recCustomQuestionWrap" class="hidden space-y-1">
+            <label for="recCustomQuestionInput" class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Custom Question</label>
+            <input id="recCustomQuestionInput" type="text" maxlength="120" autocomplete="off" placeholder="e.g. Favorite childhood street?" class="w-full px-3 py-2 rounded-xl border text-xs focus:outline-none focus:border-[#FF1E42]" />
+          </div>
+          <div class="space-y-1">
+            <label for="recAnswerInput" class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Secret Answer</label>
+            <div class="relative">
+              <input id="recAnswerInput" type="password" maxlength="80" autocomplete="new-password" placeholder="At least 3 characters" class="w-full px-3 pr-10 py-2 rounded-xl border text-xs focus:outline-none focus:border-[#FF1E42]" />
+              <button id="recToggleAnswerVisBtn" type="button" aria-label="Show or hide answer" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#FF4D6D]">Show</button>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <label for="recAnswerConfirmInput" class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Confirm Answer</label>
+            <input id="recAnswerConfirmInput" type="password" maxlength="80" autocomplete="new-password" placeholder="Re-enter your answer" class="w-full px-3 py-2 rounded-xl border text-xs focus:outline-none focus:border-[#FF1E42]" />
+          </div>
+          <p id="recQuestionStatus" class="text-[10px] text-gray-400"></p>
+          <div class="flex items-center gap-2 pt-0.5">
+            <button id="recSaveQuestionBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-[#FF1E42] hover:bg-[#e01839] text-white text-xs font-black active:scale-95 transition">Save Question</button>
+            <button id="recRemoveQuestionBtn" type="button" class="hidden px-3 py-2.5 rounded-xl bg-white/10 hover:bg-red-500/20 border border-white/15 text-[11px] font-bold text-[#FF4D6D] active:scale-95 transition">Remove</button>
+          </div>
+        </div>
+
+        <!-- TAB B: Recovery Email + Offline Backup Code -->
+        <div id="recPaneEmail" class="hidden space-y-2.5">
+          <div class="space-y-1">
+            <label for="recEmailInput" class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Recovery Email Address</label>
+            <input id="recEmailInput" type="email" maxlength="120" autocomplete="email" placeholder="you@example.com" class="w-full px-3 py-2 rounded-xl border text-xs focus:outline-none focus:border-[#FF1E42]" />
+          </div>
+          <p class="text-[10px] text-gray-400 leading-relaxed">For offline privacy, Bunny Player creates a unique Recovery Code paired with your email. Both are required to reset your PIN.</p>
+
+          <div id="recGeneratedCodeBox" class="hidden rounded-2xl border border-[#FF1E42]/45 bg-black/40 p-3 space-y-2 text-center">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-[#FF4D6D]">Save Your One-Time Recovery Code</p>
+            <p id="recGeneratedCodeText" class="text-base font-mono font-black tracking-widest text-white select-all"></p>
+            <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+              <button id="recCopyCodeBtn" type="button" class="py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[10px] font-bold text-white active:scale-95 transition">Copy Code</button>
+              <a id="recMailtoDraftLink" href="#" class="py-1.5 rounded-lg bg-[#FF1E42]/20 hover:bg-[#FF1E42]/30 border border-[#FF1E42]/50 text-[10px] font-bold text-[#FF4D6D] flex items-center justify-center active:scale-95 transition">Email Draft</a>
+            </div>
+          </div>
+
+          <p id="recEmailStatus" class="text-[10px] text-gray-400"></p>
+          <div class="flex items-center gap-2 pt-0.5">
+            <button id="recSaveEmailBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-[#FF1E42] hover:bg-[#e01839] text-white text-xs font-black active:scale-95 transition">Save &amp; Generate Code</button>
+            <button id="recRemoveEmailBtn" type="button" class="hidden px-3 py-2.5 rounded-xl bg-white/10 hover:bg-red-500/20 border border-white/15 text-[11px] font-bold text-[#FF4D6D] active:scale-95 transition">Remove</button>
+          </div>
+        </div>
+
+        <p id="recSetupFeedback" class="hidden text-[11px] font-bold text-center px-2 py-1.5 rounded-xl"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================== -->
+  <!-- APP LOCK "FORGOT PIN?" RECOVERY UNLOCK MODAL       -->
+  <!-- ================================================== -->
+  <div id="appLockForgotModal" class="hidden fixed inset-0 z-[10070] bg-black/80 backdrop-blur-xl flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-[94vw] max-w-sm bg-[#141418]/95 border border-[#FF1E42]/45 rounded-3xl p-5 shadow-2xl space-y-3.5 my-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="text-sm font-black text-white">Recover App Lock PIN</h3>
+          <p class="text-[11px] text-gray-400 mt-0.5">Verify your identity to unlock and set a new 4-digit PIN.</p>
+        </div>
+        <button id="forgotModalCloseBtn" type="button" aria-label="Close" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-gray-300 flex items-center justify-center text-xs shrink-0 transition">✕</button>
+      </div>
+
+      <div id="forgotNoMethodBox" class="hidden rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3 text-[11px] text-amber-200 leading-relaxed">
+        No recovery method is configured yet. After unlocking, set one up in <strong>Settings → General → App Lock → PIN Recovery</strong>.
+      </div>
+
+      <div id="forgotMethodsBody" class="hidden space-y-3">
+        <div id="forgotMethodTabs" class="hidden grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-black/40 border border-white/10">
+          <button id="forgotTabQuestionBtn" type="button" class="rec-tab-active py-1.5 rounded-lg text-[11px] font-bold border border-transparent transition">Security Question</button>
+          <button id="forgotTabEmailBtn" type="button" class="py-1.5 rounded-lg text-[11px] font-bold border border-transparent text-gray-300 transition">Email + Code</button>
+        </div>
+
+        <!-- Question Verify -->
+        <div id="forgotPaneQuestion" class="hidden space-y-2.5">
+          <div class="rounded-xl bg-white/5 border border-white/10 px-3 py-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">Your Question</span>
+            <p id="forgotQuestionText" class="text-xs font-bold text-white mt-0.5"></p>
+          </div>
+          <div class="relative">
+            <input id="forgotAnswerInput" type="password" maxlength="80" autocomplete="off" placeholder="Enter your secret answer" class="w-full px-3 pr-12 py-2.5 rounded-xl border text-xs focus:outline-none focus:border-[#FF1E42]" />
+            <button id="forgotToggleAnswerVisBtn" type="button" aria-label="Show or hide answer" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#FF4D6D]">Show</button>
+          </div>
+          <button id="forgotVerifyQuestionBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#FF1E42] hover:bg-[#e01839] text-white text-xs font-black active:scale-95 transition">Verify &amp; Reset PIN</button>
+        </div>
+
+        <!-- Email + Recovery Code Verify -->
+        <div id="forgotPaneEmail" class="hidden space-y-2.5">
+          <div class="rounded-xl bg-white/5 border border-white/10 px-3 py-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">Registered Email Hint</span>
+            <p id="forgotEmailHintText" class="text-xs font-mono font-bold text-white mt-0.5"></p>
+          </div>
+          <input id="forgotEmailInput" type="email" maxlength="120" autocomplete="off" placeholder="Enter full recovery email" class="w-full px-3 py-2.5 rounded-xl border text-xs focus:outline-none focus:border-[#FF1E42]" />
+          <input id="forgotCodeInput" type="text" maxlength="16" autocomplete="off" placeholder="Recovery code (e.g. BP-XXXX-XXXX)" class="w-full px-3 py-2.5 rounded-xl border text-xs font-mono uppercase tracking-wider focus:outline-none focus:border-[#FF1E42]" />
+          <button id="forgotVerifyEmailBtn" type="button" class="w-full py-2.5 rounded-xl bg-[#FF1E42] hover:bg-[#e01839] text-white text-xs font-black active:scale-95 transition">Verify &amp; Reset PIN</button>
+        </div>
+      </div>
+
+      <p id="forgotFeedback" class="hidden text-[11px] font-bold text-center text-[#FF4D6D]"></p>
+    </div>
+  </div>
+
+  <!-- ================================================== -->
   <!-- CUSTOM FULL-SCREEN BUNNY APP LOCK OVERLAY          -->
   <!-- ================================================== -->
   <div id="bunnyAppLockOverlay" class="hidden fixed inset-0 z-[10050] flex items-center justify-center p-4 overflow-hidden">
@@ -4526,6 +4692,8 @@
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"/><path d="m18 9-6 6"/><path d="m12 9 6 6"/></svg>
         </button>
       </div>
+
+      <button id="appLockForgotBtn" type="button" class="text-[11px] font-bold text-rose-300 hover:text-white underline underline-offset-4 decoration-[#FF1E42]/60 pt-0.5 active:scale-95 transition">Forgot PIN?</button>
     </div>
   </div>
 
@@ -4574,20 +4742,21 @@
         </button>
       </div>
 
-      <!-- Center Hero Artwork / Glowing Bunny Player Logo & Live Visualizer Bars -->
+      <!-- Center Hero Circular Disc / Glowing Bunny Player Logo & Flowing Mesh Wave Ring -->
       <div class="relative z-10 flex-1 flex flex-col items-center justify-center px-6 pb-8 min-h-0">
-        <div class="relative w-44 h-44 sm:w-56 sm:h-56 flex items-center justify-center">
-          <div class="absolute inset-1 rounded-full bg-[#FF1E42]/28 blur-2xl animate-pulse pointer-events-none"></div>
-          <div id="apArtRing" class="bunny-brand-logo-box relative w-full h-full rounded-3xl border-2 border-[#FF1E42]/65 shadow-[0_0_45px_rgba(255,30,66,0.52)] overflow-hidden bg-[#090909] flex items-center justify-center">
-            <img id="apAlbumArtImg" alt="Album artwork" class="hidden w-full h-full object-cover" />
-            <div id="apDefaultEmblem" class="w-full h-full flex items-center justify-center bg-[#090909] p-3">
-              <img src="/assets/aistudio/IMG-20261226-WA0004_85e00627.jpg" alt="Bunny Player" class="w-full h-full object-contain rounded-2xl bg-[#090909] drop-shadow-[0_0_18px_rgba(255,30,66,0.65)]" />
+        <div class="relative w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center">
+          <!-- Soft ambient crimson/accent glow -->
+          <div id="apWaveGlowHalo" class="absolute inset-8 rounded-full bg-[#FF1E42]/24 blur-3xl pointer-events-none transition-opacity duration-500"></div>
+          <!-- 60fps Circular Multi-Line Mesh Wave Ring Canvas -->
+          <canvas id="apMeshWaveCanvas" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
+          <!-- Sleek Circular Artwork / Bunny Logo Disc -->
+          <div id="apArtRing" class="bunny-brand-logo-box relative z-10 w-44 h-44 sm:w-48 sm:h-48 rounded-full border-2 border-[#FF1E42]/75 shadow-[0_0_40px_rgba(255,30,66,0.55)] overflow-hidden bg-[#090909] flex items-center justify-center">
+            <img id="apAlbumArtImg" alt="Album artwork" class="hidden w-full h-full rounded-full object-cover" />
+            <div id="apDefaultEmblem" class="w-full h-full rounded-full flex items-center justify-center bg-[#090909] p-3.5" style="background:radial-gradient(circle at center,#2b040c 0%,#0b0103 70%,#060002 100%);">
+              <img src="/assets/aistudio/IMG-20261226-WA0004_85e00627.jpg" alt="Bunny Player" class="w-full h-full object-contain rounded-full drop-shadow-[0_0_16px_rgba(255,30,66,0.72)]" />
             </div>
           </div>
         </div>
-
-        <!-- 24-Bar Neon Red Spectrum Visualizer -->
-        <div id="apVisualizerBars" class="mt-4 flex items-end justify-center gap-1 h-9 px-4"></div>
       </div>
     </div>
 
@@ -5324,7 +5493,7 @@
       const ext = (getFileExtension(item.name) || (item.name && item.name.includes('.') ? item.name.split('.').pop() : '') || '').toUpperCase();
       const badgeText = isHistory ? `${item.progress}%` : (ext || (isAudio ? 'AUD' : 'VID'));
       const badgeColor = isHistory ? 'text-[#ff0022] border-[#ff0022]/40' : 'text-white border-white/20';
-      const showBottomBadge = !isGridTile || isHistory;
+      const showBottomBadge = isHistory;
 
       if (isAudio) {
         const audioArt = item.artworkUrl || cachedThumb || '';
@@ -5396,7 +5565,7 @@
         const ext = (getFileExtension(item.name) || (item.name && item.name.includes('.') ? item.name.split('.').pop() : '') || '').toUpperCase();
         const badgeText = isHistory ? `${item.progress}%` : (ext || 'VID');
         const badgeColor = isHistory ? 'text-[#ff0022] border-[#ff0022]/30' : 'text-gray-200 border-white/15';
-        const showBottomBadge = !isGridTile || isHistory;
+        const showBottomBadge = isHistory;
         container.innerHTML = `
           <img src="${thumb}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover opacity-0 transition-opacity duration-200" onload="this.classList.remove('opacity-0')" loading="lazy" decoding="async" />
           ${showCenterPlay ? `
@@ -6046,6 +6215,8 @@
     let eqBandNodes = [];
     let trebleFilter = null;
     let compressor = null;
+    let audioAnalyser = null;
+    let audioFreqData = null;
     const EQ_BAND_FREQS = [60, 230, 910, 3600, 14000];
     const EQ_PRESET_GAINS = {
       standard: [0, 0, 0, 0, 0],
@@ -6084,7 +6255,12 @@
         }
         eqBandNodes[eqBandNodes.length - 1].connect(gainNode);
         gainNode.connect(compressor);
-        compressor.connect(audioCtx.destination);
+        audioAnalyser = audioCtx.createAnalyser();
+        audioAnalyser.fftSize = 128;
+        audioAnalyser.smoothingTimeConstant = 0.82;
+        audioFreqData = new Uint8Array(audioAnalyser.frequencyBinCount);
+        compressor.connect(audioAnalyser);
+        audioAnalyser.connect(audioCtx.destination);
       } catch (err) {
         console.warn('Web Audio node warning:', err);
       }
@@ -13777,6 +13953,16 @@
           plPickEl.classList.add('hidden');
           return;
         }
+        const forgotEl = document.getElementById('appLockForgotModal');
+        if (forgotEl && !forgotEl.classList.contains('hidden')) {
+          forgotEl.classList.add('hidden');
+          return;
+        }
+        const recSetupEl = document.getElementById('appLockRecoverySetupModal');
+        if (recSetupEl && !recSetupEl.classList.contains('hidden')) {
+          recSetupEl.classList.add('hidden');
+          return;
+        }
         const pinSetupEl = document.getElementById('appLockPinModal');
         if (pinSetupEl && !pinSetupEl.classList.contains('hidden')) {
           pinSetupEl.classList.add('hidden');
@@ -14030,15 +14216,23 @@
       setTimeout(dismiss, 2500);
     })();
     // ==============================================================
-    // UPGRADE 2: CUSTOM BUNNY APP LOCK (4-DIGIT PIN ONLY)
+    // UPGRADE 2: CUSTOM BUNNY APP LOCK (4-DIGIT PIN + SECURE RECOVERY)
     // ==============================================================
     const APP_LOCK_ENABLED_KEY = 'bunny_app_lock_enabled';
-    const APP_LOCK_PIN_KEY = 'bunny_app_lock_pin';
+    const APP_LOCK_PIN_KEY = 'bunny_app_lock_pin'; // legacy plaintext key (auto-migrated & removed)
+    const APP_LOCK_PIN_HASH_KEY = 'bunny_app_lock_pin_hash';
+    const APP_LOCK_RECOVERY_KEY = 'bunny_app_lock_recovery';
+    const APP_LOCK_GUARD_KEY = 'bunny_app_lock_guard';
+    const APP_LOCK_PBKDF2_ITERS = 100000;
+    const APP_LOCK_MAX_ATTEMPTS = 5;
 
     const appLockToggle = document.getElementById('appLockToggle');
     const appLockStatusText = document.getElementById('appLockStatusText');
     const appLockSetPinBtn = document.getElementById('appLockSetPinBtn');
     const appLockSetPinLabel = document.getElementById('appLockSetPinLabel');
+    const appLockRecoveryBtn = document.getElementById('appLockRecoveryBtn');
+    const appLockRecoveryStatusText = document.getElementById('appLockRecoveryStatusText');
+    const appLockForgotBtn = document.getElementById('appLockForgotBtn');
     const bunnyAppLockOverlay = document.getElementById('bunnyAppLockOverlay');
     const appLockMessage = document.getElementById('appLockMessage');
     const appLockPinDots = document.getElementById('appLockPinDots');
@@ -14051,18 +14245,283 @@
     const pinSetupCancelBtn = document.getElementById('pinSetupCancelBtn');
     const pinSetupBackBtn = document.getElementById('pinSetupBackBtn');
 
+    // Recovery Setup Modal Elements
+    const appLockRecoverySetupModal = document.getElementById('appLockRecoverySetupModal');
+    const recSetupCloseBtn = document.getElementById('recSetupCloseBtn');
+    const recSetupAuthGate = document.getElementById('recSetupAuthGate');
+    const recAuthCurrentPinInput = document.getElementById('recAuthCurrentPinInput');
+    const recAuthErrorText = document.getElementById('recAuthErrorText');
+    const recAuthVerifyBtn = document.getElementById('recAuthVerifyBtn');
+    const recSetupMainBody = document.getElementById('recSetupMainBody');
+    const recTabQuestionBtn = document.getElementById('recTabQuestionBtn');
+    const recTabEmailBtn = document.getElementById('recTabEmailBtn');
+    const recPaneQuestion = document.getElementById('recPaneQuestion');
+    const recPaneEmail = document.getElementById('recPaneEmail');
+    const recQuestionSelect = document.getElementById('recQuestionSelect');
+    const recCustomQuestionWrap = document.getElementById('recCustomQuestionWrap');
+    const recCustomQuestionInput = document.getElementById('recCustomQuestionInput');
+    const recAnswerInput = document.getElementById('recAnswerInput');
+    const recToggleAnswerVisBtn = document.getElementById('recToggleAnswerVisBtn');
+    const recAnswerConfirmInput = document.getElementById('recAnswerConfirmInput');
+    const recQuestionStatus = document.getElementById('recQuestionStatus');
+    const recSaveQuestionBtn = document.getElementById('recSaveQuestionBtn');
+    const recRemoveQuestionBtn = document.getElementById('recRemoveQuestionBtn');
+    const recEmailInput = document.getElementById('recEmailInput');
+    const recGeneratedCodeBox = document.getElementById('recGeneratedCodeBox');
+    const recGeneratedCodeText = document.getElementById('recGeneratedCodeText');
+    const recCopyCodeBtn = document.getElementById('recCopyCodeBtn');
+    const recMailtoDraftLink = document.getElementById('recMailtoDraftLink');
+    const recEmailStatus = document.getElementById('recEmailStatus');
+    const recSaveEmailBtn = document.getElementById('recSaveEmailBtn');
+    const recRemoveEmailBtn = document.getElementById('recRemoveEmailBtn');
+    const recSetupFeedback = document.getElementById('recSetupFeedback');
+
+    // Forgot PIN Modal Elements
+    const appLockForgotModal = document.getElementById('appLockForgotModal');
+    const forgotModalCloseBtn = document.getElementById('forgotModalCloseBtn');
+    const forgotNoMethodBox = document.getElementById('forgotNoMethodBox');
+    const forgotMethodsBody = document.getElementById('forgotMethodsBody');
+    const forgotMethodTabs = document.getElementById('forgotMethodTabs');
+    const forgotTabQuestionBtn = document.getElementById('forgotTabQuestionBtn');
+    const forgotTabEmailBtn = document.getElementById('forgotTabEmailBtn');
+    const forgotPaneQuestion = document.getElementById('forgotPaneQuestion');
+    const forgotPaneEmail = document.getElementById('forgotPaneEmail');
+    const forgotQuestionText = document.getElementById('forgotQuestionText');
+    const forgotAnswerInput = document.getElementById('forgotAnswerInput');
+    const forgotToggleAnswerVisBtn = document.getElementById('forgotToggleAnswerVisBtn');
+    const forgotVerifyQuestionBtn = document.getElementById('forgotVerifyQuestionBtn');
+    const forgotEmailHintText = document.getElementById('forgotEmailHintText');
+    const forgotEmailInput = document.getElementById('forgotEmailInput');
+    const forgotCodeInput = document.getElementById('forgotCodeInput');
+    const forgotVerifyEmailBtn = document.getElementById('forgotVerifyEmailBtn');
+    const forgotFeedback = document.getElementById('forgotFeedback');
+
     let appLockEnteredPin = '';
+    let appLockVerifying = false;
     let appLockHiddenAt = 0;
     let pinSetupStep = 'enter'; // 'enter' | 'confirm'
     let pinSetupFirst = '';
     let pinSetupCurrent = '';
     let pinSetupEnableAfter = false;
+    let pinSetupTitleOverride = '';
+    let appLockLockoutTimer = null;
+    let recSetupAuthorized = false;
 
-    function getAppLockPin() {
-      try { return localStorage.getItem(APP_LOCK_PIN_KEY) || ''; } catch (_) { return ''; }
+    // Web Crypto PBKDF2-SHA256 helpers (salted 16-byte random salt, constant-time compare)
+    function bytesToBase64(bytes) {
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+    function base64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+    function timingSafeEqualBytes(a, b) {
+      if (!a || !b || a.length !== b.length) return false;
+      let diff = 0;
+      for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+      return diff === 0;
+    }
+    async function hashSecretValue(secret, existingSaltB64 = null, iterations = APP_LOCK_PBKDF2_ITERS) {
+      if (!window.crypto || !window.crypto.subtle) {
+        throw new Error('Secure cryptography is unavailable in this browser context.');
+      }
+      const salt = existingSaltB64 ? base64ToBytes(existingSaltB64) : window.crypto.getRandomValues(new Uint8Array(16));
+      const enc = new TextEncoder();
+      const baseKey = await window.crypto.subtle.importKey('raw', enc.encode(String(secret)), 'PBKDF2', false, ['deriveBits']);
+      const bits = await window.crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, baseKey, 256);
+      return {
+        algo: 'PBKDF2-SHA256',
+        iters: iterations,
+        salt: bytesToBase64(salt),
+        hash: bytesToBase64(new Uint8Array(bits))
+      };
+    }
+    async function verifySecretHash(secret, record) {
+      if (!record || !record.salt || !record.hash) return false;
+      try {
+        const computed = await hashSecretValue(secret, record.salt, Number(record.iters) || APP_LOCK_PBKDF2_ITERS);
+        return timingSafeEqualBytes(base64ToBytes(computed.hash), base64ToBytes(record.hash));
+      } catch (_) {
+        return false;
+      }
+    }
+    function normalizeSecretText(val) {
+      return String(val || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+    function normalizeRecoveryCode(val) {
+      return String(val || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    }
+    function generateRecoveryCode() {
+      const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const maxValid = 256 - (256 % alphabet.length);
+      const chars = [];
+      while (chars.length < 8) {
+        const buf = new Uint8Array(16);
+        window.crypto.getRandomValues(buf);
+        for (let i = 0; i < buf.length && chars.length < 8; i++) {
+          if (buf[i] < maxValid) chars.push(alphabet[buf[i] % alphabet.length]);
+        }
+      }
+      return `BP-${chars.slice(0, 4).join('')}-${chars.slice(4, 8).join('')}`;
+    }
+    function maskEmailHint(email) {
+      const parts = String(email || '').trim().toLowerCase().split('@');
+      if (parts.length !== 2) return '***';
+      const [local, domain] = parts;
+      const dParts = domain.split('.');
+      const maskedLocal = local.length <= 2 ? `${local[0] || '*'}*` : `${local[0]}***${local[local.length - 1]}`;
+      const host = dParts[0] || '';
+      const tld = dParts.slice(1).join('.') || '';
+      const maskedHost = host.length <= 2 ? `${host[0] || '*'}*` : `${host[0]}***`;
+      return tld ? `${maskedLocal}@${maskedHost}.${tld}` : `${maskedLocal}@${maskedHost}`;
+    }
+    function isValidEmailAddress(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || '').trim());
+    }
+
+    // Brute-force guard (persistent rate limit with exponential cooldown)
+    function getAppLockGuard() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(APP_LOCK_GUARD_KEY) || '{}');
+        return {
+          fails: Math.max(0, Number(parsed.fails) || 0),
+          lockedUntil: Math.max(0, Number(parsed.lockedUntil) || 0)
+        };
+      } catch (_) {
+        return { fails: 0, lockedUntil: 0 };
+      }
+    }
+    function getLockoutRemainingSec() {
+      const g = getAppLockGuard();
+      return Math.max(0, Math.ceil((g.lockedUntil - Date.now()) / 1000));
+    }
+    function recordAppLockFailure() {
+      const g = getAppLockGuard();
+      const fails = g.fails + 1;
+      let lockedUntil = g.lockedUntil;
+      if (fails >= APP_LOCK_MAX_ATTEMPTS) {
+        const step = Math.min(3, fails - APP_LOCK_MAX_ATTEMPTS);
+        const cooldownSec = [30, 60, 120, 300][step];
+        lockedUntil = Date.now() + cooldownSec * 1000;
+      }
+      try { localStorage.setItem(APP_LOCK_GUARD_KEY, JSON.stringify({ fails, lockedUntil })); } catch (_) {}
+      scheduleLockoutCountdown();
+      return Math.max(0, Math.ceil((lockedUntil - Date.now()) / 1000));
+    }
+    function clearAppLockFailures() {
+      try { localStorage.removeItem(APP_LOCK_GUARD_KEY); } catch (_) {}
+      if (appLockLockoutTimer) {
+        clearInterval(appLockLockoutTimer);
+        appLockLockoutTimer = null;
+      }
+    }
+    function scheduleLockoutCountdown() {
+      if (appLockLockoutTimer) clearInterval(appLockLockoutTimer);
+      appLockLockoutTimer = setInterval(() => {
+        const rem = getLockoutRemainingSec();
+        if (rem <= 0) {
+          clearInterval(appLockLockoutTimer);
+          appLockLockoutTimer = null;
+          if (appLockMessage && bunnyAppLockOverlay && !bunnyAppLockOverlay.classList.contains('hidden')) {
+            appLockMessage.textContent = 'Enter your 4-digit PIN to unlock';
+          }
+          if (forgotFeedback && appLockForgotModal && !appLockForgotModal.classList.contains('hidden') && forgotFeedback.textContent.startsWith('Too many attempts')) {
+            forgotFeedback.classList.add('hidden');
+          }
+          return;
+        }
+        const msg = `Too many attempts · Try again in ${rem}s`;
+        if (appLockMessage && bunnyAppLockOverlay && !bunnyAppLockOverlay.classList.contains('hidden')) {
+          appLockMessage.textContent = msg;
+        }
+        if (forgotFeedback && appLockForgotModal && !appLockForgotModal.classList.contains('hidden')) {
+          forgotFeedback.textContent = msg;
+          forgotFeedback.classList.remove('hidden');
+        }
+      }, 1000);
+    }
+
+    // PIN & Recovery storage helpers
+    function getAppLockPinHashRecord() {
+      try {
+        const raw = localStorage.getItem(APP_LOCK_PIN_HASH_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return (parsed && parsed.hash && parsed.salt) ? parsed : null;
+      } catch (_) {
+        return null;
+      }
+    }
+    function getLegacyPlaintextPin() {
+      try {
+        const p = localStorage.getItem(APP_LOCK_PIN_KEY) || '';
+        return /^\d{4}$/.test(p) ? p : '';
+      } catch (_) {
+        return '';
+      }
+    }
+    function hasConfiguredAppLockPin() {
+      return !!(getAppLockPinHashRecord() || getLegacyPlaintextPin());
     }
     function isAppLockEnabled() {
-      try { return localStorage.getItem(APP_LOCK_ENABLED_KEY) === '1' && /^\d{4}$/.test(getAppLockPin()); } catch (_) { return false; }
+      try { return localStorage.getItem(APP_LOCK_ENABLED_KEY) === '1' && hasConfiguredAppLockPin(); } catch (_) { return false; }
+    }
+    async function saveAppLockPin(pinStr) {
+      const record = await hashSecretValue(pinStr);
+      localStorage.setItem(APP_LOCK_PIN_HASH_KEY, JSON.stringify(record));
+      localStorage.removeItem(APP_LOCK_PIN_KEY);
+    }
+    async function verifyAppLockPin(pinStr) {
+      const rec = getAppLockPinHashRecord();
+      if (rec) return verifySecretHash(pinStr, rec);
+      const legacy = getLegacyPlaintextPin();
+      if (legacy) {
+        const ok = (pinStr === legacy);
+        if (ok) {
+          try { await saveAppLockPin(legacy); } catch (_) {}
+        }
+        return ok;
+      }
+      return false;
+    }
+    async function migrateLegacyAppLockPin() {
+      const legacy = getLegacyPlaintextPin();
+      if (legacy && !getAppLockPinHashRecord()) {
+        try { await saveAppLockPin(legacy); } catch (_) {}
+      }
+    }
+
+    function getAppLockRecovery() {
+      try {
+        const raw = localStorage.getItem(APP_LOCK_RECOVERY_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (_) {
+        return {};
+      }
+    }
+    function saveAppLockRecovery(data) {
+      const clean = {};
+      if (data && data.question && data.question.prompt && data.question.answerHash) {
+        clean.question = data.question;
+      }
+      if (data && data.email && data.email.emailHash && data.email.codeHash) {
+        clean.email = data.email;
+      }
+      if (Object.keys(clean).length === 0) {
+        localStorage.removeItem(APP_LOCK_RECOVERY_KEY);
+      } else {
+        localStorage.setItem(APP_LOCK_RECOVERY_KEY, JSON.stringify(clean));
+      }
+    }
+    function hasAnyRecoveryMethod() {
+      const r = getAppLockRecovery();
+      return !!(r.question || r.email);
     }
 
     function syncBunnyLockWallpaper() {
@@ -14084,13 +14543,28 @@
 
     function refreshAppLockSettingsUI() {
       const enabled = isAppLockEnabled();
-      const hasPin = /^\d{4}$/.test(getAppLockPin());
+      const hasPin = hasConfiguredAppLockPin();
+      const rec = getAppLockRecovery();
       if (appLockToggle) appLockToggle.checked = enabled;
       if (appLockSetPinLabel) appLockSetPinLabel.textContent = hasPin ? 'Change 4-Digit PIN' : 'Set 4-Digit PIN';
       if (appLockStatusText) {
         appLockStatusText.textContent = enabled
           ? 'Active · 4-digit PIN required'
           : (hasPin ? 'Disabled · PIN saved' : 'Protect Bunny Player with a 4-digit PIN');
+      }
+      if (appLockRecoveryStatusText) {
+        if (rec.question && rec.email) {
+          appLockRecoveryStatusText.textContent = `Question + Email (${rec.email.masked || 'saved'})`;
+        } else if (rec.question) {
+          appLockRecoveryStatusText.textContent = 'Security question active';
+        } else if (rec.email) {
+          appLockRecoveryStatusText.textContent = `Email + code (${rec.email.masked || 'saved'})`;
+        } else {
+          appLockRecoveryStatusText.textContent = 'Not configured';
+        }
+      }
+      if (appLockForgotBtn) {
+        appLockForgotBtn.textContent = hasAnyRecoveryMethod() ? 'Forgot PIN?' : 'Forgot PIN?';
       }
     }
 
@@ -14106,8 +14580,13 @@
         if (!isAppLockEnabled() || !bunnyAppLockOverlay) return;
         syncBunnyLockWallpaper();
         appLockEnteredPin = '';
+        appLockVerifying = false;
         renderPinDots(appLockPinDots, 0);
-        if (appLockMessage) appLockMessage.textContent = 'Enter your 4-digit PIN to unlock';
+        const rem = getLockoutRemainingSec();
+        if (appLockMessage) {
+          appLockMessage.textContent = rem > 0 ? `Too many attempts · Try again in ${rem}s` : 'Enter your 4-digit PIN to unlock';
+        }
+        if (rem > 0) scheduleLockoutCountdown();
         bunnyAppLockOverlay.classList.remove('hidden');
       } catch (err) {
         console.warn('App Lock init error:', err);
@@ -14117,21 +14596,39 @@
     function unlockBunnyApp() {
       if (!bunnyAppLockOverlay) return;
       appLockEnteredPin = '';
+      appLockVerifying = false;
       renderPinDots(appLockPinDots, 0);
       bunnyAppLockOverlay.classList.add('hidden');
     }
 
-    function handleLockDigit(d) {
+    async function handleLockDigit(d) {
       if (!bunnyAppLockOverlay || bunnyAppLockOverlay.classList.contains('hidden')) return;
+      if (appLockVerifying) return;
+      const rem = getLockoutRemainingSec();
+      if (rem > 0) {
+        if (appLockMessage) appLockMessage.textContent = `Too many attempts · Try again in ${rem}s`;
+        scheduleLockoutCountdown();
+        return;
+      }
       if (appLockEnteredPin.length >= 4) return;
       appLockEnteredPin += d;
       renderPinDots(appLockPinDots, appLockEnteredPin.length);
       if (appLockEnteredPin.length === 4) {
-        if (appLockEnteredPin === getAppLockPin()) {
+        appLockVerifying = true;
+        const candidate = appLockEnteredPin;
+        const ok = await verifyAppLockPin(candidate);
+        appLockVerifying = false;
+        if (ok) {
+          clearAppLockFailures();
           unlockBunnyApp();
           showToast('Unlocked');
         } else {
-          if (appLockMessage) appLockMessage.textContent = 'Wrong PIN · Try again';
+          const waitSec = recordAppLockFailure();
+          if (appLockMessage) {
+            appLockMessage.textContent = waitSec > 0
+              ? `Too many attempts · Try again in ${waitSec}s`
+              : 'Wrong PIN · Try again';
+          }
           if (appLockPinDots) {
             appLockPinDots.classList.remove('bunny-pin-shake');
             void appLockPinDots.offsetWidth;
@@ -14149,16 +14646,17 @@
     document.querySelectorAll('[data-lock-digit]').forEach(btn => {
       btn.addEventListener('click', () => handleLockDigit(btn.getAttribute('data-lock-digit')));
     });
-    if (appLockClearBtn) appLockClearBtn.addEventListener('click', () => { appLockEnteredPin = ''; renderPinDots(appLockPinDots, 0); });
-    if (appLockBackBtn) appLockBackBtn.addEventListener('click', () => { appLockEnteredPin = appLockEnteredPin.slice(0, -1); renderPinDots(appLockPinDots, appLockEnteredPin.length); });
+    if (appLockClearBtn) appLockClearBtn.addEventListener('click', () => { if (!appLockVerifying) { appLockEnteredPin = ''; renderPinDots(appLockPinDots, 0); } });
+    if (appLockBackBtn) appLockBackBtn.addEventListener('click', () => { if (!appLockVerifying) { appLockEnteredPin = appLockEnteredPin.slice(0, -1); renderPinDots(appLockPinDots, appLockEnteredPin.length); } });
 
-    function openPinSetupModal(enableAfter = false) {
+    function openPinSetupModal(enableAfter = false, titleOverride = '') {
       if (!appLockPinModal) return;
       pinSetupStep = 'enter';
       pinSetupFirst = '';
       pinSetupCurrent = '';
       pinSetupEnableAfter = enableAfter;
-      if (pinSetupTitle) pinSetupTitle.textContent = /^\d{4}$/.test(getAppLockPin()) ? 'Change 4-Digit PIN' : 'Set 4-Digit PIN';
+      pinSetupTitleOverride = titleOverride || '';
+      if (pinSetupTitle) pinSetupTitle.textContent = pinSetupTitleOverride || (hasConfiguredAppLockPin() ? 'Change 4-Digit PIN' : 'Set 4-Digit PIN');
       if (pinSetupSubtitle) pinSetupSubtitle.textContent = 'Enter a new 4-digit passcode';
       renderPinDots(pinSetupDots, 0);
       appLockPinModal.classList.remove('hidden');
@@ -14175,7 +14673,7 @@
         pinSetupCurrent += btn.getAttribute('data-setup-digit');
         renderPinDots(pinSetupDots, pinSetupCurrent.length);
         if (pinSetupCurrent.length === 4) {
-          setTimeout(() => {
+          setTimeout(async () => {
             if (pinSetupStep === 'enter') {
               pinSetupFirst = pinSetupCurrent;
               pinSetupCurrent = '';
@@ -14184,10 +14682,19 @@
               renderPinDots(pinSetupDots, 0);
             } else {
               if (pinSetupCurrent === pinSetupFirst) {
-                localStorage.setItem(APP_LOCK_PIN_KEY, pinSetupCurrent);
-                if (pinSetupEnableAfter) localStorage.setItem(APP_LOCK_ENABLED_KEY, '1');
-                closePinSetupModal();
-                showToast('App Lock PIN saved');
+                try {
+                  await saveAppLockPin(pinSetupCurrent);
+                  if (pinSetupEnableAfter) localStorage.setItem(APP_LOCK_ENABLED_KEY, '1');
+                  clearAppLockFailures();
+                  closePinSetupModal();
+                  showToast('App Lock PIN saved securely');
+                } catch (err) {
+                  if (pinSetupSubtitle) pinSetupSubtitle.textContent = 'Could not save PIN on this device';
+                  pinSetupStep = 'enter';
+                  pinSetupFirst = '';
+                  pinSetupCurrent = '';
+                  renderPinDots(pinSetupDots, 0);
+                }
               } else {
                 if (pinSetupSubtitle) pinSetupSubtitle.textContent = 'PINs did not match · Start again';
                 if (pinSetupDots) {
@@ -14208,10 +14715,385 @@
     if (pinSetupBackBtn) pinSetupBackBtn.addEventListener('click', () => { pinSetupCurrent = pinSetupCurrent.slice(0, -1); renderPinDots(pinSetupDots, pinSetupCurrent.length); });
     if (pinSetupCancelBtn) pinSetupCancelBtn.addEventListener('click', closePinSetupModal);
 
+    // ---- PIN Recovery Setup Modal Logic ----
+    function setRecSetupFeedback(msg, isError = false) {
+      if (!recSetupFeedback) return;
+      if (!msg) {
+        recSetupFeedback.classList.add('hidden');
+        recSetupFeedback.textContent = '';
+        return;
+      }
+      recSetupFeedback.textContent = msg;
+      recSetupFeedback.className = isError
+        ? 'text-[11px] font-bold text-center px-2 py-1.5 rounded-xl bg-red-500/15 text-[#FF4D6D]'
+        : 'text-[11px] font-bold text-center px-2 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-400';
+      recSetupFeedback.classList.remove('hidden');
+    }
+
+    function setRecSetupTab(tab) {
+      const isQ = tab === 'question';
+      if (recTabQuestionBtn) {
+        recTabQuestionBtn.classList.toggle('rec-tab-active', isQ);
+        recTabQuestionBtn.classList.toggle('text-gray-300', !isQ);
+      }
+      if (recTabEmailBtn) {
+        recTabEmailBtn.classList.toggle('rec-tab-active', !isQ);
+        recTabEmailBtn.classList.toggle('text-gray-300', isQ);
+      }
+      if (recPaneQuestion) recPaneQuestion.classList.toggle('hidden', !isQ);
+      if (recPaneEmail) recPaneEmail.classList.toggle('hidden', isQ);
+      setRecSetupFeedback('');
+    }
+
+    function refreshRecSetupModalStatus() {
+      const rec = getAppLockRecovery();
+      if (recQuestionStatus) {
+        recQuestionStatus.textContent = rec.question
+          ? `Active: "${rec.question.prompt}"`
+          : 'Not configured yet.';
+      }
+      if (recRemoveQuestionBtn) recRemoveQuestionBtn.classList.toggle('hidden', !rec.question);
+      if (recEmailStatus) {
+        recEmailStatus.textContent = rec.email
+          ? `Active for ${rec.email.masked || 'saved email'} (saving again creates a new code).`
+          : 'Not configured yet.';
+      }
+      if (recRemoveEmailBtn) recRemoveEmailBtn.classList.toggle('hidden', !rec.email);
+    }
+
+    function openRecSetupModal() {
+      if (!appLockRecoverySetupModal) return;
+      recSetupAuthorized = !hasConfiguredAppLockPin();
+      if (recAuthCurrentPinInput) recAuthCurrentPinInput.value = '';
+      if (recAuthErrorText) { recAuthErrorText.textContent = ''; recAuthErrorText.classList.add('hidden'); }
+      if (recAnswerInput) recAnswerInput.value = '';
+      if (recAnswerConfirmInput) recAnswerConfirmInput.value = '';
+      if (recCustomQuestionInput) recCustomQuestionInput.value = '';
+      if (recGeneratedCodeBox) recGeneratedCodeBox.classList.add('hidden');
+      if (recGeneratedCodeText) recGeneratedCodeText.textContent = '';
+      setRecSetupFeedback('');
+      refreshRecSetupModalStatus();
+      if (recSetupAuthGate) recSetupAuthGate.classList.toggle('hidden', recSetupAuthorized);
+      if (recSetupMainBody) recSetupMainBody.classList.toggle('hidden', !recSetupAuthorized);
+      setRecSetupTab('question');
+      appLockRecoverySetupModal.classList.remove('hidden');
+      if (!recSetupAuthorized && recAuthCurrentPinInput) {
+        setTimeout(() => recAuthCurrentPinInput.focus(), 80);
+      }
+    }
+
+    function closeRecSetupModal() {
+      if (!appLockRecoverySetupModal) return;
+      appLockRecoverySetupModal.classList.add('hidden');
+      if (recGeneratedCodeBox) recGeneratedCodeBox.classList.add('hidden');
+      if (recGeneratedCodeText) recGeneratedCodeText.textContent = '';
+      if (recAnswerInput) recAnswerInput.value = '';
+      if (recAnswerConfirmInput) recAnswerConfirmInput.value = '';
+      if (recAuthCurrentPinInput) recAuthCurrentPinInput.value = '';
+      refreshAppLockSettingsUI();
+    }
+
+    if (appLockRecoveryBtn) appLockRecoveryBtn.addEventListener('click', openRecSetupModal);
+    if (recSetupCloseBtn) recSetupCloseBtn.addEventListener('click', closeRecSetupModal);
+    if (recTabQuestionBtn) recTabQuestionBtn.addEventListener('click', () => setRecSetupTab('question'));
+    if (recTabEmailBtn) recTabEmailBtn.addEventListener('click', () => setRecSetupTab('email'));
+    if (recQuestionSelect) {
+      recQuestionSelect.addEventListener('change', () => {
+        if (recCustomQuestionWrap) {
+          recCustomQuestionWrap.classList.toggle('hidden', recQuestionSelect.value !== '__custom__');
+        }
+      });
+    }
+    if (recToggleAnswerVisBtn && recAnswerInput) {
+      recToggleAnswerVisBtn.addEventListener('click', () => {
+        const show = recAnswerInput.type === 'password';
+        recAnswerInput.type = show ? 'text' : 'password';
+        if (recAnswerConfirmInput) recAnswerConfirmInput.type = show ? 'text' : 'password';
+        recToggleAnswerVisBtn.textContent = show ? 'Hide' : 'Show';
+      });
+    }
+
+    if (recAuthVerifyBtn) {
+      recAuthVerifyBtn.addEventListener('click', async () => {
+        const rem = getLockoutRemainingSec();
+        if (rem > 0) {
+          if (recAuthErrorText) {
+            recAuthErrorText.textContent = `Too many attempts · Try again in ${rem}s`;
+            recAuthErrorText.classList.remove('hidden');
+          }
+          return;
+        }
+        const pin = (recAuthCurrentPinInput?.value || '').trim();
+        if (!/^\d{4}$/.test(pin)) {
+          if (recAuthErrorText) {
+            recAuthErrorText.textContent = 'Enter your 4-digit PIN.';
+            recAuthErrorText.classList.remove('hidden');
+          }
+          return;
+        }
+        const ok = await verifyAppLockPin(pin);
+        if (ok) {
+          clearAppLockFailures();
+          recSetupAuthorized = true;
+          if (recAuthCurrentPinInput) recAuthCurrentPinInput.value = '';
+          if (recSetupAuthGate) recSetupAuthGate.classList.add('hidden');
+          if (recSetupMainBody) recSetupMainBody.classList.remove('hidden');
+        } else {
+          const waitSec = recordAppLockFailure();
+          if (recAuthErrorText) {
+            recAuthErrorText.textContent = waitSec > 0 ? `Too many attempts · Try again in ${waitSec}s` : 'Incorrect PIN. Please try again.';
+            recAuthErrorText.classList.remove('hidden');
+          }
+        }
+      });
+    }
+
+    if (recSaveQuestionBtn) {
+      recSaveQuestionBtn.addEventListener('click', async () => {
+        if (!recSetupAuthorized) return;
+        const selected = recQuestionSelect ? recQuestionSelect.value : '';
+        const prompt = selected === '__custom__' ? (recCustomQuestionInput?.value || '').trim() : selected;
+        const ans = normalizeSecretText(recAnswerInput?.value || '');
+        const ansConfirm = normalizeSecretText(recAnswerConfirmInput?.value || '');
+        if (!prompt || prompt.length < 6) {
+          setRecSetupFeedback('Please enter a security question (at least 6 characters).', true);
+          return;
+        }
+        if (ans.length < 3) {
+          setRecSetupFeedback('Secret answer must be at least 3 characters.', true);
+          return;
+        }
+        if (ans !== ansConfirm) {
+          setRecSetupFeedback('Secret answers do not match.', true);
+          return;
+        }
+        try {
+          const answerHash = await hashSecretValue(ans);
+          const rec = getAppLockRecovery();
+          rec.question = { prompt: prompt.slice(0, 120), answerHash, updatedAt: Date.now() };
+          saveAppLockRecovery(rec);
+          if (recAnswerInput) recAnswerInput.value = '';
+          if (recAnswerConfirmInput) recAnswerConfirmInput.value = '';
+          refreshRecSetupModalStatus();
+          refreshAppLockSettingsUI();
+          setRecSetupFeedback('Security question recovery saved securely.');
+          showToast('Security question saved');
+        } catch (err) {
+          setRecSetupFeedback('Could not save recovery option on this device.', true);
+        }
+      });
+    }
+
+    if (recRemoveQuestionBtn) {
+      recRemoveQuestionBtn.addEventListener('click', () => {
+        if (!recSetupAuthorized) return;
+        const rec = getAppLockRecovery();
+        delete rec.question;
+        saveAppLockRecovery(rec);
+        refreshRecSetupModalStatus();
+        refreshAppLockSettingsUI();
+        setRecSetupFeedback('Security question removed.');
+      });
+    }
+
+    if (recSaveEmailBtn) {
+      recSaveEmailBtn.addEventListener('click', async () => {
+        if (!recSetupAuthorized) return;
+        const emailRaw = (recEmailInput?.value || '').trim();
+        if (!isValidEmailAddress(emailRaw)) {
+          setRecSetupFeedback('Please enter a valid email address.', true);
+          return;
+        }
+        try {
+          const emailNorm = emailRaw.toLowerCase();
+          const codeFormatted = generateRecoveryCode();
+          const codeNorm = normalizeRecoveryCode(codeFormatted);
+          const emailHash = await hashSecretValue(emailNorm);
+          const codeHash = await hashSecretValue(codeNorm);
+          const masked = maskEmailHint(emailNorm);
+
+          const rec = getAppLockRecovery();
+          rec.email = { masked, emailHash, codeHash, updatedAt: Date.now() };
+          saveAppLockRecovery(rec);
+
+          if (recGeneratedCodeText) recGeneratedCodeText.textContent = codeFormatted;
+          if (recGeneratedCodeBox) recGeneratedCodeBox.classList.remove('hidden');
+          if (recMailtoDraftLink) {
+            const subj = encodeURIComponent('Bunny Player App Lock Recovery Code');
+            const body = encodeURIComponent(`Your Bunny Player 4-digit PIN recovery code is:\n\n${codeFormatted}\n\nKeep this email private. Use it along with this email address if you forget your App Lock PIN.`);
+            recMailtoDraftLink.setAttribute('href', `mailto:${encodeURIComponent(emailNorm)}?subject=${subj}&body=${body}`);
+          }
+          refreshRecSetupModalStatus();
+          refreshAppLockSettingsUI();
+          setRecSetupFeedback('Recovery email & code saved. Copy or email your code now.');
+          showToast('Recovery code generated');
+        } catch (err) {
+          setRecSetupFeedback('Could not generate recovery code on this device.', true);
+        }
+      });
+    }
+
+    if (recCopyCodeBtn && recGeneratedCodeText) {
+      recCopyCodeBtn.addEventListener('click', async () => {
+        const code = recGeneratedCodeText.textContent || '';
+        if (!code) return;
+        try {
+          await navigator.clipboard.writeText(code);
+          showToast('Recovery code copied');
+        } catch (_) {
+          showToast('Select and copy the code shown above');
+        }
+      });
+    }
+
+    if (recRemoveEmailBtn) {
+      recRemoveEmailBtn.addEventListener('click', () => {
+        if (!recSetupAuthorized) return;
+        const rec = getAppLockRecovery();
+        delete rec.email;
+        saveAppLockRecovery(rec);
+        if (recGeneratedCodeBox) recGeneratedCodeBox.classList.add('hidden');
+        if (recGeneratedCodeText) recGeneratedCodeText.textContent = '';
+        refreshRecSetupModalStatus();
+        refreshAppLockSettingsUI();
+        setRecSetupFeedback('Email recovery removed.');
+      });
+    }
+
+    // ---- Forgot PIN Modal Logic (from Lock Overlay) ----
+    function setForgotTab(tab) {
+      const rec = getAppLockRecovery();
+      const isQ = tab === 'question' && !!rec.question;
+      if (forgotTabQuestionBtn) {
+        forgotTabQuestionBtn.classList.toggle('rec-tab-active', isQ);
+        forgotTabQuestionBtn.classList.toggle('text-gray-300', !isQ);
+      }
+      if (forgotTabEmailBtn) {
+        forgotTabEmailBtn.classList.toggle('rec-tab-active', !isQ);
+        forgotTabEmailBtn.classList.toggle('text-gray-300', isQ);
+      }
+      if (forgotPaneQuestion) forgotPaneQuestion.classList.toggle('hidden', !isQ);
+      if (forgotPaneEmail) forgotPaneEmail.classList.toggle('hidden', isQ);
+      if (forgotFeedback) { forgotFeedback.textContent = ''; forgotFeedback.classList.add('hidden'); }
+    }
+
+    function openForgotPinModal() {
+      if (!appLockForgotModal) return;
+      const rec = getAppLockRecovery();
+      const hasQ = !!rec.question;
+      const hasE = !!rec.email;
+      if (forgotAnswerInput) forgotAnswerInput.value = '';
+      if (forgotEmailInput) forgotEmailInput.value = '';
+      if (forgotCodeInput) forgotCodeInput.value = '';
+      if (forgotFeedback) { forgotFeedback.textContent = ''; forgotFeedback.classList.add('hidden'); }
+      if (forgotNoMethodBox) forgotNoMethodBox.classList.toggle('hidden', hasQ || hasE);
+      if (forgotMethodsBody) forgotMethodsBody.classList.toggle('hidden', !(hasQ || hasE));
+      if (forgotMethodTabs) forgotMethodTabs.classList.toggle('hidden', !(hasQ && hasE));
+      if (hasQ && forgotQuestionText) forgotQuestionText.textContent = rec.question.prompt || '';
+      if (hasE && forgotEmailHintText) forgotEmailHintText.textContent = rec.email.masked || '***';
+      if (hasQ) setForgotTab('question');
+      else if (hasE) setForgotTab('email');
+      const rem = getLockoutRemainingSec();
+      if (rem > 0 && forgotFeedback) {
+        forgotFeedback.textContent = `Too many attempts · Try again in ${rem}s`;
+        forgotFeedback.classList.remove('hidden');
+        scheduleLockoutCountdown();
+      }
+      appLockForgotModal.classList.remove('hidden');
+    }
+
+    function closeForgotPinModal() {
+      if (!appLockForgotModal) return;
+      appLockForgotModal.classList.add('hidden');
+      if (forgotAnswerInput) forgotAnswerInput.value = '';
+      if (forgotEmailInput) forgotEmailInput.value = '';
+      if (forgotCodeInput) forgotCodeInput.value = '';
+    }
+
+    if (appLockForgotBtn) appLockForgotBtn.addEventListener('click', openForgotPinModal);
+    if (forgotModalCloseBtn) forgotModalCloseBtn.addEventListener('click', closeForgotPinModal);
+    if (forgotTabQuestionBtn) forgotTabQuestionBtn.addEventListener('click', () => setForgotTab('question'));
+    if (forgotTabEmailBtn) forgotTabEmailBtn.addEventListener('click', () => setForgotTab('email'));
+    if (forgotToggleAnswerVisBtn && forgotAnswerInput) {
+      forgotToggleAnswerVisBtn.addEventListener('click', () => {
+        const show = forgotAnswerInput.type === 'password';
+        forgotAnswerInput.type = show ? 'text' : 'password';
+        forgotToggleAnswerVisBtn.textContent = show ? 'Hide' : 'Show';
+      });
+    }
+
+    async function completePinRecoverySuccess(viaEmailCode = false) {
+      clearAppLockFailures();
+      closeForgotPinModal();
+      unlockBunnyApp();
+      openPinSetupModal(isAppLockEnabled(), 'Reset 4-Digit PIN');
+      showToast(viaEmailCode
+        ? 'Verified · Set a new PIN (you can generate a fresh code in Settings)'
+        : 'Verified · Set a new 4-digit PIN');
+    }
+
+    if (forgotVerifyQuestionBtn) {
+      forgotVerifyQuestionBtn.addEventListener('click', async () => {
+        const rem = getLockoutRemainingSec();
+        if (rem > 0) {
+          if (forgotFeedback) { forgotFeedback.textContent = `Too many attempts · Try again in ${rem}s`; forgotFeedback.classList.remove('hidden'); }
+          scheduleLockoutCountdown();
+          return;
+        }
+        const rec = getAppLockRecovery();
+        const ans = normalizeSecretText(forgotAnswerInput?.value || '');
+        if (!rec.question || !ans) {
+          if (forgotFeedback) { forgotFeedback.textContent = 'Enter your secret answer.'; forgotFeedback.classList.remove('hidden'); }
+          return;
+        }
+        const ok = await verifySecretHash(ans, rec.question.answerHash);
+        if (ok) {
+          await completePinRecoverySuccess(false);
+        } else {
+          const waitSec = recordAppLockFailure();
+          if (forgotFeedback) {
+            forgotFeedback.textContent = waitSec > 0 ? `Too many attempts · Try again in ${waitSec}s` : 'Incorrect answer. Please try again.';
+            forgotFeedback.classList.remove('hidden');
+          }
+        }
+      });
+    }
+
+    if (forgotVerifyEmailBtn) {
+      forgotVerifyEmailBtn.addEventListener('click', async () => {
+        const rem = getLockoutRemainingSec();
+        if (rem > 0) {
+          if (forgotFeedback) { forgotFeedback.textContent = `Too many attempts · Try again in ${rem}s`; forgotFeedback.classList.remove('hidden'); }
+          scheduleLockoutCountdown();
+          return;
+        }
+        const rec = getAppLockRecovery();
+        const emailNorm = (forgotEmailInput?.value || '').trim().toLowerCase();
+        const codeNorm = normalizeRecoveryCode(forgotCodeInput?.value || '');
+        if (!rec.email || !isValidEmailAddress(emailNorm) || codeNorm.length < 8) {
+          if (forgotFeedback) { forgotFeedback.textContent = 'Enter both your registered email and recovery code.'; forgotFeedback.classList.remove('hidden'); }
+          return;
+        }
+        const [emailOk, codeOk] = await Promise.all([
+          verifySecretHash(emailNorm, rec.email.emailHash),
+          verifySecretHash(codeNorm, rec.email.codeHash)
+        ]);
+        if (emailOk && codeOk) {
+          await completePinRecoverySuccess(true);
+        } else {
+          const waitSec = recordAppLockFailure();
+          if (forgotFeedback) {
+            forgotFeedback.textContent = waitSec > 0 ? `Too many attempts · Try again in ${waitSec}s` : 'Email or recovery code did not match.';
+            forgotFeedback.classList.remove('hidden');
+          }
+        }
+      });
+    }
+
     if (appLockToggle) {
       appLockToggle.addEventListener('change', (e) => {
         const wantOn = !!e.target.checked;
-        if (wantOn && !/^\d{4}$/.test(getAppLockPin())) {
+        if (wantOn && !hasConfiguredAppLockPin()) {
           e.target.checked = false;
           openPinSetupModal(true);
           return;
@@ -14224,9 +15106,11 @@
     if (appLockSetPinBtn) appLockSetPinBtn.addEventListener('click', () => openPinSetupModal(false));
 
     window.addEventListener('keydown', (e) => {
+      if (appLockForgotModal && !appLockForgotModal.classList.contains('hidden')) return;
+      if (appLockRecoverySetupModal && !appLockRecoverySetupModal.classList.contains('hidden')) return;
       if (bunnyAppLockOverlay && !bunnyAppLockOverlay.classList.contains('hidden')) {
         if (/^\d$/.test(e.key)) handleLockDigit(e.key);
-        else if (e.key === 'Backspace') { appLockEnteredPin = appLockEnteredPin.slice(0, -1); renderPinDots(appLockPinDots, appLockEnteredPin.length); }
+        else if (e.key === 'Backspace') { if (!appLockVerifying) { appLockEnteredPin = appLockEnteredPin.slice(0, -1); renderPinDots(appLockPinDots, appLockEnteredPin.length); } }
       }
     });
     document.addEventListener('visibilitychange', () => {
@@ -14240,6 +15124,7 @@
       }
     });
     try {
+      migrateLegacyAppLockPin();
       refreshAppLockSettingsUI();
       if (isAppLockEnabled()) {
         showBunnyAppLock();
@@ -15136,7 +16021,8 @@
     const apAlbumArtImg = document.getElementById('apAlbumArtImg');
     const apDefaultEmblem = document.getElementById('apDefaultEmblem');
     const apFormatPill = document.getElementById('apFormatPill');
-    const apVisualizerBars = document.getElementById('apVisualizerBars');
+    const apMeshWaveCanvas = document.getElementById('apMeshWaveCanvas');
+    const apWaveGlowHalo = document.getElementById('apWaveGlowHalo');
     const apArcSvg = document.getElementById('apArcSvg');
     const apArcProgressPath = document.getElementById('apArcProgressPath');
     const apArcHitPath = document.getElementById('apArcHitPath');
@@ -15188,15 +16074,215 @@
     const apMiniPlayIcon = document.getElementById('apMiniPlayIcon');
     const apMiniPauseIcon = document.getElementById('apMiniPauseIcon');
 
-    // Initialize 24 Neon Red visualizer bars once
-    if (apVisualizerBars && apVisualizerBars.children.length === 0) {
-      for (let i = 0; i < 24; i++) {
-        const b = document.createElement('div');
-        b.className = 'ap-vis-bar';
-        b.style.height = '6px';
-        apVisualizerBars.appendChild(b);
-      }
+    // 60fps Circular Multi-Line Neon Red / Accent Mesh Wave Ring Visualizer
+    let apWaveRafId = null;
+    let apWaveEnergy = 0;
+    let apWavePhase = 0;
+    let apWaveLastTs = 0;
+    let apWaveAccentCacheTs = 0;
+    let apWaveAccentRgb = [255, 30, 66];
+    let apWaveSmoothedBins = new Float32Array(48);
+    const apPrefersReducedMotion = typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false;
+
+    function refreshApWaveAccentColor() {
+      const now = performance.now();
+      if (now - apWaveAccentCacheTs < 450) return;
+      apWaveAccentCacheTs = now;
+      try {
+        const raw = getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim();
+        const parts = raw.split(',').map(v => Math.max(0, Math.min(255, parseInt(v.trim(), 10))));
+        if (parts.length === 3 && parts.every(n => Number.isFinite(n))) {
+          apWaveAccentRgb = parts;
+        }
+      } catch (_) {}
     }
+
+    function stopApMeshWaveLoop() {
+      if (apWaveRafId !== null) {
+        cancelAnimationFrame(apWaveRafId);
+        apWaveRafId = null;
+      }
+      apWaveLastTs = 0;
+    }
+
+    function drawApMeshWaveFrame(ts) {
+      apWaveRafId = null;
+      const isOpen = bunnyAudioPlayerOverlay && !bunnyAudioPlayerOverlay.classList.contains('hidden');
+      if (!isOpen || !apMeshWaveCanvas || document.visibilityState === 'hidden') return;
+
+      const dt = apWaveLastTs ? Math.min(0.05, (ts - apWaveLastTs) / 1000) : 0.016;
+      apWaveLastTs = ts;
+
+      refreshApWaveAccentColor();
+      const [ar, ag, ab] = apWaveAccentRgb;
+      const accentBright = [
+        Math.min(255, Math.round(ar + (255 - ar) * 0.38)),
+        Math.min(255, Math.round(ag + (255 - ag) * 0.38)),
+        Math.min(255, Math.round(ab + (255 - ab) * 0.38))
+      ];
+      const deepCrimson = [
+        Math.max(40, Math.round(ar * 0.45)),
+        Math.max(0, Math.round(ag * 0.14)),
+        Math.max(12, Math.round(ab * 0.25))
+      ];
+
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const cssW = apMeshWaveCanvas.clientWidth || 320;
+      const cssH = apMeshWaveCanvas.clientHeight || 320;
+      const targetW = Math.round(cssW * dpr);
+      const targetH = Math.round(cssH * dpr);
+      if (apMeshWaveCanvas.width !== targetW || apMeshWaveCanvas.height !== targetH) {
+        apMeshWaveCanvas.width = targetW;
+        apMeshWaveCanvas.height = targetH;
+      }
+
+      const ctx = apMeshWaveCanvas.getContext('2d');
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      const media = getActiveAudioMedia();
+      const playingNow = !!(media && !media.paused && !media.ended);
+      const targetEnergy = playingNow ? 1.0 : 0.16;
+      apWaveEnergy += (targetEnergy - apWaveEnergy) * Math.min(1, dt * (playingNow ? 5.5 : 3.2));
+      apWavePhase += dt * (apPrefersReducedMotion ? 0.3 : (0.55 + apWaveEnergy * 1.45));
+
+      // Read live Web Audio API frequency spectrum when available; fallback to organic harmonics
+      let liveAvg = 0;
+      let hasLiveAudio = false;
+      if (playingNow && audioAnalyser && audioFreqData) {
+        try {
+          audioAnalyser.getByteFrequencyData(audioFreqData);
+          let sum = 0;
+          const n = Math.min(audioFreqData.length, 48);
+          for (let i = 0; i < n; i++) sum += audioFreqData[i];
+          liveAvg = sum / (n * 255);
+          hasLiveAudio = liveAvg > 0.008;
+        } catch (_) {}
+      }
+
+      const bins = apWaveSmoothedBins;
+      const binCount = bins.length;
+      let bassSum = 0;
+      for (let i = 0; i < binCount; i++) {
+        let sample;
+        if (hasLiveAudio) {
+          const srcIdx = Math.min(audioFreqData.length - 1, Math.floor((i / binCount) * (audioFreqData.length * 0.72)));
+          sample = audioFreqData[srcIdx] / 255;
+        } else {
+          const t = apWavePhase;
+          const w1 = 0.5 + 0.5 * Math.sin(t * 1.7 + i * 0.36);
+          const w2 = 0.5 + 0.5 * Math.cos(t * 1.15 - i * 0.24);
+          const w3 = 0.5 + 0.5 * Math.sin(t * 2.4 + i * 0.14);
+          sample = playingNow ? (0.28 + 0.72 * (w1 * 0.45 + w2 * 0.35 + w3 * 0.20)) : 0.08 * w1;
+        }
+        bins[i] += (sample - bins[i]) * Math.min(1, dt * (hasLiveAudio ? 11 : 6));
+        if (i < 10) bassSum += bins[i];
+      }
+      const bassPulse = bassSum / 10;
+
+      const cx = cssW / 2;
+      const cy = cssH / 2;
+      const artEl = document.getElementById('apArtRing');
+      const discRadius = artEl && artEl.offsetWidth > 0 ? (artEl.offsetWidth / 2) : (Math.min(cssW, cssH) * 0.31);
+      const baseRadius = discRadius + 11 + bassPulse * 6 * apWaveEnergy;
+
+      if (apWaveGlowHalo) {
+        apWaveGlowHalo.style.opacity = String(0.32 + apWaveEnergy * 0.52 + bassPulse * 0.22);
+      }
+
+      // Draw crisp multi-line circular mesh ribbon waves (12 interwoven contour rings)
+      const ringCount = 12;
+      const segs = 108;
+      const twoPi = Math.PI * 2;
+
+      for (let r = 0; r < ringCount; r++) {
+        const layerRatio = r / (ringCount - 1);
+        const layerPhase = r * 0.46 + apWavePhase * (0.9 + (r % 3) * 0.22);
+        const radialOffset = (layerRatio - 0.32) * (18 + apWaveEnergy * 10);
+        const ampScale = (5 + 16 * apWaveEnergy) * (0.55 + Math.sin(layerRatio * Math.PI) * 0.75);
+
+        ctx.beginPath();
+        for (let s = 0; s <= segs; s++) {
+          const theta = (s / segs) * twoPi;
+          // Symmetrical index around circle so start/end join seamlessly
+          const symPos = Math.abs((s / segs) * 2 - 1);
+          const binIdx = Math.min(binCount - 1, Math.floor(symPos * (binCount - 1)));
+          const freqVal = bins[binIdx];
+
+          const harmonic =
+            Math.sin(theta * 3 + layerPhase) * 0.46 +
+            Math.sin(theta * 5 - layerPhase * 0.85) * 0.32 +
+            Math.cos(theta * 7 + layerPhase * 0.55 + r * 0.7) * 0.22;
+
+          const calmBreath = Math.sin(theta * 2 + apWavePhase * 0.5 + r * 0.35) * 2.2;
+          const radius = baseRadius + radialOffset + harmonic * ampScale * (0.42 + freqVal * 0.88) + calmBreath;
+
+          const x = cx + Math.cos(theta) * radius;
+          const y = cy + Math.sin(theta) * radius;
+          if (s === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+
+        // Rich Neon Red (#FF1E42), deep crimson, and adaptive --accent-primary ribbon palette
+        let col;
+        let alpha;
+        let lineW;
+        if (r < 3) {
+          col = deepCrimson;
+          alpha = 0.36 + apWaveEnergy * 0.24;
+          lineW = 1.6;
+          ctx.globalCompositeOperation = 'source-over';
+        } else if (r < 7) {
+          col = [255, 30, 66];
+          alpha = 0.28 + (0.48 - Math.abs(layerRatio - 0.5) * 0.5) * (0.45 + apWaveEnergy * 0.55);
+          lineW = 1.35;
+          ctx.globalCompositeOperation = 'lighter';
+        } else if (r < 10) {
+          col = [ar, ag, ab];
+          alpha = 0.32 + apWaveEnergy * 0.38;
+          lineW = 1.25;
+          ctx.globalCompositeOperation = 'lighter';
+        } else {
+          col = accentBright;
+          alpha = 0.22 + apWaveEnergy * 0.34;
+          lineW = 0.95;
+          ctx.globalCompositeOperation = 'lighter';
+        }
+
+        ctx.strokeStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${Math.min(0.88, alpha).toFixed(3)})`;
+        ctx.lineWidth = lineW;
+        ctx.stroke();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+
+      // Delicate inner glowing ring hugging the circular disc edge
+      ctx.beginPath();
+      ctx.arc(cx, cy, discRadius + 4.5 + bassPulse * 2.5 * apWaveEnergy, 0, twoPi);
+      ctx.strokeStyle = `rgba(${accentBright[0]}, ${accentBright[1]}, ${accentBright[2]}, ${(0.28 + apWaveEnergy * 0.32).toFixed(3)})`;
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+
+      apWaveRafId = requestAnimationFrame(drawApMeshWaveFrame);
+    }
+
+    function startApMeshWaveLoop() {
+      if (apWaveRafId !== null) return;
+      if (!apMeshWaveCanvas) return;
+      apWaveLastTs = 0;
+      apWaveRafId = requestAnimationFrame(drawApMeshWaveFrame);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        stopApMeshWaveLoop();
+      } else if (bunnyAudioPlayerOverlay && !bunnyAudioPlayerOverlay.classList.contains('hidden')) {
+        startApMeshWaveLoop();
+      }
+    });
 
     // Arc geometry matching SVG: M 32 90 Q 200 16 368 90
     let apArcTotalLen = 0;
@@ -15413,6 +16499,7 @@
       syncAudioPlayerPlayState();
       renderAudioPlayerQueue();
       syncAudioMiniBar();
+      startApMeshWaveLoop();
       const media = getActiveAudioMedia();
       const d = media && isFinite(media.duration) ? media.duration : 0;
       const c = media && isFinite(media.currentTime) ? media.currentTime : 0;
@@ -15432,6 +16519,7 @@
 
     function closeBunnyAudioPlayer(silent = false) {
       if (!bunnyAudioPlayerOverlay) return;
+      stopApMeshWaveLoop();
       bunnyAudioPlayerOverlay.classList.add('hidden');
       document.body.classList.remove('in-audio-player');
       closeAllApSheets(true);
@@ -15524,7 +16612,7 @@
       });
     }
 
-    // Audio player real-time arc + visualizer sync
+    // Audio player real-time arc progress sync
     setInterval(() => {
       const open = bunnyAudioPlayerOverlay && !bunnyAudioPlayerOverlay.classList.contains('hidden');
       const miniVis = audioMiniPlayerBar && !audioMiniPlayerBar.classList.contains('hidden');
@@ -15536,20 +16624,8 @@
         const c = isFinite(media.currentTime) ? media.currentTime : 0;
         updateApArcVisual(d > 0 ? c / d : 0, c, d);
       }
-      if (open && apVisualizerBars) {
-        const bars = apVisualizerBars.children;
-        const playingNow = !media.paused;
-        const t = Date.now() / 135;
-        for (let i = 0; i < bars.length; i++) {
-          if (playingNow) {
-            const amp = (Math.sin(t + i * 0.48) + 1) * 0.5;
-            const env = Math.sin((i / (bars.length - 1)) * Math.PI);
-            const h = Math.max(5, Math.min(34, Math.round(5 + (amp * 0.72 + Math.random() * 0.28) * (10 + env * 20))));
-            bars[i].style.height = `${h}px`;
-          } else {
-            bars[i].style.height = '5px';
-          }
-        }
+      if (open && apWaveRafId === null && document.visibilityState === 'visible') {
+        startApMeshWaveLoop();
       }
     }, 90);
 
