@@ -12726,224 +12726,40 @@
       });
     }
 
-    // High-Res 512x512 Dark-Crimson & Neon Red Bunny Player MediaSession Artwork Generator
-    let bunnyNeonArtworkCache = null;
-    let bunnyNeonArtworkLoading = false;
-    function getBunnyNeonArtworkDataUrl() {
-      if (bunnyNeonArtworkCache) return bunnyNeonArtworkCache;
+    // Resolve a real HTTP/HTTPS hosted artwork URL for Android System WebView MediaSession
+    // (Android WebView ignores data: / blob: URIs in MediaMetadata.artwork and renders a blank grey box.)
+    const FALLBACK_PUBLIC_ARTWORK_URL = 'https://bunny-player-30.vercel.app/bunny-media-artwork.png';
+    function getBunnyMediaArtworkUrl() {
       try {
-        const size = 512;
-        const c = document.createElement('canvas');
-        c.width = size; c.height = size;
-        const ctx = c.getContext('2d');
-        if (!ctx) return '/icon-512.png';
-
-        const drawFrame = (logoImg) => {
-          // Full-bleed rich dark-crimson & obsidian radial backdrop so Android notification panel tints Deep Neon Red
-          const bg = ctx.createRadialGradient(256, 236, 24, 256, 256, 370);
-          bg.addColorStop(0, '#6e081d');
-          bg.addColorStop(0.42, '#2d020d');
-          bg.addColorStop(0.78, '#110005');
-          bg.addColorStop(1, '#040002');
-          ctx.fillStyle = bg;
-          ctx.fillRect(0, 0, size, size);
-
-          // Soft ambient red aura rings behind the Bunny logo
-          ctx.save();
-          ctx.strokeStyle = 'rgba(255,30,66,0.22)';
-          ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.arc(256, 242, 206, 0, Math.PI * 2); ctx.stroke();
-          ctx.strokeStyle = 'rgba(255,30,66,0.34)';
-          ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(256, 242, 178, 0, Math.PI * 2); ctx.stroke();
-          ctx.restore();
-
-          if (logoImg) {
-            // Draw the official Bunny Player logo large & full-bleed across the artwork background
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(256, 248, 208, 0, Math.PI * 2);
-            ctx.clip();
-            const iw = logoImg.naturalWidth || logoImg.width || 512;
-            const ih = logoImg.naturalHeight || logoImg.height || 512;
-            const scale = Math.max(430 / iw, 430 / ih);
-            const dw = iw * scale;
-            const dh = ih * scale;
-            ctx.fillStyle = '#090003';
-            ctx.fillRect(0, 0, size, size);
-            ctx.drawImage(logoImg, (size - dw) / 2, (size - dh) / 2 - 6, dw, dh);
-            ctx.restore();
-
-            // Soft crimson vignette to blend logo seamlessly into the notification card background
-            const vig = ctx.createRadialGradient(256, 248, 128, 256, 256, 270);
-            vig.addColorStop(0, 'rgba(0,0,0,0)');
-            vig.addColorStop(0.7, 'rgba(24,1,8,0.45)');
-            vig.addColorStop(1, 'rgba(6,0,2,0.92)');
-            ctx.fillStyle = vig;
-            ctx.fillRect(0, 0, size, size);
-
-            // Signature Neon Red glowing perimeter ring
-            ctx.save();
-            ctx.strokeStyle = '#FF1E42';
-            ctx.lineWidth = 5;
-            ctx.shadowColor = '#FF1E42';
-            ctx.shadowBlur = 28;
-            ctx.beginPath();
-            ctx.arc(256, 248, 206, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.restore();
-          } else {
-            // Detailed synchronous Neon Red Glowing Cyber-Bunny Head Logo
-            ctx.save();
-            // Outer bloom halo behind ears and head
-            const halo = ctx.createRadialGradient(256, 250, 20, 256, 250, 195);
-            halo.addColorStop(0, 'rgba(255,30,66,0.42)');
-            halo.addColorStop(0.55, 'rgba(255,30,66,0.14)');
-            halo.addColorStop(1, 'rgba(255,30,66,0)');
-            ctx.fillStyle = halo;
-            ctx.fillRect(0, 0, size, size);
-
-            // Left Bunny Ear (sculpted cyber silhouette)
-            ctx.fillStyle = '#0c0104';
-            ctx.strokeStyle = '#FF1E42';
-            ctx.lineWidth = 7;
-            ctx.lineJoin = 'round';
-            ctx.shadowColor = '#FF1E42';
-            ctx.shadowBlur = 26;
-            ctx.beginPath();
-            ctx.moveTo(212, 208);
-            ctx.bezierCurveTo(176, 154, 154, 92, 184, 58);
-            ctx.bezierCurveTo(214, 34, 244, 102, 244, 192);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-
-            // Right Bunny Ear (sculpted cyber silhouette)
-            ctx.beginPath();
-            ctx.moveTo(300, 208);
-            ctx.bezierCurveTo(336, 154, 358, 92, 328, 58);
-            ctx.bezierCurveTo(298, 34, 268, 102, 268, 192);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-
-            // Inner ear glowing neon red stripes
-            ctx.shadowBlur = 14;
-            ctx.fillStyle = '#FF1E42';
-            ctx.beginPath();
-            ctx.moveTo(212, 186);
-            ctx.bezierCurveTo(188, 146, 178, 104, 194, 82);
-            ctx.bezierCurveTo(210, 74, 224, 120, 226, 178);
-            ctx.closePath();
-            ctx.fill();
-            ctx.beginPath();
-            ctx.moveTo(300, 186);
-            ctx.bezierCurveTo(324, 146, 334, 104, 318, 82);
-            ctx.bezierCurveTo(302, 74, 288, 120, 286, 178);
-            ctx.closePath();
-            ctx.fill();
-
-            // Sculpted Cyber-Bunny Head Outline
-            ctx.fillStyle = '#090103';
-            ctx.strokeStyle = '#FF1E42';
-            ctx.lineWidth = 8;
-            ctx.shadowBlur = 30;
-            ctx.beginPath();
-            ctx.moveTo(256, 186);
-            ctx.bezierCurveTo(324, 186, 360, 232, 348, 294);
-            ctx.bezierCurveTo(336, 344, 294, 376, 256, 376);
-            ctx.bezierCurveTo(218, 376, 176, 344, 164, 294);
-            ctx.bezierCurveTo(152, 232, 188, 186, 256, 186);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-
-            // Glowing Cyber Visor / Eyes strip
-            ctx.fillStyle = '#FF1E42';
-            ctx.shadowBlur = 20;
-            ctx.beginPath();
-            ctx.moveTo(192, 256);
-            ctx.lineTo(240, 272);
-            ctx.lineTo(234, 286);
-            ctx.lineTo(188, 274);
-            ctx.closePath();
-            ctx.fill();
-            ctx.beginPath();
-            ctx.moveTo(320, 256);
-            ctx.lineTo(272, 272);
-            ctx.lineTo(278, 286);
-            ctx.lineTo(324, 274);
-            ctx.closePath();
-            ctx.fill();
-
-            // Bright white inner eye highlights
-            ctx.shadowBlur = 8;
-            ctx.fillStyle = '#fff5f7';
-            ctx.beginPath();
-            ctx.moveTo(202, 263);
-            ctx.lineTo(232, 273);
-            ctx.lineTo(229, 279);
-            ctx.lineTo(200, 270);
-            ctx.closePath();
-            ctx.fill();
-            ctx.beginPath();
-            ctx.moveTo(310, 263);
-            ctx.lineTo(280, 273);
-            ctx.lineTo(283, 279);
-            ctx.lineTo(312, 270);
-            ctx.closePath();
-            ctx.fill();
-
-            // Glowing Play triangle centered on lower face / nose crest
-            ctx.shadowColor = '#FF1E42';
-            ctx.shadowBlur = 16;
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            ctx.moveTo(242, 304);
-            ctx.lineTo(242, 344);
-            ctx.lineTo(278, 324);
-            ctx.closePath();
-            ctx.fill();
-            ctx.restore();
-          }
-
-          // Subtle brand wordmark anchored cleanly along the bottom fade
-          ctx.save();
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.font = '900 34px system-ui, -apple-system, sans-serif';
-          ctx.fillStyle = '#ffffff';
-          ctx.shadowColor = 'rgba(255,30,66,0.95)';
-          ctx.shadowBlur = 18;
-          ctx.fillText('BUNNY PLAYER', 256, 468);
-          ctx.restore();
-        };
-
-        drawFrame(null);
-        bunnyNeonArtworkCache = c.toDataURL('image/png');
-
-        // Upgrade asynchronously with the real high-res Bunny Player logo once decoded
-        if (!bunnyNeonArtworkLoading && typeof Image !== 'undefined') {
-          bunnyNeonArtworkLoading = true;
-          const img = new Image();
-          img.crossOrigin = 'anonymous';
-          img.onload = () => {
-            try {
-              drawFrame(img);
-              bunnyNeonArtworkCache = c.toDataURL('image/png');
-              if ('mediaSession' in navigator && navigator.mediaSession.metadata && (state.currentVideo || video.src) && !bgSessionMeta.artworkUrl) {
-                const m = navigator.mediaSession.metadata;
-                const art = [{ src: bunnyNeonArtworkCache, sizes: '512x512', type: 'image/png' }];
-                navigator.mediaSession.metadata = new MediaMetadata({ title: m.title, artist: m.artist, album: m.album, artwork: art });
-              }
-            } catch (_) {}
-          };
-          img.src = '/assets/aistudio/IMG-20261226-WA0004_85e00627.jpg';
+        const origin = window.location.origin || '';
+        const isValidHttpOrigin = /^https?:\/\//i.test(origin) && !/^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/i.test(origin);
+        if (isValidHttpOrigin) {
+          return new URL('/bunny-media-artwork.png', origin).href;
         }
-        return bunnyNeonArtworkCache;
+      } catch (_) {}
+      return FALLBACK_PUBLIC_ARTWORK_URL;
+    }
+
+    function resolveMediaArtworkEntry(rawUrl) {
+      if (!rawUrl || typeof rawUrl !== 'string') return null;
+      const trimmed = rawUrl.trim();
+      // Android WebView ignores data: and blob: URLs inside MediaSession artwork
+      if (!trimmed || /^(data|blob):/i.test(trimmed)) return null;
+      let absUrl = trimmed;
+      try {
+        if (!/^https?:\/\//i.test(trimmed)) {
+          const base = /^https?:\/\//i.test(window.location.origin || '') && !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(window.location.origin || '')
+            ? window.location.origin
+            : 'https://bunny-player-30.vercel.app';
+          absUrl = new URL(trimmed, base).href;
+        }
       } catch (_) {
-        return '/icon-512.png';
+        return null;
       }
+      if (!/^https?:\/\//i.test(absUrl)) return null;
+      const lower = absUrl.split('?')[0].toLowerCase();
+      const mimeType = lower.endsWith('.png') ? 'image/png' : (lower.endsWith('.webp') ? 'image/webp' : 'image/jpeg');
+      return { src: absUrl, sizes: '512x512', type: mimeType };
     }
 
     function syncMediaSession({title,artist,artworkUrl,duration,position,playbackRate,playing}={}){
@@ -12953,12 +12769,20 @@
       syncNativeMediaBridge(isPlayingBool, isFinite(position) ? position : (video.currentTime || 0), bgSessionMeta.duration);
       if(!('mediaSession'in navigator))return;
       try{
-        const neonArt = getBunnyNeonArtworkDataUrl();
-        const hasCustomArt = !!(bgSessionMeta.artworkUrl && bgSessionMeta.artworkUrl !== neonArt);
-        const art = hasCustomArt
-          ? [{ src: bgSessionMeta.artworkUrl, sizes: '512x512', type: 'image/jpeg' }, { src: neonArt, sizes: '512x512', type: 'image/png' }]
-          : [{ src: neonArt, sizes: '512x512', type: 'image/png' }];
-        navigator.mediaSession.metadata=new MediaMetadata({title:bgSessionMeta.title,artist:bgSessionMeta.artist,album:'Bunny Player',artwork:art});
+        const defaultArtUrl = getBunnyMediaArtworkUrl();
+        const customEntry = resolveMediaArtworkEntry(bgSessionMeta.artworkUrl);
+        const defaultEntry = { src: defaultArtUrl, sizes: '512x512', type: 'image/png' };
+        const art = (customEntry && customEntry.src !== defaultArtUrl)
+          ? [customEntry, defaultEntry]
+          : [defaultEntry];
+        if (typeof window.MediaMetadata === 'function') {
+          navigator.mediaSession.metadata = new window.MediaMetadata({
+            title: bgSessionMeta.title,
+            artist: bgSessionMeta.artist,
+            album: 'Bunny Player',
+            artwork: art
+          });
+        }
         navigator.mediaSession.playbackState=isPlayingBool?'playing':'paused';
         setMediaPositionStateSafe(bgSessionMeta.duration,bgSessionMeta.playbackRate,position);
         const hasBgAudio=()=>!!(bgHandoffMode||(document.hidden&&bgMediaAudio.getAttribute('data-active-src')&&bgMediaAudio.getAttribute('data-active-src')!=='__stub__'));
@@ -13049,15 +12873,15 @@
     }
     const forceBgPlayLoop=()=>{clearTimeout(bgForcePlayTimer);if(document.visibilityState!=='hidden'||!state.bgAudioEnabled||state.userPaused||bgHandoffMode||video.ended)return;if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});if(video.paused)video.play().catch(()=>{});bgForcePlayTimer=setTimeout(forceBgPlayLoop,450);};
     bgMediaAudio.addEventListener('timeupdate',()=>{if(!bgHandoffMode)return;const t=bgMediaAudio.currentTime||0,d=isFinite(bgMediaAudio.duration)?bgMediaAudio.duration:(bgSessionMeta.duration||0);if(currentTimeDisplay)currentTimeDisplay.textContent=formatTime(t);if(timeSlider&&d>0){timeSlider.max=d;timeSlider.value=t;}const n=Date.now();if(n-bgLastPosSyncTs>=1000){bgLastPosSyncTs=n;setMediaPositionStateSafe(d,bgMediaAudio.playbackRate,t);syncNativeMediaBridge(!bgMediaAudio.paused,t,d);}});
-    bgMediaAudio.addEventListener('play',()=>{if(!bgHandoffMode)return;state.isPlaying=true;state.userPaused=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='playing';setMediaPositionStateSafe(bgMediaAudio.duration,bgMediaAudio.playbackRate,bgMediaAudio.currentTime);syncNativeMediaBridge(true,bgMediaAudio.currentTime||0,bgMediaAudio.duration||0);updatePlayPauseUI();});
-    bgMediaAudio.addEventListener('playing',()=>{if(!bgHandoffMode)return;state.isPlaying=true;state.userPaused=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='playing';setMediaPositionStateSafe(bgMediaAudio.duration,bgMediaAudio.playbackRate,bgMediaAudio.currentTime);syncNativeMediaBridge(true,bgMediaAudio.currentTime||0,bgMediaAudio.duration||0);updatePlayPauseUI();});
+    bgMediaAudio.addEventListener('play',()=>{if(!bgHandoffMode)return;state.isPlaying=true;state.userPaused=false;const it=state.currentVideo;syncMediaSession({title:it?(it.isVaultFile?'Private Media':it.name):bgSessionMeta.title,artist:it?(it.artist||it.folder):bgSessionMeta.artist,artworkUrl:it?(it.artworkUrl||it.thumbUrl||null):null,duration:isFinite(bgMediaAudio.duration)?bgMediaAudio.duration:bgSessionMeta.duration,position:bgMediaAudio.currentTime||0,playbackRate:bgMediaAudio.playbackRate||1,playing:true});updatePlayPauseUI();});
+    bgMediaAudio.addEventListener('playing',()=>{if(!bgHandoffMode)return;state.isPlaying=true;state.userPaused=false;const it=state.currentVideo;syncMediaSession({title:it?(it.isVaultFile?'Private Media':it.name):bgSessionMeta.title,artist:it?(it.artist||it.folder):bgSessionMeta.artist,artworkUrl:it?(it.artworkUrl||it.thumbUrl||null):null,duration:isFinite(bgMediaAudio.duration)?bgMediaAudio.duration:bgSessionMeta.duration,position:bgMediaAudio.currentTime||0,playbackRate:bgMediaAudio.playbackRate||1,playing:true});updatePlayPauseUI();});
     bgMediaAudio.addEventListener('pause',()=>{if(!bgHandoffMode)return;state.isPlaying=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';setMediaPositionStateSafe(bgMediaAudio.duration,bgMediaAudio.playbackRate,bgMediaAudio.currentTime);syncNativeMediaBridge(false,bgMediaAudio.currentTime||0,bgMediaAudio.duration||0);updatePlayPauseUI();});
     bgMediaAudio.addEventListener('ended',()=>{if(!bgHandoffMode)return;if(typeof sleepEndOfTrack!=='undefined'&&sleepEndOfTrack){sleepEndOfTrack=false;sleepMinSel=0;sleepEndTs=0;if(typeof renderSleepUI==='function')renderSleepUI();state.userPaused=true;state.isPlaying=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';syncNativeMediaBridge(false,0,isFinite(bgMediaAudio.duration)?bgMediaAudio.duration:0);updatePlayPauseUI();showToast('Sleep Timer: Stopped at end of track');return;}if(state.repeatTrack){bgMediaAudio.currentTime=0;bgMediaAudio.play().catch(()=>{});return;}const pickNextBgIdx=()=>{if(state.playlist&&state.playlist.length>1&&state.playlistShuffle){let r=state.currentIndex;for(let t=0;t<6&&r===state.currentIndex;t++){r=Math.floor(Math.random()*state.playlist.length);}return r;}if(state.autoNext&&state.currentIndex<state.playlist.length-1)return state.currentIndex+1;if(state.playlistLoop&&state.playlist.length>0)return 0;return -1;};const ni=pickNextBgIdx();if(ni>=0){const nx=state.playlist[ni],ns=nx&&(!nx.isMse?nx.url:null);if(document.hidden&&ns){state.currentIndex=ni;state.currentVideo=nx;if(currentVideoTitle)currentVideoTitle.textContent=nx.name;startBgAudioAt(ns,0,state.playbackSpeed||1,video.muted?0:video.volume,{title:nx.isVaultFile?'Private Media':nx.name,artist:nx.artist||nx.folder,artworkUrl:null,duration:0});return;}playTrackAtIndex(ni);return;}state.isPlaying=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';syncNativeMediaBridge(false,0,0);updatePlayPauseUI();});
     const resumeBackgroundWorkIfIdle=()=>{window.__bunnyPlaybackActive=isVideoActivelyPlayingNow();if(!window.__bunnyPlaybackActive){processThumbQueue();if(state.pendingNativeScan&&isNativeAndroidApp()){scanNativeAndroidMedia(true,false,true);}}};
     let lastNativeMediaPosSync = 0;
     video.addEventListener('timeupdate',()=>{if(bgHandoffMode||video.paused)return;const now=Date.now();if(now-lastNativeMediaPosSync>=2000){lastNativeMediaPosSync=now;syncNativeMediaBridge(true,video.currentTime||0,isFinite(video.duration)?video.duration:0);}});
-    video.addEventListener('play',()=>{if(bgHandoffMode)return;window.__bunnyPlaybackActive=!state.isCurrentAudio;state.userPaused=false;state.isPlaying=true;if('mediaSession'in navigator)navigator.mediaSession.playbackState='playing';updatePlayPauseUI();const it=state.currentVideo;if(it)syncMediaSession({title:it.isVaultFile?'Private Media':it.name,artist:it.artist||it.folder,artworkUrl:it.artworkUrl||it.thumbUrl||null,duration:isFinite(video.duration)?video.duration:0,position:video.currentTime||0,playbackRate:video.playbackRate||1,playing:true});});
-    video.addEventListener('playing',()=>{if(bgHandoffMode)return;window.__bunnyPlaybackActive=!state.isCurrentAudio;state.userPaused=false;state.isPlaying=true;if('mediaSession'in navigator)navigator.mediaSession.playbackState='playing';setMediaPositionStateSafe(video.duration,video.playbackRate,video.currentTime);syncNativeMediaBridge(true,video.currentTime||0,isFinite(video.duration)?video.duration:0);updatePlayPauseUI();});
+    video.addEventListener('play',()=>{if(bgHandoffMode)return;window.__bunnyPlaybackActive=!state.isCurrentAudio;state.userPaused=false;state.isPlaying=true;updatePlayPauseUI();const it=state.currentVideo;syncMediaSession({title:it?(it.isVaultFile?'Private Media':it.name):(currentVideoTitle?.textContent||'Bunny Player'),artist:it?(it.artist||it.folder):'Bunny Player Pro Engine',artworkUrl:it?(it.artworkUrl||it.thumbUrl||null):null,duration:isFinite(video.duration)?video.duration:0,position:video.currentTime||0,playbackRate:video.playbackRate||1,playing:true});});
+    video.addEventListener('playing',()=>{if(bgHandoffMode)return;window.__bunnyPlaybackActive=!state.isCurrentAudio;state.userPaused=false;state.isPlaying=true;updatePlayPauseUI();const it=state.currentVideo;syncMediaSession({title:it?(it.isVaultFile?'Private Media':it.name):(currentVideoTitle?.textContent||'Bunny Player'),artist:it?(it.artist||it.folder):'Bunny Player Pro Engine',artworkUrl:it?(it.artworkUrl||it.thumbUrl||null):null,duration:isFinite(video.duration)?video.duration:0,position:video.currentTime||0,playbackRate:video.playbackRate||1,playing:true});});
     video.addEventListener('seeked',()=>{if(bgHandoffMode)return;setMediaPositionStateSafe(video.duration,video.playbackRate,video.currentTime);syncNativeMediaBridge(!video.paused,video.currentTime||0,isFinite(video.duration)?video.duration:0);});
     video.addEventListener('pause',()=>{if(isInternalHandoffPause)return;if(document.visibilityState==='hidden'&&state.bgAudioEnabled&&!state.userPaused&&!video.ended&&state.currentVideo){if(triggerVideoBgHandoff())return;forceBgPlayLoop();return;}state.isPlaying=false;resumeBackgroundWorkIfIdle();if('mediaSession'in navigator){navigator.mediaSession.playbackState='paused';setMediaPositionStateSafe(video.duration,video.playbackRate,video.currentTime);}updatePlayPauseUI();window.__bunnyNative?.setMediaPlayingState?.(false,video.videoWidth||16,video.videoHeight||9);syncNativeMediaBridge(false,video.currentTime||0,isFinite(video.duration)?video.duration:0);});
     video.addEventListener('ended',()=>{state.isPlaying=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';resumeBackgroundWorkIfIdle();updatePlayPauseUI();window.__bunnyNative?.setMediaPlayingState?.(false,video.videoWidth||16,video.videoHeight||9);syncNativeMediaBridge(false,0,isFinite(video.duration)?video.duration:0);});
