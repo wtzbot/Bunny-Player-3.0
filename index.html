@@ -2000,8 +2000,29 @@
       border-color:var(--accent-primary)!important;
     }
     #bunnyAudioPlayerOverlay #apArtRing{
-      border-color:rgba(var(--accent-rgb),0.72)!important;
-      box-shadow:0 0 38px rgba(var(--accent-rgb),0.50),inset 0 0 22px rgba(var(--accent-rgb),0.22)!important;
+      background:transparent!important;
+      border:none!important;
+      box-shadow:none!important;
+      overflow:visible!important;
+    }
+    #bunnyAudioPlayerOverlay #apArtRing.has-album-art{
+      overflow:hidden!important;
+      box-shadow:0 0 32px rgba(var(--accent-rgb),0.45)!important;
+    }
+    #bunnyAudioPlayerOverlay #apDefaultEmblem{
+      background:transparent!important;
+      border:none!important;
+      box-shadow:none!important;
+      padding:0!important;
+    }
+    #bunnyAudioPlayerOverlay #apDefaultBunnyImg{
+      mix-blend-mode:screen;
+      filter:drop-shadow(0 0 12px rgba(var(--accent-rgb),0.72));
+      transition:filter .25s ease;
+    }
+    #bunnyAudioPlayerOverlay #apDefaultBunnyImg.ap-bunny-cutout{
+      mix-blend-mode:normal;
+      filter:drop-shadow(0 0 9px rgba(var(--accent-rgb),0.82)) drop-shadow(0 0 22px rgba(var(--accent-rgb),0.38));
     }
     #bunnyAudioPlayerOverlay #apBackBtn,
     #bunnyAudioPlayerOverlay #apQueueEqBtn,
@@ -2034,6 +2055,133 @@
     #bunnyAudioPlayerOverlay #apPlayOrbBtn svg{
       color:var(--accent-on-solid)!important;
       fill:var(--accent-on-solid)!important;
+    }
+    body.theme-light #bunnyAudioPlayerOverlay{
+      background:#fff5f7!important;
+      color:#0f172a!important;
+    }
+    body.theme-light #bunnyAudioPlayerOverlay #apBackdropArt{
+      filter:blur(30px) saturate(1.22) brightness(1.08)!important;
+      opacity:0.58!important;
+    }
+    body.theme-light #bunnyAudioPlayerOverlay #apStageScrim{
+      background:linear-gradient(180deg,rgba(255,255,255,0.75) 0%,rgba(255,241,242,0.58) 52%,rgba(255,241,242,0.88) 100%)!important;
+      backdrop-filter:blur(28px)!important;
+      -webkit-backdrop-filter:blur(28px)!important;
+    }
+    body.theme-light #bunnyAudioPlayerOverlay #apWaveGlowHalo{
+      background:rgba(var(--accent-rgb),0.18)!important;
+    }
+    body.theme-light #bunnyAudioPlayerOverlay #apDefaultBunnyImg{
+      mix-blend-mode:normal!important;
+      opacity:0;
+      filter:drop-shadow(0 0 8px rgba(var(--accent-rgb),0.46))!important;
+    }
+    body.theme-light #bunnyAudioPlayerOverlay #apDefaultBunnyImg.ap-bunny-cutout{
+      opacity:1;
+      border-radius:0;
+      filter:drop-shadow(0 0 7px rgba(var(--accent-rgb),0.48)) drop-shadow(0 2px 14px rgba(var(--accent-rgb),0.24))!important;
+    }
+    body.theme-light #bunnyAudioPlayerOverlay #apNowPlayingEyebrow{
+      color:#be123c!important;
+      text-shadow:none!important;
+    }
+    body.theme-light #bunnyAudioPlayerOverlay #apTitleMarquee{
+      color:#0f172a!important;
+      text-shadow:none!important;
+    }
+    body.theme-light #bunnyAudioPlayerOverlay #apSubtitleMeta{
+      color:#881337!important;
+      opacity:0.80;
+    }
+    body.theme-light #bunnyAudioPlayerOverlay #apBackBtn,
+    body.theme-light #bunnyAudioPlayerOverlay #apQueueEqBtn{
+      background:rgba(255,255,255,0.76)!important;
+      border-color:rgba(var(--accent-rgb),0.32)!important;
+      color:var(--accent-primary)!important;
+      box-shadow:0 4px 16px rgba(159,18,57,0.12)!important;
+    }
+    body.theme-light #bunnyAudioPlayerOverlay #apBackBtn:hover,
+    body.theme-light #bunnyAudioPlayerOverlay #apQueueEqBtn:hover{
+      background:rgba(var(--accent-rgb),0.16)!important;
+      border-color:var(--accent-primary)!important;
+    }
+    body.theme-light #bunnyAudioPlayerOverlay .ap-arc-control-deck{
+      background:linear-gradient(180deg,rgba(244,63,94,0.14) 0%,rgba(255,255,255,0.88) 44%,rgba(255,241,242,0.96) 100%)!important;
+      backdrop-filter:blur(24px)!important;
+      -webkit-backdrop-filter:blur(24px)!important;
+      box-shadow:0 -10px 30px rgba(159,18,57,0.08)!important;
+    }
+    body.theme-light #bunnyAudioPlayerOverlay #apDeckCurveStopTop{
+      stop-color:#fff1f2!important;
+      stop-opacity:0.90!important;
+    }
+    body.theme-light #bunnyAudioPlayerOverlay #apDeckCurveStopBot{
+      stop-color:#ffe4e8!important;
+      stop-opacity:0.94!important;
+    }
+    body.theme-dark #bunnyAudioPlayerOverlay #apDeckCurveStopTop{
+      stop-color:#101018!important;
+      stop-opacity:0.92!important;
+    }
+    body.theme-dark #bunnyAudioPlayerOverlay #apDeckCurveStopBot{
+      stop-color:#0b0b12!important;
+      stop-opacity:0.96!important;
+    }
+    body.theme-light #bunnyAudioPlayerOverlay #apDeckTopEdgePath{
+      stroke:rgba(var(--accent-rgb),0.36)!important;
+    }
+    body.theme-light #bunnyAudioPlayerOverlay #apArcTrackPath{
+      stroke:rgba(159,18,57,0.20)!important;
+    }
+    body.theme-light #bunnyAudioPlayerOverlay #apArcThumb{
+      fill:#ffffff!important;
+      stroke:var(--accent-primary)!important;
+    }
+    body.theme-light #bunnyAudioPlayerOverlay #apTimeLabelsRow{
+      color:#881337!important;
+    }
+    body.theme-light #bunnyAudioPlayerOverlay :is(#apShuffleBtn,#apFavBtn,#apRepeatBtn,#apPrevBtn,#apRew10Btn,#apFwd10Btn,#apNextBtn){
+      background:rgba(255,255,255,0.80)!important;
+      border-color:rgba(var(--accent-rgb),0.30)!important;
+      color:#9f1239!important;
+      box-shadow:0 4px 12px rgba(159,18,57,0.09)!important;
+    }
+    body.theme-light #bunnyAudioPlayerOverlay :is(#apShuffleBtn,#apFavBtn,#apRepeatBtn,#apPrevBtn,#apRew10Btn,#apFwd10Btn,#apNextBtn):hover{
+      background:rgba(var(--accent-rgb),0.16)!important;
+      border-color:var(--accent-primary)!important;
+      color:var(--accent-primary)!important;
+    }
+    body.theme-light #bunnyAudioPlayerOverlay :is(#apShuffleBtn,#apFavBtn,#apRepeatBtn).bg-\[\#FF1E42\]\/25{
+      background:rgba(var(--accent-rgb),0.18)!important;
+      border-color:var(--accent-primary)!important;
+      color:var(--accent-primary)!important;
+    }
+    body.theme-light #bunnyAudioPlayerOverlay .ap-orb-3d{
+      background:radial-gradient(circle at 32% 28%,var(--accent-soft) 0%,var(--accent-primary) 52%,rgba(var(--accent-rgb),0.88) 100%)!important;
+      box-shadow:
+        0 0 24px rgba(var(--accent-rgb),0.48),
+        0 8px 20px rgba(159,18,57,0.24),
+        inset 0 2px 6px rgba(255,255,255,0.52),
+        inset 0 -6px 12px rgba(80,0,18,0.32)!important;
+    }
+    body.theme-light #bunnyAudioPlayerOverlay .ap-glass-pill{
+      background:rgba(255,255,255,0.80)!important;
+      border-color:rgba(var(--accent-rgb),0.32)!important;
+      color:#881337!important;
+      box-shadow:0 4px 14px rgba(159,18,57,0.08)!important;
+    }
+    body.theme-light #bunnyAudioPlayerOverlay .ap-glass-pill:hover,
+    body.theme-light #bunnyAudioPlayerOverlay .ap-glass-pill.active{
+      background:rgba(var(--accent-rgb),0.18)!important;
+      border-color:var(--accent-primary)!important;
+      color:#881337!important;
+    }
+    body.theme-light #bunnyAudioPlayerOverlay :is(#apBoostVal,#apQueueCountVal){
+      color:var(--accent-primary)!important;
+    }
+    body.theme-light #bunnyAudioPlayerOverlay :is(#apEqVal,#apSleepVal){
+      color:#0f172a!important;
     }
     #audioMiniPlayerBar{
       background:linear-gradient(90deg,rgba(13,13,18,0.88),rgba(13,13,18,0.92))!important;
@@ -4717,7 +4865,7 @@
     <div class="relative flex-1 min-h-0 overflow-hidden flex flex-col justify-between">
       <!-- Backdrop Layers -->
       <div id="apBackdropArt" class="absolute inset-0 bg-cover bg-center scale-110 transition-all duration-500" style="filter: blur(26px) saturate(1.35) brightness(0.55); background-image: radial-gradient(circle at 50% 35%, var(--accent-primary) 0%, rgba(var(--accent-rgb), 0.38) 45%, #0c0c12 100%);"></div>
-      <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-[#0c0c12]/35 to-[#101018]/95 pointer-events-none"></div>
+      <div id="apStageScrim" class="absolute inset-0 bg-gradient-to-b from-black/55 via-[#0c0c12]/35 to-[#101018]/95 pointer-events-none transition-colors duration-300"></div>
 
       <!-- Top Floating Header -->
       <div class="relative z-20 flex items-center justify-between gap-3 px-4 pb-2" style="padding-top: calc(0.85rem + env(safe-area-inset-top, 0px));">
@@ -4728,7 +4876,7 @@
         </button>
 
         <div class="min-w-0 flex-1 text-center overflow-hidden">
-          <p class="text-[10px] font-black uppercase tracking-[0.26em] text-[#FF4D6D] drop-shadow">Now Playing</p>
+          <p id="apNowPlayingEyebrow" class="text-[10px] font-black uppercase tracking-[0.26em] text-[#FF4D6D] drop-shadow">Now Playing</p>
           <div id="apTitleViewport" class="w-full overflow-hidden whitespace-nowrap mt-0.5">
             <span id="apTitleMarquee" class="ap-title-marquee text-sm sm:text-base font-black text-white drop-shadow-md">Audio Track</span>
           </div>
@@ -4742,18 +4890,18 @@
         </button>
       </div>
 
-      <!-- Center Hero Circular Disc / Glowing Bunny Player Logo & Flowing Mesh Wave Ring -->
+      <!-- Center Hero Borderless Bunny Player Logo / Circular Album Art & Silk-Ribbon Contour Wave Ring -->
       <div class="relative z-10 flex-1 flex flex-col items-center justify-center px-6 pb-8 min-h-0">
         <div class="relative w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center">
           <!-- Soft ambient crimson/accent glow -->
-          <div id="apWaveGlowHalo" class="absolute inset-8 rounded-full bg-[#FF1E42]/24 blur-3xl pointer-events-none transition-opacity duration-500"></div>
-          <!-- 60fps Circular Multi-Line Mesh Wave Ring Canvas -->
+          <div id="apWaveGlowHalo" class="absolute inset-10 rounded-full bg-[#FF1E42]/24 blur-3xl pointer-events-none transition-opacity duration-500"></div>
+          <!-- 60fps Circular Silk-Ribbon Contour Mesh Wave Ring Canvas -->
           <canvas id="apMeshWaveCanvas" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
-          <!-- Sleek Circular Artwork / Bunny Logo Disc -->
-          <div id="apArtRing" class="bunny-brand-logo-box relative z-10 w-44 h-44 sm:w-48 sm:h-48 rounded-full border-2 border-[#FF1E42]/75 shadow-[0_0_40px_rgba(255,30,66,0.55)] overflow-hidden bg-[#090909] flex items-center justify-center">
+          <!-- Clean Borderless Center Visual -->
+          <div id="apArtRing" class="relative z-10 w-40 h-40 sm:w-44 sm:h-44 rounded-full flex items-center justify-center">
             <img id="apAlbumArtImg" alt="Album artwork" class="hidden w-full h-full rounded-full object-cover" />
-            <div id="apDefaultEmblem" class="w-full h-full rounded-full flex items-center justify-center bg-[#090909] p-3.5" style="background:radial-gradient(circle at center,#2b040c 0%,#0b0103 70%,#060002 100%);">
-              <img src="/assets/aistudio/IMG-20261226-WA0004_85e00627.jpg" alt="Bunny Player" class="w-full h-full object-contain rounded-full drop-shadow-[0_0_16px_rgba(255,30,66,0.72)]" />
+            <div id="apDefaultEmblem" class="w-full h-full flex items-center justify-center">
+              <img id="apDefaultBunnyImg" src="/assets/aistudio/IMG-20261226-WA0004_85e00627.jpg" alt="Bunny Player" class="w-[96%] h-[96%] object-contain select-none pointer-events-none" />
             </div>
           </div>
         </div>
@@ -4767,8 +4915,8 @@
         <svg id="apArcSvg" viewBox="0 0 400 112" class="w-full h-[108px] sm:h-[120px] block overflow-visible touch-none" aria-label="Curved Seek Bar">
           <defs>
             <linearGradient id="apDeckCurveFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#101018" stop-opacity="0.92"/>
-              <stop offset="100%" stop-color="#0b0b12" stop-opacity="0.96"/>
+              <stop id="apDeckCurveStopTop" offset="0%" stop-color="#101018" stop-opacity="0.92"/>
+              <stop id="apDeckCurveStopBot" offset="100%" stop-color="#0b0b12" stop-opacity="0.96"/>
             </linearGradient>
             <filter id="apArcGlow" x="-30%" y="-60%" width="160%" height="220%">
               <feGaussianBlur stdDeviation="3.2" result="blur"/>
@@ -4795,7 +4943,7 @@
         </svg>
 
         <!-- Time Labels & Upper-Arc Mode Buttons (Shuffle | Star | Repeat) -->
-        <div class="flex items-center justify-between px-6 -mt-2 text-[11px] font-mono font-bold text-rose-100/85">
+        <div id="apTimeLabelsRow" class="flex items-center justify-between px-6 -mt-2 text-[11px] font-mono font-bold text-rose-100/85">
           <span id="apCurrentTime" class="tabular-nums">00:00</span>
           <span id="apRemainingTime" class="tabular-nums">-00:00</span>
         </div>
@@ -9820,7 +9968,7 @@
     }
 
     function updatePlayPauseUI() {
-      const paused = (typeof bgHandoffMode !== 'undefined' && bgHandoffMode) ? bgMediaAudio.paused : video.paused;
+      const paused = (window.bgHandoffMode && window.bgMediaAudio) ? window.bgMediaAudio.paused : video.paused;
       if (paused) {
         centerPlayIcon.classList.remove('hidden');
         centerPauseIcon.classList.add('hidden');
@@ -9847,7 +9995,9 @@
     // Fluidly Dancing Neon Electric Red Linear Visualizer Bars Loop
     function updateVisualizerBars() {
       const visActive = state.isCurrentAudio || state.audioOnlyMode;
-      const isPlayingNow = (typeof bgHandoffMode !== 'undefined' && bgHandoffMode) ? !bgMediaAudio.paused : !video.paused;
+      const isPlayingNow = (window.bgHandoffMode && window.bgMediaAudio)
+        ? !window.bgMediaAudio.paused
+        : !video.paused;
       if (visActive && isPlayingNow) {
         const bars = document.querySelectorAll('#audioVisualizerBars .aud-bar');
         bars.forEach((bar, i) => {
@@ -11862,14 +12012,19 @@
       const arcHalo = document.getElementById('apArcThumbHalo');
       const deckEdge = document.getElementById('apDeckTopEdgePath');
       const apBackdrop = document.getElementById('apBackdropArt');
+      const arcTrack = document.getElementById('apArcTrackPath');
+      const isLightAp = typeof isEffectiveLightTheme === 'function' ? isEffectiveLightTheme() : document.body.classList.contains('theme-light');
       if (arcProg) arcProg.setAttribute('stroke', ac.hex);
       if (arcThumb) arcThumb.setAttribute('stroke', ac.hex);
-      if (arcHalo) arcHalo.setAttribute('fill', `rgba(${ac.r},${ac.g},${ac.b},0.28)`);
-      if (deckEdge) deckEdge.setAttribute('stroke', `rgba(${ac.r},${ac.g},${ac.b},0.32)`);
+      if (arcHalo) arcHalo.setAttribute('fill', `rgba(${ac.r},${ac.g},${ac.b},${isLightAp ? '0.24' : '0.28'})`);
+      if (deckEdge) deckEdge.setAttribute('stroke', `rgba(${ac.r},${ac.g},${ac.b},${isLightAp ? '0.36' : '0.32'})`);
+      if (arcTrack) arcTrack.setAttribute('stroke', isLightAp ? 'rgba(159,18,57,0.20)' : 'rgba(255,255,255,0.18)');
       if (apBackdrop) {
         const bgImg = apBackdrop.style.backgroundImage || '';
         if (!bgImg || bgImg.includes('radial-gradient')) {
-          apBackdrop.style.backgroundImage = `radial-gradient(circle at 50% 35%, ${ac.hex} 0%, rgba(${ac.r},${ac.g},${ac.b},0.38) 45%, #0c0c12 100%)`;
+          apBackdrop.style.backgroundImage = isLightAp
+            ? `radial-gradient(circle at 50% 30%, rgba(${ac.r},${ac.g},${ac.b},0.26) 0%, rgba(255,241,242,0.92) 55%, #ffffff 100%)`
+            : `radial-gradient(circle at 50% 35%, ${ac.hex} 0%, rgba(${ac.r},${ac.g},${ac.b},0.38) 45%, #0c0c12 100%)`;
         }
       }
 
@@ -12000,6 +12155,9 @@
       if (wallpaperDimSlider) wallpaperDimSlider.value = String(activeWallpaperDim);
       if (wallpaperDimVal) wallpaperDimVal.textContent = `${activeWallpaperDim}%`;
       applyDynamicAccentColor();
+      if (typeof syncAudioPlayerBackdrop === 'function') {
+        syncAudioPlayerBackdrop(state.currentVideo);
+      }
     }
 
     async function processGalleryWallpaperFile(file) {
@@ -12968,8 +13126,9 @@
 
     // Compact Background MediaSession & Visibility Override Lifecycle Engine
     const SILENT_WAV_1S=(()=>{const sr=8000,n=8000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,s)=>{for(let i=0;i<s.length;i++)b[o+i]=s.charCodeAt(i);};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);let s='';for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return'data:audio/wav;base64,'+btoa(s);})();
-    const bgMediaAudio=document.createElement('audio');bgMediaAudio.id='bgMediaAudio';bgMediaAudio.preload='auto';bgMediaAudio.setAttribute('playsinline','');bgMediaAudio.setAttribute('webkit-playsinline','');
-    let bgAudioUnlocked=false,bgHandoffMode=null,isInternalHandoffPause=false,bgLastPosSyncTs=0,bgSessionMeta={},bgForcePlayTimer=null;
+    const bgMediaAudio=document.createElement('audio');bgMediaAudio.id='bgMediaAudio';bgMediaAudio.preload='auto';bgMediaAudio.setAttribute('playsinline','');bgMediaAudio.setAttribute('webkit-playsinline','');window.bgMediaAudio=bgMediaAudio;
+    var bgHandoffMode=null;
+    let bgAudioUnlocked=false,isInternalHandoffPause=false,bgLastPosSyncTs=0,bgSessionMeta={},bgForcePlayTimer=null;
     function primeBgAudio(){if(bgAudioUnlocked)return;try{if(!bgMediaAudio.getAttribute('data-active-src')){bgMediaAudio.src=SILENT_WAV_1S;bgMediaAudio.setAttribute('data-active-src','__stub__');}bgMediaAudio.muted=true;const p=bgMediaAudio.play();if(p?.then)p.then(()=>{if(bgMediaAudio.getAttribute('data-active-src')==='__stub__')bgMediaAudio.pause();bgMediaAudio.muted=false;bgAudioUnlocked=true;}).catch(()=>{bgMediaAudio.muted=false;});}catch(_){}}
     const setMediaPositionStateSafe=(d,r,p)=>{if(!('mediaSession'in navigator)||typeof navigator.mediaSession.setPositionState!=='function'||!isFinite(d)||d<=0)return;try{navigator.mediaSession.setPositionState({duration:d,playbackRate:Math.max(0.25,Math.min(4,r||1)),position:Math.max(0,Math.min(d,isFinite(p)?p:0))});}catch(_){}};
     function syncNativeMediaBridge(playing, posSec, durSec) {
@@ -13359,7 +13518,7 @@
 
     // 1. Hardened 100% Offline + Instant OTA Root Service Worker (/sw.js)
     function showOtaUpdatePrompt(waitingSw){const b=document.getElementById('otaUpdateBanner'),a=document.getElementById('otaUpdateApplyBtn'),d=document.getElementById('otaUpdateDismissBtn');if(!b||!waitingSw)return;b.classList.remove('hidden');if(a)a.onclick=()=>{a.textContent='Updating...';waitingSw.postMessage({type:'SKIP_WAITING'});};if(d)d.onclick=()=>b.classList.add('hidden');}
-    async function registerServiceWorker(){if('caches'in window){try{const c=await caches.open('bunny-player-v14');fetch('/index.html',{cache:'no-store'}).then(nr=>nr.ok?Promise.all([c.put('/index.html',nr.clone()),c.put('/',nr.clone()),c.put(window.location.pathname,nr)]):null).catch(()=>{});fetch('/manifest.json',{cache:'no-store'}).then(mr=>mr.ok?c.put('/manifest.json',mr):null).catch(()=>{});fetch('https://cdn.tailwindcss.com',{mode:'no-cors'}).then(tr=>tr?c.put('https://cdn.tailwindcss.com',tr):null).catch(()=>{});}catch(_){}}if(!('serviceWorker'in navigator))return;let reg=null,reloadingForSw=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloadingForSw)return;reloadingForSw=true;window.location.reload();});try{reg=await navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'});}catch(err){console.warn('Service Worker registration failed:',err);}if(reg){window.__bunnySwReg=reg;if(reg.waiting&&navigator.serviceWorker.controller)showOtaUpdatePrompt(reg.waiting);reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller)showOtaUpdatePrompt(nw);});});reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{});});}navigator.serviceWorker.addEventListener('message',ev=>{if(!ev.data||ev.data.type!=='SHARED_VIDEO_FILE')return;const fs=Array.isArray(ev.data.files)&&ev.data.files.length?ev.data.files:(ev.data.file?[ev.data.file]:[]);if(!fs.length)return;state.inboundVideoLoaded=true;hideDirPermissionModal();if(fs.length===1){handleLocalVideoSelection(fs[0]);return;}state.playlist=fs.map(f=>({name:f.name,size:f.size,type:f.type||(isAudioFileName(f.name)?'audio/mpeg':'video/mp4'),handle:null,file:f,url:URL.createObjectURL(f)}));switchToPlayerView();showToast(`⚡ Opened ${fs.length} shared files`);playTrackAtIndex(0);});}
+    async function registerServiceWorker(){if('caches'in window){try{const c=await caches.open('bunny-player-v16');fetch('/index.html',{cache:'no-store'}).then(nr=>nr.ok?Promise.all([c.put('/index.html',nr.clone()),c.put('/',nr.clone()),c.put(window.location.pathname,nr)]):null).catch(()=>{});fetch('/manifest.json',{cache:'no-store'}).then(mr=>mr.ok?c.put('/manifest.json',mr):null).catch(()=>{});fetch('https://cdn.tailwindcss.com',{mode:'no-cors'}).then(tr=>tr?c.put('https://cdn.tailwindcss.com',tr):null).catch(()=>{});}catch(_){}}if(!('serviceWorker'in navigator))return;let reg=null,reloadingForSw=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloadingForSw)return;reloadingForSw=true;window.location.reload();});try{reg=await navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'});}catch(err){console.warn('Service Worker registration failed:',err);}if(reg){window.__bunnySwReg=reg;if(reg.waiting&&navigator.serviceWorker.controller)showOtaUpdatePrompt(reg.waiting);reg.addEventListener('updatefound',()=>{const nw=reg.installing;if(!nw)return;nw.addEventListener('statechange',()=>{if(nw.state==='installed'&&navigator.serviceWorker.controller)showOtaUpdatePrompt(nw);});});reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{});});}navigator.serviceWorker.addEventListener('message',ev=>{if(!ev.data||ev.data.type!=='SHARED_VIDEO_FILE')return;const fs=Array.isArray(ev.data.files)&&ev.data.files.length?ev.data.files:(ev.data.file?[ev.data.file]:[]);if(!fs.length)return;state.inboundVideoLoaded=true;hideDirPermissionModal();if(fs.length===1){handleLocalVideoSelection(fs[0]);return;}state.playlist=fs.map(f=>({name:f.name,size:f.size,type:f.type||(isAudioFileName(f.name)?'audio/mpeg':'video/mp4'),handle:null,file:f,url:URL.createObjectURL(f)}));switchToPlayerView();showToast(`⚡ Opened ${fs.length} shared files`);playTrackAtIndex(0);});}
     if(document.readyState==='complete')registerServiceWorker();else window.addEventListener('load',registerServiceWorker);
 
     // 2. App Lifecycle Share Handler, Auto-Next/Repeat & Ambient Glow
@@ -16186,39 +16345,47 @@
       const cx = cssW / 2;
       const cy = cssH / 2;
       const artEl = document.getElementById('apArtRing');
-      const discRadius = artEl && artEl.offsetWidth > 0 ? (artEl.offsetWidth / 2) : (Math.min(cssW, cssH) * 0.31);
-      const baseRadius = discRadius + 11 + bassPulse * 6 * apWaveEnergy;
+      const discRadius = artEl && artEl.offsetWidth > 0 ? (artEl.offsetWidth / 2) : (Math.min(cssW, cssH) * 0.28);
+      const baseRadius = discRadius + 24 + bassPulse * 4 * apWaveEnergy;
+
+      const isLightTheme = typeof isEffectiveLightTheme === 'function'
+        ? isEffectiveLightTheme()
+        : document.body.classList.contains('theme-light');
 
       if (apWaveGlowHalo) {
-        apWaveGlowHalo.style.opacity = String(0.32 + apWaveEnergy * 0.52 + bassPulse * 0.22);
+        apWaveGlowHalo.style.opacity = String(
+          isLightTheme
+            ? (0.24 + apWaveEnergy * 0.34 + bassPulse * 0.14)
+            : (0.30 + apWaveEnergy * 0.48 + bassPulse * 0.20)
+        );
       }
 
-      // Draw crisp multi-line circular mesh ribbon waves (12 interwoven contour rings)
-      const ringCount = 12;
-      const segs = 108;
+      // Draw ultra-smooth 3D Silk-Ribbon Contour Mesh Wave Ring (30 parallel thin rings)
+      const ringCount = 30;
+      const segs = 128;
       const twoPi = Math.PI * 2;
+      const energyAmp = 0.28 + 0.72 * apWaveEnergy;
+      const liveMod = 0.74 + bassPulse * 0.42;
+      const neonRed = [255, 30, 66];
+      const darkSilk = [
+        Math.max(96, Math.round(ar * 0.50)),
+        Math.max(0, Math.round(ag * 0.12)),
+        Math.max(20, Math.round(ab * 0.24))
+      ];
+
+      ctx.globalCompositeOperation = isLightTheme ? 'source-over' : 'lighter';
+      ctx.lineWidth = 0.75;
 
       for (let r = 0; r < ringCount; r++) {
         const layerRatio = r / (ringCount - 1);
-        const layerPhase = r * 0.46 + apWavePhase * (0.9 + (r % 3) * 0.22);
-        const radialOffset = (layerRatio - 0.32) * (18 + apWaveEnergy * 10);
-        const ampScale = (5 + 16 * apWaveEnergy) * (0.55 + Math.sin(layerRatio * Math.PI) * 0.75);
+        const t = apWavePhase + r * 0.085;
+        const rOffset = (r - (ringCount - 1) / 2) * 0.9;
 
         ctx.beginPath();
         for (let s = 0; s <= segs; s++) {
           const theta = (s / segs) * twoPi;
-          // Symmetrical index around circle so start/end join seamlessly
-          const symPos = Math.abs((s / segs) * 2 - 1);
-          const binIdx = Math.min(binCount - 1, Math.floor(symPos * (binCount - 1)));
-          const freqVal = bins[binIdx];
-
-          const harmonic =
-            Math.sin(theta * 3 + layerPhase) * 0.46 +
-            Math.sin(theta * 5 - layerPhase * 0.85) * 0.32 +
-            Math.cos(theta * 7 + layerPhase * 0.55 + r * 0.7) * 0.22;
-
-          const calmBreath = Math.sin(theta * 2 + apWavePhase * 0.5 + r * 0.35) * 2.2;
-          const radius = baseRadius + radialOffset + harmonic * ampScale * (0.42 + freqVal * 0.88) + calmBreath;
+          const wave = Math.sin(theta * 4 + t) * 5 + Math.cos(theta * 3 - t * 0.8) * 4;
+          const radius = baseRadius + rOffset + wave * energyAmp * liveMod;
 
           const x = cx + Math.cos(theta) * radius;
           const y = cy + Math.sin(theta) * radius;
@@ -16227,44 +16394,38 @@
         }
         ctx.closePath();
 
-        // Rich Neon Red (#FF1E42), deep crimson, and adaptive --accent-primary ribbon palette
+        // Smooth gradient across ribbon: Deep Crimson -> Neon Red (#FF1E42) -> --accent-primary -> highlight
         let col;
-        let alpha;
-        let lineW;
-        if (r < 3) {
-          col = deepCrimson;
-          alpha = 0.36 + apWaveEnergy * 0.24;
-          lineW = 1.6;
-          ctx.globalCompositeOperation = 'source-over';
-        } else if (r < 7) {
-          col = [255, 30, 66];
-          alpha = 0.28 + (0.48 - Math.abs(layerRatio - 0.5) * 0.5) * (0.45 + apWaveEnergy * 0.55);
-          lineW = 1.35;
-          ctx.globalCompositeOperation = 'lighter';
-        } else if (r < 10) {
-          col = [ar, ag, ab];
-          alpha = 0.32 + apWaveEnergy * 0.38;
-          lineW = 1.25;
-          ctx.globalCompositeOperation = 'lighter';
+        if (layerRatio < 0.35) {
+          const k = layerRatio / 0.35;
+          col = [
+            Math.round(darkSilk[0] + (neonRed[0] - darkSilk[0]) * k),
+            Math.round(darkSilk[1] + (neonRed[1] - darkSilk[1]) * k),
+            Math.round(darkSilk[2] + (neonRed[2] - darkSilk[2]) * k)
+          ];
+        } else if (layerRatio < 0.72) {
+          const k = (layerRatio - 0.35) / 0.37;
+          col = [
+            Math.round(neonRed[0] + (ar - neonRed[0]) * k),
+            Math.round(neonRed[1] + (ag - neonRed[1]) * k),
+            Math.round(neonRed[2] + (ab - neonRed[2]) * k)
+          ];
         } else {
-          col = accentBright;
-          alpha = 0.22 + apWaveEnergy * 0.34;
-          lineW = 0.95;
-          ctx.globalCompositeOperation = 'lighter';
+          const k = (layerRatio - 0.72) / 0.28;
+          const endCol = isLightTheme ? darkSilk : accentBright;
+          col = [
+            Math.round(ar + (endCol[0] - ar) * k),
+            Math.round(ag + (endCol[1] - ag) * k),
+            Math.round(ab + (endCol[2] - ab) * k)
+          ];
         }
 
-        ctx.strokeStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${Math.min(0.88, alpha).toFixed(3)})`;
-        ctx.lineWidth = lineW;
+        const edgeFade = 0.32 + 0.68 * Math.sin(layerRatio * Math.PI);
+        const baseAlpha = isLightTheme ? (0.34 + apWaveEnergy * 0.28) : (0.16 + apWaveEnergy * 0.22);
+        ctx.strokeStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${Math.min(0.78, baseAlpha * edgeFade).toFixed(3)})`;
         ctx.stroke();
       }
       ctx.globalCompositeOperation = 'source-over';
-
-      // Delicate inner glowing ring hugging the circular disc edge
-      ctx.beginPath();
-      ctx.arc(cx, cy, discRadius + 4.5 + bassPulse * 2.5 * apWaveEnergy, 0, twoPi);
-      ctx.strokeStyle = `rgba(${accentBright[0]}, ${accentBright[1]}, ${accentBright[2]}, ${(0.28 + apWaveEnergy * 0.32).toFixed(3)})`;
-      ctx.lineWidth = 1.1;
-      ctx.stroke();
 
       apWaveRafId = requestAnimationFrame(drawApMeshWaveFrame);
     }
@@ -16367,23 +16528,164 @@
     }
     bindArcPointerEvents();
 
+    var apBunnyCutoutUrl = null;
+    var apBunnyCutoutPending = false;
+    var apBunnyWireMask = null;
+    var apBunnyWireAccentKey = '';
+
+    function getApWireframeAccentRgb() {
+      let ar = 255, ag = 30, ab = 66;
+      try {
+        const raw = (getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb') || '').trim();
+        const parts = raw.split(',').map((s) => parseInt(s.trim(), 10));
+        if (parts.length === 3 && parts.every((n) => Number.isFinite(n))) {
+          ar = Math.max(0, Math.min(255, parts[0]));
+          ag = Math.max(0, Math.min(255, parts[1]));
+          ab = Math.max(0, Math.min(255, parts[2]));
+        }
+      } catch (_) {}
+      return [ar, ag, ab];
+    }
+
+    function renderApBunnyWireframe() {
+      const imgEl = document.getElementById('apDefaultBunnyImg');
+      if (!imgEl || !apBunnyWireMask) return;
+      const isLight = typeof isEffectiveLightTheme === 'function'
+        ? isEffectiveLightTheme()
+        : document.body.classList.contains('theme-light');
+      const [ar, ag, ab] = getApWireframeAccentRgb();
+      const key = `${ar},${ag},${ab},${isLight ? 'L' : 'D'}`;
+      if (apBunnyCutoutUrl && apBunnyWireAccentKey === key) {
+        if (imgEl.src !== apBunnyCutoutUrl) imgEl.src = apBunnyCutoutUrl;
+        imgEl.classList.add('ap-bunny-cutout');
+        return;
+      }
+
+      const { w, h, alphaNorm } = apBunnyWireMask;
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const cctx = c.getContext('2d');
+      if (!cctx) return;
+      const out = cctx.createImageData(w, h);
+      const od = out.data;
+
+      // In Light Mode deepen very bright lines slightly so neon wireframe reads crisp on rose-white glass
+      const baseR = isLight ? Math.max(0, Math.round(ar * 0.90)) : ar;
+      const baseG = isLight ? Math.max(0, Math.round(ag * 0.78)) : ag;
+      const baseB = isLight ? Math.max(0, Math.round(ab * 0.84)) : ab;
+
+      for (let i = 0; i < alphaNorm.length; i++) {
+        const n = alphaNorm[i];
+        if (n <= 0) continue;
+        const p = i * 4;
+        const hot = (!isLight && n > 0.72) ? ((n - 0.72) / 0.28) * 0.58 : 0;
+        od[p]     = Math.min(255, Math.round(baseR + (255 - baseR) * hot));
+        od[p + 1] = Math.min(255, Math.round(baseG + (255 - baseG) * hot));
+        od[p + 2] = Math.min(255, Math.round(baseB + (255 - baseB) * hot));
+        od[p + 3] = Math.min(255, Math.round(Math.pow(n, 0.76) * 255));
+      }
+
+      cctx.putImageData(out, 0, 0);
+      apBunnyCutoutUrl = c.toDataURL('image/png');
+      apBunnyWireAccentKey = key;
+      imgEl.src = apBunnyCutoutUrl;
+      imgEl.classList.add('ap-bunny-cutout');
+    }
+
+    function ensureApBunnyLogoCutout() {
+      const imgEl = document.getElementById('apDefaultBunnyImg');
+      if (!imgEl) return;
+      if (apBunnyWireMask) {
+        renderApBunnyWireframe();
+        return;
+      }
+      if (apBunnyCutoutPending) return;
+      apBunnyCutoutPending = true;
+      const srcImg = new Image();
+      srcImg.crossOrigin = 'anonymous';
+      srcImg.onload = () => {
+        try {
+          const maxDim = 512;
+          const scale = Math.min(1, maxDim / Math.max(srcImg.naturalWidth || maxDim, srcImg.naturalHeight || maxDim));
+          const w = Math.max(1, Math.round((srcImg.naturalWidth || maxDim) * scale));
+          const h = Math.max(1, Math.round((srcImg.naturalHeight || maxDim) * scale));
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          const cctx = c.getContext('2d', { willReadFrequently: true });
+          if (!cctx) return;
+          cctx.drawImage(srcImg, 0, 0, w, h);
+          const id = cctx.getImageData(0, 0, w, h);
+          const d = id.data;
+          const total = w * h;
+          const alphaNorm = new Float32Array(total);
+
+          // Extract ONLY the glowing neon red wireframe outlines, ears, play-triangle eye & soundwaves.
+          // Every opaque black/dark charcoal interior fill (low red dominance) becomes 100% transparent.
+          for (let i = 0; i < total; i++) {
+            const p = i * 4;
+            const r = d[p], g = d[p + 1], b = d[p + 2];
+            const redDom = r - Math.max(g, b) * 0.82;
+            const norm = (redDom - 16) / 140;
+            alphaNorm[i] = norm > 0 ? (norm > 1 ? 1 : norm) : 0;
+          }
+
+          apBunnyWireMask = { w, h, alphaNorm };
+          renderApBunnyWireframe();
+        } catch (_) {
+          // Gracefully keep original logo if canvas readback fails
+        } finally {
+          apBunnyCutoutPending = false;
+        }
+      };
+      srcImg.onerror = () => { apBunnyCutoutPending = false; };
+      srcImg.src = '/assets/aistudio/IMG-20261226-WA0004_85e00627.jpg';
+    }
+
     function syncAudioPlayerBackdrop(item) {
-      if (!apBackdropArt) return;
+      const backdropEl = document.getElementById('apBackdropArt');
+      if (!backdropEl) return;
+      ensureApBunnyLogoCutout();
+      const isLight = typeof isEffectiveLightTheme === 'function'
+        ? isEffectiveLightTheme()
+        : document.body.classList.contains('theme-light');
+      const stopTop = document.getElementById('apDeckCurveStopTop');
+      const stopBot = document.getElementById('apDeckCurveStopBot');
+      if (stopTop) {
+        stopTop.setAttribute('stop-color', isLight ? '#fff1f2' : '#101018');
+        stopTop.setAttribute('stop-opacity', isLight ? '0.90' : '0.92');
+      }
+      if (stopBot) {
+        stopBot.setAttribute('stop-color', isLight ? '#ffe4e8' : '#0b0b12');
+        stopBot.setAttribute('stop-opacity', isLight ? '0.94' : '0.96');
+      }
+      const arcTrack = document.getElementById('apArcTrackPath');
+      if (arcTrack) arcTrack.setAttribute('stroke', isLight ? 'rgba(159,18,57,0.20)' : 'rgba(255,255,255,0.18)');
+
+      const artRing = document.getElementById('apArtRing');
+      const albumArtEl = document.getElementById('apAlbumArtImg');
+      const defaultEmblemEl = document.getElementById('apDefaultEmblem');
       const wpLayer = document.getElementById('appWallpaperLayer');
       const wpBg = wpLayer && wpLayer.style.backgroundImage;
       const artUrl = item && (item.artworkUrl || item.thumbUrl || null);
       if (artUrl) {
-        apBackdropArt.style.backgroundImage = `url("${artUrl}")`;
-        if (apAlbumArtImg) { apAlbumArtImg.src = artUrl; apAlbumArtImg.classList.remove('hidden'); }
-        if (apDefaultEmblem) apDefaultEmblem.classList.add('hidden');
+        backdropEl.style.backgroundImage = `url("${artUrl}")`;
+        if (albumArtEl) { albumArtEl.src = artUrl; albumArtEl.classList.remove('hidden'); }
+        if (defaultEmblemEl) defaultEmblemEl.classList.add('hidden');
+        if (artRing) artRing.classList.add('has-album-art');
       } else if (wpBg && wpBg !== 'none') {
-        apBackdropArt.style.backgroundImage = wpBg;
-        if (apAlbumArtImg) apAlbumArtImg.classList.add('hidden');
-        if (apDefaultEmblem) apDefaultEmblem.classList.remove('hidden');
+        backdropEl.style.backgroundImage = wpBg;
+        if (albumArtEl) albumArtEl.classList.add('hidden');
+        if (defaultEmblemEl) defaultEmblemEl.classList.remove('hidden');
+        if (artRing) artRing.classList.remove('has-album-art');
       } else {
-        apBackdropArt.style.backgroundImage = 'radial-gradient(circle at 50% 35%, var(--accent-primary) 0%, rgba(var(--accent-rgb), 0.38) 45%, #0c0c12 100%)';
-        if (apAlbumArtImg) apAlbumArtImg.classList.add('hidden');
-        if (apDefaultEmblem) apDefaultEmblem.classList.remove('hidden');
+        backdropEl.style.backgroundImage = isLight
+          ? 'radial-gradient(circle at 50% 30%, rgba(var(--accent-rgb), 0.26) 0%, rgba(255,241,242,0.92) 55%, #ffffff 100%)'
+          : 'radial-gradient(circle at 50% 35%, var(--accent-primary) 0%, rgba(var(--accent-rgb), 0.38) 45%, #0c0c12 100%)';
+        if (albumArtEl) albumArtEl.classList.add('hidden');
+        if (defaultEmblemEl) defaultEmblemEl.classList.remove('hidden');
+        if (artRing) artRing.classList.remove('has-album-art');
       }
     }
 

@@ -1,5 +1,5 @@
-// Bunny Player Offline Service Worker v15 - Clean Media Hub + Private Vault Ready
-const CACHE_NAME='bunny-player-v15',ASSETS_TO_CACHE=['/','/index.html','/manifest.json','/icon-192.png','/icon-512.png','/apple-touch-icon.png','/bunny-media-artwork.png','/assets/aistudio/IMG-20261226-WA0004_85e00627.jpg','https://cdn.tailwindcss.com'];
+// Bunny Player Offline Service Worker v16 - Clean Media Hub + Private Vault Ready
+const CACHE_NAME='bunny-player-v16',ASSETS_TO_CACHE=['/','/index.html','/manifest.json','/icon-192.png','/icon-512.png','/apple-touch-icon.png','/bunny-media-artwork.png','/assets/aistudio/IMG-20261226-WA0004_85e00627.jpg','https://cdn.tailwindcss.com'];
 self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING'||(e.data&&e.data.type==='SKIP_WAITING'))self.skipWaiting();});
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE_NAME).then(c=>Promise.allSettled(ASSETS_TO_CACHE.map(u=>fetch(u,{mode:u.startsWith('http')?'no-cors':'same-origin',cache:u.startsWith('http')?'default':'no-store'}).then(r=>(r&&(r.ok||r.type==='opaque'))?c.put(u,r):null).catch(()=>c.add(u).catch(()=>{}))))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.map(k=>(k!==CACHE_NAME&&k!=='bunny-shared-media')?caches.delete(k):null))).then(()=>self.clients.claim()))});

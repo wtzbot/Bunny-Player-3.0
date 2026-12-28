@@ -196,7 +196,9 @@ async function startServer() {
 
   // Explicit PWA headers for manifest.json, service worker & TWA assetlinks
   app.use((req, res, next) => {
-    if (req.path === '/manifest.json') {
+    if (req.path === '/' || req.path === '/index.html') {
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    } else if (req.path === '/manifest.json') {
       res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
       res.setHeader('Cache-Control', 'no-cache');
     } else if (req.path === '/sw.js' || req.path === '/public/sw.js') {
