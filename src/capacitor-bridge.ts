@@ -79,6 +79,7 @@ interface AndroidFileBridge {
   scanMediaStore?: (includeHidden: boolean) => string;
   getAppVersion?: () => string;
   downloadAndInstallUpdate?: (apkUrl: string, fileName: string) => void;
+  updateMediaNotification?: (title: string, artist: string, isPlaying: boolean) => void;
 }
 
 interface AndroidMediaBridge {

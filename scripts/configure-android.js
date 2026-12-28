@@ -244,8 +244,22 @@ public class MediaPlaybackService extends Service {
         super.onCreate();
         createNotificationChannel();
         try {
-            largeIcon = BitmapFactory.decodeResource(getResources(), getApplicationInfo().icon);
-        } catch (Exception ignored) {}
+            largeIcon = BitmapFactory.decodeResource(getResources(), R.drawable.bunny_media_artwork);
+        } catch (Exception ignored) {
+            largeIcon = null;
+        }
+        if (largeIcon == null) {
+            try {
+                largeIcon = BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher);
+            } catch (Exception ignored) {
+                largeIcon = null;
+            }
+        }
+        if (largeIcon == null) {
+            try {
+                largeIcon = BitmapFactory.decodeResource(getResources(), getApplicationInfo().icon);
+            } catch (Exception ignored) {}
+        }
 
         mediaSession = new MediaSessionCompat(this, "BunnyPlayerMediaSession");
         mediaSession.setFlags(
@@ -360,6 +374,7 @@ public class MediaPlaybackService extends Service {
         }
         if (largeIcon != null) {
             mb.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, largeIcon);
+            mb.putBitmap(MediaMetadataCompat.METADATA_KEY_ART, largeIcon);
             mb.putBitmap(MediaMetadataCompat.METADATA_KEY_DISPLAY_ICON, largeIcon);
         }
         mediaSession.setMetadata(mb.build());
@@ -405,14 +420,15 @@ public class MediaPlaybackService extends Service {
     }
 
     private void showMediaNotification() {
-        int smallIcon = getApplicationInfo().icon;
-        if (smallIcon == 0) smallIcon = android.R.drawable.ic_media_play;
+        int smallIcon = R.drawable.ic_bunny_notification;
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(currentTitle)
             .setContentText(currentArtist)
             .setSmallIcon(smallIcon)
             .setLargeIcon(largeIcon)
+            .setColor(0xFFFF1E42)
+            .setColorized(true)
             .setContentIntent(buildOpenAppIntent())
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -1510,6 +1526,11 @@ public class MainActivity extends BridgeActivity implements MediaPlaybackService
                 }
             }).start();
         }
+
+        @JavascriptInterface
+        public void updateMediaNotification(final String title, final String artist, final boolean isPlaying) {
+            pushNativeMediaNotification(title, artist, isPlaying, 0L, 0L, mediaIsAudio);
+        }
     }
 
     private boolean isProtectedMediaPath(String relPath) {
@@ -1906,6 +1927,26 @@ public class MainActivity extends BridgeActivity implements MediaPlaybackService
         super.onDestroy();
     }
 
+    private void pushNativeMediaNotification(final String title, final String artist, final boolean isPlaying, final long durationMs, final long positionMs, final boolean isAudio) {
+        mediaIsPlaying = isPlaying;
+        mediaIsAudio = isAudio;
+        requestNotificationPermissionOnceIfNeeded();
+        try {
+            Intent intent = new Intent(MainActivity.this, MediaPlaybackService.class);
+            intent.setAction(MediaPlaybackService.ACTION_UPDATE);
+            intent.putExtra(MediaPlaybackService.EXTRA_TITLE, (title != null && !title.trim().isEmpty()) ? title : "Bunny Player");
+            intent.putExtra(MediaPlaybackService.EXTRA_ARTIST, (artist != null && !artist.trim().isEmpty()) ? artist : "Bunny Player Pro Engine");
+            intent.putExtra(MediaPlaybackService.EXTRA_IS_PLAYING, isPlaying);
+            intent.putExtra(MediaPlaybackService.EXTRA_DURATION, Math.max(0L, durationMs));
+            intent.putExtra(MediaPlaybackService.EXTRA_POSITION, Math.max(0L, positionMs));
+            if (isPlaying && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                ContextCompat.startForegroundService(MainActivity.this, intent);
+            } else {
+                startService(intent);
+            }
+        } catch (Exception ignored) {}
+    }
+
     private class AndroidMediaBridge {
         @JavascriptInterface
         public void setPlayingState(final boolean isPlaying, final int videoWidth, final int videoHeight) {
@@ -1925,23 +1966,7 @@ public class MainActivity extends BridgeActivity implements MediaPlaybackService
 
         @JavascriptInterface
         public void updateMediaSession(final String title, final String artist, final boolean isPlaying, final long durationMs, final long positionMs, final boolean isAudio) {
-            mediaIsPlaying = isPlaying;
-            mediaIsAudio = isAudio;
-            requestNotificationPermissionOnceIfNeeded();
-            try {
-                Intent intent = new Intent(MainActivity.this, MediaPlaybackService.class);
-                intent.setAction(MediaPlaybackService.ACTION_UPDATE);
-                intent.putExtra(MediaPlaybackService.EXTRA_TITLE, title != null ? title : "Bunny Player");
-                intent.putExtra(MediaPlaybackService.EXTRA_ARTIST, artist != null ? artist : "Bunny Player");
-                intent.putExtra(MediaPlaybackService.EXTRA_IS_PLAYING, isPlaying);
-                intent.putExtra(MediaPlaybackService.EXTRA_DURATION, Math.max(0L, durationMs));
-                intent.putExtra(MediaPlaybackService.EXTRA_POSITION, Math.max(0L, positionMs));
-                if (isPlaying && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    ContextCompat.startForegroundService(MainActivity.this, intent);
-                } else {
-                    startService(intent);
-                }
-            } catch (Exception ignored) {}
+            pushNativeMediaNotification(title, artist, isPlaying, durationMs, positionMs, isAudio);
         }
 
         @JavascriptInterface
@@ -2134,6 +2159,42 @@ function configureGradle(rootDir) {
   );
 }
 
+function writeNotificationResources(rootDir) {
+  const drawableDir = path.join(rootDir, "android/app/src/main/res/drawable");
+  const nodpiDir = path.join(rootDir, "android/app/src/main/res/drawable-nodpi");
+  ensureDir(drawableDir);
+  ensureDir(nodpiDir);
+
+  // Clean monochrome white Bunny silhouette vector for Android status bar / notification small icon
+  const bunnyStatXml = [
+    '<?xml version="1.0" encoding="utf-8"?>',
+    '<vector xmlns:android="http://schemas.android.com/apk/res/android"',
+    '    android:width="24dp"',
+    '    android:height="24dp"',
+    '    android:viewportWidth="24"',
+    '    android:viewportHeight="24">',
+    '    <path',
+    '        android:fillColor="#FFFFFF"',
+    '        android:pathData="M7.6,2.2C6.4,2.2 5.6,4.0 6.2,6.9L7.1,10.2C5.9,11.3 5.2,12.9 5.2,14.6C5.2,18.2 8.2,21.0 12.0,21.0C15.8,21.0 18.8,18.2 18.8,14.6C18.8,12.9 18.1,11.3 16.9,10.2L17.8,6.9C18.4,4.0 17.6,2.2 16.4,2.2C15.2,2.2 14.1,3.9 13.4,6.7L12.7,9.1C12.5,9.0 12.2,9.0 12.0,9.0C11.8,9.0 11.5,9.0 11.3,9.1L10.6,6.7C9.9,3.9 8.8,2.2 7.6,2.2Z M10.2,12.1L15.4,15.0L10.2,17.9Z"',
+    '        android:fillType="evenOdd" />',
+    '</vector>',
+    ""
+  ].join("\n");
+  fs.writeFileSync(path.join(drawableDir, "ic_bunny_notification.xml"), bunnyStatXml, "utf8");
+
+  // Copy high-res 512x512 glowing Neon Red Bunny Player artwork into drawable-nodpi for native MediaMetadata
+  const srcArtCandidates = [
+    path.join(rootDir, "public/bunny-media-artwork.png"),
+    path.join(rootDir, "public/icon-512.png")
+  ];
+  const srcArt = srcArtCandidates.find((p) => fs.existsSync(p));
+  if (srcArt) {
+    fs.copyFileSync(srcArt, path.join(nodpiDir, "bunny_media_artwork.png"));
+    console.log(`Copied native media artwork from ${path.relative(rootDir, srcArt)} -> res/drawable-nodpi/bunny_media_artwork.png`);
+  }
+  console.log("Wrote ic_bunny_notification.xml monochrome Bunny status bar icon.");
+}
+
 function main() {
   const args = new Set(process.argv.slice(2));
   const rootDir = process.cwd();
@@ -2144,6 +2205,7 @@ function main() {
   }
 
   ensureDir(path.join(rootDir, "android/app/src/main/assets"));
+  writeNotificationResources(rootDir);
   configureManifest(rootDir);
   writeFilePathsXml(rootDir);
   writeJavaSources(rootDir);

@@ -5279,21 +5279,34 @@
 
     function renderThumbnailMarkup(item, cachedThumb = null, isHistory = false, showCenterPlay = true, isGridTile = false) {
       const isAudio = isAudioFileName(item.name) || (item.type && item.type.startsWith('audio/'));
-      const ext = (item.name.split('.').pop() || '').toUpperCase();
-      const badgeText = isGridTile
-        ? (item.size > 0 ? formatBytes(item.size) : (ext || 'VID'))
-        : (isHistory ? `${item.progress}%` : ext);
-      const badgeColor = isHistory ? 'text-[#ff0022] border-[#ff0022]/30' : 'text-gray-200 border-white/10';
+      const ext = (getFileExtension(item.name) || (item.name && item.name.includes('.') ? item.name.split('.').pop() : '') || '').toUpperCase();
+      const badgeText = isHistory ? `${item.progress}%` : (ext || (isAudio ? 'AUD' : 'VID'));
+      const badgeColor = isHistory ? 'text-[#ff0022] border-[#ff0022]/30' : 'text-gray-200 border-white/15';
+      const showBottomBadge = !isGridTile || isHistory;
 
       if (isAudio) {
+        const audioArt = item.artworkUrl || cachedThumb || '';
+        if (audioArt) {
+          return `
+            <img src="${escapeHtml(audioArt)}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" loading="lazy" decoding="async" />
+            ${showBottomBadge ? `<span class="absolute bottom-1 right-1 bg-black/80 text-[8px] font-mono font-bold text-[#ff4d6d] px-1.5 py-0.5 rounded border border-[#FF1E42]/45 leading-none">${badgeText}</span>` : ''}
+            ${isHistory ? `
+              <div class="absolute bottom-0 left-0 right-0 h-0.5 bg-gray-800">
+                <div class="h-full bg-[#ff0022]" style="width: ${item.progress}%"></div>
+              </div>
+            ` : ''}
+          `;
+        }
         return `
-          <div class="w-full h-full bg-gradient-to-br from-[#2a1708] via-[#141414] to-[#1e1005] border border-amber-500/30 flex flex-col items-center justify-center text-amber-400">
-            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
-              <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
-            </svg>
-            <span class="text-[7px] font-black text-amber-300 uppercase tracking-tighter mt-0.5">${ext || 'AUDIO'}</span>
+          <div class="w-full h-full flex items-center justify-center p-1" style="background:radial-gradient(circle at center,#4d0818 0%,#1a0208 62%,#090002 100%);">
+            <img src="/assets/aistudio/IMG-20261226-WA0004_85e00627.jpg" alt="Bunny Player" class="w-full h-full object-contain drop-shadow-[0_0_8px_rgba(255,30,66,0.72)]" loading="lazy" decoding="async" />
           </div>
-          <span class="absolute bottom-1 right-1 bg-black/85 text-[8px] font-mono font-bold text-amber-300 px-1 py-0.5 rounded border border-amber-500/30">${isGridTile && item.size > 0 ? formatBytes(item.size) : (ext || 'AUD')}</span>
+          ${showBottomBadge ? `<span class="absolute bottom-1 right-1 bg-black/85 text-[8px] font-mono font-bold text-[#ff4d6d] px-1.5 py-0.5 rounded border border-[#FF1E42]/45 leading-none">${badgeText}</span>` : ''}
+          ${isHistory ? `
+            <div class="absolute bottom-0 left-0 right-0 h-0.5 bg-gray-800">
+              <div class="h-full bg-[#ff0022]" style="width: ${item.progress}%"></div>
+            </div>
+          ` : ''}
         `;
       }
 
@@ -5307,7 +5320,7 @@
               </div>
             </div>
           ` : ''}
-          <span class="absolute bottom-1 right-1 bg-black/85 text-[8px] font-mono font-bold ${badgeColor} px-1 py-0.5 rounded border">${badgeText}</span>
+          ${showBottomBadge ? `<span class="absolute bottom-1 right-1 bg-black/85 text-[8px] font-mono font-bold ${badgeColor} px-1.5 py-0.5 rounded border leading-none">${badgeText}</span>` : ''}
           ${isHistory ? `
             <div class="absolute bottom-0 left-0 right-0 h-0.5 bg-gray-800">
               <div class="h-full bg-[#ff0022]" style="width: ${item.progress}%"></div>
@@ -5317,13 +5330,12 @@
       }
 
       return `
-        <div class="w-full h-full bg-gradient-to-br from-[#220a0d] to-[#0f0f0f] flex flex-col items-center justify-center text-[#ff0022] group-hover:text-white transition">
-          <svg class="w-5 h-5 fill-current ml-0.5" viewBox="0 0 24 24">
+        <div class="w-full h-full bg-gradient-to-br from-[#220a0d] to-[#0f0f0f] flex items-center justify-center text-[#ff0022] group-hover:text-white transition">
+          <svg class="w-6 h-6 fill-current ml-0.5" viewBox="0 0 24 24">
             <path d="M8 5v14l11-7z"/>
           </svg>
-          <span class="text-[7px] font-black text-gray-400 uppercase tracking-tighter mt-0.5">${ext || 'VIDEO'}</span>
         </div>
-        <span class="absolute bottom-1 right-1 bg-black/85 text-[8px] font-mono font-bold ${badgeColor} px-1 py-0.5 rounded border">${badgeText}</span>
+        ${showBottomBadge ? `<span class="absolute bottom-1 right-1 bg-black/85 text-[8px] font-mono font-bold ${badgeColor} px-1.5 py-0.5 rounded border leading-none">${badgeText}</span>` : ''}
         ${isHistory ? `
           <div class="absolute bottom-0 left-0 right-0 h-0.5 bg-gray-800">
             <div class="h-full bg-[#ff0022]" style="width: ${item.progress}%"></div>
@@ -5339,11 +5351,10 @@
 
       const thumb = await resolveThumbnailForItem(item);
       if (thumb && container && container.isConnected) {
-        const ext = (item.name.split('.').pop() || '').toUpperCase();
-        const badgeText = isGridTile
-          ? (item.size > 0 ? formatBytes(item.size) : (ext || 'VID'))
-          : (isHistory ? `${item.progress}%` : ext);
-        const badgeColor = isHistory ? 'text-[#ff0022] border-[#ff0022]/30' : 'text-gray-200 border-white/10';
+        const ext = (getFileExtension(item.name) || (item.name && item.name.includes('.') ? item.name.split('.').pop() : '') || '').toUpperCase();
+        const badgeText = isHistory ? `${item.progress}%` : (ext || 'VID');
+        const badgeColor = isHistory ? 'text-[#ff0022] border-[#ff0022]/30' : 'text-gray-200 border-white/15';
+        const showBottomBadge = !isGridTile || isHistory;
         container.innerHTML = `
           <img src="${thumb}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover opacity-0 transition-opacity duration-200" onload="this.classList.remove('opacity-0')" loading="lazy" decoding="async" />
           ${showCenterPlay ? `
@@ -5353,7 +5364,7 @@
               </div>
             </div>
           ` : ''}
-          <span class="absolute bottom-1 right-1 bg-black/85 text-[8px] font-mono font-bold ${badgeColor} px-1 py-0.5 rounded border">${badgeText}</span>
+          ${showBottomBadge ? `<span class="absolute bottom-1 right-1 bg-black/85 text-[8px] font-mono font-bold ${badgeColor} px-1.5 py-0.5 rounded border leading-none">${badgeText}</span>` : ''}
           ${isHistory ? `
             <div class="absolute bottom-0 left-0 right-0 h-0.5 bg-gray-800">
               <div class="h-full bg-[#ff0022]" style="width: ${item.progress}%"></div>
@@ -7916,12 +7927,12 @@
       const buildMediaCard = (item, idx) => {
         const isAudio = isAudioItem(item);
         const isHidden = isHiddenMediaItem(item);
-        const mediaTypeLabel = isAudio ? 'Audio' : 'Video';
         const formattedDate = formatMediaDate(item.mtime || item.file?.lastModified || 0);
         const itemKey = getMediaItemKey(item);
         const isSelected = isMulti && state.selectedItemKeys.has(itemKey);
         const cachedThumb = getCachedThumbnailSync(item);
-        const extUpper = (getFileExtension(item.name) || (isAudio ? 'AUDIO' : 'VIDEO')).toUpperCase();
+        const extUpper = (getFileExtension(item.name) || (item.name && item.name.includes('.') ? item.name.split('.').pop() : '') || (isAudio ? 'AUD' : 'VID')).toUpperCase();
+        const mediaTypeLabel = extUpper;
         const badgeText = item.size > 0 ? `${extUpper} • ${formatBytes(item.size)}` : extUpper;
 
         const card = document.createElement('div');
@@ -7978,7 +7989,7 @@
                   <span class="text-emerald-400 font-bold">${item.size > 0 ? formatBytes(item.size) : 'Device'}</span>
                   ${formattedDate ? `<span>•</span><span class="text-gray-400">${escapeHtml(formattedDate)}</span>` : ''}
                   <span>•</span>
-                  <span class="text-gray-300">${mediaTypeLabel}</span>
+                  <span class="text-gray-200 font-bold uppercase">${escapeHtml(mediaTypeLabel)}</span>
                   ${item.folder && mode !== 'folder-detail' ? `<span class="folder-tag-badge px-1.5 py-0.5 rounded-md bg-black/45 border border-white/15 text-[9px] text-gray-200 truncate max-w-[90px]">${escapeHtml(item.folder)}</span>` : ''}
                 </div>
               </div>
@@ -12706,20 +12717,29 @@
     function primeBgAudio(){if(bgAudioUnlocked)return;try{if(!bgMediaAudio.getAttribute('data-active-src')){bgMediaAudio.src=SILENT_WAV_1S;bgMediaAudio.setAttribute('data-active-src','__stub__');}bgMediaAudio.muted=true;const p=bgMediaAudio.play();if(p?.then)p.then(()=>{if(bgMediaAudio.getAttribute('data-active-src')==='__stub__')bgMediaAudio.pause();bgMediaAudio.muted=false;bgAudioUnlocked=true;}).catch(()=>{bgMediaAudio.muted=false;});}catch(_){}}
     const setMediaPositionStateSafe=(d,r,p)=>{if(!('mediaSession'in navigator)||typeof navigator.mediaSession.setPositionState!=='function'||!isFinite(d)||d<=0)return;try{navigator.mediaSession.setPositionState({duration:d,playbackRate:Math.max(0.25,Math.min(4,r||1)),position:Math.max(0,Math.min(d,isFinite(p)?p:0))});}catch(_){}};
     function syncNativeMediaBridge(playing, posSec, durSec) {
-      if (!isNativeAndroidApp() || !window.__bunnyNative) return;
       const it = state.currentVideo;
+      const isPlayingBool = Boolean(playing);
+      const title = it ? (it.isVaultFile ? 'Private Media' : (it.name || 'Bunny Player')) : (currentVideoTitle?.textContent || 'Bunny Player');
+      const artist = it ? (it.artist || it.folder || 'Bunny Player Pro Engine') : 'Bunny Player Pro Engine';
+      // Call native AndroidFileBridge.updateMediaNotification so Android OS always renders Bunny Logo artwork via MediaSessionCompat
+      if (it) {
+        try {
+          if (typeof window.AndroidFileBridge?.updateMediaNotification === 'function') {
+            window.AndroidFileBridge.updateMediaNotification(title, artist, isPlayingBool);
+          }
+        } catch (_) {}
+      }
+      if (!isNativeAndroidApp() || !window.__bunnyNative) return;
       const vw = video?.videoWidth || 16;
       const vh = video?.videoHeight || 9;
-      window.__bunnyNative.setMediaPlayingState?.(Boolean(playing), vw, vh);
+      window.__bunnyNative.setMediaPlayingState?.(isPlayingBool, vw, vh);
       if (!it) return;
-      const title = it.isVaultFile ? 'Private Media' : (it.name || 'Bunny Player');
-      const artist = it.artist || it.folder || 'Bunny Player';
       const durMs = (isFinite(durSec) && durSec > 0) ? Math.round(durSec * 1000) : 0;
       const posMs = (isFinite(posSec) && posSec >= 0) ? Math.round(posSec * 1000) : 0;
       window.__bunnyNative.updateNativeMediaSession?.({
         title,
         artist,
-        isPlaying: Boolean(playing),
+        isPlaying: isPlayingBool,
         durationMs: durMs,
         positionMs: posMs,
         isAudio: Boolean(state.isCurrentAudio)
