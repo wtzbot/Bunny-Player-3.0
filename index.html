@@ -1340,15 +1340,43 @@
       display:inline-block;
       animation:apMarqueeScroll 8s linear infinite alternate;
     }
-    #apQueueSheetBackdrop{
+    #apQueueSheetBackdrop,
+    #apBoostSheetBackdrop,
+    #apEqSheetBackdrop,
+    #apSleepSheetBackdrop{
       transition:opacity .22s ease;
     }
-    #apQueueSheetPanel{
-      background:linear-gradient(180deg,rgba(36,7,15,0.97) 0%,rgba(14,3,7,0.98) 100%);
+    #apQueueSheetPanel,
+    #apBoostSheetPanel,
+    #apEqSheetPanel,
+    #apSleepSheetPanel{
+      background:linear-gradient(180deg,rgba(16,16,24,0.92) 0%,rgba(10,10,16,0.96) 100%);
       backdrop-filter:blur(24px);
       -webkit-backdrop-filter:blur(24px);
-      border-top:1px solid rgba(255,30,66,0.45);
+      border-top:1px solid rgba(var(--accent-rgb),0.45);
       transition:transform .28s cubic-bezier(.22,1,.36,1);
+    }
+    .ap-eq-band-wrap{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:0.4rem;
+    }
+    .ap-eq-band-slot{
+      position:relative;
+      width:36px;
+      height:124px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .ap-eq-band-slider{
+      width:116px!important;
+      height:6px!important;
+      transform:rotate(-90deg);
+      transform-origin:center center;
+      cursor:pointer;
+      background:rgba(var(--accent-rgb),0.20)!important;
     }
     #audioMiniPlayerBar{
       background:linear-gradient(90deg,rgba(36,7,15,0.92),rgba(18,4,8,0.95));
@@ -2049,6 +2077,9 @@
     body.theme-light #playlistNameModal > div,
     body.theme-light #appLockPinModal > div,
     body.theme-light #apQueueSheetPanel,
+    body.theme-light #apBoostSheetPanel,
+    body.theme-light #apEqSheetPanel,
+    body.theme-light #apSleepSheetPanel,
     body.theme-light #apSleepSheetBackdrop > div,
     body.theme-light #otaUpdateBanner,
     body.theme-light #mediaCardActionMenu,
@@ -2079,6 +2110,9 @@
     body.theme-dark #playlistNameModal > div,
     body.theme-dark #appLockPinModal > div,
     body.theme-dark #apQueueSheetPanel,
+    body.theme-dark #apBoostSheetPanel,
+    body.theme-dark #apEqSheetPanel,
+    body.theme-dark #apSleepSheetPanel,
     body.theme-dark #apSleepSheetBackdrop > div,
     body.theme-dark #otaUpdateBanner,
     body.theme-dark #mediaCardActionMenu,
@@ -2097,14 +2131,14 @@
     }
 
     /* Unified translucent inner sub-surfaces (zero solid opaque boxes) */
-    body.theme-light :is(#settingsSheet,#sleepTimerModal,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#iosInstallModal,#dirPermissionModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#apQueueSheetPanel,#apSleepSheetBackdrop) :is(.bg-\[\#101010\],.bg-\[\#111111\],.bg-\[\#121212\],.bg-\[\#131313\],.bg-\[\#141414\],.bg-\[\#151515\],.bg-\[\#161616\],.bg-\[\#181818\],.bg-\[\#1a1a1a\],.bg-\[\#1c1c1c\],.bg-\[\#1e1e1e\],.bg-\[\#1e1e24\],.bg-\[\#222222\],.bg-\[\#090b0e\],.bg-\[\#06070a\],.bg-black\/40,.bg-black\/50,.bg-white\/5,.bg-white\/10,.bg-neutral-900\/90){
+    body.theme-light :is(#settingsSheet,#sleepTimerModal,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#iosInstallModal,#dirPermissionModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#apQueueSheetPanel,#apBoostSheetPanel,#apEqSheetPanel,#apSleepSheetPanel,#apSleepSheetBackdrop) :is(.bg-\[\#101010\],.bg-\[\#111111\],.bg-\[\#121212\],.bg-\[\#131313\],.bg-\[\#141414\],.bg-\[\#151515\],.bg-\[\#161616\],.bg-\[\#181818\],.bg-\[\#1a1a1a\],.bg-\[\#1c1c1c\],.bg-\[\#1e1e1e\],.bg-\[\#1e1e24\],.bg-\[\#222222\],.bg-\[\#090b0e\],.bg-\[\#06070a\],.bg-black\/40,.bg-black\/50,.bg-white\/5,.bg-white\/10,.bg-neutral-900\/90){
       background-color:rgba(255,255,255,0.46)!important;
       border-color:rgba(var(--accent-rgb),0.24)!important;
       backdrop-filter:blur(12px);
       -webkit-backdrop-filter:blur(12px);
       color:#0f172a!important;
     }
-    body.theme-dark :is(#settingsSheet,#sleepTimerModal,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#iosInstallModal,#dirPermissionModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#apQueueSheetPanel,#apSleepSheetBackdrop) :is(.bg-\[\#101010\],.bg-\[\#111111\],.bg-\[\#121212\],.bg-\[\#131313\],.bg-\[\#141414\],.bg-\[\#151515\],.bg-\[\#161616\],.bg-\[\#181818\],.bg-\[\#1a1a1a\],.bg-\[\#1c1c1c\],.bg-\[\#1e1e1e\],.bg-\[\#1e1e24\],.bg-\[\#222222\],.bg-\[\#090b0e\],.bg-\[\#06070a\],.bg-black\/40,.bg-black\/50,.bg-white\/5,.bg-white\/10,.bg-neutral-900\/90){
+    body.theme-dark :is(#settingsSheet,#sleepTimerModal,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#iosInstallModal,#dirPermissionModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#apQueueSheetPanel,#apBoostSheetPanel,#apEqSheetPanel,#apSleepSheetPanel,#apSleepSheetBackdrop) :is(.bg-\[\#101010\],.bg-\[\#111111\],.bg-\[\#121212\],.bg-\[\#131313\],.bg-\[\#141414\],.bg-\[\#151515\],.bg-\[\#161616\],.bg-\[\#181818\],.bg-\[\#1a1a1a\],.bg-\[\#1c1c1c\],.bg-\[\#1e1e1e\],.bg-\[\#1e1e24\],.bg-\[\#222222\],.bg-\[\#090b0e\],.bg-\[\#06070a\],.bg-black\/40,.bg-black\/50,.bg-white\/5,.bg-white\/10,.bg-neutral-900\/90){
       background-color:rgba(255,255,255,0.06)!important;
       border-color:rgba(var(--accent-rgb),0.26)!important;
       backdrop-filter:blur(12px);
@@ -2112,27 +2146,28 @@
       color:#f8fafc!important;
     }
     /* High-contrast Light Mode text inside ALL modals & sheets */
-    body.theme-light :is(#settingsSheet,#sleepTimerModal,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#iosInstallModal,#dirPermissionModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#apQueueSheetPanel,#apSleepSheetBackdrop,#otaUpdateBanner) :is(h2,h3,h4,.text-white,.text-gray-100,.text-gray-200,.text-rose-100,.text-rose-200\/80){
+    body.theme-light :is(#settingsSheet,#sleepTimerModal,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#iosInstallModal,#dirPermissionModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#apQueueSheetPanel,#apBoostSheetPanel,#apEqSheetPanel,#apSleepSheetPanel,#apSleepSheetBackdrop,#otaUpdateBanner) :is(h2,h3,h4,.text-white,.text-gray-100,.text-gray-200,.text-rose-100,.text-rose-200\/80){
       color:#0f172a!important;
     }
-    body.theme-light :is(#settingsSheet,#sleepTimerModal,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#iosInstallModal,#dirPermissionModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#apQueueSheetPanel,#apSleepSheetBackdrop,#otaUpdateBanner) :is(.text-gray-300,.text-gray-400,.text-gray-500){
+    body.theme-light :is(#settingsSheet,#sleepTimerModal,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#iosInstallModal,#dirPermissionModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#apQueueSheetPanel,#apBoostSheetPanel,#apEqSheetPanel,#apSleepSheetPanel,#apSleepSheetBackdrop,#otaUpdateBanner) :is(.text-gray-300,.text-gray-400,.text-gray-500){
       color:#334155!important;
     }
-    body.theme-light :is(#settingsSheet,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#apQueueSheetPanel) :is(.border-\[\#222222\],.border-\[\#242424\],.border-\[\#252525\],.border-\[\#262626\],.border-\[\#2a2a2a\],.border-white\/10,.border-white\/15){
+    body.theme-light :is(#settingsSheet,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#apQueueSheetPanel,#apBoostSheetPanel,#apEqSheetPanel,#apSleepSheetPanel) :is(.border-\[\#222222\],.border-\[\#242424\],.border-\[\#252525\],.border-\[\#262626\],.border-\[\#2a2a2a\],.border-white\/10,.border-white\/15){
       border-color:rgba(var(--accent-rgb),0.20)!important;
     }
-    body.theme-dark :is(#settingsSheet,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#apQueueSheetPanel) :is(.border-\[\#222222\],.border-\[\#242424\],.border-\[\#252525\],.border-\[\#262626\],.border-\[\#2a2a2a\],.border-white\/10,.border-white\/15){
+    body.theme-dark :is(#settingsSheet,#audioEditorModal,#metaViewerModal,#deleteConfirmModal,#privateVaultModal,#recycleBinModal,#playlistPickerModal,#playlistNameModal,#appLockPinModal,#apQueueSheetPanel,#apBoostSheetPanel,#apEqSheetPanel,#apSleepSheetPanel) :is(.border-\[\#222222\],.border-\[\#242424\],.border-\[\#252525\],.border-\[\#262626\],.border-\[\#2a2a2a\],.border-white\/10,.border-white\/15){
       border-color:rgba(var(--accent-rgb),0.24)!important;
     }
-    /* Adaptive glass pill controls inside Settings & Sleep Timer */
+    /* Adaptive glass pill controls inside Settings & Audio Player Sheets */
     body.theme-light #settingsSheet .settings-glass-pill,
     body.theme-light #settingsSheet #loadSubFileBtn,
     body.theme-light #settingsSheet #closeSettingsBtn,
     body.theme-light #settingsSheet #removeWallpaperBtn,
     body.theme-light #settingsSheet #appLockSetPinBtn,
     body.theme-light #sleepTimerModal .sleep-opt-btn:not(.settings-pill-active),
-    body.theme-light #apSleepSheetBackdrop .ap-sleep-opt:not(.settings-pill-active),
-    body.theme-light #apQueueSheetPanel .ap-eq-chip:not(.settings-pill-active){
+    body.theme-light #apSleepSheetPanel .ap-sleep-opt:not(.ap-sheet-pill-active),
+    body.theme-light #apBoostSheetPanel .ap-boost-preset:not(.ap-sheet-pill-active),
+    body.theme-light #apEqSheetPanel .ap-eq-chip:not(.ap-sheet-pill-active){
       background-color:rgba(var(--accent-rgb),0.10)!important;
       border-color:rgba(var(--accent-rgb),0.32)!important;
       color:#0f172a!important;
@@ -2143,11 +2178,18 @@
     body.theme-dark #settingsSheet #removeWallpaperBtn,
     body.theme-dark #settingsSheet #appLockSetPinBtn,
     body.theme-dark #sleepTimerModal .sleep-opt-btn:not(.settings-pill-active),
-    body.theme-dark #apSleepSheetBackdrop .ap-sleep-opt:not(.settings-pill-active),
-    body.theme-dark #apQueueSheetPanel .ap-eq-chip:not(.settings-pill-active){
+    body.theme-dark #apSleepSheetPanel .ap-sleep-opt:not(.ap-sheet-pill-active),
+    body.theme-dark #apBoostSheetPanel .ap-boost-preset:not(.ap-sheet-pill-active),
+    body.theme-dark #apEqSheetPanel .ap-eq-chip:not(.ap-sheet-pill-active){
       background-color:rgba(var(--accent-rgb),0.12)!important;
       border-color:rgba(var(--accent-rgb),0.34)!important;
       color:#f1f5f9!important;
+    }
+    .ap-sheet-pill-active{
+      background-color:var(--accent-primary)!important;
+      border-color:var(--accent-primary)!important;
+      color:var(--accent-on-solid)!important;
+      box-shadow:0 0 14px rgba(var(--accent-rgb),0.45)!important;
     }
     body.theme-light #settingsSheet #appLockSetPinBtn{
       color:var(--accent-on-light)!important;
@@ -4483,26 +4525,21 @@
           <p id="apSubtitleMeta" class="text-[10px] text-rose-100/75 font-semibold truncate">Hi-Fi Stereo</p>
         </div>
 
-        <button id="apQueueEqBtn" type="button" title="Queue & EQ" aria-label="Open Queue and EQ" class="w-10 h-10 rounded-full bg-black/35 hover:bg-[#FF1E42]/30 border border-white/25 hover:border-[#FF1E42]/70 backdrop-blur-md flex items-center justify-center text-[#FF1E42] active:scale-90 transition shrink-0 cursor-pointer">
+        <button id="apQueueEqBtn" type="button" title="Playing Queue" aria-label="Open Playing Queue" class="w-10 h-10 rounded-full bg-black/35 hover:bg-[#FF1E42]/30 border border-white/25 hover:border-[#FF1E42]/70 backdrop-blur-md flex items-center justify-center text-[#FF1E42] active:scale-90 transition shrink-0 cursor-pointer">
           <svg class="w-5 h-5 neon-svg-glow" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
             <path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/>
           </svg>
         </button>
       </div>
 
-      <!-- Center Hero Artwork / Neon Emblem & Live Visualizer Bars -->
+      <!-- Center Hero Artwork / Glowing Bunny Player Logo & Live Visualizer Bars -->
       <div class="relative z-10 flex-1 flex flex-col items-center justify-center px-6 pb-8 min-h-0">
-        <div class="relative w-44 h-44 sm:w-56 sm:h-56 rounded-full p-2 flex items-center justify-center">
-          <div class="absolute inset-0 rounded-full bg-[#FF1E42]/25 blur-2xl animate-pulse pointer-events-none"></div>
-          <div id="apArtRing" class="relative w-full h-full rounded-full border-2 border-[#FF1E42]/50 shadow-[0_0_45px_rgba(255,30,66,0.45)] overflow-hidden bg-gradient-to-br from-[#350814] via-[#180409] to-[#080204] flex items-center justify-center">
-            <img id="apAlbumArtImg" alt="" class="hidden w-full h-full object-cover" />
-            <div id="apDefaultEmblem" class="flex flex-col items-center justify-center">
-              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#FF1E42]/18 border border-[#FF1E42]/55 flex items-center justify-center shadow-[0_0_24px_rgba(255,30,66,0.45)]">
-                <svg class="w-9 h-9 sm:w-11 sm:h-11 text-[#FF1E42] neon-svg-glow" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                  <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
-                </svg>
-              </div>
-              <span id="apFormatPill" class="mt-3 text-[10px] font-mono font-black tracking-[0.2em] text-[#FF4D6D] bg-[#FF1E42]/15 border border-[#FF1E42]/40 px-2.5 py-0.5 rounded-full uppercase">MP3</span>
+        <div class="relative w-44 h-44 sm:w-56 sm:h-56 flex items-center justify-center">
+          <div class="absolute inset-1 rounded-full bg-[#FF1E42]/28 blur-2xl animate-pulse pointer-events-none"></div>
+          <div id="apArtRing" class="bunny-brand-logo-box relative w-full h-full rounded-3xl border-2 border-[#FF1E42]/65 shadow-[0_0_45px_rgba(255,30,66,0.52)] overflow-hidden bg-[#090909] flex items-center justify-center">
+            <img id="apAlbumArtImg" alt="Album artwork" class="hidden w-full h-full object-cover" />
+            <div id="apDefaultEmblem" class="w-full h-full flex items-center justify-center bg-[#090909] p-3">
+              <img src="/assets/aistudio/IMG-20261226-WA0004_85e00627.jpg" alt="Bunny Player" class="w-full h-full object-contain rounded-2xl bg-[#090909] drop-shadow-[0_0_18px_rgba(255,30,66,0.65)]" />
             </div>
           </div>
         </div>
@@ -4639,52 +4676,136 @@
       </div>
     </div>
 
-    <!-- Slide-Up Glass Playing Queue & EQ Drawer -->
-    <div id="apQueueSheetBackdrop" class="hidden fixed inset-0 z-[60] bg-black/60 opacity-0 flex flex-col justify-end">
-      <div id="apQueueSheetPanel" class="w-full max-h-[76dvh] rounded-t-3xl flex flex-col overflow-hidden transform translate-y-full shadow-2xl" style="padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));">
-        <div class="px-5 pt-3 pb-2.5 border-b border-white/10 flex items-center justify-between shrink-0">
+    <!-- 1. DEDICATED AUDIO BOOST FROSTED GLASS BOTTOM SHEET -->
+    <div id="apBoostSheetBackdrop" class="hidden fixed inset-0 z-[60] bg-black/60 opacity-0 flex flex-col justify-end">
+      <div id="apBoostSheetPanel" class="w-full rounded-t-3xl border-t flex flex-col overflow-hidden transform translate-y-full shadow-2xl" style="padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));">
+        <div class="w-10 h-1 rounded-full bg-white/25 mx-auto mt-2.5 mb-1"></div>
+        <div class="px-5 pt-2 pb-3 border-b border-white/10 flex items-center justify-between shrink-0">
           <div class="flex items-center space-x-2">
-            <span class="w-2 h-2 rounded-full bg-[#FF1E42] shadow-[0_0_8px_#FF1E42]"></span>
-            <h3 class="text-xs font-black uppercase tracking-wider text-white">Playing Queue &amp; EQ</h3>
+            <svg class="w-4 h-4 neon-svg-glow" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <h3 class="text-xs font-black uppercase tracking-wider text-white">Audio Boost</h3>
           </div>
-          <button id="apCloseQueueSheetBtn" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-[#FF1E42]/25 text-[#FF4D6D] flex items-center justify-center active:scale-90 transition cursor-pointer">✕</button>
+          <button id="apCloseBoostSheetBtn" type="button" aria-label="Close Audio Boost" class="w-8 h-8 rounded-full bg-white/10 text-gray-200 flex items-center justify-center active:scale-90 transition cursor-pointer">✕</button>
         </div>
-
-        <!-- Inline Quick Audio Boost & EQ Chips -->
-        <div class="px-4 py-3 border-b border-white/10 space-y-2.5 shrink-0">
-          <div class="flex items-center justify-between gap-3">
-            <span class="text-[10px] font-black uppercase tracking-wider text-rose-200/80 shrink-0">Boost</span>
-            <input id="apSheetBoostSlider" type="range" min="100" max="300" step="10" value="100" class="flex-1 accent-[#FF1E42] h-1.5 cursor-pointer">
-            <span id="apSheetBoostVal" class="text-[11px] font-mono font-black text-[#FF1E42] w-11 text-right">100%</span>
+        <div class="px-5 py-5 space-y-5">
+          <div class="flex items-end justify-between">
+            <div>
+              <p class="text-[11px] font-semibold text-gray-400">Volume Amplifier</p>
+              <p class="text-[10px] text-gray-500 mt-0.5">Boost quiet tracks up to 300% cleanly</p>
+            </div>
+            <span id="apSheetBoostVal" class="text-3xl font-mono font-black tabular-nums leading-none" style="color:var(--accent-primary);">100%</span>
           </div>
-          <div id="apSheetEqChips" class="flex items-center gap-1.5 overflow-x-auto no-scroll">
-            <button type="button" data-ap-eq="standard" class="ap-eq-chip px-3 py-1 rounded-full text-[10px] font-bold border border-white/15 bg-white/5 text-rose-100 whitespace-nowrap">Standard</button>
-            <button type="button" data-ap-eq="movie" class="ap-eq-chip px-3 py-1 rounded-full text-[10px] font-bold border border-white/15 bg-white/5 text-rose-100 whitespace-nowrap">Movie</button>
-            <button type="button" data-ap-eq="bass" class="ap-eq-chip px-3 py-1 rounded-full text-[10px] font-bold border border-white/15 bg-white/5 text-rose-100 whitespace-nowrap">Bass Boost</button>
+          <div class="space-y-2">
+            <input id="apSheetBoostSlider" type="range" min="100" max="300" step="10" value="100" class="w-full h-2 cursor-pointer">
+            <div class="flex justify-between text-[10px] font-mono text-gray-400">
+              <span>100%</span>
+              <span>200%</span>
+              <span>300%</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-5 gap-2">
+            <button type="button" data-ap-boost="100" class="ap-boost-preset py-2.5 rounded-xl text-[11px] font-black border border-white/15 bg-white/5 transition active:scale-95">100%</button>
+            <button type="button" data-ap-boost="150" class="ap-boost-preset py-2.5 rounded-xl text-[11px] font-black border border-white/15 bg-white/5 transition active:scale-95">150%</button>
+            <button type="button" data-ap-boost="200" class="ap-boost-preset py-2.5 rounded-xl text-[11px] font-black border border-white/15 bg-white/5 transition active:scale-95">200%</button>
+            <button type="button" data-ap-boost="250" class="ap-boost-preset py-2.5 rounded-xl text-[11px] font-black border border-white/15 bg-white/5 transition active:scale-95">250%</button>
+            <button type="button" data-ap-boost="300" class="ap-boost-preset py-2.5 rounded-xl text-[11px] font-black border border-white/15 bg-white/5 transition active:scale-95">300%</button>
           </div>
         </div>
-
-        <div id="apQueueList" class="flex-1 overflow-y-auto no-scroll p-3 space-y-1.5"></div>
       </div>
     </div>
 
-    <!-- Inline Audio Player Sleep Timer Picker Sheet -->
-    <div id="apSleepSheetBackdrop" class="hidden fixed inset-0 z-[65] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="w-full max-w-xs rounded-3xl bg-[#1a050b]/95 border border-[#FF1E42]/45 p-4 space-y-3 shadow-2xl">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-black text-white flex items-center space-x-2">
-            <svg class="w-4 h-4 text-[#FF1E42]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            <span>Sleep Timer</span>
-          </span>
-          <button id="apCloseSleepSheetBtn" type="button" class="w-7 h-7 rounded-full bg-white/10 text-[#FF4D6D] text-xs font-bold">✕</button>
+    <!-- 2. DEDICATED EQUALIZER FROSTED GLASS BOTTOM SHEET -->
+    <div id="apEqSheetBackdrop" class="hidden fixed inset-0 z-[60] bg-black/60 opacity-0 flex flex-col justify-end">
+      <div id="apEqSheetPanel" class="w-full rounded-t-3xl border-t flex flex-col overflow-hidden transform translate-y-full shadow-2xl" style="padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));">
+        <div class="w-10 h-1 rounded-full bg-white/25 mx-auto mt-2.5 mb-1"></div>
+        <div class="px-5 pt-2 pb-3 border-b border-white/10 flex items-center justify-between shrink-0">
+          <div class="flex items-center space-x-2">
+            <svg class="w-4 h-4 neon-svg-glow" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/></svg>
+            <h3 class="text-xs font-black uppercase tracking-wider text-white">Equalizer</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="apEqResetBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-[10px] font-bold text-gray-200 active:scale-95 transition">Reset</button>
+            <button id="apCloseEqSheetBtn" type="button" aria-label="Close Equalizer" class="w-8 h-8 rounded-full bg-white/10 text-gray-200 flex items-center justify-center active:scale-90 transition cursor-pointer">✕</button>
+          </div>
         </div>
-        <div class="grid grid-cols-5 gap-1.5">
-          <button type="button" data-ap-sleep-min="0" class="ap-sleep-opt py-2 rounded-xl text-[11px] font-bold border border-white/15 bg-white/5 text-rose-100">Off</button>
-          <button type="button" data-ap-sleep-min="15" class="ap-sleep-opt py-2 rounded-xl text-[11px] font-bold border border-white/15 bg-white/5 text-rose-100">15m</button>
-          <button type="button" data-ap-sleep-min="30" class="ap-sleep-opt py-2 rounded-xl text-[11px] font-bold border border-white/15 bg-white/5 text-rose-100">30m</button>
-          <button type="button" data-ap-sleep-min="45" class="ap-sleep-opt py-2 rounded-xl text-[11px] font-bold border border-white/15 bg-white/5 text-rose-100">45m</button>
-          <button type="button" data-ap-sleep-min="60" class="ap-sleep-opt py-2 rounded-xl text-[11px] font-bold border border-white/15 bg-white/5 text-rose-100">60m</button>
+        <div class="px-4 py-4 space-y-4">
+          <div id="apSheetEqChips" class="flex items-center gap-1.5 overflow-x-auto no-scroll pb-0.5">
+            <button type="button" data-ap-eq="standard" class="ap-eq-chip px-3 py-1.5 rounded-xl text-[11px] font-bold border border-white/15 bg-white/5 whitespace-nowrap transition active:scale-95">Standard</button>
+            <button type="button" data-ap-eq="movie" class="ap-eq-chip px-3 py-1.5 rounded-xl text-[11px] font-bold border border-white/15 bg-white/5 whitespace-nowrap transition active:scale-95">Movie</button>
+            <button type="button" data-ap-eq="bass" class="ap-eq-chip px-3 py-1.5 rounded-xl text-[11px] font-bold border border-white/15 bg-white/5 whitespace-nowrap transition active:scale-95">Bass Boost</button>
+            <button type="button" data-ap-eq="vocal" class="ap-eq-chip px-3 py-1.5 rounded-xl text-[11px] font-bold border border-white/15 bg-white/5 whitespace-nowrap transition active:scale-95">Vocal</button>
+            <button type="button" data-ap-eq="custom" class="ap-eq-chip px-3 py-1.5 rounded-xl text-[11px] font-bold border border-white/15 bg-white/5 whitespace-nowrap transition active:scale-95">Custom</button>
+          </div>
+          <!-- 5-Band Frequency Sliders -->
+          <div class="grid grid-cols-5 gap-1 pt-1 px-1">
+            <div class="ap-eq-band-wrap">
+              <span data-eq-gain-label="0" class="text-[10px] font-mono font-bold tabular-nums text-gray-300">0dB</span>
+              <div class="ap-eq-band-slot"><input type="range" data-eq-band="0" min="-12" max="12" step="1" value="0" class="ap-eq-band-slider" aria-label="60Hz band"></div>
+              <span class="text-[10px] font-mono text-gray-400">60Hz</span>
+            </div>
+            <div class="ap-eq-band-wrap">
+              <span data-eq-gain-label="1" class="text-[10px] font-mono font-bold tabular-nums text-gray-300">0dB</span>
+              <div class="ap-eq-band-slot"><input type="range" data-eq-band="1" min="-12" max="12" step="1" value="0" class="ap-eq-band-slider" aria-label="230Hz band"></div>
+              <span class="text-[10px] font-mono text-gray-400">230Hz</span>
+            </div>
+            <div class="ap-eq-band-wrap">
+              <span data-eq-gain-label="2" class="text-[10px] font-mono font-bold tabular-nums text-gray-300">0dB</span>
+              <div class="ap-eq-band-slot"><input type="range" data-eq-band="2" min="-12" max="12" step="1" value="0" class="ap-eq-band-slider" aria-label="910Hz band"></div>
+              <span class="text-[10px] font-mono text-gray-400">910Hz</span>
+            </div>
+            <div class="ap-eq-band-wrap">
+              <span data-eq-gain-label="3" class="text-[10px] font-mono font-bold tabular-nums text-gray-300">0dB</span>
+              <div class="ap-eq-band-slot"><input type="range" data-eq-band="3" min="-12" max="12" step="1" value="0" class="ap-eq-band-slider" aria-label="3.6kHz band"></div>
+              <span class="text-[10px] font-mono text-gray-400">3.6kHz</span>
+            </div>
+            <div class="ap-eq-band-wrap">
+              <span data-eq-gain-label="4" class="text-[10px] font-mono font-bold tabular-nums text-gray-300">0dB</span>
+              <div class="ap-eq-band-slot"><input type="range" data-eq-band="4" min="-12" max="12" step="1" value="0" class="ap-eq-band-slider" aria-label="14kHz band"></div>
+              <span class="text-[10px] font-mono text-gray-400">14kHz</span>
+            </div>
+          </div>
         </div>
+      </div>
+    </div>
+
+    <!-- 3. DEDICATED SLEEP TIMER FROSTED GLASS BOTTOM SHEET -->
+    <div id="apSleepSheetBackdrop" class="hidden fixed inset-0 z-[60] bg-black/60 opacity-0 flex flex-col justify-end">
+      <div id="apSleepSheetPanel" class="w-full rounded-t-3xl border-t flex flex-col overflow-hidden transform translate-y-full shadow-2xl" style="padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));">
+        <div class="w-10 h-1 rounded-full bg-white/25 mx-auto mt-2.5 mb-1"></div>
+        <div class="px-5 pt-2 pb-3 border-b border-white/10 flex items-center justify-between shrink-0">
+          <div class="flex items-center space-x-2">
+            <svg class="w-4 h-4 neon-svg-glow" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <h3 class="text-xs font-black uppercase tracking-wider text-white">Sleep Timer</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="apSleepSheetStatus" class="text-[11px] font-mono font-bold" style="color:var(--accent-primary);">Off</span>
+            <button id="apCloseSleepSheetBtn" type="button" aria-label="Close Sleep Timer" class="w-8 h-8 rounded-full bg-white/10 text-gray-200 flex items-center justify-center active:scale-90 transition cursor-pointer">✕</button>
+          </div>
+        </div>
+        <div class="px-4 py-4 grid grid-cols-3 gap-2">
+          <button type="button" data-ap-sleep-min="0" class="ap-sleep-opt py-3 rounded-xl text-xs font-bold border border-white/15 bg-white/5 transition active:scale-95">Off</button>
+          <button type="button" data-ap-sleep-min="15" class="ap-sleep-opt py-3 rounded-xl text-xs font-bold border border-white/15 bg-white/5 transition active:scale-95">15 min</button>
+          <button type="button" data-ap-sleep-min="30" class="ap-sleep-opt py-3 rounded-xl text-xs font-bold border border-white/15 bg-white/5 transition active:scale-95">30 min</button>
+          <button type="button" data-ap-sleep-min="45" class="ap-sleep-opt py-3 rounded-xl text-xs font-bold border border-white/15 bg-white/5 transition active:scale-95">45 min</button>
+          <button type="button" data-ap-sleep-min="60" class="ap-sleep-opt py-3 rounded-xl text-xs font-bold border border-white/15 bg-white/5 transition active:scale-95">60 min</button>
+          <button type="button" data-ap-sleep-min="track" class="ap-sleep-opt py-3 rounded-xl text-xs font-bold border border-white/15 bg-white/5 transition active:scale-95">End of Track</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. DEDICATED PLAYING QUEUE FROSTED GLASS BOTTOM SHEET -->
+    <div id="apQueueSheetBackdrop" class="hidden fixed inset-0 z-[60] bg-black/60 opacity-0 flex flex-col justify-end">
+      <div id="apQueueSheetPanel" class="w-full max-h-[76dvh] rounded-t-3xl flex flex-col overflow-hidden transform translate-y-full shadow-2xl" style="padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));">
+        <div class="w-10 h-1 rounded-full bg-white/25 mx-auto mt-2.5 mb-1"></div>
+        <div class="px-5 pt-2 pb-3 border-b border-white/10 flex items-center justify-between shrink-0">
+          <div class="flex items-center space-x-2">
+            <svg class="w-4 h-4 neon-svg-glow" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>
+            <h3 class="text-xs font-black uppercase tracking-wider text-white">Playing Queue</h3>
+            <span id="apQueueSheetCount" class="text-[11px] font-mono text-gray-400">0</span>
+          </div>
+          <button id="apCloseQueueSheetBtn" type="button" aria-label="Close Playing Queue" class="w-8 h-8 rounded-full bg-white/10 text-gray-200 flex items-center justify-center active:scale-90 transition cursor-pointer">✕</button>
+        </div>
+        <div id="apQueueList" class="flex-1 overflow-y-auto no-scroll p-3 space-y-1.5"></div>
       </div>
     </div>
   </div>
@@ -5534,10 +5655,10 @@
       nativeScanDone: false,
       nativeScanInProgress: false,
       showHiddenFiles: localStorage.getItem('bunny_show_hidden') === 'true',
-      folderViewMode: 'folders',
-      lastLibraryFilterMode: 'folders',
+      folderViewMode: 'all-videos',
+      lastLibraryFilterMode: 'all-videos',
       activeFolderName: null,
-      selectedFolderTab: '__FOLDERS__',
+      selectedFolderTab: '__ALL_VIDEOS__',
       folderSortMode: localStorage.getItem('bunny_folder_sort') || 'date-desc',
       libraryLayout: localStorage.getItem('bunny_library_layout') === 'grid' ? 'grid' : 'list',
       lastScanTime: Number(localStorage.getItem('bunny_last_scan_time') || '0') || 0,
@@ -5869,8 +5990,16 @@
     let audioSourceNode = null;
     let gainNode = null;
     let bassFilter = null;
+    let eqBandNodes = [];
     let trebleFilter = null;
     let compressor = null;
+    const EQ_BAND_FREQS = [60, 230, 910, 3600, 14000];
+    const EQ_PRESET_GAINS = {
+      standard: [0, 0, 0, 0, 0],
+      movie: [3, 2, 1, 3, 4],
+      bass: [8, 6, 1, 0, 1],
+      vocal: [-2, 1, 4, 4, 1]
+    };
 
     function initWebAudio() {
       if (audioCtx) return;
@@ -5883,21 +6012,24 @@
         gainNode = audioCtx.createGain();
         gainNode.gain.value = state.audioBoost / 100;
 
-        bassFilter = audioCtx.createBiquadFilter();
-        bassFilter.type = 'lowshelf';
-        bassFilter.frequency.value = 100;
-        bassFilter.gain.value = 0;
-
-        trebleFilter = audioCtx.createBiquadFilter();
-        trebleFilter.type = 'highshelf';
-        trebleFilter.frequency.value = 3000;
-        trebleFilter.gain.value = 0;
+        eqBandNodes = EQ_BAND_FREQS.map((freq, idx) => {
+          const node = audioCtx.createBiquadFilter();
+          node.type = idx === 0 ? 'lowshelf' : (idx === EQ_BAND_FREQS.length - 1 ? 'highshelf' : 'peaking');
+          node.frequency.value = freq;
+          if (node.type === 'peaking') node.Q.value = 1.1;
+          node.gain.value = 0;
+          return node;
+        });
+        bassFilter = eqBandNodes[0];
+        trebleFilter = eqBandNodes[eqBandNodes.length - 1];
 
         compressor = audioCtx.createDynamicsCompressor();
 
-        audioSourceNode.connect(bassFilter);
-        bassFilter.connect(trebleFilter);
-        trebleFilter.connect(gainNode);
+        audioSourceNode.connect(eqBandNodes[0]);
+        for (let i = 0; i < eqBandNodes.length - 1; i++) {
+          eqBandNodes[i].connect(eqBandNodes[i + 1]);
+        }
+        eqBandNodes[eqBandNodes.length - 1].connect(gainNode);
         gainNode.connect(compressor);
         compressor.connect(audioCtx.destination);
       } catch (err) {
@@ -6684,7 +6816,7 @@
         updateLastScanLabel();
         if (cached.length > 0 && (!state.folderVideos || state.folderVideos.length === 0)) {
           state.folderVideos = cached;
-          state.folderViewMode = 'folders';
+          state.folderViewMode = state.lastLibraryFilterMode || 'all-videos';
           applyFolderFiltersAndRender();
         }
         libraryCacheHydrationPromise = loadCachedLibraryRecordFromDB().then(rec => {
@@ -6698,7 +6830,7 @@
             const dbItems = Array.isArray(rec.items) ? rec.items : [];
             if (dbItems.length > 0 && !state.nativeScanDone && (!state.folderVideos || state.folderVideos.length === 0)) {
               state.folderVideos = dbItems;
-              state.folderViewMode = 'folders';
+              state.folderViewMode = state.lastLibraryFilterMode || 'all-videos';
               applyFolderFiltersAndRender();
             }
           } catch (_) {}
@@ -6905,9 +7037,10 @@
         };
       });
 
-      state.folderViewMode = 'folders';
+      state.folderViewMode = 'all-videos';
+      state.lastLibraryFilterMode = 'all-videos';
       state.activeFolderName = null;
-      state.selectedFolderTab = ALL_FOLDERS_TAB;
+      state.selectedFolderTab = ALL_VIDEOS_TAB;
       setLastScanTime(Date.now());
       applyFolderFiltersAndRender();
       showToast(`Loaded ${mediaFiles.length} media files!`);
@@ -6961,9 +7094,10 @@
       }
 
       state.folderVideos = loadedVideos;
-      state.folderViewMode = 'folders';
+      state.folderViewMode = 'all-videos';
+      state.lastLibraryFilterMode = 'all-videos';
       state.activeFolderName = null;
-      state.selectedFolderTab = ALL_FOLDERS_TAB;
+      state.selectedFolderTab = ALL_VIDEOS_TAB;
       setLastScanTime(Date.now());
       applyFolderFiltersAndRender();
       if (!silent) {
@@ -7066,20 +7200,20 @@
 
       const options = [
         {
-          mode: 'folders',
-          label: 'Folders',
-          title: `Folders (${folderCount})`,
-          count: folderCount,
-          icon: '<svg class="w-3.5 h-3.5 shrink-0 text-[#FF1E42]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>',
-          pillIcon: '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>'
-        },
-        {
           mode: 'all-videos',
           label: 'All Videos',
           title: `All Videos (${videoCount})`,
           count: videoCount,
-          icon: '<svg class="w-3.5 h-3.5 shrink-0 text-[#FF4D6D]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></svg>',
+          icon: '<svg class="w-3.5 h-3.5 shrink-0 text-[#FF1E42]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></svg>',
           pillIcon: '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></svg>'
+        },
+        {
+          mode: 'folders',
+          label: 'Folders',
+          title: `Folders (${folderCount})`,
+          count: folderCount,
+          icon: '<svg class="w-3.5 h-3.5 shrink-0 text-[#FF4D6D]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>',
+          pillIcon: '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>'
         },
         {
           mode: 'all-audio',
@@ -10723,6 +10857,20 @@
     });
 
     video.addEventListener('ended', () => {
+      if (typeof sleepEndOfTrack !== 'undefined' && sleepEndOfTrack) {
+        sleepEndOfTrack = false;
+        sleepMinSel = 0;
+        sleepEndTs = 0;
+        if (typeof renderSleepUI === 'function') renderSleepUI();
+        state.userPaused = true;
+        state.isPlaying = false;
+        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+        syncNativeMediaBridge(false, 0, isFinite(video.duration) ? video.duration : 0);
+        updatePlayPauseUI();
+        showControls();
+        showToast('Sleep Timer: Stopped at end of track');
+        return;
+      }
       if (state.repeatTrack) { video.currentTime = 0; video.play().catch(()=>{}); showToast('Repeating track'); return; }
       if (state.playlist && state.playlist.length > 0 && state.playlistShuffle && state.playlist.length > 1) {
         let nextIdx = state.currentIndex;
@@ -12479,32 +12627,62 @@
       }
     });
 
-    function setEQ(preset) {
+    function applyEqBandGains(gains, presetLabel) {
       initWebAudio();
-      state.eqPreset = preset;
-      quickEqVal.textContent = preset.charAt(0).toUpperCase() + preset.slice(1);
+      const safeGains = EQ_BAND_FREQS.map((_, i) => {
+        const v = Number(Array.isArray(gains) ? gains[i] : 0);
+        return isFinite(v) ? Math.max(-12, Math.min(12, Math.round(v))) : 0;
+      });
+      state.eqBandGains = safeGains;
+      if (Array.isArray(eqBandNodes) && eqBandNodes.length > 0) {
+        safeGains.forEach((g, i) => {
+          if (eqBandNodes[i]) eqBandNodes[i].gain.value = g;
+        });
+      } else {
+        if (bassFilter) bassFilter.gain.value = safeGains[0];
+        if (trebleFilter) trebleFilter.gain.value = safeGains[4];
+      }
+      if (presetLabel) {
+        state.eqPreset = presetLabel;
+      }
+      if (quickEqVal) {
+        const k = String(state.eqPreset || 'standard');
+        quickEqVal.textContent = k.charAt(0).toUpperCase() + k.slice(1);
+      }
+    }
+
+    function setEQ(preset, silent = false) {
+      initWebAudio();
+      const key = String(preset || 'standard').toLowerCase();
+      state.eqPreset = key;
+      const pretty = key === 'bass' ? 'Bass Boost' : (key.charAt(0).toUpperCase() + key.slice(1));
+      if (quickEqVal) quickEqVal.textContent = pretty;
 
       [eqStandardBtn, eqMovieBtn, eqBassBtn].forEach(b => {
-        b.className = "eq-btn settings-glass-pill py-2 px-2 rounded-lg font-bold text-center transition";
+        if (b) b.className = "eq-btn settings-glass-pill py-2 px-2 rounded-lg font-bold text-center transition";
       });
 
-      if (preset === 'standard') {
-        eqStandardBtn.className = "eq-btn settings-pill-active py-2 px-2 rounded-lg font-bold text-center transition";
-        eqDescription.textContent = 'Standard: Flat response with neutral dynamics.';
-        if (bassFilter) bassFilter.gain.value = 0;
-        if (trebleFilter) trebleFilter.gain.value = 0;
-      } else if (preset === 'movie') {
-        eqMovieBtn.className = "eq-btn settings-pill-active py-2 px-2 rounded-lg font-bold text-center transition";
-        eqDescription.textContent = 'Movie: Enhanced dialogue clarity and spatial surround.';
-        if (bassFilter) bassFilter.gain.value = 3;
-        if (trebleFilter) trebleFilter.gain.value = 4;
-      } else if (preset === 'bass') {
-        eqBassBtn.className = "eq-btn settings-pill-active py-2 px-2 rounded-lg font-bold text-center transition";
-        eqDescription.textContent = 'Bass Boost: Deep low-frequency resonance for mobile speakers.';
-        if (bassFilter) bassFilter.gain.value = 8;
-        if (trebleFilter) trebleFilter.gain.value = 1;
+      if (key === 'standard') {
+        if (eqStandardBtn) eqStandardBtn.className = "eq-btn settings-pill-active py-2 px-2 rounded-lg font-bold text-center transition";
+        if (eqDescription) eqDescription.textContent = 'Standard: Flat response with neutral dynamics.';
+        applyEqBandGains(EQ_PRESET_GAINS.standard, 'standard');
+      } else if (key === 'movie') {
+        if (eqMovieBtn) eqMovieBtn.className = "eq-btn settings-pill-active py-2 px-2 rounded-lg font-bold text-center transition";
+        if (eqDescription) eqDescription.textContent = 'Movie: Enhanced dialogue clarity and spatial surround.';
+        applyEqBandGains(EQ_PRESET_GAINS.movie, 'movie');
+      } else if (key === 'bass') {
+        if (eqBassBtn) eqBassBtn.className = "eq-btn settings-pill-active py-2 px-2 rounded-lg font-bold text-center transition";
+        if (eqDescription) eqDescription.textContent = 'Bass Boost: Deep low-frequency resonance for mobile speakers.';
+        applyEqBandGains(EQ_PRESET_GAINS.bass, 'bass');
+      } else if (key === 'vocal') {
+        if (eqDescription) eqDescription.textContent = 'Vocal: Forward mid-range clarity for voices and podcasts.';
+        applyEqBandGains(EQ_PRESET_GAINS.vocal, 'vocal');
+      } else if (key === 'custom') {
+        if (eqDescription) eqDescription.textContent = 'Custom: Manual 5-band frequency tuning.';
+        applyEqBandGains(Array.isArray(state.eqBandGains) ? state.eqBandGains : EQ_PRESET_GAINS.standard, 'custom');
       }
-      showToast(`EQ: ${quickEqVal.textContent}`);
+      if (typeof syncAudioPlayerModeButtons === 'function') syncAudioPlayerModeButtons();
+      if (!silent) showToast(`EQ: ${pretty}`);
     }
 
     eqStandardBtn.addEventListener('click', () => setEQ('standard'));
@@ -12561,83 +12739,190 @@
         if (!ctx) return '/icon-512.png';
 
         const drawFrame = (logoImg) => {
-          // Deep dark-crimson radial gradient backdrop so Android notification bar tints rich Dark Neon Red
-          const bg = ctx.createRadialGradient(256, 225, 36, 256, 256, 360);
-          bg.addColorStop(0, '#5a0718');
-          bg.addColorStop(0.45, '#26020b');
-          bg.addColorStop(1, '#080003');
+          // Full-bleed rich dark-crimson & obsidian radial backdrop so Android notification panel tints Deep Neon Red
+          const bg = ctx.createRadialGradient(256, 236, 24, 256, 256, 370);
+          bg.addColorStop(0, '#6e081d');
+          bg.addColorStop(0.42, '#2d020d');
+          bg.addColorStop(0.78, '#110005');
+          bg.addColorStop(1, '#040002');
           ctx.fillStyle = bg;
           ctx.fillRect(0, 0, size, size);
 
-          // Glowing Neon Red outer ring
+          // Soft ambient red aura rings behind the Bunny logo
           ctx.save();
-          ctx.strokeStyle = '#FF1E42';
-          ctx.lineWidth = 8;
-          ctx.shadowColor = '#FF1E42';
-          ctx.shadowBlur = 32;
-          ctx.beginPath();
-          ctx.arc(256, 232, 152, 0, Math.PI * 2);
-          ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,30,66,0.22)';
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(256, 242, 206, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,30,66,0.34)';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(256, 242, 178, 0, Math.PI * 2); ctx.stroke();
           ctx.restore();
 
           if (logoImg) {
-            // Clip official Bunny Player logo inside the glowing Neon Red medallion
+            // Draw the official Bunny Player logo large & full-bleed across the artwork background
             ctx.save();
             ctx.beginPath();
-            ctx.arc(256, 232, 144, 0, Math.PI * 2);
+            ctx.arc(256, 248, 208, 0, Math.PI * 2);
             ctx.clip();
-            ctx.fillStyle = '#090909';
-            ctx.fillRect(112, 88, 288, 288);
-            ctx.drawImage(logoImg, 118, 94, 276, 276);
+            const iw = logoImg.naturalWidth || logoImg.width || 512;
+            const ih = logoImg.naturalHeight || logoImg.height || 512;
+            const scale = Math.max(430 / iw, 430 / ih);
+            const dw = iw * scale;
+            const dh = ih * scale;
+            ctx.fillStyle = '#090003';
+            ctx.fillRect(0, 0, size, size);
+            ctx.drawImage(logoImg, (size - dw) / 2, (size - dh) / 2 - 6, dw, dh);
+            ctx.restore();
+
+            // Soft crimson vignette to blend logo seamlessly into the notification card background
+            const vig = ctx.createRadialGradient(256, 248, 128, 256, 256, 270);
+            vig.addColorStop(0, 'rgba(0,0,0,0)');
+            vig.addColorStop(0.7, 'rgba(24,1,8,0.45)');
+            vig.addColorStop(1, 'rgba(6,0,2,0.92)');
+            ctx.fillStyle = vig;
+            ctx.fillRect(0, 0, size, size);
+
+            // Signature Neon Red glowing perimeter ring
+            ctx.save();
+            ctx.strokeStyle = '#FF1E42';
+            ctx.lineWidth = 5;
+            ctx.shadowColor = '#FF1E42';
+            ctx.shadowBlur = 28;
+            ctx.beginPath();
+            ctx.arc(256, 248, 206, 0, Math.PI * 2);
+            ctx.stroke();
             ctx.restore();
           } else {
-            // Synchronous vector Neon Red Bunny Player emblem + Play visor
+            // Detailed synchronous Neon Red Glowing Cyber-Bunny Head Logo
             ctx.save();
-            ctx.fillStyle = '#0b0104';
+            // Outer bloom halo behind ears and head
+            const halo = ctx.createRadialGradient(256, 250, 20, 256, 250, 195);
+            halo.addColorStop(0, 'rgba(255,30,66,0.42)');
+            halo.addColorStop(0.55, 'rgba(255,30,66,0.14)');
+            halo.addColorStop(1, 'rgba(255,30,66,0)');
+            ctx.fillStyle = halo;
+            ctx.fillRect(0, 0, size, size);
+
+            // Left Bunny Ear (sculpted cyber silhouette)
+            ctx.fillStyle = '#0c0104';
+            ctx.strokeStyle = '#FF1E42';
+            ctx.lineWidth = 7;
+            ctx.lineJoin = 'round';
+            ctx.shadowColor = '#FF1E42';
+            ctx.shadowBlur = 26;
             ctx.beginPath();
-            ctx.arc(256, 232, 144, 0, Math.PI * 2);
+            ctx.moveTo(212, 208);
+            ctx.bezierCurveTo(176, 154, 154, 92, 184, 58);
+            ctx.bezierCurveTo(214, 34, 244, 102, 244, 192);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Right Bunny Ear (sculpted cyber silhouette)
+            ctx.beginPath();
+            ctx.moveTo(300, 208);
+            ctx.bezierCurveTo(336, 154, 358, 92, 328, 58);
+            ctx.bezierCurveTo(298, 34, 268, 102, 268, 192);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Inner ear glowing neon red stripes
+            ctx.shadowBlur = 14;
+            ctx.fillStyle = '#FF1E42';
+            ctx.beginPath();
+            ctx.moveTo(212, 186);
+            ctx.bezierCurveTo(188, 146, 178, 104, 194, 82);
+            ctx.bezierCurveTo(210, 74, 224, 120, 226, 178);
+            ctx.closePath();
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(300, 186);
+            ctx.bezierCurveTo(324, 146, 334, 104, 318, 82);
+            ctx.bezierCurveTo(302, 74, 288, 120, 286, 178);
+            ctx.closePath();
             ctx.fill();
 
+            // Sculpted Cyber-Bunny Head Outline
+            ctx.fillStyle = '#090103';
+            ctx.strokeStyle = '#FF1E42';
+            ctx.lineWidth = 8;
+            ctx.shadowBlur = 30;
+            ctx.beginPath();
+            ctx.moveTo(256, 186);
+            ctx.bezierCurveTo(324, 186, 360, 232, 348, 294);
+            ctx.bezierCurveTo(336, 344, 294, 376, 256, 376);
+            ctx.bezierCurveTo(218, 376, 176, 344, 164, 294);
+            ctx.bezierCurveTo(152, 232, 188, 186, 256, 186);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Glowing Cyber Visor / Eyes strip
             ctx.fillStyle = '#FF1E42';
+            ctx.shadowBlur = 20;
+            ctx.beginPath();
+            ctx.moveTo(192, 256);
+            ctx.lineTo(240, 272);
+            ctx.lineTo(234, 286);
+            ctx.lineTo(188, 274);
+            ctx.closePath();
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(320, 256);
+            ctx.lineTo(272, 272);
+            ctx.lineTo(278, 286);
+            ctx.lineTo(324, 274);
+            ctx.closePath();
+            ctx.fill();
+
+            // Bright white inner eye highlights
+            ctx.shadowBlur = 8;
+            ctx.fillStyle = '#fff5f7';
+            ctx.beginPath();
+            ctx.moveTo(202, 263);
+            ctx.lineTo(232, 273);
+            ctx.lineTo(229, 279);
+            ctx.lineTo(200, 270);
+            ctx.closePath();
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(310, 263);
+            ctx.lineTo(280, 273);
+            ctx.lineTo(283, 279);
+            ctx.lineTo(312, 270);
+            ctx.closePath();
+            ctx.fill();
+
+            // Glowing Play triangle centered on lower face / nose crest
             ctx.shadowColor = '#FF1E42';
-            ctx.shadowBlur = 24;
-            // Left & right bunny ears
-            ctx.beginPath(); ctx.ellipse(214, 168, 22, 62, -0.18, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.ellipse(298, 168, 22, 62, 0.18, 0, Math.PI * 2); ctx.fill();
-            // Bunny head
-            ctx.beginPath(); ctx.arc(256, 266, 62, 0, Math.PI * 2); ctx.fill();
-            // Crisp dark inner ear cuts
-            ctx.shadowBlur = 0;
-            ctx.fillStyle = '#24020a';
-            ctx.beginPath(); ctx.ellipse(214, 170, 9, 36, -0.18, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.ellipse(298, 170, 9, 36, 0.18, 0, Math.PI * 2); ctx.fill();
-            // Play triangle emblem
+            ctx.shadowBlur = 16;
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
-            ctx.moveTo(240, 240);
-            ctx.lineTo(240, 292);
-            ctx.lineTo(286, 266);
+            ctx.moveTo(242, 304);
+            ctx.lineTo(242, 344);
+            ctx.lineTo(278, 324);
             ctx.closePath();
             ctx.fill();
             ctx.restore();
           }
 
-          // Brand wordmark
+          // Subtle brand wordmark anchored cleanly along the bottom fade
           ctx.save();
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.font = '900 40px system-ui, -apple-system, sans-serif';
+          ctx.font = '900 34px system-ui, -apple-system, sans-serif';
           ctx.fillStyle = '#ffffff';
-          ctx.shadowColor = 'rgba(255,30,66,0.85)';
+          ctx.shadowColor = 'rgba(255,30,66,0.95)';
           ctx.shadowBlur = 18;
-          ctx.fillText('BUNNY PLAYER', 256, 442);
+          ctx.fillText('BUNNY PLAYER', 256, 468);
           ctx.restore();
         };
 
         drawFrame(null);
         bunnyNeonArtworkCache = c.toDataURL('image/png');
 
-        // Upgrade asynchronously with the real logo image once decoded
+        // Upgrade asynchronously with the real high-res Bunny Player logo once decoded
         if (!bunnyNeonArtworkLoading && typeof Image !== 'undefined') {
           bunnyNeonArtworkLoading = true;
           const img = new Image();
@@ -12646,7 +12931,7 @@
             try {
               drawFrame(img);
               bunnyNeonArtworkCache = c.toDataURL('image/png');
-              if ('mediaSession' in navigator && navigator.mediaSession.metadata && (state.currentVideo || video.src)) {
+              if ('mediaSession' in navigator && navigator.mediaSession.metadata && (state.currentVideo || video.src) && !bgSessionMeta.artworkUrl) {
                 const m = navigator.mediaSession.metadata;
                 const art = [{ src: bunnyNeonArtworkCache, sizes: '512x512', type: 'image/png' }];
                 navigator.mediaSession.metadata = new MediaMetadata({ title: m.title, artist: m.artist, album: m.album, artwork: art });
@@ -12669,10 +12954,10 @@
       if(!('mediaSession'in navigator))return;
       try{
         const neonArt = getBunnyNeonArtworkDataUrl();
-        const art = [
-          { src: neonArt, sizes: '512x512', type: 'image/png' },
-          ...(bgSessionMeta.artworkUrl && bgSessionMeta.artworkUrl !== neonArt ? [{ src: bgSessionMeta.artworkUrl, sizes: '512x512', type: 'image/jpeg' }] : [])
-        ];
+        const hasCustomArt = !!(bgSessionMeta.artworkUrl && bgSessionMeta.artworkUrl !== neonArt);
+        const art = hasCustomArt
+          ? [{ src: bgSessionMeta.artworkUrl, sizes: '512x512', type: 'image/jpeg' }, { src: neonArt, sizes: '512x512', type: 'image/png' }]
+          : [{ src: neonArt, sizes: '512x512', type: 'image/png' }];
         navigator.mediaSession.metadata=new MediaMetadata({title:bgSessionMeta.title,artist:bgSessionMeta.artist,album:'Bunny Player',artwork:art});
         navigator.mediaSession.playbackState=isPlayingBool?'playing':'paused';
         setMediaPositionStateSafe(bgSessionMeta.duration,bgSessionMeta.playbackRate,position);
@@ -12767,7 +13052,7 @@
     bgMediaAudio.addEventListener('play',()=>{if(!bgHandoffMode)return;state.isPlaying=true;state.userPaused=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='playing';setMediaPositionStateSafe(bgMediaAudio.duration,bgMediaAudio.playbackRate,bgMediaAudio.currentTime);syncNativeMediaBridge(true,bgMediaAudio.currentTime||0,bgMediaAudio.duration||0);updatePlayPauseUI();});
     bgMediaAudio.addEventListener('playing',()=>{if(!bgHandoffMode)return;state.isPlaying=true;state.userPaused=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='playing';setMediaPositionStateSafe(bgMediaAudio.duration,bgMediaAudio.playbackRate,bgMediaAudio.currentTime);syncNativeMediaBridge(true,bgMediaAudio.currentTime||0,bgMediaAudio.duration||0);updatePlayPauseUI();});
     bgMediaAudio.addEventListener('pause',()=>{if(!bgHandoffMode)return;state.isPlaying=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';setMediaPositionStateSafe(bgMediaAudio.duration,bgMediaAudio.playbackRate,bgMediaAudio.currentTime);syncNativeMediaBridge(false,bgMediaAudio.currentTime||0,bgMediaAudio.duration||0);updatePlayPauseUI();});
-    bgMediaAudio.addEventListener('ended',()=>{if(!bgHandoffMode)return;if(state.repeatTrack){bgMediaAudio.currentTime=0;bgMediaAudio.play().catch(()=>{});return;}const pickNextBgIdx=()=>{if(state.playlist&&state.playlist.length>1&&state.playlistShuffle){let r=state.currentIndex;for(let t=0;t<6&&r===state.currentIndex;t++){r=Math.floor(Math.random()*state.playlist.length);}return r;}if(state.autoNext&&state.currentIndex<state.playlist.length-1)return state.currentIndex+1;if(state.playlistLoop&&state.playlist.length>0)return 0;return -1;};const ni=pickNextBgIdx();if(ni>=0){const nx=state.playlist[ni],ns=nx&&(!nx.isMse?nx.url:null);if(document.hidden&&ns){state.currentIndex=ni;state.currentVideo=nx;if(currentVideoTitle)currentVideoTitle.textContent=nx.name;startBgAudioAt(ns,0,state.playbackSpeed||1,video.muted?0:video.volume,{title:nx.isVaultFile?'Private Media':nx.name,artist:nx.artist||nx.folder,artworkUrl:null,duration:0});return;}playTrackAtIndex(ni);return;}state.isPlaying=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';syncNativeMediaBridge(false,0,0);updatePlayPauseUI();});
+    bgMediaAudio.addEventListener('ended',()=>{if(!bgHandoffMode)return;if(typeof sleepEndOfTrack!=='undefined'&&sleepEndOfTrack){sleepEndOfTrack=false;sleepMinSel=0;sleepEndTs=0;if(typeof renderSleepUI==='function')renderSleepUI();state.userPaused=true;state.isPlaying=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';syncNativeMediaBridge(false,0,isFinite(bgMediaAudio.duration)?bgMediaAudio.duration:0);updatePlayPauseUI();showToast('Sleep Timer: Stopped at end of track');return;}if(state.repeatTrack){bgMediaAudio.currentTime=0;bgMediaAudio.play().catch(()=>{});return;}const pickNextBgIdx=()=>{if(state.playlist&&state.playlist.length>1&&state.playlistShuffle){let r=state.currentIndex;for(let t=0;t<6&&r===state.currentIndex;t++){r=Math.floor(Math.random()*state.playlist.length);}return r;}if(state.autoNext&&state.currentIndex<state.playlist.length-1)return state.currentIndex+1;if(state.playlistLoop&&state.playlist.length>0)return 0;return -1;};const ni=pickNextBgIdx();if(ni>=0){const nx=state.playlist[ni],ns=nx&&(!nx.isMse?nx.url:null);if(document.hidden&&ns){state.currentIndex=ni;state.currentVideo=nx;if(currentVideoTitle)currentVideoTitle.textContent=nx.name;startBgAudioAt(ns,0,state.playbackSpeed||1,video.muted?0:video.volume,{title:nx.isVaultFile?'Private Media':nx.name,artist:nx.artist||nx.folder,artworkUrl:null,duration:0});return;}playTrackAtIndex(ni);return;}state.isPlaying=false;if('mediaSession'in navigator)navigator.mediaSession.playbackState='paused';syncNativeMediaBridge(false,0,0);updatePlayPauseUI();});
     const resumeBackgroundWorkIfIdle=()=>{window.__bunnyPlaybackActive=isVideoActivelyPlayingNow();if(!window.__bunnyPlaybackActive){processThumbQueue();if(state.pendingNativeScan&&isNativeAndroidApp()){scanNativeAndroidMedia(true,false,true);}}};
     let lastNativeMediaPosSync = 0;
     video.addEventListener('timeupdate',()=>{if(bgHandoffMode||video.paused)return;const now=Date.now();if(now-lastNativeMediaPosSync>=2000){lastNativeMediaPosSync=now;syncNativeMediaBridge(true,video.currentTime||0,isFinite(video.duration)?video.duration:0);}});
@@ -12994,9 +13279,67 @@
 
     // Pro Features: Sleep Timer, A-B Loop Repeater & Audio-Only Mode
     const sleepBtn=document.getElementById('sleepTimerBtn'),sleepModal=document.getElementById('sleepTimerModal'),closeSleepBtn=document.getElementById('closeSleepModalBtn'),sleepBadge=document.getElementById('sleepTimerBadge'),setSleepBadge=document.getElementById('settingsSleepBadge'),sleepOptBtns=document.querySelectorAll('.sleep-opt-btn');
-    let sleepEndTs=0,sleepIv=null,sleepMinSel=0;
-    const renderSleepUI=()=>{const rem=sleepEndTs>0?Math.max(0,Math.ceil((sleepEndTs-Date.now())/1000)):0,txt=rem>0?`${String(Math.floor(rem/60)).padStart(2,'0')}:${String(rem%60).padStart(2,'0')}`:'Off';if(sleepBadge){sleepBadge.textContent=txt;sleepBadge.classList.toggle('hidden',rem<=0);}if(setSleepBadge)setSleepBadge.textContent=txt;const apSleepVal=document.getElementById('apSleepVal'),apSleepPill=document.getElementById('apSleepPill');if(apSleepVal)apSleepVal.textContent=txt;if(apSleepPill)apSleepPill.classList.toggle('active',rem>0);document.querySelectorAll('.ap-sleep-opt').forEach(b=>{const act=parseInt(b.dataset.apSleepMin,10)===sleepMinSel;b.className=act?'ap-sleep-opt py-2 rounded-xl text-[11px] font-bold border border-[#FF1E42] bg-[#FF1E42] text-white':'ap-sleep-opt py-2 rounded-xl text-[11px] font-bold border border-white/15 bg-white/5 text-rose-100';});sleepOptBtns.forEach(b=>{const act=parseInt(b.dataset.sleepMin,10)===sleepMinSel;b.className=act?'sleep-opt-btn settings-pill-active py-1.5 rounded-lg text-[11px] font-bold transition':'sleep-opt-btn settings-glass-pill py-1.5 rounded-lg text-[11px] font-bold transition';});};
-    const setSleepTimer=m=>{clearInterval(sleepIv);sleepMinSel=m;if(!m||m<=0){sleepEndTs=0;renderSleepUI();showToast('⏳ Sleep Timer: Off');return;}sleepEndTs=Date.now()+m*60000;renderSleepUI();showToast(`⏳ Sleep Timer set: ${m} min`);sleepIv=setInterval(()=>{const rem=sleepEndTs-Date.now();if(rem<=0){clearInterval(sleepIv);sleepEndTs=0;sleepMinSel=0;renderSleepUI();state.userPaused=true;state.isPlaying=false;try{video.pause();}catch(_){}try{bgMediaAudio.pause();}catch(_){}updatePlayPauseUI();showToast('⏳ Sleep Timer ended — Playback paused');}else renderSleepUI();},1000);};
+    let sleepEndTs=0,sleepIv=null,sleepMinSel=0,sleepEndOfTrack=false;
+    const renderSleepUI=()=>{
+      const rem=sleepEndTs>0?Math.max(0,Math.ceil((sleepEndTs-Date.now())/1000)):0;
+      const isActive=sleepEndOfTrack||rem>0;
+      const txt=sleepEndOfTrack?'Track':(rem>0?`${String(Math.floor(rem/60)).padStart(2,'0')}:${String(rem%60).padStart(2,'0')}`:'Off');
+      const statusTxt=sleepEndOfTrack?'End of Track':txt;
+      if(sleepBadge){sleepBadge.textContent=txt;sleepBadge.classList.toggle('hidden',!isActive);}
+      if(setSleepBadge)setSleepBadge.textContent=statusTxt;
+      const apSleepVal=document.getElementById('apSleepVal'),apSleepPill=document.getElementById('apSleepPill'),apSleepSheetStatus=document.getElementById('apSleepSheetStatus');
+      if(apSleepVal)apSleepVal.textContent=txt;
+      if(apSleepSheetStatus)apSleepSheetStatus.textContent=statusTxt;
+      if(apSleepPill)apSleepPill.classList.toggle('active',isActive);
+      document.querySelectorAll('.ap-sleep-opt').forEach(b=>{
+        const raw=b.dataset.apSleepMin;
+        const act=raw==='track'?sleepEndOfTrack:(!sleepEndOfTrack&&(parseInt(raw,10)||0)===sleepMinSel);
+        b.className=`ap-sleep-opt py-3 rounded-xl text-xs font-bold border border-white/15 bg-white/5 transition active:scale-95${act?' ap-sheet-pill-active':''}`;
+      });
+      sleepOptBtns.forEach(b=>{
+        const act=!sleepEndOfTrack&&(parseInt(b.dataset.sleepMin,10)||0)===sleepMinSel;
+        b.className=act?'sleep-opt-btn settings-pill-active py-1.5 rounded-lg text-[11px] font-bold transition':'sleep-opt-btn settings-glass-pill py-1.5 rounded-lg text-[11px] font-bold transition';
+      });
+    };
+    const setSleepTimer=m=>{
+      clearInterval(sleepIv);
+      if(m==='track'){
+        sleepEndTs=0;
+        sleepMinSel=0;
+        sleepEndOfTrack=true;
+        renderSleepUI();
+        showToast('Sleep Timer: End of Track');
+        return;
+      }
+      const mins=parseInt(m,10)||0;
+      sleepEndOfTrack=false;
+      sleepMinSel=mins;
+      if(mins<=0){
+        sleepEndTs=0;
+        renderSleepUI();
+        showToast('Sleep Timer: Off');
+        return;
+      }
+      sleepEndTs=Date.now()+mins*60000;
+      renderSleepUI();
+      showToast(`Sleep Timer set: ${mins} min`);
+      sleepIv=setInterval(()=>{
+        const rem=sleepEndTs-Date.now();
+        if(rem<=0){
+          clearInterval(sleepIv);
+          sleepEndTs=0;
+          sleepMinSel=0;
+          sleepEndOfTrack=false;
+          renderSleepUI();
+          state.userPaused=true;
+          state.isPlaying=false;
+          try{video.pause();}catch(_){}
+          try{bgMediaAudio.pause();}catch(_){}
+          updatePlayPauseUI();
+          showToast('Sleep Timer ended — Playback paused');
+        }else renderSleepUI();
+      },1000);
+    };
     if(sleepBtn)sleepBtn.addEventListener('click',e=>{e.stopPropagation();sleepModal?.classList.remove('hidden');});
     if(closeSleepBtn)closeSleepBtn.addEventListener('click',e=>{e.stopPropagation();sleepModal?.classList.add('hidden');});
     if(sleepModal)sleepModal.addEventListener('click',e=>{if(e.target===sleepModal)sleepModal.classList.add('hidden');});
@@ -14897,14 +15240,23 @@
     const apSleepPill = document.getElementById('apSleepPill');
     const apQueuePill = document.getElementById('apQueuePill');
     const apQueueCountVal = document.getElementById('apQueueCountVal');
+    const apBoostSheetBackdrop = document.getElementById('apBoostSheetBackdrop');
+    const apBoostSheetPanel = document.getElementById('apBoostSheetPanel');
+    const apCloseBoostSheetBtn = document.getElementById('apCloseBoostSheetBtn');
+    const apSheetBoostSlider = document.getElementById('apSheetBoostSlider');
+    const apSheetBoostVal = document.getElementById('apSheetBoostVal');
+    const apEqSheetBackdrop = document.getElementById('apEqSheetBackdrop');
+    const apEqSheetPanel = document.getElementById('apEqSheetPanel');
+    const apCloseEqSheetBtn = document.getElementById('apCloseEqSheetBtn');
+    const apEqResetBtn = document.getElementById('apEqResetBtn');
+    const apSleepSheetBackdrop = document.getElementById('apSleepSheetBackdrop');
+    const apSleepSheetPanel = document.getElementById('apSleepSheetPanel');
+    const apCloseSleepSheetBtn = document.getElementById('apCloseSleepSheetBtn');
     const apQueueSheetBackdrop = document.getElementById('apQueueSheetBackdrop');
     const apQueueSheetPanel = document.getElementById('apQueueSheetPanel');
     const apCloseQueueSheetBtn = document.getElementById('apCloseQueueSheetBtn');
-    const apSheetBoostSlider = document.getElementById('apSheetBoostSlider');
-    const apSheetBoostVal = document.getElementById('apSheetBoostVal');
+    const apQueueSheetCount = document.getElementById('apQueueSheetCount');
     const apQueueList = document.getElementById('apQueueList');
-    const apSleepSheetBackdrop = document.getElementById('apSleepSheetBackdrop');
-    const apCloseSleepSheetBtn = document.getElementById('apCloseSleepSheetBtn');
     const audioMiniPlayerBar = document.getElementById('audioMiniPlayerBar');
     const apMiniTitle = document.getElementById('apMiniTitle');
     const apMiniTime = document.getElementById('apMiniTime');
@@ -15056,18 +15408,32 @@
       if (apBoostPill) apBoostPill.classList.toggle('active', boostPct > 100);
       if (apSheetBoostSlider) apSheetBoostSlider.value = String(boostPct);
       if (apSheetBoostVal) apSheetBoostVal.textContent = `${boostPct}%`;
+      document.querySelectorAll('.ap-boost-preset').forEach(btn => {
+        const active = (parseInt(btn.dataset.apBoost, 10) || 100) === boostPct;
+        btn.className = `ap-boost-preset py-2.5 rounded-xl text-[11px] font-black border border-white/15 bg-white/5 transition active:scale-95${active ? ' ap-sheet-pill-active' : ''}`;
+      });
 
       const eqKey = String(state.eqPreset || 'standard').toLowerCase();
-      const eqLabel = eqKey.charAt(0).toUpperCase() + eqKey.slice(1);
-      if (apEqVal) apEqVal.textContent = eqLabel;
+      const eqLabel = eqKey === 'bass' ? 'Bass Boost' : (eqKey.charAt(0).toUpperCase() + eqKey.slice(1));
+      if (apEqVal) apEqVal.textContent = eqKey === 'bass' ? 'Bass' : eqLabel;
       if (apEqPill) apEqPill.classList.toggle('active', eqKey !== 'standard');
       document.querySelectorAll('.ap-eq-chip').forEach(ch => {
         const active = ch.dataset.apEq === eqKey;
-        ch.className = active
-          ? 'ap-eq-chip px-3 py-1 rounded-full text-[10px] font-black border border-[#FF1E42] bg-[#FF1E42] text-white whitespace-nowrap shadow-[0_0_10px_rgba(255,30,66,0.45)]'
-          : 'ap-eq-chip px-3 py-1 rounded-full text-[10px] font-bold border border-white/15 bg-white/5 text-rose-100 whitespace-nowrap';
+        ch.className = `ap-eq-chip px-3 py-1.5 rounded-xl text-[11px] font-bold border border-white/15 bg-white/5 whitespace-nowrap transition active:scale-95${active ? ' ap-sheet-pill-active' : ''}`;
       });
+      const currentGains = Array.isArray(state.eqBandGains) ? state.eqBandGains : (EQ_PRESET_GAINS[eqKey] || EQ_PRESET_GAINS.standard);
+      document.querySelectorAll('[data-eq-band]').forEach(sl => {
+        const idx = parseInt(sl.dataset.eqBand, 10);
+        if (!isNaN(idx)) {
+          const val = Number(currentGains[idx] || 0);
+          sl.value = String(val);
+          const lbl = document.querySelector(`[data-eq-gain-label="${idx}"]`);
+          if (lbl) lbl.textContent = `${val > 0 ? '+' : ''}${val}dB`;
+        }
+      });
+
       if (apQueueCountVal) apQueueCountVal.textContent = String((state.playlist || []).length);
+      if (apQueueSheetCount) apQueueSheetCount.textContent = String((state.playlist || []).length);
       if (apPrevBtn) apPrevBtn.disabled = state.currentIndex <= 0 && !(state.playlistLoop || state.playlistShuffle);
       if (apNextBtn) apNextBtn.disabled = state.currentIndex >= (state.playlist || []).length - 1 && !(state.playlistLoop || state.playlistShuffle);
     }
@@ -15144,35 +15510,62 @@
       if (!bunnyAudioPlayerOverlay) return;
       bunnyAudioPlayerOverlay.classList.add('hidden');
       document.body.classList.remove('in-audio-player');
-      closeApQueueSheet();
-      if (apSleepSheetBackdrop) apSleepSheetBackdrop.classList.add('hidden');
+      closeAllApSheets(true);
       if (!silent) syncAudioMiniBar();
       else if (audioMiniPlayerBar && !state.isCurrentAudio) audioMiniPlayerBar.classList.add('hidden');
     }
 
-    function openApQueueSheet() {
-      if (!apQueueSheetBackdrop || !apQueueSheetPanel) return;
-      renderAudioPlayerQueue();
-      syncAudioPlayerModeButtons();
-      apQueueSheetBackdrop.classList.remove('hidden');
-      requestAnimationFrame(() => {
-        apQueueSheetBackdrop.classList.remove('opacity-0');
-        apQueueSheetPanel.classList.remove('translate-y-full');
+    const apSheetMap = {
+      boost: { backdrop: apBoostSheetBackdrop, panel: apBoostSheetPanel, timer: null },
+      eq:    { backdrop: apEqSheetBackdrop,    panel: apEqSheetPanel,    timer: null },
+      sleep: { backdrop: apSleepSheetBackdrop, panel: apSleepSheetPanel, timer: null },
+      queue: { backdrop: apQueueSheetBackdrop, panel: apQueueSheetPanel, timer: null }
+    };
+
+    function closeApSheet(name, immediate = false) {
+      const entry = apSheetMap[name];
+      if (!entry || !entry.backdrop || !entry.panel) return;
+      clearTimeout(entry.timer);
+      entry.backdrop.classList.add('opacity-0');
+      entry.panel.classList.add('translate-y-full');
+      if (immediate) {
+        entry.backdrop.classList.add('hidden');
+      } else {
+        entry.timer = setTimeout(() => {
+          entry.backdrop.classList.add('hidden');
+        }, 250);
+      }
+    }
+
+    function closeAllApSheets(immediate = false, exceptName = null) {
+      Object.keys(apSheetMap).forEach(k => {
+        if (k !== exceptName) closeApSheet(k, immediate);
       });
     }
-    function closeApQueueSheet() {
-      if (!apQueueSheetBackdrop || !apQueueSheetPanel) return;
-      apQueueSheetBackdrop.classList.add('opacity-0');
-      apQueueSheetPanel.classList.add('translate-y-full');
-      setTimeout(() => {
-        apQueueSheetBackdrop.classList.add('hidden');
-      }, 240);
+
+    function openApSheet(name) {
+      const entry = apSheetMap[name];
+      if (!entry || !entry.backdrop || !entry.panel) return;
+      closeAllApSheets(false, name);
+      clearTimeout(entry.timer);
+      if (name === 'queue') renderAudioPlayerQueue();
+      if (name === 'sleep' && typeof renderSleepUI === 'function') renderSleepUI();
+      if (name === 'boost' || name === 'eq' || name === 'queue') syncAudioPlayerModeButtons();
+      entry.backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        entry.backdrop.classList.remove('opacity-0');
+        entry.panel.classList.remove('translate-y-full');
+      });
     }
+
+    function openApQueueSheet() { openApSheet('queue'); }
+    function closeApQueueSheet() { closeApSheet('queue'); }
 
     function renderAudioPlayerQueue() {
       if (!apQueueList) return;
       const q = Array.isArray(state.playlist) ? state.playlist : [];
       if (apQueueCountVal) apQueueCountVal.textContent = String(q.length);
+      if (apQueueSheetCount) apQueueSheetCount.textContent = String(q.length);
       if (q.length === 0) {
         apQueueList.innerHTML = '<div class="text-center py-8 text-xs text-rose-200/60">Queue is empty</div>';
         return;
@@ -15197,7 +15590,7 @@
         `;
         row.addEventListener('click', () => {
           playTrackAtIndex(idx);
-          closeApQueueSheet();
+          closeApSheet('queue');
         });
         apQueueList.appendChild(row);
       });
@@ -15244,12 +15637,30 @@
         syncAudioMiniBar();
       });
     }
-    if (apQueueEqBtn) apQueueEqBtn.addEventListener('click', openApQueueSheet);
-    if (apQueuePill) apQueuePill.addEventListener('click', openApQueueSheet);
-    if (apCloseQueueSheetBtn) apCloseQueueSheetBtn.addEventListener('click', closeApQueueSheet);
+    if (apQueueEqBtn) apQueueEqBtn.addEventListener('click', () => openApSheet('queue'));
+    if (apQueuePill) apQueuePill.addEventListener('click', () => openApSheet('queue'));
+    if (apCloseQueueSheetBtn) apCloseQueueSheetBtn.addEventListener('click', () => closeApSheet('queue'));
     if (apQueueSheetBackdrop) {
       apQueueSheetBackdrop.addEventListener('click', (e) => {
-        if (e.target === apQueueSheetBackdrop) closeApQueueSheet();
+        if (e.target === apQueueSheetBackdrop) closeApSheet('queue');
+      });
+    }
+    if (apCloseBoostSheetBtn) apCloseBoostSheetBtn.addEventListener('click', () => closeApSheet('boost'));
+    if (apBoostSheetBackdrop) {
+      apBoostSheetBackdrop.addEventListener('click', (e) => {
+        if (e.target === apBoostSheetBackdrop) closeApSheet('boost');
+      });
+    }
+    if (apCloseEqSheetBtn) apCloseEqSheetBtn.addEventListener('click', () => closeApSheet('eq'));
+    if (apEqSheetBackdrop) {
+      apEqSheetBackdrop.addEventListener('click', (e) => {
+        if (e.target === apEqSheetBackdrop) closeApSheet('eq');
+      });
+    }
+    if (apCloseSleepSheetBtn) apCloseSleepSheetBtn.addEventListener('click', () => closeApSheet('sleep'));
+    if (apSleepSheetBackdrop) {
+      apSleepSheetBackdrop.addEventListener('click', (e) => {
+        if (e.target === apSleepSheetBackdrop) closeApSheet('sleep');
       });
     }
     if (apPlayOrbBtn) {
@@ -15333,25 +15744,38 @@
       });
     }
     if (apBoostPill) {
-      apBoostPill.addEventListener('click', openApQueueSheet);
+      apBoostPill.addEventListener('click', () => openApSheet('boost'));
     }
     if (apEqPill) {
-      apEqPill.addEventListener('click', openApQueueSheet);
+      apEqPill.addEventListener('click', () => openApSheet('eq'));
     }
+    if (apSleepPill) {
+      apSleepPill.addEventListener('click', () => openApSheet('sleep'));
+    }
+
+    function applyApBoostValue(val) {
+      const clamped = Math.max(100, Math.min(300, parseInt(val, 10) || 100));
+      if (audioBoostSlider) {
+        audioBoostSlider.value = String(clamped);
+        audioBoostSlider.dispatchEvent(new Event('input', { bubbles: true }));
+      } else {
+        state.audioBoost = clamped;
+        if (gainNode) gainNode.gain.value = clamped / 100;
+      }
+      syncAudioPlayerModeButtons();
+    }
+
     if (apSheetBoostSlider) {
       apSheetBoostSlider.addEventListener('input', () => {
-        const val = parseInt(apSheetBoostSlider.value, 10) || 100;
-        if (audioBoostSlider) {
-          audioBoostSlider.value = String(val);
-          audioBoostSlider.dispatchEvent(new Event('input', { bubbles: true }));
-        } else {
-          state.audioBoost = val;
-        }
-        if (apBoostVal) apBoostVal.textContent = `${val}%`;
-        if (apSheetBoostVal) apSheetBoostVal.textContent = `${val}%`;
-        if (apBoostPill) apBoostPill.classList.toggle('active', val > 100);
+        applyApBoostValue(apSheetBoostSlider.value);
       });
     }
+    document.querySelectorAll('.ap-boost-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyApBoostValue(btn.dataset.apBoost || 100);
+      });
+    });
+
     document.querySelectorAll('.ap-eq-chip').forEach(ch => {
       ch.addEventListener('click', () => {
         const preset = ch.dataset.apEq || 'standard';
@@ -15359,29 +15783,37 @@
           setEQ(preset);
         } else {
           state.eqPreset = preset;
+          syncAudioPlayerModeButtons();
         }
-        syncAudioPlayerModeButtons();
       });
     });
-    if (apSleepPill) {
-      apSleepPill.addEventListener('click', () => {
-        if (apSleepSheetBackdrop) apSleepSheetBackdrop.classList.remove('hidden');
+
+    document.querySelectorAll('[data-eq-band]').forEach(sl => {
+      sl.addEventListener('input', () => {
+        const idx = parseInt(sl.dataset.eqBand, 10);
+        if (isNaN(idx)) return;
+        initWebAudio();
+        const val = Math.max(-12, Math.min(12, parseInt(sl.value, 10) || 0));
+        const gains = Array.isArray(state.eqBandGains) ? state.eqBandGains.slice() : [0, 0, 0, 0, 0];
+        gains[idx] = val;
+        applyEqBandGains(gains, 'custom');
+        setEQ('custom', true);
+        const lbl = document.querySelector(`[data-eq-gain-label="${idx}"]`);
+        if (lbl) lbl.textContent = `${val > 0 ? '+' : ''}${val}dB`;
+      });
+    });
+
+    if (apEqResetBtn) {
+      apEqResetBtn.addEventListener('click', () => {
+        setEQ('standard');
       });
     }
-    if (apCloseSleepSheetBtn) {
-      apCloseSleepSheetBtn.addEventListener('click', () => {
-        if (apSleepSheetBackdrop) apSleepSheetBackdrop.classList.add('hidden');
-      });
-    }
-    if (apSleepSheetBackdrop) {
-      apSleepSheetBackdrop.addEventListener('click', (e) => {
-        if (e.target === apSleepSheetBackdrop) apSleepSheetBackdrop.classList.add('hidden');
-      });
-    }
+
     document.querySelectorAll('.ap-sleep-opt').forEach(btn => {
       btn.addEventListener('click', () => {
-        setSleepTimer(parseInt(btn.dataset.apSleepMin, 10) || 0);
-        if (apSleepSheetBackdrop) apSleepSheetBackdrop.classList.add('hidden');
+        const raw = btn.dataset.apSleepMin;
+        setSleepTimer(raw === 'track' ? 'track' : (parseInt(raw, 10) || 0));
+        closeApSheet('sleep');
       });
     });
     if (audioMiniPlayerBar) {
