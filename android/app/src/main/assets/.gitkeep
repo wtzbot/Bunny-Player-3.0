@@ -1,0 +1,2 @@
+# Place Google Android Developer Console ownership verification files in this folder.
+# Every file inside android/app/src/main/assets/ is preserved during Capacitor sync and bundled into the signed APK.

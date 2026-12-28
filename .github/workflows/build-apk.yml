@@ -41,10 +41,26 @@ jobs:
           NODE_OPTIONS: ""
         run: |
           test -f capacitor.config.json
-          if [ ! -d "android" ]; then
+          ASSETS_BACKUP="/tmp/bunny-android-assets-backup"
+          rm -rf "$ASSETS_BACKUP"
+          if [ ! -f "android/gradlew" ]; then
+            if [ -d "android/app/src/main/assets" ]; then
+              mkdir -p "$ASSETS_BACKUP"
+              cp -a android/app/src/main/assets/. "$ASSETS_BACKUP/"
+              rm -f "$ASSETS_BACKUP/.gitkeep"
+              echo "Backed up custom verification files from android/app/src/main/assets/."
+            fi
+            rm -rf android
             NODE_OPTIONS="" npx cap add android
           fi
           NODE_OPTIONS="" npx cap sync android
+          mkdir -p android/app/src/main/assets
+          if [ -d "$ASSETS_BACKUP" ] && [ -n "$(ls -A "$ASSETS_BACKUP" 2>/dev/null)" ]; then
+            cp -a "$ASSETS_BACKUP/." android/app/src/main/assets/
+            echo "Restored custom verification files into android/app/src/main/assets/."
+          fi
+          echo "Contents of android/app/src/main/assets/:"
+          ls -la android/app/src/main/assets/
 
       - name: Configure Android manifest, Java bridges & theme
         run: node scripts/configure-android.js
@@ -152,14 +168,35 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease
 
-      - name: Verify APK signature fingerprint
+      - name: Print APK SHA-256 certificate fingerprint (keytool) & verify assets
         run: |
+          APK_PATH="android/app/build/outputs/apk/release/app-release.apk"
+          echo "================================================================"
+          echo "APK SIGNING CERTIFICATE FINGERPRINT (keytool -printcert)"
+          echo "================================================================"
+          CERT_INFO="$(keytool -printcert -jarfile "$APK_PATH")"
+          echo "$CERT_INFO"
+          SHA256_FP="$(echo "$CERT_INFO" | grep -iE '^\s*SHA256:' | head -n 1 | sed 's/^[[:space:]]*//')"
+          echo "================================================================"
+          echo "COPY THIS SHA-256 FOR GOOGLE ANDROID DEVELOPER CONSOLE:"
+          echo "  ${SHA256_FP:-<not found>}"
+          echo "================================================================"
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+            {
+              echo "### Bunny Player APK Signing Fingerprint"
+              echo "- **Package Name (\`applicationId\`)**: \`com.bunnyplayer.proengine2026\`"
+              echo "- **${SHA256_FP:-SHA256: not found}**"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)"
           if [ -n "$APKSIGNER" ]; then
-            "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/release/app-release.apk
+            "$APKSIGNER" verify --print-certs "$APK_PATH"
           else
-            echo "apksigner not found in ANDROID_HOME/build-tools, skipping cert print."
+            echo "apksigner not found in ANDROID_HOME/build-tools, skipping apksigner check."
           fi
+          echo "----------------------------------------------------------------"
+          echo "Bundled APK assets/ entries:"
+          unzip -l "$APK_PATH" | grep "assets/" | head -n 40 || true
 
       - name: Version output APK filename
         run: |

@@ -86,7 +86,7 @@ function configureManifest(rootDir) {
   });
 
   // Register MediaPlaybackService for Lock Screen & Notification Shade controls
-  if (!xml.includes("com.bunnyplayer.pro.MediaPlaybackService") && !xml.includes(".MediaPlaybackService")) {
+  if (!xml.includes("com.bunnyplayer.proengine2026.MediaPlaybackService") && !xml.includes(".MediaPlaybackService")) {
     const serviceTag =
       '        <service\n' +
       '            android:name=".MediaPlaybackService"\n' +
@@ -166,10 +166,10 @@ function writeFilePathsXml(rootDir) {
 }
 
 function writeJavaSources(rootDir) {
-  const javaDir = path.join(rootDir, "android/app/src/main/java/com/bunnyplayer/pro");
+  const javaDir = path.join(rootDir, "android/app/src/main/java/com/bunnyplayer/proengine2026");
   ensureDir(javaDir);
 
-  const mediaPlaybackServiceJava = `package com.bunnyplayer.pro;
+  const mediaPlaybackServiceJava = `package com.bunnyplayer.proengine2026;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -195,15 +195,15 @@ public class MediaPlaybackService extends Service {
     public static final String CHANNEL_ID = "bunny_media_playback";
     public static final int NOTIFICATION_ID = 4209;
 
-    public static final String ACTION_UPDATE = "com.bunnyplayer.pro.action.UPDATE";
-    public static final String ACTION_PLAY = "com.bunnyplayer.pro.action.PLAY";
-    public static final String ACTION_PAUSE = "com.bunnyplayer.pro.action.PAUSE";
-    public static final String ACTION_TOGGLE = "com.bunnyplayer.pro.action.TOGGLE";
-    public static final String ACTION_PREV = "com.bunnyplayer.pro.action.PREV";
-    public static final String ACTION_NEXT = "com.bunnyplayer.pro.action.NEXT";
-    public static final String ACTION_SEEK_BACK = "com.bunnyplayer.pro.action.SEEK_BACK";
-    public static final String ACTION_SEEK_FWD = "com.bunnyplayer.pro.action.SEEK_FWD";
-    public static final String ACTION_STOP = "com.bunnyplayer.pro.action.STOP";
+    public static final String ACTION_UPDATE = "com.bunnyplayer.proengine2026.action.UPDATE";
+    public static final String ACTION_PLAY = "com.bunnyplayer.proengine2026.action.PLAY";
+    public static final String ACTION_PAUSE = "com.bunnyplayer.proengine2026.action.PAUSE";
+    public static final String ACTION_TOGGLE = "com.bunnyplayer.proengine2026.action.TOGGLE";
+    public static final String ACTION_PREV = "com.bunnyplayer.proengine2026.action.PREV";
+    public static final String ACTION_NEXT = "com.bunnyplayer.proengine2026.action.NEXT";
+    public static final String ACTION_SEEK_BACK = "com.bunnyplayer.proengine2026.action.SEEK_BACK";
+    public static final String ACTION_SEEK_FWD = "com.bunnyplayer.proengine2026.action.SEEK_FWD";
+    public static final String ACTION_STOP = "com.bunnyplayer.proengine2026.action.STOP";
 
     public static final String EXTRA_TITLE = "title";
     public static final String EXTRA_ARTIST = "artist";
@@ -514,7 +514,7 @@ public class MediaPlaybackService extends Service {
 }
 `;
 
-  const mainActivityJava = `package com.bunnyplayer.pro;
+  const mainActivityJava = `package com.bunnyplayer.proengine2026;
 
 import android.Manifest;
 import android.app.PictureInPictureParams;
@@ -2016,15 +2016,38 @@ function configureGradle(rootDir) {
     throw new Error(`build.gradle not found at ${gradlePath}`);
   }
 
+  const appId = "com.bunnyplayer.proengine2026";
   const versionCode = process.env.APP_VERSION_CODE || "1";
   const versionName = process.env.APP_VERSION_NAME || "3.0.1";
   const storePass = process.env.STORE_PASS || "bunnyplayer";
   const keyAlias = process.env.KEY_ALIAS || "bunnyplayer";
   const keyPass = process.env.KEY_PASS || storePass;
 
+  // Ensure android/app/src/main/assets directory exists for Google verification token bundling
+  ensureDir(path.join(rootDir, "android/app/src/main/assets"));
+
   let gradle = fs.readFileSync(gradlePath, "utf8");
+  gradle = gradle.replace(/namespace\s+"[^"]*"/, `namespace "${appId}"`);
+  gradle = gradle.replace(/applicationId\s+"[^"]*"/, `applicationId "${appId}"`);
   gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${versionCode}`);
   gradle = gradle.replace(/versionName\s+"[^"]*"/, `versionName "${versionName}"`);
+
+  if (!/sourceSets\s*\{[\s\S]*?assets\.srcDirs/.test(gradle)) {
+    const sourceSetsBlock = [
+      "",
+      "    sourceSets {",
+      "        main {",
+      "            assets.srcDirs = ['src/main/assets']",
+      "        }",
+      "    }",
+      ""
+    ].join("\n");
+    if (gradle.includes("buildTypes {")) {
+      gradle = gradle.replace("buildTypes {", `${sourceSetsBlock}    buildTypes {`);
+    } else {
+      gradle = gradle.replace("android {", `android {\n${sourceSetsBlock}`);
+    }
+  }
 
   const signingBlock = [
     "",
@@ -2098,7 +2121,7 @@ function configureGradle(rootDir) {
     "-keepclassmembers class * {",
     "    @android.webkit.JavascriptInterface <methods>;",
     "}",
-    "-keep class com.bunnyplayer.pro.** { *; }",
+    "-keep class com.bunnyplayer.proengine2026.** { *; }",
     "-keep class com.getcapacitor.** { *; }",
     "-dontwarn javax.annotation.**",
     "-dontwarn org.codehaus.mojo.animal_sniffer.**",
@@ -2107,7 +2130,7 @@ function configureGradle(rootDir) {
   fs.writeFileSync(proguardPath, proguardRules, "utf8");
 
   console.log(
-    `Configured v${versionName} (code ${versionCode}), R8 minifyEnabled+shrinkResources, signingConfigs.bunnyFixed, and androidx.media:media:1.7.0.`
+    `Configured ${appId} v${versionName} (code ${versionCode}), assets.srcDirs, R8 minifyEnabled+shrinkResources, signingConfigs.bunnyFixed, and androidx.media:media:1.7.0.`
   );
 }
 
@@ -2120,6 +2143,7 @@ function main() {
     return;
   }
 
+  ensureDir(path.join(rootDir, "android/app/src/main/assets"));
   configureManifest(rootDir);
   writeFilePathsXml(rootDir);
   writeJavaSources(rootDir);
